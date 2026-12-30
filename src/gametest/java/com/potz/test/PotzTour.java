@@ -118,7 +118,15 @@ public class PotzTour implements FabricClientGameTest {
 			});
 			if (at == null) { this.bad.add(id + " no aparece"); continue; }
 			c.waitTicks(100); double cx = (at[0] + at[3]) / 2.0, cz = (at[2] + at[5]) / 2.0, half = (at[3] - at[0]) / 2.0; int g = at[6], h = at[4] - g; boolean nether = com.potz.Ruins.get(n).nether();
-			if (n == 6) this.look(w, new Vec3(cx - half * .9, g + 40, cz - half * .9), new Vec3(cx, g - 20, cz)); else this.look(w, nether ? new Vec3(cx - half * .85, g + 14, cz - half * .85) : new Vec3(cx - half * 1.7, g + h * .45, cz - half * 1.7), new Vec3(cx, g + h * .4, cz)); c.waitTicks(40); if (on("gal_")) { w.getServer().runCommand("weather clear 999999"); w.getServer().runCommand("effect give @a minecraft:night_vision infinite 0 true"); c.waitTicks(160); } c.waitTicks(15); c.takeScreenshot("dungeon_" + n + "_a");
+			if (on("gal_clear")) { // elige entre 16 ángulos el que tiene la vista más despejada hacia la estructura
+				double[] v = w.getServer().computeOnServer(s -> { ServerPlayer p = me(s); Vec3 to = new Vec3(cx, g + h * .5, cz); double[] best = null; double top = -1;
+					for (int k = 0; k < 16; k++) for (double r : nether ? new double[] {.8, 1.1, 1.4} : new double[] {1.7}) for (double up : nether ? new double[] {.3, .6} : new double[] {.9, 1.3}) {
+						double a = k * Math.PI / 8 + .4; Vec3 from = new Vec3(cx + Math.cos(a) * half * r, g + Math.max(h * up, nether ? 8 : 30), cz + Math.sin(a) * half * r); if (!p.level().getBlockState(BlockPos.containing(from)).isAir()) continue;
+						double free = 0; for (int q = -2; q <= 2; q++) for (int e = -1; e <= 1; e++) { Vec3 aim = to.add(-Math.sin(a) * half * .3 * q, h * .25 * e, Math.cos(a) * half * .3 * q); var hit = p.level().clip(new net.minecraft.world.level.ClipContext(from, aim, net.minecraft.world.level.ClipContext.Block.OUTLINE, net.minecraft.world.level.ClipContext.Fluid.NONE, p)); free += Math.min(1, hit.getLocation().distanceTo(from) / (half * r * .6)) + Math.min(.3, hit.getLocation().distanceTo(from) / half * .1); }
+						if (free > top) { top = free; best = new double[] {from.x, from.y, from.z}; } }
+					return best; });
+				if (v != null) this.look(w, new Vec3(v[0], v[1], v[2]), new Vec3(cx, g + h * .45, cz));
+			} else if (n == 6) this.look(w, new Vec3(cx - half * .9, g + 40, cz - half * .9), new Vec3(cx, g - 20, cz)); else this.look(w, nether ? new Vec3(cx - half * .85, g + 14, cz - half * .85) : new Vec3(cx - half * 1.7, g + h * .45, cz - half * 1.7), new Vec3(cx, g + h * .4, cz)); c.waitTicks(40); if (on("gal_")) { w.getServer().runCommand("weather clear 999999"); w.getServer().runCommand("effect give @a minecraft:night_vision infinite 0 true"); c.waitTicks(160); } c.waitTicks(15); c.takeScreenshot("dungeon_" + n + "_a");
 			w.getServer().runOnServer(s -> { ServerPlayer p = me(s); if (!p.level().structureManager().getStructureWithPieceAt(BlockPos.containing(cx, g + 1, cz), net.minecraft.tags.TagKey.create(Registries.STRUCTURE, Potz.id("dungeons"))).isValid()) this.bad.add(id + " no se reconoce al entrar"); });
 		}
 	}
