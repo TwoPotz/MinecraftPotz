@@ -84,7 +84,7 @@
     "salt": 90210077,
     "exclusion_zone": {
       "other_set": "potz:ruins_over",
-      "chunk_count": 7
+      "chunk_count": 5
     }
   }
 }
