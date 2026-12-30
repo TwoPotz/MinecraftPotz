@@ -1,0 +1,7 @@
+{
+  "type": "minecraft:smithing_trim",
+  "template": "potz:fang_weapon_trim",
+  "base": "#potz:trimmable_weapons",
+  "addition": "#minecraft:trim_materials",
+  "pattern": "potz:fang"
+}

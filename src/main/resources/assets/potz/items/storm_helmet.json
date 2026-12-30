@@ -1,6 +1,28 @@
 {
   "model": {
-    "type": "minecraft:model",
-    "model": "potz:item/storm_helmet"
+    "type": "minecraft:composite",
+    "models": [
+      {
+        "type": "minecraft:model",
+        "model": "potz:item/storm_helmet"
+      },
+      {
+        "type": "minecraft:condition",
+        "property": "minecraft:has_component",
+        "component": "minecraft:trim",
+        "on_true": {
+          "type": "minecraft:model",
+          "model": "potz:item/trim_helmet",
+          "tints": [
+            {
+              "type": "potz:trim"
+            }
+          ]
+        },
+        "on_false": {
+          "type": "minecraft:empty"
+        }
+      }
+    ]
   }
 }

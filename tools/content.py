@@ -59,3 +59,6 @@ RIDDLES = [  # pregunta, correcta, falsa, falsa (es) | (en)
  (('Me alimento y vivo; bebo y muero.', 'El fuego', 'El pez', 'La planta'), ('Feed me and I live; give me drink and I die.', 'Fire', 'The fish', 'The plant')),
  (('Quien me hace no me quiere, quien me compra no me usa, quien me usa no lo sabe.', 'Un ataúd', 'Una corona', 'Un veneno'), ('Who makes me does not want me, who buys me does not use me, who uses me does not know it.', 'A coffin', 'A crown', 'A poison'))]
 for i, (a, b) in enumerate(RIDDLES): TEXT += [(f'potz.riddle.{i}', a[0], b[0])] + [(f'potz.riddle.{i}.{j}', a[j + 1], b[j + 1]) for j in range(3)]
+
+TEXT += [('potz.trim.armor_applies', 'Armadura', 'Armor'), ('potz.trim.weapon_applies', 'Espadas, hachas y armas de las ruinas', 'Swords, axes and ruin weapons'), ('potz.trim.ingredients', 'Lingotes, cristales, lingotes de ruina y esencias', 'Ingots, crystals, ruin ingots and essences'),
+ ('potz.trim.armor_slot', 'Coloca una pieza de armadura', 'Place a piece of armor'), ('potz.trim.weapon_slot', 'Coloca un arma', 'Place a weapon'), ('potz.trim.material_slot', 'Coloca un material: los de ruina potencian el efecto', 'Place a material: ruin materials strengthen the effect')]

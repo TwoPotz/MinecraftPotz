@@ -446,6 +446,20 @@
         "type": "minecraft:random_chance",
         "chance": 0.26
       }
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "potz:gravity_weapon_trim",
+          "weight": 1
+        }
+      ],
+      "condition": {
+        "type": "minecraft:random_chance",
+        "chance": 0.15
+      }
     }
   ]
 }

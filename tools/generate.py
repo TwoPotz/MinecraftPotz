@@ -3,7 +3,7 @@
 import json, os, sys, shutil
 from concurrent.futures import ProcessPoolExecutor
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from content import *; import quests, item_art as art, item_art2 as art2, mobs_models as mm, mobs_new, mobs_lords, dungeons, dungeons2, dungeons3, myths, realms, realms2, ruins, arsenal, re
+from content import *; import quests, item_art as art, item_art2 as art2, mobs_models as mm, mobs_new, mobs_lords, dungeons, dungeons2, dungeons3, myths, realms, realms2, ruins, arsenal, trims, re
 R = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'src/main/resources'); A = R + '/assets/potz/'; DT = R + '/data/potz/'; MC = R + '/data/minecraft/'
 def J(p, o): os.makedirs(os.path.dirname(p), exist_ok=True); open(p, 'w', encoding='utf-8').write(json.dumps(o, ensure_ascii=False, indent=2) + '\n')
 def P(p, im): os.makedirs(os.path.dirname(p), exist_ok=True); im.save(p)
@@ -42,6 +42,39 @@ def items():
         J(A + f'models/block/dungeon_altar{s}.json', {'parent': 'minecraft:block/cube_bottom_top', 'textures': {'top': 'potz:block/altar_top' + s, 'side': 'potz:block/altar_side' + s, 'bottom': 'minecraft:block/polished_deepslate'}})
     J(A + 'blockstates/dungeon_altar.json', {'variants': {'charged=true': {'model': 'potz:block/dungeon_altar'}, 'charged=false': {'model': 'potz:block/dungeon_altar_off'}}})
     J(A + 'items/dungeon_altar.json', {'model': {'type': 'minecraft:model', 'model': 'potz:block/dungeon_altar'}}); es['block.potz.dungeon_altar'] = 'Altar del Velo'; en['block.potz.dungeon_altar'] = 'Veil Altar'
+TRIMAT = [(t[0], t[0] + '_ingot', t[4]) for t in TIERS] + [(x[0], x[0] + '_essence', x[4]) for x in arsenal.SETS]
+def adornos():
+    '''Patrones, materiales, plantillas y modelos con el relieve montado encima.'''
+    M = lambda m, tint=False: {'type': 'minecraft:model', 'model': m, **({'tints': [{'type': 'potz:trim'}]} if tint else {})}; A0 = R + '/assets/minecraft/'
+    P(A + 'textures/item/trim_shade.png', trims.shade()); disp = lambda k, rot, tr, sc: {k: {'rotation': rot, 'translation': tr, 'scale': [sc] * 3}}
+    J(A + 'models/item/trim_base.json', {'gui_light': 'front', 'textures': {'0': 'potz:item/trim_shade', 'particle': 'potz:item/trim_shade'}, 'display': {**disp('ground', [0, 0, 0], [0, 2, 0], .5), **disp('head', [0, 180, 0], [0, 13, 7], 1), **disp('fixed', [0, 180, 0], [0, 0, 0], 1), **disp('thirdperson_righthand', [0, -90, 55], [0, 4, .5], .85), **disp('thirdperson_lefthand', [0, 90, -55], [0, 4, .5], .85), **disp('firstperson_righthand', [0, -90, 25], [1.13, 3.2, 1.13], .68), **disp('firstperson_lefthand', [0, 90, -25], [1.13, 3.2, 1.13], .68)}})
+    for k, e, n, c, fe, fn in trims.ARMOR + trims.WEAPON:
+        w = (k, e, n, c, fe, fn) in trims.WEAPON; id = k + ('_weapon_trim' if w else '_armor_trim'); item(id, trims.template(k, c, w), ('Adorno de arma: ' if w else 'Adorno de armadura: ') + e, n + (' Weapon Trim' if w else ' Armor Trim'))
+        J(DT + f'trim_pattern/{k}.json', {'asset_id': 'potz:' + k, 'decal': False, 'description': {'translate': 'trim_pattern.potz.' + k}}); es['trim_pattern.potz.' + k] = f'{e}: {fe}'; en['trim_pattern.potz.' + k] = f'{n}: {fn}'
+        if not w:
+            for legs in (False, True): f = A + f"textures/trims/entity/humanoid{'_leggings' if legs else ''}/{k}.png"; P(f, trims.entity(k, legs)); J(f + '.mcmeta', {'palette': {'base_palette': 'trim_base'}})
+            J(A + f'models/item/trim_band_{k}.json', trims.band(k))
+    names = {**{t[0]: (INGOT[i], t[2] + ' Ingot') for i, t in enumerate(TIERS)}, **{x[0]: (x[5], x[6]) for x in arsenal.SETS}}
+    for m, it, c in TRIMAT: P(A + f'textures/palettes/trim/{m}.png', trims.palette(c)); J(DT + f'trim_material/{m}.json', {'palette_id': 'potz:trim/' + m, 'description': {'color': '#' + c, 'translate': 'trim_material.potz.' + m}}); es['trim_material.potz.' + m], en['trim_material.potz.' + m] = names[m]
+    # iconos de armadura
+    from PIL import Image
+    sets = TNAMES + [x[0] for x in arsenal.SETS]
+    for piece, *_ in PIECES:
+        P(A + f'textures/item/trim_{piece}.png', trims.piece_mask([Image.open(A + f'textures/item/{t}_{piece}.png').convert('RGBA') for t in sets])); J(A + f'models/item/trim_{piece}.json', {'parent': 'minecraft:item/generated', 'textures': {'layer0': 'potz:item/trim_' + piece}})
+        for t in sets:
+            f = A + f'items/{t}_{piece}.json'; o = json.load(open(f))['model']; worn = o.get('cases'); flat = {'type': 'minecraft:composite', 'models': [M(f'potz:item/{t}_{piece}'), {'type': 'minecraft:condition', 'property': 'minecraft:has_component', 'component': 'minecraft:trim', 'on_true': M('potz:item/trim_' + piece, True), 'on_false': {'type': 'minecraft:empty'}}]}
+            if worn: # yelmo 3D: cenefa en relieve; los patrones de vanilla usan la del laberinto
+                B = lambda k: M('potz:item/trim_band_' + k, True); worn[0]['model'] = {'type': 'minecraft:composite', 'models': [worn[0]['model'], {'type': 'minecraft:condition', 'property': 'minecraft:has_component', 'component': 'minecraft:trim', 'on_true': {'type': 'minecraft:select', 'property': 'potz:trim_pattern', 'cases': [{'when': 'potz:' + a[0], 'model': B(a[0])} for a in trims.ARMOR], 'fallback': B('labyrinth')}, 'on_false': {'type': 'minecraft:empty'}}]}; o['fallback'] = flat; flat = o
+            J(f, {'model': flat})
+    # armas: relieve propio por silueta y patrón
+    def deck(id, base, sil, out):
+        for k, *_ in trims.WEAPON: f = A + f'models/item/trim/{id}_{k}.json'; os.makedirs(os.path.dirname(f), exist_ok=True); open(f, 'w').write(json.dumps(trims.relief(sil, k), separators=(',', ':')))
+        J(out, {'model': {'type': 'minecraft:composite', 'models': [M(base), {'type': 'minecraft:select', 'property': 'potz:trim_pattern', 'cases': [{'when': 'potz:' + k, 'model': M(f'potz:item/trim/{id}_{k}', True)} for k, *_ in trims.WEAPON], 'fallback': {'type': 'minecraft:empty'}}]}})
+    for w in [w[0] for w in WEAPONS] + [a['id'] for a in arsenal.ARMS]: deck(w, 'potz:item/' + w, Image.open(A + f'textures/item/{w}.png').convert('RGBA'), A + f'items/{w}.json')
+    for kind, rows in (('sword', trims.SW), ('axe', trims.AX)):
+        for k, *_ in trims.WEAPON: J(A + f'models/item/trim/{kind}_{k}.json', trims.relief(trims.silhouette(rows), k))
+    for v in trims.VANILLA: kind = v.split('_')[1]; J(A0 + f'items/{v}.json', {'model': {'type': 'minecraft:composite', 'models': [M('minecraft:item/' + v), {'type': 'minecraft:select', 'property': 'potz:trim_pattern', 'cases': [{'when': 'potz:' + k, 'model': M(f'potz:item/trim/{kind}_{k}', True)} for k, *_ in trims.WEAPON], 'fallback': {'type': 'minecraft:empty'}}]}})
+TEMPLATES = [k[0] + '_armor_trim' for k in trims.ARMOR] + [k[0] + '_weapon_trim' for k in trims.WEAPON]
 def models():
     for f in mm.REGULAR + mm.BOSSES + mobs_new.COMMON + mobs_lords.LORDS:
         m = f(); img, glow = m.bake(); P(A + f'textures/entity/{m.name}.png', img); P(A + f'textures/entity/{m.name}_glow.png', glow); J(R + f'/potz/models/{m.name}.json', m.json())
@@ -71,12 +104,12 @@ def loot():
         # cofre del jefe: solo tras vencerlo
         unique = i in (9, 49); J(DT + f'loot_table/chests/realm_{b}.json', {'type': 'minecraft:chest', 'pools': [pool(1, E(BOSS_WEAPON[i], 1, None, 1, *([] if unique else [ench(20 + 2 * r, 30 + 2 * r)]))), pool(1, E(TNAMES[t] + '_ingot', 5 + t, 9 + t)),
           pool((2, 3), *[E(f'{TNAMES[t]}_{p}', 1, None, 2, ench(18 + 2 * r, 28 + 2 * r)) for p, *_ in PIECES], *[E(f'{s[0]}_{p}', 1, None, 1, ench(18 + 2 * r, 28 + 2 * r)) for s in near for p, *_ in PIECES], E('minecraft:enchanted_golden_apple', 1, 1 + t // 2 + 1, 6)),
-          pool((3, 5), E('minecraft:diamond', 3 + r, 6 + r, 4), E('minecraft:experience_bottle', 10, 20 + r * 2, 3), E('vital_elixir', 2, 5, 3), E('altar_core', 1, None, 2), E('horde_horn', 1, None, 1), E('minecraft:netherite_scrap', 1, 2 + t, 1 + t), E('minecraft:totem_of_undying', 1, None, 1 + t // 2))]})
+          pool((3, 5), E('minecraft:diamond', 3 + r, 6 + r, 4), E('minecraft:experience_bottle', 10, 20 + r * 2, 3), E('vital_elixir', 2, 5, 3), E('altar_core', 1, None, 2), E('horde_horn', 1, None, 1), E('minecraft:netherite_scrap', 1, 2 + t, 1 + t), E('minecraft:totem_of_undying', 1, None, 1 + t // 2)), pool(1, E(TEMPLATES[i % 18]), E(TEMPLATES[(i * 7 + 5) % 18]), chance=.6)]})
         # cofres de la ruina: escalan con su rango
         hi = [E('minecraft:golden_apple', 1, 2, 3), E('minecraft:diamond', 1, 2 + r // 2, 2 + r // 2), E('minecraft:enchanted_golden_apple', 1, None, 1 + r // 4), E('minecraft:netherite_scrap', 1, 1 + t, max(1, r - 3)), E('altar_core', 1, None, 1 + t // 2)]
         J(DT + f'loot_table/chests/{SITES[i]}.json', {'type': 'minecraft:chest', 'pools': [pool((3, 5), E('minecraft:iron_ingot', 3, 8 + r, 8), E('minecraft:gold_ingot', 3, 7 + r, 6), E('minecraft:emerald', 1, 4 + r, 5), E('minecraft:cooked_beef', 3, 8, 6), E('minecraft:arrow', 8, 24, 4), E('minecraft:experience_bottle', 2, 6 + r, 4), E('minecraft:ender_pearl', 1, 3, 2)),
           pool((1, 2 + r // 4), E(RAW[t][0], 2 + t, 6 + t, 6), E('vital_elixir', 1, 2 + r // 4, 4), E(TNAMES[t] + '_ingot', 1, 2 + t // 2, 2)), pool((1, 2), *[E(e + '_essence', 2, 5 + t) for e in own]), pool(1 + r // 4, *hi),
-          pool(1, *[E(f'{TNAMES[t]}_{p}', 1, None, 2, ench(5 + 2 * r, 15 + 2 * r)) for p, *_ in PIECES], *[E(f'{e}_{p}', 1, None, 1, ench(5 + 2 * r, 15 + 2 * r)) for e in own for p, *_ in PIECES], *[E(w[0], 1, None, 1, ench(5 + 2 * r, 15 + 2 * r)) for w in WEAPONS if w[2] == t and w[0] != 'devourer_edge'], *[E(ARMOF[s[0]], 1, None, 2) for s in near if s[1] <= t], chance=.18 + .02 * r)]})
+          pool(1, *[E(f'{TNAMES[t]}_{p}', 1, None, 2, ench(5 + 2 * r, 15 + 2 * r)) for p, *_ in PIECES], *[E(f'{e}_{p}', 1, None, 1, ench(5 + 2 * r, 15 + 2 * r)) for e in own for p, *_ in PIECES], *[E(w[0], 1, None, 1, ench(5 + 2 * r, 15 + 2 * r)) for w in WEAPONS if w[2] == t and w[0] != 'devourer_edge'], *[E(ARMOF[s[0]], 1, None, 2) for s in near if s[1] <= t], chance=.18 + .02 * r), pool(1, E(TEMPLATES[i % 18]), chance=.15)]})
 # ------------------------------------------------------------ recetas y etiquetas
 def recipes():
     def shaped(id, pat, key, n=1, cat='equipment'): J(DT + f'recipe/{id}.json', {'type': 'minecraft:crafting_shaped', 'category': cat, 'pattern': pat, 'key': {k: v if ':' in v else 'potz:' + v for k, v in key.items()}, 'result': {'id': 'potz:' + id, **({'count': n} if n > 1 else {})}})
@@ -97,9 +130,13 @@ def recipes():
         shaped(ARMOF[id], [' XI', ' SX', 'S  '], {**key, 'S': 'minecraft:stick' if t < 3 else 'minecraft:blaze_rod'})
     shaped('horde_horn', ['RGR', ' B '], {'R': '#potz:raw_materials', 'G': 'minecraft:gold_ingot', 'B': 'minecraft:bone_block'}, cat='misc')
     shaped('altar_core', ['OMO', 'MEM', 'OMO'], {'O': 'minecraft:obsidian', 'M': '#potz:raw_materials', 'E': 'minecraft:ender_pearl'}, cat='misc'); shapeless('vital_elixir', ['minecraft:glass_bottle', 'minecraft:glass_bottle', 'minecraft:golden_carrot', '#potz:raw_materials', 'minecraft:sweet_berries'], 2); shapeless('quest_book', ['minecraft:book', 'minecraft:lapis_lazuli']); shapeless('dungeon_compass', ['minecraft:compass', 'minecraft:amethyst_shard', 'minecraft:gold_ingot'])
+    for k in TEMPLATES:
+        w = k.endswith('_weapon_trim'); J(DT + f'recipe/{k}_smithing.json', {'type': 'minecraft:smithing_trim', 'template': 'potz:' + k, 'base': '#potz:trimmable_weapons' if w else '#minecraft:trimmable_armor', 'addition': '#minecraft:trim_materials', 'pattern': 'potz:' + k.split('_')[0]})
+        shaped(k, ['#S#', '#C#', '###'], {'#': '#potz:raw_materials', 'S': k, 'C': 'minecraft:diamond'}, 2, 'misc')
 def T(base, kind, name, vals): J(f'{base}tags/{kind}/{name}.json', {'values': [v if ':' in v else 'potz:' + v for v in vals]})
 def tags():
     T(DT, 'item', 'raw_materials', [r[0] for r in RAW])
+    T(DT, 'item', 'trimmable_weapons', ['#minecraft:swords', '#minecraft:axes']); T(MC, 'item', 'trim_materials', [m[1] for m in TRIMAT]); T(DT, 'item', 'trim_templates', TEMPLATES)
     for t in TNAMES: T(DT, 'item', 'repairs_' + t, [t + '_ingot'])
     for st in arsenal.SETS: T(DT, 'item', 'repairs_' + st[0], [st[0] + '_essence'])
     T(DT, 'item', 'essences', [st[0] + '_essence' for st in arsenal.SETS]); T(MC, 'item', 'swords', [w[0] for w in WEAPONS] + [a['id'] for a in arsenal.ARMS])
@@ -176,9 +213,10 @@ def build(k):
     b.connect(); os.makedirs(R + '/potz/builds', exist_ok=True); b.export(R + f'/potz/builds/{b.name}.dat'); return b.name, b.a.shape, list(b.start), b.pal
 if __name__ == '__main__':
     if os.path.isdir(A): shutil.rmtree(A)
+    shutil.rmtree(R + '/assets/minecraft', ignore_errors=True)
     for d in ('potz/models',): shutil.rmtree(R + '/' + d, ignore_errors=True)
     shutil.rmtree(DT, ignore_errors=True); shutil.rmtree(MC, ignore_errors=True)
-    items(); models(); icon(); loot(); recipes(); tags(); world(); advancements(); print('misiones', text())
+    items(); adornos(); models(); icon(); loot(); recipes(); tags(); world(); advancements(); print('misiones', text())
     if '--fast' not in sys.argv:
         with ProcessPoolExecutor(4) as ex:
             for r in ex.map(build, range(120)): print(*r[:3])

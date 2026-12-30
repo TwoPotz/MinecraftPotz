@@ -6,14 +6,184 @@
       {
         "when": "head",
         "model": {
-          "type": "minecraft:model",
-          "model": "potz:item/helm_jade"
+          "type": "minecraft:composite",
+          "models": [
+            {
+              "type": "minecraft:model",
+              "model": "potz:item/helm_jade"
+            },
+            {
+              "type": "minecraft:condition",
+              "property": "minecraft:has_component",
+              "component": "minecraft:trim",
+              "on_true": {
+                "type": "minecraft:select",
+                "property": "potz:trim_pattern",
+                "cases": [
+                  {
+                    "when": "potz:labyrinth",
+                    "model": {
+                      "type": "minecraft:model",
+                      "model": "potz:item/trim_band_labyrinth",
+                      "tints": [
+                        {
+                          "type": "potz:trim"
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "when": "potz:constellation",
+                    "model": {
+                      "type": "minecraft:model",
+                      "model": "potz:item/trim_band_constellation",
+                      "tints": [
+                        {
+                          "type": "potz:trim"
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "when": "potz:scales",
+                    "model": {
+                      "type": "minecraft:model",
+                      "model": "potz:item/trim_band_scales",
+                      "tints": [
+                        {
+                          "type": "potz:trim"
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "when": "potz:tempest",
+                    "model": {
+                      "type": "minecraft:model",
+                      "model": "potz:item/trim_band_tempest",
+                      "tints": [
+                        {
+                          "type": "potz:trim"
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "when": "potz:runes",
+                    "model": {
+                      "type": "minecraft:model",
+                      "model": "potz:item/trim_band_runes",
+                      "tints": [
+                        {
+                          "type": "potz:trim"
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "when": "potz:thorns",
+                    "model": {
+                      "type": "minecraft:model",
+                      "model": "potz:item/trim_band_thorns",
+                      "tints": [
+                        {
+                          "type": "potz:trim"
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "when": "potz:sunburst",
+                    "model": {
+                      "type": "minecraft:model",
+                      "model": "potz:item/trim_band_sunburst",
+                      "tints": [
+                        {
+                          "type": "potz:trim"
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "when": "potz:abyss",
+                    "model": {
+                      "type": "minecraft:model",
+                      "model": "potz:item/trim_band_abyss",
+                      "tints": [
+                        {
+                          "type": "potz:trim"
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "when": "potz:gears",
+                    "model": {
+                      "type": "minecraft:model",
+                      "model": "potz:item/trim_band_gears",
+                      "tints": [
+                        {
+                          "type": "potz:trim"
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "when": "potz:laurel",
+                    "model": {
+                      "type": "minecraft:model",
+                      "model": "potz:item/trim_band_laurel",
+                      "tints": [
+                        {
+                          "type": "potz:trim"
+                        }
+                      ]
+                    }
+                  }
+                ],
+                "fallback": {
+                  "type": "minecraft:model",
+                  "model": "potz:item/trim_band_labyrinth",
+                  "tints": [
+                    {
+                      "type": "potz:trim"
+                    }
+                  ]
+                }
+              },
+              "on_false": {
+                "type": "minecraft:empty"
+              }
+            }
+          ]
         }
       }
     ],
     "fallback": {
-      "type": "minecraft:model",
-      "model": "potz:item/jade_helmet"
+      "type": "minecraft:composite",
+      "models": [
+        {
+          "type": "minecraft:model",
+          "model": "potz:item/jade_helmet"
+        },
+        {
+          "type": "minecraft:condition",
+          "property": "minecraft:has_component",
+          "component": "minecraft:trim",
+          "on_true": {
+            "type": "minecraft:model",
+            "model": "potz:item/trim_helmet",
+            "tints": [
+              {
+                "type": "potz:trim"
+              }
+            ]
+          },
+          "on_false": {
+            "type": "minecraft:empty"
+          }
+        }
+      ]
     }
   }
 }

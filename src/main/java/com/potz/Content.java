@@ -68,7 +68,7 @@ public final class Content {
 		add("horde_horn", HordeHorn::new, new Item.Properties().stacksTo(16).rarity(Rarity.RARE));
 		add("dungeon_altar", p -> new BlockItem(ALTAR, p), new Item.Properties().useBlockDescriptionPrefix().rarity(Rarity.EPIC));
 		for (int i = 0; i < 5; i++) add(RAW[i], Item::new, i > 2 ? new Item.Properties().fireResistant() : new Item.Properties());
-		for (int i = 0; i < 5; i++) add(TIERS[i] + "_ingot", Item::new, i > 2 ? new Item.Properties().rarity(RARITY[i]).fireResistant() : new Item.Properties().rarity(RARITY[i]));
+		for (int i = 0; i < 5; i++) add(TIERS[i] + "_ingot", Item::new, i > 2 ? new Item.Properties().trimMaterial(Trims.material(TIERS[i])).rarity(RARITY[i]).fireResistant() : new Item.Properties().trimMaterial(Trims.material(TIERS[i])).rarity(RARITY[i]));
 		int[] uses = {900, 1500, 2100, 2700, 3600}, ench = {14, 16, 18, 20, 24}; float[] atk = {3, 4, 5, 6.5f, 8.5f};
 		int[][] def = {{3, 6, 7, 3, 9}, {3, 6, 8, 3, 11}, {4, 7, 8, 4, 12}, {4, 7, 9, 4, 13}, {5, 8, 10, 5, 15}}; int[] dur = {24, 33, 38, 44, 55}; float[] tough = {1, 2.5f, 3.5f, 4.5f, 6}, kb = {0, 0, .05f, .12f, .18f};
 		for (int i = 0; i < 5; i++) {
@@ -77,15 +77,17 @@ public final class Content {
 			for (ArmorType t : new ArmorType[] {ArmorType.HELMET, ArmorType.CHESTPLATE, ArmorType.LEGGINGS, ArmorType.BOOTS}) { Item.Properties p = new Item.Properties().humanoidArmor(ARMOR[i], t).rarity(RARITY[i]).component(DataComponents.LORE, lore(gray("set.potz." + TIERS[i]))); add(TIERS[i] + "_" + t.getName(), Item::new, i > 2 ? p.fireResistant() : p); }
 		}
 		var arsenal = arsenal();
-		for (var e : arsenal.getAsJsonArray("sets")) { String id = e.getAsJsonObject().get("id").getAsString(); int i = e.getAsJsonObject().get("tier").getAsInt(); ESSENCES.put(id, i); add(id + "_essence", Item::new, new Item.Properties().rarity(RARITY[i]).fireResistant()); int[] d = def[i];
+		for (var e : arsenal.getAsJsonArray("sets")) { String id = e.getAsJsonObject().get("id").getAsString(); int i = e.getAsJsonObject().get("tier").getAsInt(); ESSENCES.put(id, i); add(id + "_essence", Item::new, new Item.Properties().trimMaterial(Trims.material(id)).rarity(RARITY[i]).fireResistant()); int[] d = def[i];
 			ArmorMaterial m = new ArmorMaterial(dur[i] + 4, ArmorMaterials.makeDefense(d[0], d[1], d[2], d[3], d[4]), ench[i] + 4, SoundEvents.ARMOR_EQUIP_NETHERITE, tough[i], kb[i], itemTag("repairs_" + id), ResourceKey.create(EquipmentAssets.ROOT_ID, Potz.id(id)));
-			for (ArmorType t : new ArmorType[] {ArmorType.HELMET, ArmorType.CHESTPLATE, ArmorType.LEGGINGS, ArmorType.BOOTS}) { Item.Properties p = new Item.Properties().humanoidArmor(m, t).rarity(RARITY[i]).component(DataComponents.LORE, lore(gray("set.potz." + id))); add(id + "_" + t.getName(), Item::new, i > 2 ? p.fireResistant() : p); }
+			for (ArmorType t : new ArmorType[] {ArmorType.HELMET, ArmorType.CHESTPLATE, ArmorType.LEGGINGS, ArmorType.BOOTS}) { Item.Properties p = new Item.Properties().humanoidArmor(m, t).rarity(RARITY[i]).component(DataComponents.LORE, lore(gray("set.potz." + id))); if (t == ArmorType.HELMET) p.component(DataComponents.EQUIPPABLE, net.minecraft.world.item.equipment.Equippable.builder(net.minecraft.world.entity.EquipmentSlot.HEAD).setEquipSound(SoundEvents.ARMOR_EQUIP_NETHERITE).build()); // sin capa: se ve su modelo 3D
+				 add(id + "_" + t.getName(), Item::new, i > 2 ? p.fireResistant() : p); }
 		}
 		// daño base (sin contar el material) y velocidad: el total supera al netherite solo desde el nivel 2
 		weapon("bone_sword", 0, 3.5f, -2.4f, 5); weapon("weaver_dagger", 0, 1.5f, -1.4f, 5); weapon("reaver_scythe", 0, 5.5f, -2.9f, 7);
 		weapon("frost_sword", 1, 3.5f, -2.4f, 7); weapon("frost_staff", 1, 1, -2.6f, 4); weapon("storm_spear", 2, 3, -2.5f, 7); weapon("storm_hammer", 2, 8, -3.2f, 9); weapon("pharaoh_staff", 2, 1.5f, -2.6f, 10);
 		weapon("infernal_greatsword", 3, 7, -2.9f, 10); weapon("soul_scythe", 3, 5.5f, -2.8f, 9); weapon("ember_staff", 3, 2, -2.6f, 6); weapon("void_blade", 4, 4, -2.3f, 6); weapon("void_staff", 4, 2, -2.6f, 11); weapon("devourer_edge", 4, 9, -2.4f, 10);
 		for (var e : arsenal.getAsJsonArray("arms")) { var o = e.getAsJsonObject(); weapon(o.get("id").getAsString(), o.get("tier").getAsInt(), o.get("dmg").getAsFloat(), o.get("speed").getAsFloat(), o.get("cooldown").getAsFloat()); }
+		for (String t : Trims.ARMOR) add(t + "_armor_trim", p -> Trims.template(p, false), new Item.Properties().rarity(Rarity.RARE)); for (String t : Trims.WEAPON) add(t + "_weapon_trim", p -> Trims.template(p, true), new Item.Properties().rarity(Rarity.EPIC));
 		for (Bolt.Kind k : Bolt.Kind.values()) add("bolt_" + k.name().toLowerCase(java.util.Locale.ROOT), Item::new, new Item.Properties());
 		for (String b : Spec.BOSSES) add("sigil_" + b, Item::new, new Item.Properties().rarity(Rarity.EPIC).fireResistant().component(DataComponents.ENCHANTMENT_GLINT_OVERRIDE, true));
 		for (Spec s : Spec.ALL.values()) mob(s);

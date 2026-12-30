@@ -12,6 +12,7 @@ import net.minecraft.client.renderer.entity.ThrownItemRenderer;
 public class PotzClient implements ClientModInitializer {
 	@Override
 	public void onInitializeClient() {
+		TrimLook.register();
 		for (Spec s : Spec.ALL.values()) {
 			ModelLayerRegistry.registerModelLayer(PotzModel.layer(s.id()), () -> PotzModel.load(s.id()));
 			EntityRendererRegistry.register(Content.MOBS.get(s.id()), c -> new PotzRenderer(c, s));

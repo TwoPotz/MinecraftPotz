@@ -61,12 +61,12 @@ public class PotzTests {
 		h.assertTrue(Content.MOBS.size() == 150, "criaturas " + Content.MOBS.size()); h.assertTrue(Quests.ALL.size() >= 600, "misiones");
 		for (Quests.Quest q : Quests.ALL.values()) {
 			for (var r : q.rewards()) if (!BuiltInRegistries.ITEM.containsKey(r.item())) bad.add(q.id() + " premio " + r.item()); if (!BuiltInRegistries.ITEM.containsKey(q.icon())) bad.add(q.id() + " icono " + q.icon());
-			boolean ok = switch (q.type()) { case "kill" -> q.target().equals("*") || Content.MOBS.containsKey(q.target()); case "item", "kill_with" -> BuiltInRegistries.ITEM.containsKey(Identifier.parse(q.target())); case "visit", "spawner" -> Worldgen.DUNGEONS.contains(q.target()); case "boss_time" -> Spec.BOSSES.contains(q.target()); case "wear" -> List.of(Content.TIERS).contains(q.target()) || Content.ESSENCES.containsKey(q.target()); case "realm" -> Integer.parseInt(q.target()) < 50; case "horde" -> q.target().equals("*"); default -> false; };
+			boolean ok = switch (q.type()) { case "kill" -> q.target().equals("*") || Content.MOBS.containsKey(q.target()); case "item", "kill_with" -> BuiltInRegistries.ITEM.containsKey(Identifier.parse(q.target())); case "visit", "spawner" -> Worldgen.DUNGEONS.contains(q.target()); case "boss_time" -> Spec.BOSSES.contains(q.target()); case "wear" -> List.of(Content.TIERS).contains(q.target()) || Content.ESSENCES.containsKey(q.target()); case "realm" -> Integer.parseInt(q.target()) < 50; case "horde" -> q.target().equals("*"); case "trim" -> List.of("armor", "weapon").contains(q.target()); default -> false; };
 			if (!ok) bad.add(q.id() + " objetivo " + q.type() + ":" + q.target()); for (String r : q.requires()) if (!Quests.ALL.containsKey(r)) bad.add(q.id() + " requiere " + r);
 		}
 		List<String> tables = new ArrayList<>(); for (String m : Content.MOBS.keySet()) tables.add("entities/" + m); for (String d : Worldgen.DUNGEONS) tables.add("chests/" + d); for (var r : Ruins.ALL) tables.add("chests/realm_" + r.boss());
 		for (String t : tables) if (server.reloadableRegistries().getLootTable(ResourceKey.create(Registries.LOOT_TABLE, Potz.id(t))) == LootTable.EMPTY) bad.add("botín " + t);
-		long recipes = server.getRecipeManager().getRecipes().stream().filter(r -> r.id().identifier().getNamespace().equals("potz")).count(); if (recipes != 5 + 20 + 13 + 4 + 13 * 5 + 1) bad.add("recetas " + recipes);
+		long recipes = server.getRecipeManager().getRecipes().stream().filter(r -> r.id().identifier().getNamespace().equals("potz")).count(); if (recipes != 5 + 20 + 13 + 4 + 13 * 5 + 1 + 18 * 2) bad.add("recetas " + recipes);
 		for (String b : Worldgen.DUNGEONS) if (server.registryAccess().lookupOrThrow(Registries.STRUCTURE).get(ResourceKey.create(Registries.STRUCTURE, Potz.id(b))).isEmpty()) bad.add("estructura " + b);
 		h.assertTrue(Ruins.ruins().size() == 50 && Ruins.myths().size() == 20, "lugares"); lang(bad);
 		for (String b : java.util.stream.Stream.concat(Worldgen.DUNGEONS.stream(), Realms.NAMES.stream()).toList()) try { com.potz.Build.get(b); } catch (Exception e) { bad.add(e.getMessage()); }
@@ -105,7 +105,7 @@ public class PotzTests {
 		h.runAfterDelay(100, () -> {
 			p.getAttribute(Attributes.MAX_HEALTH).setBaseValue(1000); StringBuilder out = new StringBuilder(); List<String> weak = new ArrayList<>();
 			for (Spec s : Spec.ALL.values()) {
-				for (var at : List.of(Attributes.ARMOR, Attributes.ARMOR_TOUGHNESS)) p.getAttribute(at).removeModifier(Potz.id("sunder")); PotzMob m = spawn(l, s.id(), c.add(1, 0, 0)); p.setHealth(1000); p.damageCooldownTime = 0; p.removeAllEffects(); m.doHurtTarget(l, p); float melee = 1000 - p.getHealth(); p.setHealth(1000); p.damageCooldownTime = 0; Fx.hurt(m, p, m.dmg(1.2), m.ruin(1.2)); float power = 1000 - p.getHealth(); p.removeAllEffects(); p.clearFire();
+				for (EquipmentSlot sl : slots) p.getItemBySlot(sl).setDamageValue(0); for (var at : List.of(Attributes.ARMOR, Attributes.ARMOR_TOUGHNESS)) p.getAttribute(at).removeModifier(Potz.id("sunder")); PotzMob m = spawn(l, s.id(), c.add(1, 0, 0)); p.setHealth(1000); p.damageCooldownTime = 0; p.removeAllEffects(); m.doHurtTarget(l, p); float melee = 1000 - p.getHealth(); p.setHealth(1000); p.damageCooldownTime = 0; Fx.hurt(m, p, m.dmg(1.2), m.ruin(1.2)); float power = 1000 - p.getHealth(); p.removeAllEffects(); p.clearFire();
 				m.damageCooldownTime = 0; m.yBodyRot = 0; float before = m.getHealth(); m.hurtServer(l, l.damageSources().playerAttack(p), 14); double perHit = before - m.getHealth(), blows = perHit <= 0 ? 999 : m.getMaxHealth() / perHit;
 				out.append(String.format("%n%-18s golpe=%.1f habilidad=%.1f | vida=%.0f espadazos=%.0f", s.id(), melee, power, m.getMaxHealth(), blows)); if (power <= 0) weak.add(s.id()); m.discard();
 			}
@@ -150,5 +150,24 @@ public class PotzTests {
 		ServerPlayer p = player(h, h.absoluteVec(new Vec3(1, 2, 1))); String[] parts = {"helmet", "chestplate", "leggings", "boots"}; var slots = new EquipmentSlot[] {EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET};
 		for (String t : java.util.stream.Stream.concat(java.util.Arrays.stream(Content.TIERS), Content.ESSENCES.keySet().stream()).toList()) { for (int i = 0; i < 4; i++) p.setItemSlot(slots[i], new ItemStack(Content.item(t + "_" + parts[i]))); h.assertTrue(t.equals(SetBonus.of(p)), "set " + t + " -> " + SetBonus.of(p)); }
 		p.setItemSlot(EquipmentSlot.FEET, new ItemStack(Items.NETHERITE_BOOTS)); h.assertTrue(SetBonus.of(p) == null, "set incompleto"); h.getLevel().getServer().getPlayerList().remove(p); h.succeed();
+	}
+
+	/** Mesa de herrería: cada plantilla adorna lo suyo; cada adorno de arma actúa y los de armadura suman. */
+	@GameTest(maxTicks = 700, padding = 16)
+	public void adornos(GameTestHelper h) {
+		ServerLevel l = h.getLevel(); Vec3 c = h.absoluteVec(new Vec3(3, 40, 3)); for (int x = -8; x <= 8; x++) for (int z = -8; z <= 8; z++) l.setBlock(BlockPos.containing(c).offset(x, -1, z), Blocks.STONE.defaultBlockState(), 2);
+		ServerPlayer p = player(h, c); List<String> bad = new ArrayList<>(); var recipes = l.getServer().getRecipeManager();
+		java.util.function.BiFunction<String, ItemStack, ItemStack> forge = (t, base) -> { var in = new net.minecraft.world.item.crafting.SmithingRecipeInput(new ItemStack(Content.item(t)), base, new ItemStack(Content.item("void_ingot"))); return recipes.getRecipeFor(net.minecraft.world.item.crafting.RecipeType.SMITHING, in, l).map(r -> r.value().assemble(in)).orElse(ItemStack.EMPTY); };
+		for (String t : com.potz.Trims.ARMOR) { for (var i : List.of(Items.NETHERITE_CHESTPLATE, Content.item("jade_helmet"), Content.item("void_boots"))) if (!t.equals(com.potz.Trims.of(forge.apply(t + "_armor_trim", new ItemStack(i))))) bad.add(t + " no adorna " + i); if (!forge.apply(t + "_armor_trim", new ItemStack(Items.DIAMOND_SWORD)).isEmpty()) bad.add(t + " adorna espadas"); }
+		for (String t : com.potz.Trims.WEAPON) for (var i : List.of(Items.DIAMOND_SWORD, Items.NETHERITE_AXE, Content.item("frost_staff"))) if (!t.equals(com.potz.Trims.of(forge.apply(t + "_weapon_trim", new ItemStack(i))))) bad.add(t + " no adorna " + i);
+		p.setItemSlot(EquipmentSlot.HEAD, forge.apply("abyss_armor_trim", new ItemStack(Items.NETHERITE_HELMET))); p.setItemSlot(EquipmentSlot.CHEST, forge.apply("abyss_armor_trim", new ItemStack(Items.NETHERITE_CHESTPLATE)));
+		h.runAfterDelay(30, () -> { if (p.getMaxHealth() < 24) bad.add("abismo: vida " + p.getMaxHealth()); if (Quests.count(p, "trim:armor") != 2) bad.add("misión de adorno"); });
+		StringBuilder out = new StringBuilder();
+		for (int i = 0; i < 8; i++) { String t = com.potz.Trims.WEAPON.get(i); h.runAfterDelay(40 + i * 60L, () -> {
+			PotzMob a = spawn(l, "magma_brute", c.add(0, 0, 2)), b = spawn(l, "magma_brute", c.add(2.5, 0, 2)); for (PotzMob m : List.of(a, b)) { m.setNoAi(true); m.setHealth(m.getMaxHealth() / 2); } p.setHealth(10); p.setItemInHand(InteractionHand.MAIN_HAND, forge.apply(t + "_weapon_trim", new ItemStack(Items.NETHERITE_SWORD))); Vec3 was = b.position();
+			a.hurtServer(l, l.damageSources().playerAttack(p), 20); float first = a.getHealth(); float heal = p.getHealth(), other = b.getMaxHealth() / 2 - b.getHealth();
+			h.runAfterDelay(50, () -> { out.append(String.format("%n%-8s extra=%.1f al lado=%.1f cura=%.1f hielo=%d", t, first - a.getHealth(), other, heal - 10, a.getTicksFrozen())); boolean ok = switch (t) { case "fang", "echo" -> a.getHealth() < first; case "rime" -> a.hasEffect(net.minecraft.world.effect.MobEffects.SLOWNESS) || a.getTicksFrozen() > 0; case "arc" -> other > 0; case "siphon" -> heal > 10; default -> true; }; if (!ok) bad.add(t + " sin efecto"); a.discard(); b.discard(); });
+		}); }
+		h.runAfterDelay(560, () -> { Potz.LOG.info("PRUEBA adornos:{}", out); l.getServer().getPlayerList().remove(p); h.assertTrue(bad.isEmpty(), String.join("; ", bad)); h.succeed(); });
 	}
 }

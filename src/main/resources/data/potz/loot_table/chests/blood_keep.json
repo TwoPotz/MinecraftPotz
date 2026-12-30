@@ -467,6 +467,20 @@
         "type": "minecraft:random_chance",
         "chance": 0.32
       }
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "potz:scales_armor_trim",
+          "weight": 1
+        }
+      ],
+      "condition": {
+        "type": "minecraft:random_chance",
+        "chance": 0.15
+      }
     }
   ]
 }

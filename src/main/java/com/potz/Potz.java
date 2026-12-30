@@ -9,13 +9,13 @@ import org.slf4j.LoggerFactory;
 
 public class Potz implements ModInitializer {
 	public static final String ID = "potz";
-	public static final Logger LOG = LoggerFactory.getLogger("Diez Ruinas");
+	public static final Logger LOG = LoggerFactory.getLogger("Cincuenta Ruinas");
 
 	public static Identifier id(String path) { return Identifier.fromNamespaceAndPath(ID, path); }
 
 	@Override
 	public void onInitialize() {
-		Content.register(); Worldgen.register(); Realms.register(); Quests.register(); SetBonus.register(); Arcana.register(); Horde.register(); Spawns.register();
+		Content.register(); Worldgen.register(); Realms.register(); Quests.register(); SetBonus.register(); Trims.register(); Arcana.register(); Horde.register(); Spawns.register();
 		ServerTickEvents.END_SERVER_TICK.register(s -> Fx.tick());
 		ServerLifecycleEvents.SERVER_STOPPED.register(s -> { Fx.clear(); Horde.clear(); });
 		LOG.info("{} criaturas, {} misiones, {} ruinas y {} mitos listos", Content.MOBS.size(), Quests.ALL.size(), Ruins.ruins().size(), Ruins.myths().size());

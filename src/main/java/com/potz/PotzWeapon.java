@@ -26,7 +26,7 @@ public class PotzWeapon extends Item {
 		if (hand != InteractionHand.MAIN_HAND) return InteractionResult.PASS;
 		ItemStack s = p.getItemInHand(hand);
 		if (this.id.equals("weaver_dagger")) { Vec3 d = p.getLookAngle(); p.setDeltaMovement(d.x * 1.5, Math.max(.35, d.y * .9), d.z * 1.5); p.resetFallDistance(); }
-		if (level instanceof ServerLevel l) { this.cast(l, p); p.getCooldowns().addCooldown(s, (int) (this.cooldown * (SetBonus.has(p, "gear") ? .7 : 1))); s.hurtAndBreak(2, p, EquipmentSlot.MAINHAND); }
+		if (level instanceof ServerLevel l) { this.cast(l, p); p.getCooldowns().addCooldown(s, (int) (this.cooldown * (SetBonus.has(p, "gear") ? .7 : 1) * Trims.haste(p))); s.hurtAndBreak(2, p, EquipmentSlot.MAINHAND); }
 		return InteractionResult.SUCCESS;
 	}
 

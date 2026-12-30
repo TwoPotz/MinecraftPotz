@@ -1,6 +1,116 @@
 {
   "model": {
-    "type": "minecraft:model",
-    "model": "potz:item/organ_pipe"
+    "type": "minecraft:composite",
+    "models": [
+      {
+        "type": "minecraft:model",
+        "model": "potz:item/organ_pipe"
+      },
+      {
+        "type": "minecraft:select",
+        "property": "potz:trim_pattern",
+        "cases": [
+          {
+            "when": "potz:fang",
+            "model": {
+              "type": "minecraft:model",
+              "model": "potz:item/trim/organ_pipe_fang",
+              "tints": [
+                {
+                  "type": "potz:trim"
+                }
+              ]
+            }
+          },
+          {
+            "when": "potz:flame",
+            "model": {
+              "type": "minecraft:model",
+              "model": "potz:item/trim/organ_pipe_flame",
+              "tints": [
+                {
+                  "type": "potz:trim"
+                }
+              ]
+            }
+          },
+          {
+            "when": "potz:rime",
+            "model": {
+              "type": "minecraft:model",
+              "model": "potz:item/trim/organ_pipe_rime",
+              "tints": [
+                {
+                  "type": "potz:trim"
+                }
+              ]
+            }
+          },
+          {
+            "when": "potz:arc",
+            "model": {
+              "type": "minecraft:model",
+              "model": "potz:item/trim/organ_pipe_arc",
+              "tints": [
+                {
+                  "type": "potz:trim"
+                }
+              ]
+            }
+          },
+          {
+            "when": "potz:siphon",
+            "model": {
+              "type": "minecraft:model",
+              "model": "potz:item/trim/organ_pipe_siphon",
+              "tints": [
+                {
+                  "type": "potz:trim"
+                }
+              ]
+            }
+          },
+          {
+            "when": "potz:gravity",
+            "model": {
+              "type": "minecraft:model",
+              "model": "potz:item/trim/organ_pipe_gravity",
+              "tints": [
+                {
+                  "type": "potz:trim"
+                }
+              ]
+            }
+          },
+          {
+            "when": "potz:echo",
+            "model": {
+              "type": "minecraft:model",
+              "model": "potz:item/trim/organ_pipe_echo",
+              "tints": [
+                {
+                  "type": "potz:trim"
+                }
+              ]
+            }
+          },
+          {
+            "when": "potz:arcane",
+            "model": {
+              "type": "minecraft:model",
+              "model": "potz:item/trim/organ_pipe_arcane",
+              "tints": [
+                {
+                  "type": "potz:trim"
+                }
+              ]
+            }
+          }
+        ],
+        "fallback": {
+          "type": "minecraft:empty"
+        }
+      }
+    ]
   }
 }

@@ -29,7 +29,7 @@ public final class SetBonus {
 	}
 	public static boolean has(LivingEntity e, String tier) { return tier.equals(of(e)); }
 	/** Multiplicador de las habilidades de armas. */
-	static double magic(Player p) { String s = of(p); return "stardust".equals(s) ? 1.35 : "crimson".equals(s) && p.getHealth() < p.getMaxHealth() * .4 ? 1.3 : 1; }
+	static double magic(Player p) { String s = of(p); return Trims.magic(p) * ("stardust".equals(s) ? 1.35 : "crimson".equals(s) && p.getHealth() < p.getMaxHealth() * .4 ? 1.3 : 1); }
 	private static boolean again; private static final java.util.Map<Player, Integer> PULSE = new java.util.WeakHashMap<>();
 
 	private static void mod(Player p, Holder<Attribute> a, String id, double v, AttributeModifier.Operation op, boolean on) {

@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "#S#",
+    "#C#",
+    "###"
+  ],
+  "key": {
+    "#": "#potz:raw_materials",
+    "S": "potz:arc_weapon_trim",
+    "C": "minecraft:diamond"
+  },
+  "result": {
+    "id": "potz:arc_weapon_trim",
+    "count": 2
+  }
+}

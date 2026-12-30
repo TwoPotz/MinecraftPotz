@@ -442,6 +442,20 @@
         "type": "minecraft:random_chance",
         "chance": 0.19999999999999998
       }
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "potz:siphon_weapon_trim",
+          "weight": 1
+        }
+      ],
+      "condition": {
+        "type": "minecraft:random_chance",
+        "chance": 0.15
+      }
     }
   ]
 }

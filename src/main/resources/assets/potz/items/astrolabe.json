@@ -1,6 +1,116 @@
 {
   "model": {
-    "type": "minecraft:model",
-    "model": "potz:item/astrolabe"
+    "type": "minecraft:composite",
+    "models": [
+      {
+        "type": "minecraft:model",
+        "model": "potz:item/astrolabe"
+      },
+      {
+        "type": "minecraft:select",
+        "property": "potz:trim_pattern",
+        "cases": [
+          {
+            "when": "potz:fang",
+            "model": {
+              "type": "minecraft:model",
+              "model": "potz:item/trim/astrolabe_fang",
+              "tints": [
+                {
+                  "type": "potz:trim"
+                }
+              ]
+            }
+          },
+          {
+            "when": "potz:flame",
+            "model": {
+              "type": "minecraft:model",
+              "model": "potz:item/trim/astrolabe_flame",
+              "tints": [
+                {
+                  "type": "potz:trim"
+                }
+              ]
+            }
+          },
+          {
+            "when": "potz:rime",
+            "model": {
+              "type": "minecraft:model",
+              "model": "potz:item/trim/astrolabe_rime",
+              "tints": [
+                {
+                  "type": "potz:trim"
+                }
+              ]
+            }
+          },
+          {
+            "when": "potz:arc",
+            "model": {
+              "type": "minecraft:model",
+              "model": "potz:item/trim/astrolabe_arc",
+              "tints": [
+                {
+                  "type": "potz:trim"
+                }
+              ]
+            }
+          },
+          {
+            "when": "potz:siphon",
+            "model": {
+              "type": "minecraft:model",
+              "model": "potz:item/trim/astrolabe_siphon",
+              "tints": [
+                {
+                  "type": "potz:trim"
+                }
+              ]
+            }
+          },
+          {
+            "when": "potz:gravity",
+            "model": {
+              "type": "minecraft:model",
+              "model": "potz:item/trim/astrolabe_gravity",
+              "tints": [
+                {
+                  "type": "potz:trim"
+                }
+              ]
+            }
+          },
+          {
+            "when": "potz:echo",
+            "model": {
+              "type": "minecraft:model",
+              "model": "potz:item/trim/astrolabe_echo",
+              "tints": [
+                {
+                  "type": "potz:trim"
+                }
+              ]
+            }
+          },
+          {
+            "when": "potz:arcane",
+            "model": {
+              "type": "minecraft:model",
+              "model": "potz:item/trim/astrolabe_arcane",
+              "tints": [
+                {
+                  "type": "potz:trim"
+                }
+              ]
+            }
+          }
+        ],
+        "fallback": {
+          "type": "minecraft:empty"
+        }
+      }
+    ]
   }
 }

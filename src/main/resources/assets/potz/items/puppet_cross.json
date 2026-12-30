@@ -1,6 +1,116 @@
 {
   "model": {
-    "type": "minecraft:model",
-    "model": "potz:item/puppet_cross"
+    "type": "minecraft:composite",
+    "models": [
+      {
+        "type": "minecraft:model",
+        "model": "potz:item/puppet_cross"
+      },
+      {
+        "type": "minecraft:select",
+        "property": "potz:trim_pattern",
+        "cases": [
+          {
+            "when": "potz:fang",
+            "model": {
+              "type": "minecraft:model",
+              "model": "potz:item/trim/puppet_cross_fang",
+              "tints": [
+                {
+                  "type": "potz:trim"
+                }
+              ]
+            }
+          },
+          {
+            "when": "potz:flame",
+            "model": {
+              "type": "minecraft:model",
+              "model": "potz:item/trim/puppet_cross_flame",
+              "tints": [
+                {
+                  "type": "potz:trim"
+                }
+              ]
+            }
+          },
+          {
+            "when": "potz:rime",
+            "model": {
+              "type": "minecraft:model",
+              "model": "potz:item/trim/puppet_cross_rime",
+              "tints": [
+                {
+                  "type": "potz:trim"
+                }
+              ]
+            }
+          },
+          {
+            "when": "potz:arc",
+            "model": {
+              "type": "minecraft:model",
+              "model": "potz:item/trim/puppet_cross_arc",
+              "tints": [
+                {
+                  "type": "potz:trim"
+                }
+              ]
+            }
+          },
+          {
+            "when": "potz:siphon",
+            "model": {
+              "type": "minecraft:model",
+              "model": "potz:item/trim/puppet_cross_siphon",
+              "tints": [
+                {
+                  "type": "potz:trim"
+                }
+              ]
+            }
+          },
+          {
+            "when": "potz:gravity",
+            "model": {
+              "type": "minecraft:model",
+              "model": "potz:item/trim/puppet_cross_gravity",
+              "tints": [
+                {
+                  "type": "potz:trim"
+                }
+              ]
+            }
+          },
+          {
+            "when": "potz:echo",
+            "model": {
+              "type": "minecraft:model",
+              "model": "potz:item/trim/puppet_cross_echo",
+              "tints": [
+                {
+                  "type": "potz:trim"
+                }
+              ]
+            }
+          },
+          {
+            "when": "potz:arcane",
+            "model": {
+              "type": "minecraft:model",
+              "model": "potz:item/trim/puppet_cross_arcane",
+              "tints": [
+                {
+                  "type": "potz:trim"
+                }
+              ]
+            }
+          }
+        ],
+        "fallback": {
+          "type": "minecraft:empty"
+        }
+      }
+    ]
   }
 }

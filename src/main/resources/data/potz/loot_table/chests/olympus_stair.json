@@ -467,6 +467,20 @@
         "type": "minecraft:random_chance",
         "chance": 0.33999999999999997
       }
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "potz:thorns_armor_trim",
+          "weight": 1
+        }
+      ],
+      "condition": {
+        "type": "minecraft:random_chance",
+        "chance": 0.15
+      }
     }
   ]
 }

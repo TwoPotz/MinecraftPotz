@@ -853,6 +853,25 @@
           "weight": 2
         }
       ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "potz:labyrinth_armor_trim",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "potz:thorns_armor_trim",
+          "weight": 1
+        }
+      ],
+      "condition": {
+        "type": "minecraft:random_chance",
+        "chance": 0.6
+      }
     }
   ]
 }

@@ -13304,5 +13304,423 @@
     ],
     "xp": 6000,
     "requires": []
+  },
+  {
+    "id": "trim_labyrinth",
+    "chapter": 51,
+    "type": "item",
+    "target": "potz:labyrinth_armor_trim",
+    "count": 1,
+    "icon": "potz:labyrinth_armor_trim",
+    "rewards": [
+      {
+        "item": "minecraft:diamond",
+        "count": 3
+      },
+      {
+        "item": "minecraft:experience_bottle",
+        "count": 8
+      }
+    ],
+    "xp": 120,
+    "requires": []
+  },
+  {
+    "id": "trim_constellation",
+    "chapter": 51,
+    "type": "item",
+    "target": "potz:constellation_armor_trim",
+    "count": 1,
+    "icon": "potz:constellation_armor_trim",
+    "rewards": [
+      {
+        "item": "minecraft:diamond",
+        "count": 3
+      },
+      {
+        "item": "minecraft:experience_bottle",
+        "count": 8
+      }
+    ],
+    "xp": 120,
+    "requires": []
+  },
+  {
+    "id": "trim_scales",
+    "chapter": 51,
+    "type": "item",
+    "target": "potz:scales_armor_trim",
+    "count": 1,
+    "icon": "potz:scales_armor_trim",
+    "rewards": [
+      {
+        "item": "minecraft:diamond",
+        "count": 3
+      },
+      {
+        "item": "minecraft:experience_bottle",
+        "count": 8
+      }
+    ],
+    "xp": 120,
+    "requires": []
+  },
+  {
+    "id": "trim_tempest",
+    "chapter": 51,
+    "type": "item",
+    "target": "potz:tempest_armor_trim",
+    "count": 1,
+    "icon": "potz:tempest_armor_trim",
+    "rewards": [
+      {
+        "item": "minecraft:diamond",
+        "count": 3
+      },
+      {
+        "item": "minecraft:experience_bottle",
+        "count": 8
+      }
+    ],
+    "xp": 120,
+    "requires": []
+  },
+  {
+    "id": "trim_runes",
+    "chapter": 51,
+    "type": "item",
+    "target": "potz:runes_armor_trim",
+    "count": 1,
+    "icon": "potz:runes_armor_trim",
+    "rewards": [
+      {
+        "item": "minecraft:diamond",
+        "count": 3
+      },
+      {
+        "item": "minecraft:experience_bottle",
+        "count": 8
+      }
+    ],
+    "xp": 120,
+    "requires": []
+  },
+  {
+    "id": "trim_thorns",
+    "chapter": 51,
+    "type": "item",
+    "target": "potz:thorns_armor_trim",
+    "count": 1,
+    "icon": "potz:thorns_armor_trim",
+    "rewards": [
+      {
+        "item": "minecraft:diamond",
+        "count": 3
+      },
+      {
+        "item": "minecraft:experience_bottle",
+        "count": 8
+      }
+    ],
+    "xp": 120,
+    "requires": []
+  },
+  {
+    "id": "trim_sunburst",
+    "chapter": 51,
+    "type": "item",
+    "target": "potz:sunburst_armor_trim",
+    "count": 1,
+    "icon": "potz:sunburst_armor_trim",
+    "rewards": [
+      {
+        "item": "minecraft:diamond",
+        "count": 3
+      },
+      {
+        "item": "minecraft:experience_bottle",
+        "count": 8
+      }
+    ],
+    "xp": 120,
+    "requires": []
+  },
+  {
+    "id": "trim_abyss",
+    "chapter": 51,
+    "type": "item",
+    "target": "potz:abyss_armor_trim",
+    "count": 1,
+    "icon": "potz:abyss_armor_trim",
+    "rewards": [
+      {
+        "item": "minecraft:diamond",
+        "count": 3
+      },
+      {
+        "item": "minecraft:experience_bottle",
+        "count": 8
+      }
+    ],
+    "xp": 120,
+    "requires": []
+  },
+  {
+    "id": "trim_gears",
+    "chapter": 51,
+    "type": "item",
+    "target": "potz:gears_armor_trim",
+    "count": 1,
+    "icon": "potz:gears_armor_trim",
+    "rewards": [
+      {
+        "item": "minecraft:diamond",
+        "count": 3
+      },
+      {
+        "item": "minecraft:experience_bottle",
+        "count": 8
+      }
+    ],
+    "xp": 120,
+    "requires": []
+  },
+  {
+    "id": "trim_laurel",
+    "chapter": 51,
+    "type": "item",
+    "target": "potz:laurel_armor_trim",
+    "count": 1,
+    "icon": "potz:laurel_armor_trim",
+    "rewards": [
+      {
+        "item": "minecraft:diamond",
+        "count": 3
+      },
+      {
+        "item": "minecraft:experience_bottle",
+        "count": 8
+      }
+    ],
+    "xp": 120,
+    "requires": []
+  },
+  {
+    "id": "trim_fang",
+    "chapter": 51,
+    "type": "item",
+    "target": "potz:fang_weapon_trim",
+    "count": 1,
+    "icon": "potz:fang_weapon_trim",
+    "rewards": [
+      {
+        "item": "minecraft:diamond",
+        "count": 3
+      },
+      {
+        "item": "minecraft:experience_bottle",
+        "count": 8
+      }
+    ],
+    "xp": 120,
+    "requires": []
+  },
+  {
+    "id": "trim_flame",
+    "chapter": 51,
+    "type": "item",
+    "target": "potz:flame_weapon_trim",
+    "count": 1,
+    "icon": "potz:flame_weapon_trim",
+    "rewards": [
+      {
+        "item": "minecraft:diamond",
+        "count": 3
+      },
+      {
+        "item": "minecraft:experience_bottle",
+        "count": 8
+      }
+    ],
+    "xp": 120,
+    "requires": []
+  },
+  {
+    "id": "trim_rime",
+    "chapter": 51,
+    "type": "item",
+    "target": "potz:rime_weapon_trim",
+    "count": 1,
+    "icon": "potz:rime_weapon_trim",
+    "rewards": [
+      {
+        "item": "minecraft:diamond",
+        "count": 3
+      },
+      {
+        "item": "minecraft:experience_bottle",
+        "count": 8
+      }
+    ],
+    "xp": 120,
+    "requires": []
+  },
+  {
+    "id": "trim_arc",
+    "chapter": 51,
+    "type": "item",
+    "target": "potz:arc_weapon_trim",
+    "count": 1,
+    "icon": "potz:arc_weapon_trim",
+    "rewards": [
+      {
+        "item": "minecraft:diamond",
+        "count": 3
+      },
+      {
+        "item": "minecraft:experience_bottle",
+        "count": 8
+      }
+    ],
+    "xp": 120,
+    "requires": []
+  },
+  {
+    "id": "trim_siphon",
+    "chapter": 51,
+    "type": "item",
+    "target": "potz:siphon_weapon_trim",
+    "count": 1,
+    "icon": "potz:siphon_weapon_trim",
+    "rewards": [
+      {
+        "item": "minecraft:diamond",
+        "count": 3
+      },
+      {
+        "item": "minecraft:experience_bottle",
+        "count": 8
+      }
+    ],
+    "xp": 120,
+    "requires": []
+  },
+  {
+    "id": "trim_gravity",
+    "chapter": 51,
+    "type": "item",
+    "target": "potz:gravity_weapon_trim",
+    "count": 1,
+    "icon": "potz:gravity_weapon_trim",
+    "rewards": [
+      {
+        "item": "minecraft:diamond",
+        "count": 3
+      },
+      {
+        "item": "minecraft:experience_bottle",
+        "count": 8
+      }
+    ],
+    "xp": 120,
+    "requires": []
+  },
+  {
+    "id": "trim_echo",
+    "chapter": 51,
+    "type": "item",
+    "target": "potz:echo_weapon_trim",
+    "count": 1,
+    "icon": "potz:echo_weapon_trim",
+    "rewards": [
+      {
+        "item": "minecraft:diamond",
+        "count": 3
+      },
+      {
+        "item": "minecraft:experience_bottle",
+        "count": 8
+      }
+    ],
+    "xp": 120,
+    "requires": []
+  },
+  {
+    "id": "trim_arcane",
+    "chapter": 51,
+    "type": "item",
+    "target": "potz:arcane_weapon_trim",
+    "count": 1,
+    "icon": "potz:arcane_weapon_trim",
+    "rewards": [
+      {
+        "item": "minecraft:diamond",
+        "count": 3
+      },
+      {
+        "item": "minecraft:experience_bottle",
+        "count": 8
+      }
+    ],
+    "xp": 120,
+    "requires": []
+  },
+  {
+    "id": "trim_first",
+    "chapter": 51,
+    "type": "trim",
+    "target": "armor",
+    "count": 1,
+    "icon": "potz:labyrinth_armor_trim",
+    "rewards": [
+      {
+        "item": "potz:labyrinth_armor_trim",
+        "count": 1
+      }
+    ],
+    "xp": 100,
+    "requires": []
+  },
+  {
+    "id": "trim_full",
+    "chapter": 51,
+    "type": "trim",
+    "target": "armor",
+    "count": 4,
+    "icon": "potz:sunburst_armor_trim",
+    "rewards": [
+      {
+        "item": "minecraft:netherite_ingot",
+        "count": 2
+      },
+      {
+        "item": "potz:sunburst_armor_trim",
+        "count": 1
+      }
+    ],
+    "xp": 400,
+    "requires": [
+      "trim_first"
+    ]
+  },
+  {
+    "id": "trim_blade",
+    "chapter": 51,
+    "type": "trim",
+    "target": "weapon",
+    "count": 1,
+    "icon": "potz:fang_weapon_trim",
+    "rewards": [
+      {
+        "item": "potz:fang_weapon_trim",
+        "count": 1
+      },
+      {
+        "item": "minecraft:diamond",
+        "count": 6
+      }
+    ],
+    "xp": 250,
+    "requires": []
   }
 ]
