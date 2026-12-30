@@ -16,17 +16,18 @@ import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 
-/** Proyectil único con nueve variantes; el objeto que muestra define la textura. */
+/** Proyectil único con veintiuna variantes; el objeto que muestra define la textura. */
 public class Bolt extends ThrowableItemProjectile {
 	public enum Kind {
-		ICE(ParticleTypes.SNOWFLAKE), FIRE(ParticleTypes.FLAME), VOID(ParticleTypes.REVERSE_PORTAL), POISON(ParticleTypes.WITCH), WEB(ParticleTypes.WHITE_ASH), LIGHTNING(ParticleTypes.ELECTRIC_SPARK), SAND(ParticleTypes.ASH), SOUL(ParticleTypes.SOUL_FIRE_FLAME), BONE(ParticleTypes.CRIT);
+		ICE(ParticleTypes.SNOWFLAKE), FIRE(ParticleTypes.FLAME), VOID(ParticleTypes.REVERSE_PORTAL), POISON(ParticleTypes.WITCH), WEB(ParticleTypes.WHITE_ASH), LIGHTNING(ParticleTypes.ELECTRIC_SPARK), SAND(ParticleTypes.ASH), SOUL(ParticleTypes.SOUL_FIRE_FLAME), BONE(ParticleTypes.CRIT),
+		STAR(ParticleTypes.END_ROD), FEATHER(ParticleTypes.CRIT), BLOOD(ParticleTypes.CRIMSON_SPORE), HONEY(ParticleTypes.FALLING_HONEY), INK(ParticleTypes.SQUID_INK), NOTE(ParticleTypes.NOTE), SPORE(ParticleTypes.SPORE_BLOSSOM_AIR), SUN(ParticleTypes.SMALL_FLAME), ROCK(ParticleTypes.DUST_PLUME), COIN(ParticleTypes.WAX_ON), WIND(ParticleTypes.SMALL_GUST), GEAR(ParticleTypes.ELECTRIC_SPARK);
 		final ParticleOptions trail; Kind(ParticleOptions trail) { this.trail = trail; }
 		Item item() { return Content.item("bolt_" + this.name().toLowerCase(java.util.Locale.ROOT)); }
 	}
 
 	private Kind kind = Kind.BONE;
 	private double dmg, ruin;
-	private int life;
+	private int life, bounces;
 
 	public Bolt(EntityType<? extends Bolt> type, Level level) { super(type, level); this.setNoGravity(true); }
 
@@ -38,9 +39,10 @@ public class Bolt extends ThrowableItemProjectile {
 	@Override protected double getDefaultGravity() { return 0; }
 	@Override protected float getAirDrag() { return 1; }
 	@Override protected boolean canHitEntity(Entity e) { return super.canHitEntity(e) && !(e instanceof Bolt) && (!(this.getOwner() instanceof LivingEntity o) || !(e instanceof LivingEntity) || Fx.hostileTo(o, e)); }
-	@Override public boolean isPickable() { return this.kind == Kind.VOID; }
+	@Override public boolean isPickable() { return this.homing(); }
+	private boolean homing() { return this.kind == Kind.VOID || this.kind == Kind.STAR; }
 	@Override public float getPickRadius() { return .6f; }
-	@Override public boolean hurtServer(ServerLevel l, net.minecraft.world.damagesource.DamageSource s, float d) { if (this.kind != Kind.VOID || s.getEntity() == this.getOwner()) return false; this.pop(l); return true; }
+	@Override public boolean hurtServer(ServerLevel l, net.minecraft.world.damagesource.DamageSource s, float d) { if (!this.homing() || s.getEntity() == this.getOwner()) return false; this.pop(l); return true; }
 
 	@Override
 	public void tick() {
@@ -48,7 +50,8 @@ public class Bolt extends ThrowableItemProjectile {
 		if (!(this.level() instanceof ServerLevel l)) return;
 		if (++this.life > 100 || !(this.getOwner() instanceof LivingEntity o)) { this.discard(); return; }
 		if (this.life % 2 == 0) l.sendParticles(this.kind.trail, this.getX(), this.getY(), this.getZ(), 1, .05, .05, .05, .005);
-		if (this.kind == Kind.VOID && this.life > 6 && this.life < 70) { // persigue, pero se puede derribar de un golpe
+		if (this.kind == Kind.ROCK) { Vec3 v = this.getDeltaMovement(); this.setDeltaMovement(v.x, v.y - .02, v.z); }
+		if (this.homing() && this.life > 6 && this.life < 70) { // persigue, pero se puede derribar de un golpe
 			LivingEntity t = o instanceof PotzMob m ? m.getTarget() : Fx.foes(l, o, this.position(), 10).stream().min(java.util.Comparator.comparingDouble(this::distanceToSqr)).orElse(null);
 			if (t != null) { Vec3 v = this.getDeltaMovement(); double s = v.length(); this.setDeltaMovement(v.normalize().scale(.9).add(t.getBoundingBox().getCenter().subtract(this.position()).normalize().scale(.13)).normalize().scale(s)); this.needsSync = true; }
 		}
@@ -57,6 +60,7 @@ public class Bolt extends ThrowableItemProjectile {
 	@Override
 	protected void onHitEntity(EntityHitResult hit) {
 		super.onHitEntity(hit);
+		if (hit.getEntity() instanceof PotzMob m && m.spec.is("reflect") && this.level() instanceof ServerLevel) return;
 		if (!(this.level() instanceof ServerLevel l) || !(hit.getEntity() instanceof LivingEntity t) || !(this.getOwner() instanceof LivingEntity o) || !Fx.hurt(o, t, this.dmg, this.ruin)) return;
 		switch (this.kind) {
 			case ICE -> { t.setTicksFrozen(Math.min(400, t.getTicksFrozen() + 120)); Fx.effect(t, MobEffects.SLOWNESS, 60, 1); }
@@ -67,12 +71,31 @@ public class Bolt extends ThrowableItemProjectile {
 			case SAND -> Fx.effect(t, MobEffects.BLINDNESS, 50, 0);
 			case SOUL -> { Fx.effect(t, MobEffects.WITHER, 80, 1); o.heal(2); }
 			case LIGHTNING -> { for (LivingEntity e : Fx.foes(l, o, t.position(), 5)) if (e != t) { Fx.line(l, ParticleTypes.ELECTRIC_SPARK, t.getBoundingBox().getCenter(), e.getBoundingBox().getCenter(), .3); Fx.hurt(o, e, this.dmg * .5, this.ruin * .5); } }
-			case BONE -> { }
+			case BLOOD -> { Fx.effect(t, MobEffects.WITHER, 60, 0); o.heal((float) (this.dmg * .25)); }
+			case HONEY -> Fx.effect(t, MobEffects.SLOWNESS, 80, 3);
+			case INK -> { Fx.effect(t, MobEffects.BLINDNESS, 60, 0); Fx.effect(t, MobEffects.DARKNESS, 80, 0); }
+			case NOTE -> Fx.effect(t, MobEffects.NAUSEA, 100, 0);
+			case SPORE -> { Fx.effect(t, MobEffects.POISON, 80, 0); Fx.effect(t, MobEffects.NAUSEA, 80, 0); }
+			case ROCK -> Fx.shove(t, o.position(), 1, .4);
+			case WIND -> Fx.launch(t, 0, .85, 0);
+			case GEAR -> Fx.effect(t, MobEffects.MINING_FATIGUE, 80, 1);
+			case BONE, STAR, FEATHER, SUN, COIN -> { }
 		}
 	}
 
-	@Override protected void onHitBlock(BlockHitResult hit) { super.onHitBlock(hit); }
-	@Override protected void onHit(HitResult hit) { super.onHit(hit); if (this.level() instanceof ServerLevel l) this.pop(l); }
+	@Override protected void onHit(HitResult hit) {
+		if (hit instanceof BlockHitResult b && (this.kind == Kind.GEAR || this.kind == Kind.NOTE) && this.bounces++ < 3) { // rebota en las paredes
+			var n = b.getDirection().getUnitVec3(); Vec3 v = this.getDeltaMovement(); this.setDeltaMovement(v.subtract(n.scale(2 * v.dot(n)))); this.needsSync = true; return;
+		}
+		super.onHit(hit); if (!(this.level() instanceof ServerLevel l)) return;
+		if ((this.kind == Kind.SUN || this.kind == Kind.FIRE && this.getOwner() instanceof net.minecraft.world.entity.player.Player) && this.getOwner() instanceof LivingEntity o) { // bola de fuego: estalla sin romper bloques
+			Fx.burst(l, ParticleTypes.EXPLOSION, this.position(), 2, .4, 0); Fx.burst(l, ParticleTypes.FLAME, this.position(), 30, .6, .08); Fx.sound(l, this.position(), net.minecraft.sounds.SoundEvents.GENERIC_EXPLODE.value(), .8f, 1.3f);
+			for (LivingEntity e : Fx.foes(l, o, this.position(), 3)) { e.igniteForSeconds(5); if (!(hit instanceof EntityHitResult h && h.getEntity() == e)) Fx.hurt(o, e, this.dmg * .7, this.ruin * .7); }
+		}
+		this.pop(l);
+	}
+	/** Devuelto por un espejo: cambia de dueño y de rumbo. */
+	void reflect(LivingEntity by) { this.setOwner(by); this.setDeltaMovement(this.getDeltaMovement().scale(-1.1)); this.needsSync = true; }
 	private void pop(ServerLevel l) { l.sendParticles(this.kind.trail, this.getX(), this.getY(), this.getZ(), 10, .15, .15, .15, .08); this.discard(); }
 	@Override public boolean shouldBeSaved() { return false; }
 }

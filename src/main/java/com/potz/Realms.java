@@ -34,11 +34,9 @@ import net.minecraft.world.level.portal.TeleportTransition;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
-/** Los diez reinos: entrada, salida, caídas, peligros del escenario y victoria. */
+/** Los cincuenta reinos: entrada, salida, caídas, peligros del escenario y victoria. */
 public final class Realms {
-	public static final List<String> NAMES = List.of("inverted_graveyard", "crimson_loom", "eclipse_hourglass", "frozen_tsunami", "drowned_bloom", "hurricane_eye", "titan_palm", "star_forge", "shattered_choir", "devourer_eye");
-	/** Gravedad de cada reino respecto a la normal. */
-	private static final double[] GRAVITY = {.8, 1, 1, 1, .7, .75, .38, 1, .6, .55};
+	public static final List<String> NAMES = Ruins.ruins().stream().map(Ruins.Site::realm).toList();
 	private static final int SEALED = 0, ALIVE = 1, CLEARED = 2;
 
 	public record Return(String dim, Vec3 pos) { static final Codec<Return> CODEC = RecordCodecBuilder.create(i -> i.group(Codec.STRING.fieldOf("dim").forGetter(Return::dim), Vec3.CODEC.fieldOf("pos").forGetter(Return::pos)).apply(i, Return::new)); }
@@ -50,20 +48,27 @@ public final class Realms {
 	/** Índice del reino de esta dimensión, o -1. */
 	public static int of(Level l) { return l.dimension().identifier().getNamespace().equals(Potz.ID) ? NAMES.indexOf(l.dimension().identifier().getPath()) : -1; }
 	public static ServerLevel level(net.minecraft.server.MinecraftServer s, int i) { return s.getLevel(ResourceKey.create(Registries.DIMENSION, Potz.id(NAMES.get(i)))); }
-	public static int floor(int i) { return Build.get(NAMES.get(i)).ground; }
+	public static int floor(int i) { return Build.meta(NAMES.get(i)).ground(); }
 
 	static void register() {
 		ServerTickEvents.END_LEVEL_TICK.register(l -> { int r = of(l); if (r >= 0) tick(l, r); });
 		PlayerBlockBreakEvents.BEFORE.register((l, p, pos, s, be) -> p.isCreative() || of(l) < 0 || s.is(Blocks.COBWEB));
 		// Nadie se encierra a construir en mitad del combate.
 		UseBlockCallback.EVENT.register((p, l, hand, hit) -> { if (of(l) < 0 || p.isCreative()) return InteractionResult.PASS; BlockState s = l.getBlockState(hit.getBlockPos()); if (s.is(Content.ALTAR) || s.getBlock() instanceof ChestBlock) return p.isSecondaryUseActive() ? InteractionResult.FAIL : InteractionResult.PASS; var i = p.getItemInHand(hand).getItem(); return i instanceof net.minecraft.world.item.BlockItem || i instanceof net.minecraft.world.item.BucketItem ? InteractionResult.FAIL : InteractionResult.PASS; });
-		Quests.onPlayerSecond(p -> { var g = p.getAttribute(Attributes.GRAVITY); int r = of(p.level()); if (g == null) return; if (r < 0 || GRAVITY[r] == 1) g.removeModifier(Potz.id("realm")); else g.addOrUpdateTransientModifier(new AttributeModifier(Potz.id("realm"), GRAVITY[r] - 1, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL)); });
+		Quests.onPlayerSecond(p -> { var g = p.getAttribute(Attributes.GRAVITY); int r = of(p.level()); if (g == null) return; if (r < 0 || Ruins.get(r).gravity() == 1) g.removeModifier(Potz.id("realm")); else g.addOrUpdateTransientModifier(new AttributeModifier(Potz.id("realm"), Ruins.get(r).gravity() - 1, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL)); });
+	}
+
+	/** Jefes que faltan para que responda el altar: el Devorador pide los nueve clásicos; el Arquitecto, al Devorador y otros 24. */
+	static int missing(ServerPlayer p, int r) {
+		if (r != Ruins.DEVOURER && r != Ruins.ARCHITECT) return 0; int n = 0;
+		for (int i = 0; i < Ruins.COUNT; i++) if (i != r && (r == Ruins.ARCHITECT || i < 9) && Quests.count(p, "kill:" + Spec.BOSSES.get(i)) > 0) n++;
+		if (r == Ruins.DEVOURER) return 9 - n; int need = 25 - n; return Quests.count(p, "kill:void_devourer") > 0 ? Math.max(0, need) : Math.max(1, need);
 	}
 
 	// ---------------------------------------------------------------- cruzar el velo
 	static void open(ServerLevel from, BlockPos pos, BlockState state, ServerPlayer who) {
-		int r = state.getValue(Altar.REALM); ServerLevel realm = level(from.getServer(), r); if (realm == null) return;
-		if (r == 9 && !who.isCreative()) { int left = 0; for (int i = 0; i < 9; i++) if (Quests.count(who, "kill:" + Spec.BOSSES.get(i)) == 0) left++; if (left > 0) { who.sendOverlayMessage(Component.translatable("potz.altar.locked", left)); return; } }
+		int r = state.getValue(Altar.REALM); if (r >= Ruins.COUNT) { Myths.challenge(from, pos, state, who); return; } ServerLevel realm = level(from.getServer(), r); if (realm == null) return;
+		if (!who.isCreative()) { int left = missing(who, r); if (left > 0) { who.sendOverlayMessage(Component.translatable(r == Ruins.ARCHITECT ? "potz.altar.locked_architect" : "potz.altar.locked", left)); return; } }
 		boolean fighting = realm.getAttachedOrElse(STATE, SEALED) == ALIVE;
 		if (!fighting && !state.getValue(Altar.CHARGED)) { who.sendOverlayMessage(Component.translatable("potz.altar.uncharged")); return; }
 		who.sendOverlayMessage(Component.translatable(fighting ? "potz.altar.busy" : "potz.altar.open"));
@@ -107,11 +112,11 @@ public final class Realms {
 
 	/** El jefe cayó en su reino: cofre único, altar abierto y silencio. */
 	static void conquered(ServerLevel l, PotzBoss b) {
-		int r = of(l); if (r < 0 || r != b.spec.index()) return;
-		l.setAttached(STATE, CLEARED); BlockPos pos = new BlockPos(0, floor(r), 0); int n = Math.min(4, Math.max(1, l.players().size()));
+		int r = of(l), at = b.spec.index(); if (at < Ruins.COUNT && r != at) return;
+		if (r >= 0) l.setAttached(STATE, CLEARED); BlockPos pos = r >= 0 ? new BlockPos(0, floor(r), 0) : BlockPos.containing(b.arena()); int n = Math.min(4, Math.max(1, l.getPlayers(p -> p.position().distanceTo(b.arena()) < 80).size()));
 		for (int i = 0; i < n; i++) { BlockPos q = pos.offset(i * 2 - n + 1, 0, 0); l.setBlockAndUpdate(q, Blocks.AIR.defaultBlockState()); l.setBlockAndUpdate(q, Blocks.CHEST.defaultBlockState().setValue(ChestBlock.FACING, Direction.NORTH)); RandomizableContainer.setBlockEntityLootTable(l, l.getRandom(), q, ResourceKey.create(Registries.LOOT_TABLE, Potz.id("chests/realm_" + b.spec.id()))); }
 		Vec3 c = Vec3.atCenterOf(pos); Fx.sound(l, c, SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, 2, .8f); Fx.repeat(l, null, 30, 3, i -> { Fx.ring(l, ParticleTypes.TOTEM_OF_UNDYING, c.add(0, i * .3, 0), 3 + i * .2, i * .2); Fx.burst(l, ParticleTypes.END_ROD, c.add(0, i * .5, 0), 6, .3, .05); });
-		for (ServerPlayer p : l.players()) title(p, Component.translatable("entity.potz." + b.spec.id()), Component.translatable("potz.realm.cleared"), 10, 90, 30);
+		for (ServerPlayer p : l.getPlayers(p -> p.position().distanceTo(c) < 80)) title(p, Component.translatable("entity.potz." + b.spec.id()), Component.translatable(r >= 0 ? "potz.realm.cleared" : "potz.myth.cleared"), 10, 90, 30);
 	}
 
 	// ---------------------------------------------------------------- cada reino pelea a su manera
@@ -128,7 +133,7 @@ public final class Realms {
 			case 7 -> { if (age % (110 - 25 * f) == 0) Powers.rain(ParticleTypes.LAVA, 5 + 2 * f, 10, 3, 30, 4, Bestiary.FIRE, .9, Powers.BURN).run(b, l, any); }
 			case 8 -> { if (age % (200 - 40 * f) == 0) { double a = rnd.nextDouble() * 6.283; Fx.sound(l, c, SoundEvents.BELL_BLOCK, 3, .5f); for (int i = -2; i <= 2; i++) { Vec3 s = new Vec3(-Math.sin(a), 0, Math.cos(a)).scale(i * 7), d = new Vec3(Math.cos(a), 0, Math.sin(a)).scale(24); Fx.beam(l, b, c.add(s).subtract(d).add(0, 1, 0), c.add(s).add(d).add(0, 1, 0), 1.3, 34, Bestiary.SOUL, b.dmg(.8), b.ruin(.9), null); } } } // filas del coro
 			case 9 -> { if (age % 6 == 0) for (ServerPlayer p : ps) if (p.position().distanceTo(c) > 7) Fx.shove(p, c, -.035 * (1 + f), 0); if (age % (260 - 60 * f) == 0) Powers.volley(Bolt.Kind.VOID, 5, .3, .5, 10, 2, .8).run(b, l, any); if (age % 500 == 250) Powers.flip(40, 0xff60d0, 1).run(b, l, any); }
-			default -> { }
+			default -> { List<String> hz = Ruins.get(r).hazards(); for (int i = 0; i < hz.size(); i++) Hazards.run(hz.get(i), b, l, ps, any, age + i * 97, f, Ruins.get(r).color()); }
 		}
 	}
 }

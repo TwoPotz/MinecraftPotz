@@ -4,27 +4,37 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
-/** Ficha de una criatura. {@code flags}: fly, fire, kite, swim, day, boss, frost. */
+/** Ficha de una criatura. {@code flags}, separadas por espacios: fly fire kite swim day boss frost shell thorns climb statue mimic burst rebirth reflect pack regen rooted low, y x1.8 (escala). */
 public record Spec(String id, int tier, double hp, double dmg, double ruin, double speed, double armor, float w, float h, float scale, String voice, String flags, Powers.Act hit, List<Powers.Power> powers) {
 	public static final Map<String, Spec> ALL = new LinkedHashMap<>();
 
-	public boolean is(String flag) { return flags.contains(flag); }
+	public boolean is(String flag) { return (" " + this.flags + " ").contains(" " + flag + " "); }
 	public boolean boss() { return is("boss"); }
-	/** Índice del jefe (0-9), que coincide con su mazmorra y su reino. */
-	public int index() { return BOSSES.indexOf(id); }
+	/** Lugar del jefe: 0-49 ruina, 50-69 mito; -1 si no es jefe. */
+	public int index() { Ruins.Site s = Ruins.byBoss(this.id); return s == null ? -1 : s.index(); }
+	public int rank() { Ruins.Site s = Ruins.byBoss(this.id); return s == null ? this.tier * 2 : s.rank(); }
 
-	public static final List<String> BOSSES = List.of("crypt_warden", "weaver_queen", "crimson_pharaoh", "glacial_king", "mire_mother", "storm_lord", "obsidian_colossus", "forge_lord", "archlich", "void_devourer");
-	/** Parte del daño que cada jefe llega a recibir: MAX_HEALTH no pasa de 1024. */
-	static final double[] TAKEN = {1, .95, .9, .8, .72, .65, .58, .5, .44, .34};
-	static final float[] SCALE = {2f, 1.9f, 2f, 2.1f, 2f, 2f, 3f, 2.4f, 2.1f, 2.7f};
+	/** Los 50 jefes con reino, en el orden de sus ruinas. */
+	public static final List<String> BOSSES = Ruins.ruins().stream().map(Ruins.Site::boss).toList();
+	/** Parte del daño que cada jefe llega a recibir según su rango: MAX_HEALTH no pasa de 1024. */
+	private static final double[] TAKEN = {1, .95, .9, .8, .72, .65, .58, .5, .44, .34};
+	private static final float[] SCALE = {2f, 1.9f, 2f, 2.1f, 2f, 2f, 3f, 2.4f, 2.1f, 2.7f};
+	static double taken(Spec s) { Ruins.Site r = Ruins.byBoss(s.id); return r.index() == Ruins.ARCHITECT ? .28 : r.myth() ? 1 - .05 * r.rank() : TAKEN[r.rank()]; }
 
 	static void mob(String id, int tier, double hp, double dmg, double ruin, double speed, double armor, double w, double h, String voice, String flags, Powers.Act hit, Powers.Power... p) {
-		ALL.put(id, new Spec(id, tier, hp, dmg, ruin, speed, armor, (float) w, (float) h, 1, voice, flags, hit, List.of(p)));
+		float scale = 1; for (String f : flags.split(" ")) if (f.matches("x[0-9.]+")) scale = Float.parseFloat(f.substring(1));
+		ALL.put(id, new Spec(id, tier, hp, dmg, ruin, speed, armor, (float) w, (float) h, scale, voice, flags, hit, List.of(p)));
 	}
 
 	static void boss(String id, int tier, double hp, double dmg, double ruin, double speed, double w, double h, String voice, String flags, Powers.Act hit, Powers.Power... p) {
 		ALL.put(id, new Spec(id, tier, hp, dmg, ruin, speed, 6, (float) w, (float) h, SCALE[BOSSES.indexOf(id)], voice, "boss " + flags, hit, List.of(p)));
 	}
 
-	static { Bestiary.register(); }
+	/** Jefe de ruina nueva o guardián griego: vida y daño salen del rango de su lugar. */
+	static void lord(String id, double scale, double speed, double w, double h, String voice, String flags, Powers.Act hit, Powers.Power... p) {
+		Ruins.Site r = Ruins.byBoss(id); int k = r.rank(); boolean m = r.myth();
+		ALL.put(id, new Spec(id, r.tier(), Math.min(1024, m ? 300 + 60 * k : 400 + 70 * k), m ? 12 + 1.4 * k : 14 + 1.55 * k, m ? 5 + .9 * k : 6 + k, speed, 6, (float) w, (float) h, (float) scale, voice, "boss " + flags, hit, List.of(p)));
+	}
+
+	static { Bestiary.register(); Creatures.register(); Lords.register(); Myths.register(); }
 }

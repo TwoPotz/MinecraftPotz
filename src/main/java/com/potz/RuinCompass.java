@@ -15,17 +15,24 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 
-/** Señala la mazmorra del capítulo actual: la del primer jefe que el jugador no ha vencido. */
+/** Señala la mazmorra del capítulo actual: la ruina más fácil que quede por conquistar en esta dimensión; agachado, el mito griego. */
 public class RuinCompass extends Item {
 	public RuinCompass(Properties p) { super(p); }
+
+	/** El lugar pendiente de menor rango que exista en esta dimensión; si no queda ninguno aquí, el siguiente en general. */
+	private static int next(ServerPlayer p, int from, int to) {
+		int dim = p.level().dimension() == Level.NETHER ? 1 : p.level().dimension() == Level.END ? 2 : 0, best = -1, score = Integer.MAX_VALUE;
+		for (int i = from; i < to; i++) { Ruins.Site s = Ruins.get(i); if (Quests.count(p, "kill:" + s.boss()) > 0) continue; int v = s.rank() * 100 + i + (s.dim() == dim ? 0 : 100000); if (v < score) { score = v; best = i; } }
+		return best < 0 ? from + p.getRandom().nextInt(to - from) : best;
+	}
 
 	@Override
 	public InteractionResult use(Level level, Player who, InteractionHand hand) {
 		if (!(level instanceof ServerLevel l) || !(who instanceof ServerPlayer p)) return InteractionResult.SUCCESS;
-		int n = 0; while (n < 9 && Quests.count(p, "kill:" + Spec.BOSSES.get(n)) > 0) n++;
+		boolean myth = p.isShiftKeyDown(); int n = myth ? next(p, Ruins.COUNT, Ruins.ALL.size()) : next(p, 0, Ruins.COUNT);
 		Component name = Component.translatable("dungeon.potz." + n); p.getCooldowns().addCooldown(p.getItemInHand(hand), 60);
-		BlockPos at = l.findNearestMapStructure(TagKey.create(Registries.STRUCTURE, Potz.id(Worldgen.DUNGEONS.get(n))), p.blockPosition(), 40, false);
-		if (at == null) { p.sendSystemMessage(Component.translatable("potz.compass.none", name, Component.translatable("potz.dim." + (n < 7 ? 0 : n < 9 ? 1 : 2)))); return InteractionResult.SUCCESS; }
+		BlockPos at = l.findNearestMapStructure(TagKey.create(Registries.STRUCTURE, Potz.id(Ruins.get(n).id())), p.blockPosition(), 40, false);
+		if (at == null) { p.sendSystemMessage(Component.translatable("potz.compass.none", name, Component.translatable("potz.dim." + Ruins.get(n).dim()))); return InteractionResult.SUCCESS; }
 		double dx = at.getX() - p.getX(), dz = at.getZ() - p.getZ(); int dir = Math.floorMod((int) Math.round(Math.atan2(-dx, dz) / (Math.PI / 4)), 8);
 		p.sendSystemMessage(Component.translatable("potz.compass.found", name, (int) Math.hypot(dx, dz), Component.translatable("potz.dir." + dir), at.getX(), at.getZ()));
 		Vec3 eye = p.getEyePosition().add(0, -.4, 0), d = new Vec3(dx, 0, dz).normalize(); Fx.repeat(l, null, 14, 1, i -> l.sendParticles(ParticleTypes.END_ROD, eye.x + d.x * (1 + i), eye.y, eye.z + d.z * (1 + i), 3, .05, .05, .05, .005)); Fx.sound(l, eye, SoundEvents.BEACON_ACTIVATE, .6f, 1.8f);

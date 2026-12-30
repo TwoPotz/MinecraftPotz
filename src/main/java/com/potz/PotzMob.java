@@ -48,7 +48,13 @@ public class PotzMob extends Monster {
 	public int guard;
 	/** Ticks de la postura actual; el modelo la usa para animar. */
 	public int castTicks;
+	/** Miembro de una horda: no olvida a su presa ni desaparece. */
+	public boolean horde;
 	private int castLeft, rest = 30;
+	private boolean risen, awake;
+	private int stunned, stunRest;
+	/** Detenida por magia. Los jefes solo un instante y con descanso entre paradas. */
+	public void stun(int ticks) { if (this.spec.boss()) { if (this.stunRest > 0) return; ticks = Math.min(ticks, 24); this.stunRest = 200; } this.stunned = Math.max(this.stunned, ticks); }
 	private final int[] cooldowns;
 	private Vec3 roam;
 
@@ -57,7 +63,7 @@ public class PotzMob extends Monster {
 		this.spec = Spec.ALL.get(BuiltInRegistries.ENTITY_TYPE.getKey(type).getPath());
 		this.cooldowns = new int[this.spec.powers().size()];
 		for (int i = 0; i < this.cooldowns.length; i++) this.cooldowns[i] = 20 + this.random.nextInt(60);
-		this.xpReward = this.spec.boss() ? 400 + 160 * this.spec.index() : 6 + this.spec.tier() * 6 + (int) (this.spec.hp() / 12);
+		this.xpReward = this.spec.boss() ? 400 + 160 * this.spec.rank() : 6 + this.spec.tier() * 6 + (int) (this.spec.hp() / 12);
 		if (this.spec.is("fly")) this.setNoGravity(true);
 		if (this.spec.is("fire")) { this.setPathfindingMalus(PathType.LAVA, 0); this.setPathfindingMalus(PathType.FIRE, 0); this.setPathfindingMalus(PathType.FIRE_IN_NEIGHBOR, 0); }
 		if (this.spec.is("swim")) this.setPathfindingMalus(PathType.WATER, 0);
@@ -65,7 +71,7 @@ public class PotzMob extends Monster {
 
 	public static AttributeSupplier.Builder attributes(Spec s) {
 		return Monster.createMonsterAttributes().add(Attributes.MAX_HEALTH, s.hp()).add(Attributes.ATTACK_DAMAGE, s.dmg()).add(Attributes.MOVEMENT_SPEED, s.speed()).add(Attributes.ARMOR, s.armor())
-			.add(Attributes.KNOCKBACK_RESISTANCE, s.boss() ? 1 : s.hp() > 100 ? .8 : s.hp() > 40 ? .3 : 0).add(Attributes.FOLLOW_RANGE, s.boss() ? 64 : 32).add(Attributes.STEP_HEIGHT, s.boss() ? 2 : 1.1).add(Attributes.SCALE, s.scale()).add(Attributes.SAFE_FALL_DISTANCE, 24);
+			.add(Attributes.KNOCKBACK_RESISTANCE, s.boss() || s.is("rooted") ? 1 : s.hp() > 100 ? .8 : s.hp() > 40 ? .3 : 0).add(Attributes.FOLLOW_RANGE, s.boss() ? 64 : 32).add(Attributes.STEP_HEIGHT, s.boss() ? 2 : 1.1).add(Attributes.SCALE, s.scale()).add(Attributes.SAFE_FALL_DISTANCE, 24);
 	}
 
 	public static boolean canSpawn(EntityType<? extends PotzMob> type, ServerLevelAccessor level, EntitySpawnReason why, BlockPos pos, RandomSource random) {
@@ -87,7 +93,8 @@ public class PotzMob extends Monster {
 		// registerGoals corre dentro del constructor de Mob, antes de que spec exista: se leen los rasgos por el tipo.
 		Spec s = Spec.ALL.get(BuiltInRegistries.ENTITY_TYPE.getKey(this.getType()).getPath());
 		if (!s.is("swim")) this.goalSelector.addGoal(0, new FloatGoal(this));
-		if (!s.is("fly")) {
+		if (s.is("rooted")) this.goalSelector.addGoal(3, new RootedGoal());
+		else if (!s.is("fly")) {
 			this.goalSelector.addGoal(3, s.is("kite") ? new KiteGoal() : new MeleeAttackGoal(this, 1.15, true));
 			this.goalSelector.addGoal(7, new WaterAvoidingRandomStrollGoal(this, .8));
 		}
@@ -117,9 +124,15 @@ public class PotzMob extends Monster {
 		if (this.level().isClientSide()) this.trailParticles();
 	}
 
+	/** Flotar, flamear, chispear: cada tema deja su rastro. */
+	private static final java.util.Map<String, net.minecraft.core.particles.ParticleOptions> TRAIL = java.util.Map.ofEntries(java.util.Map.entry("lantern_moth", ParticleTypes.FIREFLY), java.util.Map.entry("moth_abbot", ParticleTypes.FIREFLY), java.util.Map.entry("candle_monk", ParticleTypes.SMALL_FLAME), java.util.Map.entry("myconid", ParticleTypes.SPORE_BLOSSOM_AIR), java.util.Map.entry("spore_king", ParticleTypes.SPORE_BLOSSOM_AIR),
+		java.util.Map.entry("star_acolyte", ParticleTypes.END_ROD), java.util.Map.entry("astronomer", ParticleTypes.END_ROD), java.util.Map.entry("ink_ghoul", ParticleTypes.SQUID_INK), java.util.Map.entry("plague_medic", ParticleTypes.WITCH), java.util.Map.entry("plague_doctor", ParticleTypes.WITCH), java.util.Map.entry("honey_empress", ParticleTypes.FALLING_NECTAR), java.util.Map.entry("crimson_mage", ParticleTypes.CRIMSON_SPORE), java.util.Map.entry("crimson_diva", ParticleTypes.CRIMSON_SPORE), java.util.Map.entry("vampire_count", ParticleTypes.CRIMSON_SPORE),
+		java.util.Map.entry("warped_stalker", ParticleTypes.WARPED_SPORE), java.util.Map.entry("warped_gardener", ParticleTypes.WARPED_SPORE), java.util.Map.entry("sculk_howler", ParticleTypes.SCULK_CHARGE_POP), java.util.Map.entry("echo_heart", ParticleTypes.SCULK_CHARGE_POP), java.util.Map.entry("paradox", ParticleTypes.ENCHANT), java.util.Map.entry("chronophage", ParticleTypes.ENCHANT), java.util.Map.entry("architect", ParticleTypes.ENCHANT), java.util.Map.entry("architect_drone", ParticleTypes.ENCHANT), java.util.Map.entry("gate_sentry", ParticleTypes.PORTAL), java.util.Map.entry("gate_titan", ParticleTypes.PORTAL),
+		java.util.Map.entry("nebula_manta", ParticleTypes.REVERSE_PORTAL), java.util.Map.entry("bone_wyvern", ParticleTypes.SOUL), java.util.Map.entry("bone_dragon", ParticleTypes.SOUL_FIRE_FLAME), java.util.Map.entry("siren", ParticleTypes.NOTE), java.util.Map.entry("parthenope", ParticleTypes.NOTE), java.util.Map.entry("satyr", ParticleTypes.NOTE), java.util.Map.entry("charon", ParticleTypes.SOUL_FIRE_FLAME), java.util.Map.entry("zeus_echo", ParticleTypes.ELECTRIC_SPARK), java.util.Map.entry("eel_queen", ParticleTypes.ELECTRIC_SPARK), java.util.Map.entry("pandora", ParticleTypes.WITCH));
+
 	private void trailParticles() {
 		if (this.random.nextInt(this.spec.boss() ? 2 : 5) != 0 || this.isInvisible()) return;
-		var p = this.spec.is("frost") ? ParticleTypes.SNOWFLAKE : this.spec.id().startsWith("soul") || this.spec.id().equals("archlich") ? ParticleTypes.SOUL_FIRE_FLAME : this.spec.id().startsWith("void") ? ParticleTypes.REVERSE_PORTAL
+		var p = TRAIL.containsKey(this.spec.id()) ? TRAIL.get(this.spec.id()) : this.spec.is("frost") ? ParticleTypes.SNOWFLAKE : this.spec.id().startsWith("soul") || this.spec.id().equals("archlich") ? ParticleTypes.SOUL_FIRE_FLAME : this.spec.id().startsWith("void") ? ParticleTypes.REVERSE_PORTAL
 			: this.spec.is("fire") ? ParticleTypes.SMALL_FLAME : this.spec.id().startsWith("storm") ? ParticleTypes.ELECTRIC_SPARK : this.spec.id().startsWith("crystal") ? ParticleTypes.END_ROD : null;
 		if (p != null) this.level().addParticle(p, this.getRandomX(.7), this.getRandomY(), this.getRandomZ(.7), 0, .02, 0);
 	}
@@ -130,6 +143,9 @@ public class PotzMob extends Monster {
 		if (this.guard > 0) this.guard--;
 		for (int i = 0; i < this.cooldowns.length; i++) if (this.cooldowns[i] > 0) this.cooldowns[i]--;
 		LivingEntity target = this.getTarget();
+		if (this.dormant(level, target)) return;
+		if (this.spec.is("regen") && this.tickCount % 20 == 0 && this.getRemainingFireTicks() <= 0 && this.getHealth() < this.getMaxHealth()) this.heal(this.getMaxHealth() * (this.spec.boss() ? .004f : .02f));
+		if (this.spec.is("burst") && !this.spec.boss() && target != null && this.distanceTo(target) < 1.6 + this.getBbWidth() / 2 && this.spec.speed() > .33) { this.kill(level); return; }
 		if (this.castLeft > 0) {
 			int style = this.cast(); if (style != Powers.DASH && style != Powers.GUARD) this.getNavigation().stop();
 			if (target != null) this.getLookControl().setLookAt(target, 40, 40);
@@ -138,6 +154,19 @@ public class PotzMob extends Monster {
 		else if (target != null && target.isAlive()) this.pickPower(level, target);
 		if (this.spec.is("fly")) this.fly(target);
 		if (this.spec.is("swim") && this.isInWater() && target != null) { Vec3 d = target.position().subtract(this.position()).normalize(); this.setDeltaMovement(this.getDeltaMovement().scale(.9).add(d.scale(.06))); }
+	}
+
+	/** Estatuas (quietas mientras alguien las mira) y mímicos (quietos hasta que te acercas). */
+	private boolean dormant(ServerLevel level, LivingEntity target) {
+		if (this.stunRest > 0) this.stunRest--; if (this.stunned > 0) { this.stunned--; if (this.stunned % 6 == 0) Fx.ring(level, ParticleTypes.ENCHANTED_HIT, this.position().add(0, this.getBbHeight() + .3, 0), .5, this.stunned); }
+		boolean still = this.stunned > 0 || this.spec.is("statue") && this.watched(level) || this.spec.is("mimic") && !this.awake && !(this.awake = this.hurtTime > 0 || target != null && this.distanceTo(target) < 4.5);
+		if (still) { this.getNavigation().stop(); this.setDeltaMovement(0, Math.min(0, this.getDeltaMovement().y), 0); this.setYRot(this.yRotO); this.yBodyRot = this.yRotO; this.setYHeadRot(this.yRotO); }
+		return still;
+	}
+	private boolean watched(ServerLevel level) {
+		if (this.castLeft > 0) return false;
+		for (var p : level.players()) if (!p.isSpectator() && p.distanceToSqr(this) < 900 && p.getLookAngle().dot(this.getBoundingBox().getCenter().subtract(p.getEyePosition()).normalize()) > .6 && p.hasLineOfSight(this)) return true;
+		return false;
 	}
 
 	private void pickPower(ServerLevel level, LivingEntity target) {
@@ -159,11 +188,14 @@ public class PotzMob extends Monster {
 
 	@Override
 	public boolean doHurtTarget(ServerLevel level, Entity target) {
-		if (this.cast() == Powers.BURIED) return false;
+		if (this.stunned > 0 || this.cast() == Powers.BURIED || this.spec.is("statue") && this.watched(level) || this.spec.is("mimic") && !this.awake) return false;
 		boolean hit = super.doHurtTarget(level, target);
-		if (hit && target instanceof LivingEntity t) { Fx.hurt(this, t, 0, this.spec.ruin()); if (this.spec.hit() != null && t.isAlive()) this.spec.hit().run(this, level, t); }
+		if (hit && target instanceof LivingEntity t) { Fx.hurt(this, t, 0, this.spec.ruin() * this.packed()); if (this.spec.hit() != null && t.isAlive()) this.spec.hit().run(this, level, t); }
 		return hit;
 	}
+
+	/** Bonificación de manada: +15% por aliado igual cercano, hasta +60%. */
+	private double packed() { return this.spec.is("pack") ? 1 + .15 * Math.min(4, this.level().getEntitiesOfClass(PotzMob.class, this.getBoundingBox().inflate(9), m -> m != this && m.spec == this.spec).size()) : 1; }
 
 	@Override
 	public boolean hurtServer(ServerLevel level, DamageSource source, float damage) {
@@ -171,13 +203,28 @@ public class PotzMob extends Monster {
 		if (!absolute) {
 			if (source.getEntity() instanceof PotzMob || this.cast() == Powers.BURIED) return false;
 			Entity by = source.getDirectEntity();
+			if (this.spec.is("reflect") && by instanceof net.minecraft.world.entity.projectile.Projectile q) { if (q instanceof Bolt b) b.reflect(this); else { q.setOwner(this); q.setDeltaMovement(q.getDeltaMovement().scale(-1)); q.needsSync = true; } this.playSound(SoundEvents.AMETHYST_BLOCK_RESONATE, 1, 1.6f); return false; }
 			boolean front = by != null && Fx.flat(by.position().subtract(this.position())).dot(Fx.flat(Vec3.directionFromRotation(0, this.yBodyRot))) > .1;
 			if (front && (this.cast() == Powers.GUARD || this.guard > 0)) { damage *= .15f; this.playSound(SoundEvents.SHIELD_BLOCK.value(), 1, 1); }
+			else if (front && this.spec.is("hide")) { damage *= .3f; this.playSound(SoundEvents.ANVIL_LAND, .4f, 1.8f); }
 			else if (front && this.spec.is("shell")) damage *= .6f;
+			if (this.spec.is("statue") && this.watched(level)) damage *= .6f;
 			if (this.spec.is("thorns") && source.isDirect() && source.getEntity() instanceof LivingEntity a) Fx.hurt(this, a, 0, 2);
 		}
 		return super.hurtServer(level, source, damage);
 	}
+
+	@Override
+	public void die(DamageSource source) {
+		if (this.level() instanceof ServerLevel l) {
+			if (this.spec.is("rebirth") && !this.risen && !this.minion) { // se levanta una vez, con media vida y más rápido
+				this.risen = true; this.setHealth(this.getMaxHealth() * .5f); Fx.effect(this, net.minecraft.world.effect.MobEffects.SPEED, 9999, 0); Fx.burst(l, ParticleTypes.SOUL, this.getBoundingBox().getCenter(), 40, .5, .08); Fx.sound(l, this.position(), SoundEvents.TOTEM_USE, .8f, .6f); return;
+			}
+			if (this.spec.is("burst")) { Vec3 c = this.position(); Spec s = this.spec; Fx.burst(l, ParticleTypes.EXPLOSION, c.add(0, .6, 0), 4, 1, 0); Fx.sound(l, c, SoundEvents.GENERIC_EXPLODE.value(), 1.2f, 1.1f); for (LivingEntity e : Fx.foes(l, this, c, 3.6)) { Fx.hurt(this, e, this.dmg(1.1), this.ruin(1.3)); Fx.shove(e, c, 1, .4); if (s.hit() != null) s.hit().run(this, l, e); } }
+		}
+		super.die(source);
+	}
+	@Override public boolean removeWhenFarAway(double d) { return !this.horde && super.removeWhenFarAway(d); }
 
 	/** Vuelo simple: rodea al objetivo a cierta altura; sin objetivo, deambula cerca del suelo. */
 	private void fly(LivingEntity target) {
@@ -210,6 +257,14 @@ public class PotzMob extends Monster {
 	@Override protected SoundEvent getDeathSound() { return this.voice("death"); }
 	@Override public float getVoicePitch() { return (this.spec.boss() ? .55f : .8f) + this.random.nextFloat() * .15f; }
 	@Override protected float getSoundVolume() { return this.spec.boss() ? 2.5f : 1; }
+
+	/** Clavado al suelo: solo gira y muerde lo que llega a su alcance. */
+	private final class RootedGoal extends Goal {
+		RootedGoal() { this.setFlags(EnumSet.of(Goal.Flag.MOVE, Goal.Flag.LOOK)); }
+		@Override public boolean canUse() { return getTarget() != null && getTarget().isAlive(); }
+		@Override public boolean requiresUpdateEveryTick() { return true; }
+		@Override public void tick() { LivingEntity t = getTarget(); if (t == null) return; getNavigation().stop(); getLookControl().setLookAt(t, 30, 30); if (tickCount % 22 == 0 && distanceTo(t) < 3 + getBbWidth() / 2) { swing(net.minecraft.world.InteractionHand.MAIN_HAND, net.minecraft.world.item.component.SwingAnimation.DEFAULT); doHurtTarget((ServerLevel) level(), t); } }
+	}
 
 	/** Mantiene distancia media mientras lanza conjuros. */
 	private final class KiteGoal extends Goal {

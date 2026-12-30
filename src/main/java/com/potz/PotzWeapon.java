@@ -16,7 +16,7 @@ import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 
-/** Las catorce armas. El clic derecho lanza su habilidad. */
+/** Todas las armas. El clic derecho lanza su habilidad. */
 public class PotzWeapon extends Item {
 	private final String id; private final int tier, cooldown;
 	public PotzWeapon(Properties p, String id, int tier, int cooldown) { super(p); this.id = id; this.tier = tier; this.cooldown = cooldown; }
@@ -26,7 +26,7 @@ public class PotzWeapon extends Item {
 		if (hand != InteractionHand.MAIN_HAND) return InteractionResult.PASS;
 		ItemStack s = p.getItemInHand(hand);
 		if (this.id.equals("weaver_dagger")) { Vec3 d = p.getLookAngle(); p.setDeltaMovement(d.x * 1.5, Math.max(.35, d.y * .9), d.z * 1.5); p.resetFallDistance(); }
-		if (level instanceof ServerLevel l) { this.cast(l, p); p.getCooldowns().addCooldown(s, this.cooldown); s.hurtAndBreak(2, p, EquipmentSlot.MAINHAND); }
+		if (level instanceof ServerLevel l) { this.cast(l, p); p.getCooldowns().addCooldown(s, (int) (this.cooldown * (SetBonus.has(p, "gear") ? .7 : 1))); s.hurtAndBreak(2, p, EquipmentSlot.MAINHAND); }
 		return InteractionResult.SUCCESS;
 	}
 
@@ -38,7 +38,8 @@ public class PotzWeapon extends Item {
 	}
 
 	void cast(ServerLevel l, Player p) {
-		double k = 9 + this.tier * 4; Vec3 at = p.position(), mid = at.add(0, 1, 0), look = p.getLookAngle(), flat = Fx.flat(look);
+		double k = (9 + this.tier * 4) * SetBonus.magic(p); Vec3 at = p.position(), mid = at.add(0, 1, 0), look = p.getLookAngle(), flat = Fx.flat(look);
+		Arcana.Spell spell = Arcana.ALL.get(this.id); if (spell != null) { spell.cast(l, p, k); return; }
 		switch (this.id) {
 			case "bone_sword" -> { this.arc(l, p, 3.5, 0xd9cfae); for (LivingEntity t : cone(l, p, 5, .5)) { hit(p, t, k + 3); p.heal(2); } }
 			case "weaver_dagger" -> Fx.repeat(l, p, 12, 1, i -> { for (LivingEntity t : Fx.foes(l, p, p.position().add(0, 1, 0), 2)) if (!t.hasEffect(MobEffects.POISON) || i == 11) { hit(p, t, k + 2); Fx.effect(t, MobEffects.POISON, 120, 2); Fx.effect(t, MobEffects.SLOWNESS, 60, 2); } Fx.burst(l, Fx.dust(0xff3060, 1), p.position().add(0, .8, 0), 3, .2, 0); });

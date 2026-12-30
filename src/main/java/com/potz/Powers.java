@@ -94,7 +94,12 @@ public final class Powers {
 	}
 	static Act summon(String id, int n, int max) {
 		return (m, l, t) -> { if (l.getEntitiesOfClass(PotzMob.class, m.getBoundingBox().inflate(40), e -> e.spec.id().equals(id) && e != m).size() >= max) return; Fx.sound(l, m.position(), SoundEvents.EVOKER_PREPARE_SUMMON, 1.5f, .8f);
-			for (int i = 0; i < n; i++) { double a = m.getRandom().nextDouble() * 6.283, q = 3 + m.getRandom().nextDouble() * 4; Vec3 c = Fx.ground(l, m.position().add(Math.cos(a) * q, 2, Math.sin(a) * q)); Fx.later(l, 15, () -> { if (!Fx.alive(m)) return; PotzMob s = (PotzMob) Content.MOBS.get(id).create(l, EntitySpawnReason.MOB_SUMMONED); if (s == null) return; s.snapTo(c.x, c.y, c.z, m.getRandom().nextFloat() * 360, 0); if (!l.noCollision(s)) return; s.minion = true; l.addFreshEntity(s); s.setTarget(t); Fx.burst(l, ParticleTypes.POOF, c.add(0, 1, 0), 14, .4, .05); }); Fx.zone(l, m, c, 1, 14, 0x9040c0, 0, 0, null); } };
+			for (int i = 0; i < n; i++) { double a = m.getRandom().nextDouble() * 6.283, q = 3 + m.getRandom().nextDouble() * 4; Vec3 c = Fx.ground(l, m.position().add(Math.cos(a) * q, 2, Math.sin(a) * q)); Fx.later(l, 15, () -> { if (Fx.alive(m)) spawn(l, m, id, c, t); }); Fx.zone(l, m, c, 1, 14, 0x9040c0, 0, 0, null); } };
+	}
+	/** Coloca un esbirro del lanzador, o null si no cabe. */
+	static PotzMob spawn(ServerLevel l, PotzMob m, String id, Vec3 c, LivingEntity t) {
+		PotzMob s = (PotzMob) Content.MOBS.get(id).create(l, EntitySpawnReason.MOB_SUMMONED); if (s == null) return null; s.snapTo(c.x, c.y, c.z, m.getRandom().nextFloat() * 360, 0); if (!l.noCollision(s)) return null;
+		s.minion = true; l.addFreshEntity(s); s.setTarget(t); Fx.burst(l, ParticleTypes.POOF, c.add(0, 1, 0), 14, .4, .05); return s;
 	}
 	static Act heal(double r, double amount) { return (m, l, t) -> { for (PotzMob a : allies(m, r)) { a.heal((float) amount); Fx.burst(l, ParticleTypes.HAPPY_VILLAGER, a.getBoundingBox().getCenter(), 8, .5, 0); } }; }
 	static Act rally(double r) { return (m, l, t) -> { Fx.sound(l, m.position(), SoundEvents.RAVAGER_ROAR, 1.5f, 1.1f); for (PotzMob a : allies(m, r)) { Fx.effect(a, MobEffects.SPEED, 160, 1); Fx.effect(a, MobEffects.STRENGTH, 160, 0); a.setTarget(t); Fx.burst(l, ParticleTypes.ANGRY_VILLAGER, a.getBoundingBox().getCenter(), 4, .4, 0); } }; }

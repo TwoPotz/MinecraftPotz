@@ -22,7 +22,7 @@ import net.minecraft.world.phys.BlockHitResult;
 
 /** Puerta entre un monumento y el reino de su jefe. */
 public class Altar extends Block {
-	public static final IntegerProperty REALM = IntegerProperty.create("realm", 0, 9);
+	public static final IntegerProperty REALM = IntegerProperty.create("realm", 0, 69);
 	public static final BooleanProperty CHARGED = BooleanProperty.create("charged");
 
 	public Altar(BlockBehaviour.Properties p) { super(p); this.registerDefaultState(this.defaultBlockState().setValue(REALM, 0).setValue(CHARGED, true)); }

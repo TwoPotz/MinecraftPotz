@@ -18,7 +18,11 @@ import net.minecraft.world.level.block.state.BlockState;
 
 /** Construcción voxel generada por tools/generate.py. Celda 0 = conservar terreno. */
 public final class Build {
-	private static final Map<String, Build> CACHE = new ConcurrentHashMap<>();
+	/** Las construcciones pesan varios MB: se sueltan solas si falta memoria. */
+	private static final Map<String, java.lang.ref.SoftReference<Build>> CACHE = new ConcurrentHashMap<>();
+	private static final Map<String, Meta> META = new ConcurrentHashMap<>();
+	/** Medidas, sin cargar los bloques. */
+	public record Meta(int w, int h, int d, int ground) { }
 	public final int w, h, d, ground;
 	final Cell[] palette;
 	private final short[] cells;
@@ -26,7 +30,12 @@ public final class Build {
 	/** {@code kind}: 0 bloque, 'c' cofre, 's' generador, 'a' altar. */
 	record Cell(char kind, BlockState state, String arg) { }
 
-	public static Build get(String name) { return CACHE.computeIfAbsent(name, Build::new); }
+	public static Build get(String name) { var r = CACHE.get(name); Build b = r == null ? null : r.get(); if (b == null) synchronized (CACHE) { r = CACHE.get(name); b = r == null ? null : r.get(); if (b == null) CACHE.put(name, new java.lang.ref.SoftReference<>(b = new Build(name))); } return b; }
+	public static Meta meta(String name) {
+		return META.computeIfAbsent(name, n -> { try (InputStream raw = Build.class.getResourceAsStream("/potz/builds/" + n + ".dat"); DataInputStream in = new DataInputStream(new GZIPInputStream(raw))) {
+			JsonObject o = JsonParser.parseString(new String(in.readNBytes(in.readInt()), StandardCharsets.UTF_8)).getAsJsonObject(); var s = o.getAsJsonArray("size"); return new Meta(s.get(0).getAsInt(), s.get(1).getAsInt(), s.get(2).getAsInt(), o.get("ground").getAsInt());
+		} catch (Exception e) { throw new IllegalStateException("Construcción ilegible: " + n, e); } });
+	}
 
 	private Build(String name) {
 		try (InputStream raw = Build.class.getResourceAsStream("/potz/builds/" + name + ".dat"); DataInputStream in = new DataInputStream(new ByteArrayInputStream(new GZIPInputStream(raw).readAllBytes()))) {

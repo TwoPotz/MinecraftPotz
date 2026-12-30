@@ -129,12 +129,12 @@ public final class Quests {
 			if (!(e instanceof PotzMob m) || e instanceof PotzBoss || !(src.getEntity() instanceof ServerPlayer p)) return;
 			bump(p, "kill:" + m.spec.id(), 1); bump(p, "kill:*", 1); var w = BuiltInRegistries.ITEM.getKey(p.getMainHandItem().getItem()); if (w.getNamespace().equals(Potz.ID)) bump(p, "kill_with:" + w, 1);
 		});
-		PlayerBlockBreakEvents.AFTER.register((l, p, pos, s, be) -> { if (s.is(Blocks.SPAWNER) && p instanceof ServerPlayer sp && l instanceof ServerLevel sl) { int d = dungeonAt(sl, pos); if (d >= 0) bump(sp, "spawner:" + Worldgen.DUNGEONS.get(d), 1); } });
+		PlayerBlockBreakEvents.AFTER.register((l, p, pos, s, be) -> { if (s.is(Blocks.SPAWNER) && p instanceof ServerPlayer sp && l instanceof ServerLevel sl) { int d = dungeonAt(sl, pos); if (d >= 0) bump(sp, "spawner:" + Ruins.get(d).id(), 1); } });
 		Set<Identifier> wanted = new HashSet<>(); for (Quest q : ALL.values()) if (q.type().equals("item")) wanted.add(Identifier.parse(q.target()));
 		ServerTickEvents.END_SERVER_TICK.register(server -> { for (ServerPlayer p : server.getPlayerList().getPlayers()) if ((p.tickCount + p.getId()) % 20 == 0 && p.isAlive()) {
 			Map<Identifier, Integer> have = new HashMap<>(); var inv = p.getInventory(); for (int i = 0; i < inv.getContainerSize(); i++) { ItemStack s = inv.getItem(i); if (s.isEmpty()) continue; Identifier id = BuiltInRegistries.ITEM.getKey(s.getItem()); if (wanted.contains(id)) have.merge(id, s.getCount(), Integer::sum); }
 			have.forEach((id, n) -> atLeast(p, "item:" + id, n));
-			int d = Realms.of(p.level()) >= 0 ? -1 : dungeonAt(p.level(), p.blockPosition()); Integer was = INSIDE.put(p, d); if (d >= 0 && (was == null || was != d)) { atLeast(p, "visit:" + Worldgen.DUNGEONS.get(d), 1); Realms.title(p, Component.translatable("dungeon.potz." + d), Component.translatable("entity.potz." + Spec.BOSSES.get(d)), 10, 50, 20); p.level().playSound(null, p.blockPosition(), SoundEvents.AMBIENT_CAVE.value(), SoundSource.AMBIENT, 2, .6f); }
+			int d = Realms.of(p.level()) >= 0 ? -1 : dungeonAt(p.level(), p.blockPosition()); Integer was = INSIDE.put(p, d); if (d >= 0 && (was == null || was != d)) { atLeast(p, "visit:" + Ruins.get(d).id(), 1); Horde.ambush(p, d); Realms.title(p, Component.translatable("dungeon.potz." + d), Component.translatable("entity.potz." + Ruins.get(d).boss()), 10, 50, 20); p.level().playSound(null, p.blockPosition(), SoundEvents.AMBIENT_CAVE.value(), SoundSource.AMBIENT, 2, .6f); }
 			for (var c : EACH_SECOND) c.accept(p);
 		} });
 	}

@@ -34,7 +34,8 @@ import net.minecraft.world.level.storage.loot.LootTable;
 
 /** Coloca los monumentos en el mundo y los escenarios en los reinos. */
 public final class Worldgen {
-	public static final List<String> DUNGEONS = List.of("forgotten_crypt", "weaver_hive", "buried_temple", "frost_citadel", "mire_sanctum", "storm_spire", "obsidian_mines", "infernal_forge", "soul_cathedral", "void_throne");
+	/** Ruinas (0-49) y mitos (50-69), en el orden que guardan las estructuras. */
+	public static final List<String> DUNGEONS = Ruins.ALL.stream().map(Ruins.Site::id).toList();
 	static final int NETHER_FLOOR = 34;
 	public static StructureType<Dungeon> DUNGEON;
 	static StructurePieceType PIECE;
@@ -48,22 +49,25 @@ public final class Worldgen {
 	}
 
 	public static final class Dungeon extends Structure {
-		public static final MapCodec<Dungeon> CODEC = RecordCodecBuilder.mapCodec(i -> i.group(settingsCodec(i), Codec.intRange(0, 9).fieldOf("dungeon").forGetter(d -> d.index)).apply(i, Dungeon::new));
+		public static final MapCodec<Dungeon> CODEC = RecordCodecBuilder.mapCodec(i -> i.group(settingsCodec(i), Codec.intRange(0, 69).fieldOf("dungeon").forGetter(d -> d.index)).apply(i, Dungeon::new));
 		final int index;
 		Dungeon(StructureSettings settings, int index) { super(settings); this.index = index; }
 
 		@Override
 		protected Optional<GenerationStub> findGenerationPoint(GenerationContext c) {
-			Build b = Build.get(DUNGEONS.get(this.index)); Rotation rot = Rotation.getRandom(c.random()); boolean turn = rot == Rotation.CLOCKWISE_90 || rot == Rotation.COUNTERCLOCKWISE_90; int w = turn ? b.d : b.w, d = turn ? b.w : b.d;
+			Ruins.Site site = Ruins.get(this.index); Build.Meta b = Build.meta(site.id());
+			// descarta pronto los biomas ajenos: medir el terreno es lo caro
+			if (!c.couldStructureExistInColumn(c.chunkPos().getMiddleBlockX(), c.chunkPos().getMiddleBlockZ(), site.nether() ? NETHER_FLOOR : 50, site.nether() ? NETHER_FLOOR : 150)) return Optional.empty();
+			Rotation rot = Rotation.getRandom(c.random()); boolean turn = rot == Rotation.CLOCKWISE_90 || rot == Rotation.COUNTERCLOCKWISE_90; int w = turn ? b.d() : b.w(), d = turn ? b.w() : b.d();
 			int cx = c.chunkPos().getMiddleBlockX(), cz = c.chunkPos().getMiddleBlockZ(), x0 = cx - w / 2, z0 = cz - d / 2, floor;
-			if (this.index == 7 || this.index == 8) floor = NETHER_FLOOR;
+			if (site.nether()) floor = NETHER_FLOOR;
 			else {
 				int min = Integer.MAX_VALUE, max = Integer.MIN_VALUE, sum = 0; for (int i = 0; i < 9; i++) { int h = c.chunkGenerator().getFirstFreeHeight(x0 + w * (1 + i % 3 * 2) / 6, z0 + d * (1 + i / 3 * 2) / 6, Heightmap.Types.OCEAN_FLOOR_WG, c.heightAccessor(), c.randomState()); min = Math.min(min, h); max = Math.max(max, h); sum += h; }
-				if (this.index == 9) { if (max < 40) return Optional.empty(); floor = Math.min(max + 22, 150); }
-				else { floor = Math.max(sum / 9, c.chunkGenerator().getSeaLevel()); if (max - min > (this.index == 5 ? 60 : 26) || min < c.chunkGenerator().getSeaLevel() - 14) return Optional.empty(); }
+				if (site.end()) { if (max < 40) return Optional.empty(); floor = Math.min(max + 22, 150); }
+				else { floor = Math.max(sum / 9, c.chunkGenerator().getSeaLevel()); if (max - min > (site.kind().equals("steep") ? 60 : site.myth() ? 18 : 26) || min < c.chunkGenerator().getSeaLevel() - 14) return Optional.empty(); }
 			}
-			int y0 = Math.max(floor - b.ground, c.heightAccessor().getMinY() + 1);
-			return Optional.of(new GenerationStub(new BlockPos(cx, y0 + b.ground, cz), p -> p.addPiece(new Piece(this.index, rot, x0, y0, z0))));
+			int y0 = Math.max(floor - b.ground(), c.heightAccessor().getMinY() + 1);
+			return Optional.of(new GenerationStub(new BlockPos(cx, y0 + b.ground(), cz), p -> p.addPiece(new Piece(this.index, rot, x0, y0, z0))));
 		}
 
 		@Override public StructureType<?> type() { return DUNGEON; }
@@ -72,14 +76,14 @@ public final class Worldgen {
 	public static final class Piece extends StructurePiece {
 		private final int index; private final Rotation rot;
 
-		public Piece(int index, Rotation rot, int x, int y, int z) { super(PIECE, 0, box(Build.get(DUNGEONS.get(index)), rot, x, y, z)); this.index = index; this.rot = rot; }
+		public Piece(int index, Rotation rot, int x, int y, int z) { super(PIECE, 0, box(Build.meta(DUNGEONS.get(index)), rot, x, y, z)); this.index = index; this.rot = rot; }
 		Piece(CompoundTag tag) { super(PIECE, tag); this.index = tag.getIntOr("Dungeon", 0); this.rot = Rotation.values()[tag.getIntOr("Rot", 0)]; }
-		private static BoundingBox box(Build b, Rotation r, int x, int y, int z) { boolean t = r == Rotation.CLOCKWISE_90 || r == Rotation.COUNTERCLOCKWISE_90; return new BoundingBox(x, y, z, x + (t ? b.d : b.w) - 1, y + b.h - 1, z + (t ? b.w : b.d) - 1); }
+		private static BoundingBox box(Build.Meta b, Rotation r, int x, int y, int z) { boolean t = r == Rotation.CLOCKWISE_90 || r == Rotation.COUNTERCLOCKWISE_90; return new BoundingBox(x, y, z, x + (t ? b.d() : b.w()) - 1, y + b.h() - 1, z + (t ? b.w() : b.d()) - 1); }
 		@Override protected void addAdditionalSaveData(StructurePieceSerializationContext c, CompoundTag tag) { tag.putInt("Dungeon", this.index); tag.putInt("Rot", this.rot.ordinal()); }
 
 		@Override
 		public void postProcess(WorldGenLevel level, StructureManager sm, ChunkGenerator gen, RandomSource random, BoundingBox chunk, ChunkPos cp, BlockPos ref) {
-			Build b = Build.get(DUNGEONS.get(this.index)); BoundingBox bb = this.getBoundingBox(); BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos(); boolean nether = this.index == 7 || this.index == 8, end = this.index == 9; int gy = bb.minY() + b.ground;
+			Build b = Build.get(DUNGEONS.get(this.index)); BoundingBox bb = this.getBoundingBox(); BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos(); boolean nether = Ruins.get(this.index).nether(), end = Ruins.get(this.index).end(); int gy = bb.minY() + b.ground;
 			double hx = (bb.maxX() - bb.minX()) / 2.0, hz = (bb.maxZ() - bb.minZ()) / 2.0;
 			for (int x = Math.max(bb.minX(), chunk.minX()); x <= Math.min(bb.maxX(), chunk.maxX()); x++) for (int z = Math.max(bb.minZ(), chunk.minZ()); z <= Math.min(bb.maxZ(), chunk.maxZ()); z++) {
 				int rx = x - bb.minX(), rz = z - bb.minZ(), lx, lz;
@@ -116,12 +120,13 @@ public final class Worldgen {
 
 	/** Un reino completo: cada chunk copia su porción. El centro de la arena queda en x=0, z=0. */
 	public record RealmFeature(int realm) implements Feature {
-		public static final MapCodec<RealmFeature> CODEC = RecordCodecBuilder.mapCodec(i -> i.group(Codec.intRange(0, 9).fieldOf("realm").forGetter(RealmFeature::realm)).apply(i, RealmFeature::new));
+		public static final MapCodec<RealmFeature> CODEC = RecordCodecBuilder.mapCodec(i -> i.group(Codec.intRange(0, 49).fieldOf("realm").forGetter(RealmFeature::realm)).apply(i, RealmFeature::new));
 		@Override public MapCodec<RealmFeature> codec() { return CODEC; }
 
 		@Override
 		public boolean place(WorldGenLevel level, ChunkGenerator gen, RandomSource random, BlockPos origin) {
-			Build b = Build.get(Realms.NAMES.get(this.realm)); int cx = origin.getX() & ~15, cz = origin.getZ() & ~15, ox = b.w / 2, oz = b.d / 2; BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos(); boolean any = false;
+			Build b = null; Build.Meta m = Build.meta(Realms.NAMES.get(this.realm)); int cx = origin.getX() & ~15, cz = origin.getZ() & ~15, ox = m.w() / 2, oz = m.d() / 2; BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos(); boolean any = false;
+			if (cx > ox || cz > oz || cx + 16 < -ox || cz + 16 < -oz) return false; b = Build.get(Realms.NAMES.get(this.realm));
 			for (int x = Math.max(cx, -ox); x < Math.min(cx + 16, b.w - ox); x++) for (int z = Math.max(cz, -oz); z < Math.min(cz + 16, b.d - oz); z++) for (int y = 0; y < b.h; y++) { Build.Cell c = b.at(x + ox, y, z + oz); if (c != null && !c.state().isAir()) { any = true; Worldgen.place(level, pos.set(x, y, z), c, Rotation.NONE, random, "chests/realm_" + Spec.BOSSES.get(this.realm)); } }
 			return any;
 		}

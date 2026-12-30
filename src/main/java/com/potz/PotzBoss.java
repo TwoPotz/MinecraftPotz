@@ -23,13 +23,17 @@ import net.minecraft.world.phys.Vec3;
 public class PotzBoss extends PotzMob {
 	/** Daño máximo por golpe antes de la reducción: anula mazas, TNT y camas. */
 	static final float HIT_CAP = 42;
-	private static final BossEvent.BossBarColor[] BAR = {BossEvent.BossBarColor.GREEN, BossEvent.BossBarColor.RED, BossEvent.BossBarColor.YELLOW, BossEvent.BossBarColor.WHITE, BossEvent.BossBarColor.GREEN, BossEvent.BossBarColor.BLUE, BossEvent.BossBarColor.PURPLE, BossEvent.BossBarColor.RED, BossEvent.BossBarColor.BLUE, BossEvent.BossBarColor.PINK};
+	/** El color de barra más parecido al del lugar. */
+	private static BossEvent.BossBarColor color(int c) {
+		int r = c >> 16 & 255, g = c >> 8 & 255, b = c & 255, hi = Math.max(r, Math.max(g, b)), lo = Math.min(r, Math.min(g, b)); if (hi - lo < 45) return BossEvent.BossBarColor.WHITE;
+		if (r == hi) return g > 150 && b < 150 ? BossEvent.BossBarColor.YELLOW : b > 110 ? BossEvent.BossBarColor.PINK : BossEvent.BossBarColor.RED; if (g == hi) return BossEvent.BossBarColor.GREEN; return r > 130 ? BossEvent.BossBarColor.PURPLE : BossEvent.BossBarColor.BLUE;
+	}
 	private final ServerBossEvent bar = new ServerBossEvent(UUID.randomUUID(), Component.empty(), BossEvent.BossBarColor.PURPLE, BossEvent.BossBarOverlay.NOTCHED_6);
 	private int phase, shield, age, alone;
 	private Vec3 home;
 
 	public PotzBoss(EntityType<? extends PotzBoss> type, Level level) {
-		super(type, level); this.setPersistenceRequired(); this.bar.setColor(BAR[this.spec.index()]); this.bar.setDarkenScreen(true); this.bar.setPlayBossMusic(true); this.bar.setName(this.getType().getDescription());
+		super(type, level); this.setPersistenceRequired(); this.bar.setColor(color(Ruins.get(this.spec.index()).color())); this.bar.setDarkenScreen(true); this.bar.setPlayBossMusic(true); this.bar.setName(this.getType().getDescription());
 	}
 
 	@Override public int phase() { return this.phase; }
@@ -67,7 +71,7 @@ public class PotzBoss extends PotzMob {
 	public boolean hurtServer(ServerLevel level, DamageSource source, float damage) {
 		if (source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) return super.hurtServer(level, source, damage);
 		if (this.shield > 0 || source.getEntity() == null || source.getEntity().distanceTo(this) > 40) return false;
-		double k = Spec.TAKEN[this.spec.index()] / (1 + .5 * Math.max(0, this.fighters(level).size() - 1));
+		double k = Spec.taken(this.spec) / (1 + .5 * Math.max(0, this.fighters(level).size() - 1));
 		return super.hurtServer(level, source, (float) (Math.min(damage, HIT_CAP) * k));
 	}
 
