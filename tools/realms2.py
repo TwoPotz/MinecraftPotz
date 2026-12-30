@@ -1,7 +1,7 @@
 """Reinos 10-49: cada sala de jefe es otro mundo. Arena r=22 centrada en (75,75), todo lo demas es horizonte."""
 import sys
 from dkit import *
-from realms import new, finish, disc, polar, C, SZ
+from realms import new, finish as finish_, disc, polar, C, SZ
 def R_(i, name, H, g): b = new(name, H, g, 200 + i); b.n = i; return b
 def isle(b, r, d, mat, top, wob=2.5, k=5, cx=C, cz=C, y=None):
     y = b.g - 1 if y is None else y; R, A = polar_(b, cx, cz); w = r + wob * np.sin(A * k + cx) + wob * .6 * np.sin(A * (2 * k + 1)); b.set((R <= w) & (b.Y < y) & (b.Y >= y - 1 - d * np.clip(1 - R / w, 0, 1) ** .7), mat); b.set((R <= w) & (b.Y == y), top)
@@ -16,6 +16,120 @@ def star(b, n, y0, y1, r0, r1, mats, size=.6):
 def ringfloor(b, cols, w=2, r=22):
     R, _ = polar(b)
     for i, m in enumerate(cols): b.set((R <= r - i * w) & (b.Y == b.g - 1), m)
+
+# ---- Suelos de arena: un mosaico propio por reino, legible desde el aire y siempre macizo
+UU, VV = np.mgrid[-C:SZ - C, -C:SZ - C].astype(float); RR = np.sqrt(UU ** 2 + VV ** 2); AA = np.arctan2(VV, UU); PU = np.abs(UU)
+def _el(cx, cy, rx, ry, t=0, u=None):
+    """Elipse girada; u=|x| da simetria de espejo. Devuelve q (<1 dentro)."""
+    x, y = (PU if u is None else u) - cx, VV - cy; return np.sqrt(((x * cos(t) + y * sin(t)) / rx) ** 2 + ((-x * sin(t) + y * cos(t)) / ry) ** 2)
+def _seg(x0, y0, x1, y1, u=None):
+    u = PU if u is None else u; dx, dy = x1 - x0, y1 - y0; t = np.clip(((u - x0) * dx + (VV - y0) * dy) / (dx * dx + dy * dy), 0, 1); return np.hypot(u - x0 - t * dx, VV - y0 - t * dy)
+def _vor(n, k=1.0, r=23.):
+    """Celdas de Voronoi: indice de celda, distancia al centro y al borde."""
+    P = [(cos(i * 2.39996 + sin(i * 91.7 * k) * .35) * r * math.sqrt((i + .5) / n), sin(i * 2.39996 + sin(i * 91.7 * k) * .35) * r * math.sqrt((i + .5) / n)) for i in range(n)]; d = np.stack([np.hypot(UU - x, VV - y) for x, y in P]); o = np.sort(d, 0); return d.argmin(0), o[0], o[1] - o[0]
+def _petal(n, r0, r1, w, a0=0):
+    """n petalos entre r0 y r1: valor <1 dentro."""
+    f = np.abs(((AA - a0) * n / TAU) % 1 - .5) * 2; t = np.clip((RR - r0) / (r1 - r0), 0, 1); return np.where((RR >= r0) & (RR <= r1), f / (w * np.sin(t * pi) ** .7 + 1e-3), 9)
+def f_moth(P):
+    P(RR < 99, [('calcite', 3), ('diorite', 1)]); P(np.abs(RR - 20.5) < 1, 'waxed_cut_copper')
+    for q in (_el(10, 6, 10.5, 6.6, .55), _el(6.5, -8, 8.4, 5.2, -.75)): P(q < 1, 'brown_wool'); P(q < .86, 'orange_terracotta'); P(q < .66, 'white_terracotta')
+    for x, y, r in ((11, 7.5, 3.4), (7.5, -9, 2.4)): d = np.hypot(PU - x, VV - y); P(d < r, 'black_concrete'); P(d < r - 1, 'yellow_terracotta'); P(d < r - 2, 'ochre_froglight')
+    P(_el(0, -1, 1.7, 10) < 1, 'dark_oak_wood'); P(_seg(0, 9, 5, 17) < .7, 'dark_oak_wood')
+def f_cap(P):
+    P(RR < 99, 'red_mushroom_block'); i, d, e = _vor(26, 1.02); P(d < 1.1 + (i * 7 % 5) * .42, 'mushroom_stem'); P(RR < 8, 'crimson_nylium'); P(_petal(16, 7, 13, .5) < 1, 'pink_terracotta'); P(np.abs(RR - 7.5) < .7, 'mushroom_stem'); P(RR < 2.6, 'shroomlight')
+def f_crop(P):
+    P(RR < 99, [('coarse_dirt', 3), ('packed_mud', 1)]); P(((RR % 4) < 1.4) & (RR < 21), 'hay_block[axis=y]')
+    for i in range(6):
+        a = i * TAU / 6; d = np.hypot(UU - cos(a) * 13, VV - sin(a) * 13); P(d < 6, 'coarse_dirt'); P(np.abs(d - 5) < .8, 'hay_block[axis=y]'); P(d < 2, 'orange_concrete')
+    P(RR < 5.6, 'coarse_dirt'); P(np.abs(RR - 4.5) < .8, 'hay_block[axis=y]'); P(RR < 1.6, 'shroomlight')
+def f_comb(P):
+    hx = np.stack([np.where(np.abs(k) < 99, np.hypot(UU - x, VV - y), 0) for k, (x, y) in enumerate([(7.5 * (i + (j % 2) * .5), 6.5 * j) for j in range(-4, 5) for i in range(-4, 5)])]); i = hx.argmin(0); o = np.sort(hx, 0); e = o[1] - o[0]; h = i * 7 % 5
+    P(RR < 99, 'honeycomb_block'); [P((e > 1.3) & (h == k), m) for k, m in enumerate(('orange_terracotta', 'yellow_terracotta', 'orange_concrete', 'waxed_cut_copper', 'brown_terracotta'))]; P((o[0] < 2) & (h == 1), 'gold_block'); P((o[0] < 1.3) & (h == 2), 'shroomlight'); P(np.abs(RR - 21) < .8, 'gold_block')
+def f_stage(P):
+    P(RR < 99, 'dark_oak_planks'); P((np.floor((UU + 60) / 3) % 2 == 0), 'spruce_planks'); f = np.abs((AA * 8 / TAU) % 1 - .5) * 2; P(RR < 6 + 11 * f ** 1.6, 'red_terracotta'); P(RR < 4.6 + 10 * f ** 2.2, 'gold_block'); P(RR < 3.5 + 8 * f ** 3, 'dark_oak_planks'); P(np.abs(RR - 20) < .8, 'gold_block'); P(RR < 4.4, 'white_concrete'); P((np.abs(PU - 2) < 1) & (np.abs(VV - 1.2) < .8) | (np.abs(VV + 2.4 - .4 * PU) < .6) & (PU < 3), 'black_concrete')
+def f_vortex(P):
+    P(RR < 99, 'dark_prismarine'); s = np.sin(AA * 3 + 7 * np.log(RR + 2)); P(s > .1, 'prismarine_bricks'); P(s > .75, 'prismarine'); P(np.abs(s) < .12, 'cyan_concrete'); P(RR < 3.5, 'sea_lantern'); P(RR < 2, 'black_concrete')
+def f_maw(P):
+    P(RR < 99, [('red_terracotta', 3), ('nether_wart_block', 1)])
+    for r0, n in ((21.5, 26), (14.5, 18), (8, 11)): f = np.abs(((AA + r0) * n / TAU) % 1 - .5) * 2; P((RR < r0) & (RR > r0 - 1.6), 'crimson_nylium'); P((RR < r0 - 1) & (RR > r0 - 5.2 * f), 'bone_block')
+    P(RR < 3, 'black_concrete')
+def f_shatter(P):
+    i, d, e = _vor(34, 1.31); [P(i % 5 == k, m) for k, m in enumerate(('smooth_quartz', 'light_gray_concrete', 'white_concrete', 'light_blue_terracotta', 'light_blue_concrete'))]; P(e < .9, 'iron_block'); P(np.abs(np.sin(AA * 3.5 + .3 * np.sin(RR))) * RR < .9, 'gray_concrete'); P(RR < 2.5, 'white_concrete')
+def f_flake(P):
+    P(RR < 99, 'snow_block'); P(np.sin(RR * .5) > .7, 'packed_ice')
+    for i in range(6):
+        a = i * pi / 3 + pi / 6; t = UU * cos(a) + VV * sin(a); w = np.abs(-UU * sin(a) + VV * cos(a)); P((t > 0) & (w < 1) & (t < 20), 'blue_ice')
+        for k, L in ((7, 4), (12, 6), (17, 3)): P((np.abs(t - k - w * .6) < .9) & (w < L), 'blue_ice')
+    h = np.max([np.abs(UU * cos(k * pi / 3) + VV * sin(k * pi / 3)) for k in range(3)], 0); P(np.abs(h - 4.5) < .8, 'light_blue_concrete'); P(RR < 1.7, 'sea_lantern')
+def f_jade(P):
+    P(RR < 99, 'mossy_stone_bricks'); f = (np.floor((AA + pi) * 24 / TAU) % 2); P((RR < 21) & (RR > 17), 'dark_prismarine'); P((RR < 20) & (RR > 18) & (f == 0), 'waxed_oxidized_cut_copper'); g_ = _petal(8, 7, 17, .8, pi / 8); P(g_ < 1, 'gold_block'); P(g_ < .7, 'emerald_block'); P(_petal(8, 9, 17, .6, 0) < 1, 'red_terracotta')
+    P(RR < 8.6, 'gold_block'); P(RR < 7.6, 'waxed_oxidized_cut_copper'); P((np.abs(PU - 3) < 1.5) & (np.abs(VV - 1.6) < 1), 'verdant_froglight'); P((np.abs(VV + 3.4) < 1.1) & (PU < 4.2), 'dark_prismarine'); P((np.abs(VV + 3.4) < .6) & (PU.astype(int) % 2 == 0) & (PU < 4), 'bone_block'); P((PU < 1) & (VV > -2) & (VV < 3), 'gold_block')
+def f_feather(P):
+    P(RR < 99, 'smooth_sandstone')
+    for r0, r1, n, ms, a in ((10, 23, 18, ('red_terracotta', 'yellow_terracotta', 'cyan_terracotta'), 0), (4, 14, 12, ('cyan_terracotta', 'lime_terracotta', 'red_terracotta'), .1)):
+        q = _petal(n, r0, r1, .95, a); k = np.floor(((AA - a) * n / TAU) % n).astype(int) % len(ms); [P((q < 1) & (k == j), m) for j, m in enumerate(ms)]; P((q < .16) & (RR < r1 - 2), 'gold_block'); P((RR > r1 - 4.5) & (q < .55), 'black_terracotta')
+    P(RR < 5, 'gold_block'); P(RR < 3.6, 'red_terracotta'); P(RR < 1.7, 'shroomlight')
+def f_zen(P):
+    S_ = [(0, 0, 7), (-14, 8, 2.6), (13, -10, 3), (12, 12, 2), (-11, -12, 2.2)]; d = np.min([np.hypot(UU - x, VV - y) - r for x, y, r in S_], 0); P(RR < 99, 'white_concrete'); P((d % 2.6) < 1, 'light_gray_concrete')
+    for x, y, r in S_[1:]: P(np.hypot(UU - x, VV - y) < r, 'andesite'); P(np.hypot(UU - x, VV - y) < r - 1.1, 'moss_block')
+    P(RR < 7.4, 'white_concrete'); f = np.abs(((AA + .3) * 5 / TAU) % 1 - .5) * 2; P(RR < 7.2 * (1 - f) ** .45, 'pink_concrete'); P((f < .12) & (RR < 4.6), 'magenta_concrete'); P(RR < 1.6, 'ochre_froglight')
+    for x, y, a in ((-6, 13, .4), (8, 5.5, 2), (-15, -3, 1), (4, -15, .2), (17, 1, 1.4)): P(_el(x, y, 1.9, .9, a, UU) < 1, 'pink_concrete')
+def f_abyss(P):
+    P(RR < 99, 'black_concrete'); i, d, e = _vor(60, 1.0); P((d < .8) & (i % 4 == 0), 'sea_lantern'); w = np.sin(AA * 9 + 1.6 * np.sin(RR * .55)); P((w > .6) & (RR > 6) & (RR < 21), 'dark_prismarine'); P((w > .9) & (RR > 7) & (RR < 20), 'cyan_concrete'); P(RR < 7.2, 'dark_prismarine'); P(RR < 6, 'cyan_terracotta'); P(RR < 4.6, 'prismarine_bricks'); P(_el(0, 0, 1.3, 4.6) < 1, 'black_concrete')
+def f_shell(P):
+    P(RR < 99, 'smooth_sandstone'); y = VV + 14; r = np.hypot(UU, y); a = np.arctan2(UU, y); rib = np.cos(a * 15); m = (np.abs(a) < 1.22) & (r < 29 + 1.4 * rib); P(m, 'pink_terracotta'); P(m & (rib > .2), 'pink_concrete'); P(m & (np.abs((r % 6) - 1) < .7), 'white_terracotta'); P((PU < 6 - np.abs(VV + 15) * .7) & (np.abs(VV + 15) < 3.5), 'pink_concrete'); P(np.hypot(UU, VV + 5) < 3, 'smooth_quartz'); P(np.hypot(UU, VV + 5) < 1.8, 'pearlescent_froglight'); P(RR > 21, 'dark_prismarine')
+def f_kaleido(P):
+    f = np.abs((AA * 6 / TAU) % 1 - .5) * TAU / 6; x, y = RR * np.cos(f), RR * np.sin(f); k = (np.floor(x / 3.4) * 3 + np.floor((x * .5 + y * .9) / 3.1) * 5 + np.floor(y / 2.6) * 2).astype(int) % 6; [P(k == j, m) for j, m in enumerate(('purple_concrete', 'amethyst_block', 'magenta_concrete', 'light_blue_concrete', 'white_concrete', 'purpur_block'))]; P(y < .7, 'smooth_quartz'); P(np.abs(x - 19.5) < .8, 'smooth_quartz'); P(RR < 2.4, 'pearlescent_froglight')
+def f_scaffold(P):
+    P(RR < 99, 'dark_oak_planks'); k = np.floor((UU + 90) / 3).astype(int); P(k % 3 == 0, 'spruce_planks'); P(((UU + 90) % 3 < 1) & ((VV + k * 7) % 11 < 1), 'polished_deepslate'); mm = np.maximum(PU, np.abs(VV)); P((mm < 7) & ((mm > 6) | (PU < .6)), 'polished_deepslate')
+    w = 1.6 + 1.3 * np.sin(VV * .7) + .6 * np.sin(VV * 1.9); P((np.abs(UU - 1.5 * np.sin(VV * .35)) < w) & (VV > 5), 'red_concrete'); P(np.hypot(UU + 1, VV - 6) < 4.6 + np.sin(AA * 7), 'red_concrete'); P(np.hypot(UU + 1, VV - 6) < 2.4, 'red_nether_bricks'); [P(np.hypot(UU - x, VV - y) < r, 'red_concrete') for x, y, r in ((9, 9, 1.4), (-10, 12, 1.8), (6, -4, 1.1), (-8, 1, 1), (12, 2, .9), (-5, -9, 1))]; [P((np.abs(UU - x) < .6) & (np.abs(VV + 13) < 2.5), 'bone_block') for x in (-14, -12, -10, -8, 8, 10, 12, 14)]; P((np.abs((UU + 11) * .55 - (VV + 13)) < .8) & (np.abs(UU + 11) < 4.5), 'bone_block')
+def f_cells(P):
+    i, d, e = _vor(30, 1.17); P(RR < 99, 'red_terracotta'); P(e > 1.5, 'nether_wart_block'); P((d < 1.7) & (e > 1.5), 'red_concrete'); s = i % 6 == 2; P(s & (e > 1.5), 'lime_terracotta'); P(s & (e > 1.5) & (d > 2.6), 'green_terracotta'); P(s & (d < 1.7), 'verdant_froglight')
+def f_scales(P):
+    row = np.floor(VV / 3. + 40); best = np.full(UU.shape, 9.)
+    for dr in (0, 1): o = 3.5 * ((row - dr) % 2); cx = np.round((UU - o) / 7) * 7 + o; d = np.hypot(UU - cx, VV - (row - dr - 40) * 3) / 4.1; best = np.where((best > 1) & (d < 1), d, best)
+    P(RR < 99, 'light_blue_concrete'); P(best < .95, 'smooth_quartz'); P(best < .72, 'light_blue_terracotta'); P(best < .48, 'smooth_quartz'); P(best < .25, 'light_blue_concrete')
+    t = np.clip((VV + 13) / 26, 0, 1); X_ = np.abs(UU - 2.4 * np.sin(VV * .17)); b_ = 7.4 * np.sin(np.clip(t * .9 + .05, 0, 1) * pi) ** .8 * (.35 + .65 * t); body = (X_ < b_) & (np.abs(VV) < 14); [P(m, 'blue_concrete') for m in (body, (np.abs(PU - 3.6) < 3) & (np.abs(VV + 13 + PU * .35) < 1.3), _el(8, 3, 6, 1.7, -.7) < 1)]; P(body & (X_ < b_ - 3), 'blue_terracotta'); P((X_ < 1) & body & (VV > -8), 'light_blue_concrete'); P(np.hypot(X_ - 3, VV - 9) < 1, 'white_concrete')
+def f_spine(P):
+    P(RR < 99, [('deepslate_bricks', 3), ('polished_deepslate', 1)]); th = AA + pi; r = 5 + 12 * th / TAU; q = RR - r; f = np.abs((th * 5.5) % 1 - .5); P((q > 0) & (q < 4.2) & (f < .17), 'bone_block'); P((q < 0) & (q > -3.4) & (f < .17), 'calcite'); P(np.abs(q) < 1.3, 'bone_block'); P(np.hypot(UU + 5, VV - 1) < 3.3, 'bone_block'); P(np.hypot(UU + 5, np.abs(VV - 1) - 1.4) < .8, 'verdant_froglight'); P(np.abs(RR - 21.4) < .6, 'polished_blackstone')
+def f_rose(P):
+    P(RR < 99, 'crimson_nylium'); e = 19.5 + 1.5 * np.sin(AA * 5); P(RR < e, 'red_concrete')
+    for j in range(5, 0, -1):
+        r1 = j * 3.7 + 1; a = ((AA + j * .9) * 5 / TAU) % 1; L = r1 * (.82 + .18 * np.sin(a * pi)) + a * 1.6; P(RR < L, 'black_terracotta'); P(RR < L - .9, 'nether_wart_block' if j % 2 else 'red_concrete'); P((RR < L - .9) & (a < .5 / max(j, 1)), 'black_terracotta')
+    P(RR < 2, 'shroomlight')
+def f_leaves(P):
+    P(RR < 99, 'warped_nylium')
+    for r0, r1, n, a, m, v in ((9, 22, 6, TAU / 12, 'warped_wart_block', 'cyan_terracotta'), (3, 21.5, 6, 0, 'warped_planks', 'orange_terracotta')):
+        q = _petal(n, r0, r1, .78, a); f = (np.abs(((AA - a) * n / TAU) % 1 - .5)) * RR; P(q < 1, m); P((q < 1) & (((RR - f * .9) % 3.4) < .8), v); P((q < 1) & (f < .5), v)
+    P(RR < 2.8, 'shroomlight')
+def f_basalt(P):
+    i, d, e = _vor(80, 1.0); P(RR < 99, 'smooth_basalt'); [P(i % 4 == k, m) for k, m in enumerate(('polished_basalt', 'smooth_basalt', 'polished_blackstone', 'basalt'))]; P((e < .75) & ((i * 13 % 7) < 5), 'orange_concrete'); P((e < .45) & (np.sin(AA * 5) > .2), 'shroomlight'); P((RR < 5.5) & (RR > 4), 'orange_concrete'); P(RR < 4, 'polished_blackstone')
+def f_window(P):
+    P(RR < 99, 'polished_blackstone'); q = _petal(12, 11, 20.5, .8); P(q < 1, 'red_nether_bricks'); P(q < .62, 'red_concrete'); P(np.abs(RR - 21.3) < .6, 'red_nether_bricks'); P(RR < 11, 'red_concrete'); P(RR < 1, 'red_concrete')
+    P((PU < 9.6) & (VV < 3 + 1.9 * np.sin(PU * .8)) & (VV > -2.6 + 2.6 * np.abs(np.sin(PU * .68))), 'black_concrete'); P(_el(0, 0, 1.6, 3.6) < 1, 'black_concrete'); P((np.abs(PU - 1.2) < .6) & (np.abs(VV - 4) < 1.1), 'black_concrete'); P((np.abs(PU - 1) < .5) & (np.abs(VV - 2) < .5), 'shroomlight')
+def f_coin(P):
+    K = 'polished_blackstone'; P(RR < 99, 'gold_block'); P(np.abs(RR - 19.3) < 1.3, K); P((np.abs(RR - 19.3) < 1.1) & ((AA * 32 / TAU) % 1 < .55), 'raw_gold_block'); P((RR < 17) & (((UU + VV) % 4) < 1), 'raw_gold_block'); P(_el(0, 3, 9.4, 8.8) < 1, K); P((PU < 5.2) & (VV < -2) & (VV > -10), K); P(_el(0, 3, 8, 7.4) < 1, 'raw_gold_block'); P((PU < 4.2) & (VV < -2) & (VV > -9), 'raw_gold_block'); P(np.hypot(PU - 3.6, VV - 3) < 2.5, K); P(np.hypot(PU - 3.6, VV - 3) < 1.3, 'emerald_block'); P((PU < 1.3 - (VV + 1) * .5) & (np.abs(VV + 1.6) < 1.3), K); P((PU < 4) & (VV < -5) & (VV > -9) & ((PU + .5).astype(int) % 2 == 1), K)
+def f_turntable(P):
+    P(RR < 99, 'polished_deepslate'); P(np.floor(RR / 1.5) % 3 == 0, 'polished_blackstone')
+    for k in range(4):
+        a = k * pi / 4; t = UU * cos(a) + VV * sin(a); w = np.abs(-UU * sin(a) + VV * cos(a)); m = RR > 9; P(m & (w < 4) & ((t % 3) < 1.1), 'dark_oak_planks'); P(m & (np.abs(w - 2.6) < .6), 'iron_block')
+    P(np.abs(RR - 9.5) < 1, 'waxed_cut_copper'); P(RR < 8.6, 'polished_blackstone'); P((PU < 4) & (RR < 8.6) & ((VV % 3) < 1.1), 'dark_oak_planks'); P((np.abs(PU - 2.6) < .6) & (RR < 8.6), 'iron_block'); P(np.abs(RR - 21) < .7, 'orange_concrete')
+def f_keyhole(P):
+    k = np.floor((AA + pi) * 12 / TAU).astype(int) % 12; f = np.abs(((AA + pi) * 12 / TAU) % 1 - .5) * TAU / 12 * RR; e = RR * .26; P(RR < 99, 'polished_deepslate'); cs = ('red_concrete', 'light_blue_concrete', 'lime_concrete', 'purple_concrete', 'orange_concrete', 'white_concrete'); P((RR > 11) & (RR < 21) & (f < e - .8), 'obsidian'); [P((RR > 12) & (RR < 20) & (f < e - 1.7) & (k % 6 == j), m) for j, m in enumerate(cs)]; P(np.abs(RR - 9.4) < .9, 'gold_block'); P(RR < 8.4, 'obsidian'); P((np.hypot(UU, VV - 2) < 3.4) | ((PU < 1.4 + (2 - VV) * .22) & (VV < 2) & (VV > -6)), 'pearlescent_froglight')
+def f_galaxy(P):
+    P(RR < 99, 'black_concrete'); s = np.sin(AA * 2 - 5.2 * np.log(RR + 1.5)); P(s > -.1, 'purple_concrete'); P(s > .35, 'purpur_block'); P(s > .7, 'magenta_concrete'); P(s > .93, 'pink_concrete'); i, d, e = _vor(70, 1.0); P((d < .75) & (i % 3 == 0) & (s < .2), 'pearlescent_froglight'); P(RR < 4, 'pink_concrete'); P(RR < 2.6, 'ochre_froglight')
+def f_tragic(P):
+    P(RR < 99, [('calcite', 3), ('diorite', 1)]); i, d, e = _vor(40, 1.21); P(e < .6, 'light_gray_concrete'); P(_el(0, 0, 15.6, 20) < 1, 'gray_concrete'); P(_el(0, 0, 14.4, 18.8) < 1, 'smooth_quartz'); P((_el(6, 4, 4.6, 2.4, -.3) < 1), 'black_concrete'); P(_seg(2, 10, 10, 7.5) < 1, 'purpur_block'); m = np.hypot(UU, VV + 13); P((m < 7) & (m > 4) & (VV > -13), 'black_concrete'); P((np.abs(PU - 6) < 1) & (VV < 2.5) & (VV > -12 + PU), 'light_blue_concrete'); P((PU < .9) & (VV < 4) & (VV > -4), 'light_gray_concrete'); P((np.abs(VV + 4) < .6) & (PU < 2.4), 'light_gray_concrete')
+def f_veins(P):
+    P(RR < 99, [('sculk', 5), ('deepslate', 1)]); w = np.sin(AA * 6 + 2.2 * np.sin(RR * .4)); P((np.sin(AA * 12 + 3 * np.sin(RR * .5)) > .9) & (RR > 11), 'warped_wart_block'); P(w > .86, 'cyan_terracotta')
+    r0 = 15 + 5 * np.exp(-((AA - pi / 2) * 14) ** 2) - 3.6 * np.exp(-((AA - pi / 2 - .22) * 14) ** 2); P(np.abs(RR - r0) < 1, 'cyan_concrete'); h = (PU / 6) ** 2 + ((VV + 1.5 - np.sqrt(PU) * 1.9) / 5.6) ** 2; P(h < 1.25, 'deepslate'); P(h < .85, 'cyan_concrete'); P(h < .45, 'warped_wart_block'); P(h < .12, 'sea_lantern')
+def f_sun(P):
+    P(RR < 99, 'polished_blackstone'); f = np.abs(((AA + .16 * np.sin(RR * .55)) * 12 / TAU) % 1 - .5) * 2; P((RR > 7) & (RR < 21) & (f < 1 - (RR - 7) / 14.5), 'orange_concrete'); P((RR > 7) & (RR < 17) & (f < .8 - (RR - 7) / 12.), 'gold_block'); P(RR < 8.6, 'red_concrete'); P(RR < 7.6, 'gold_block'); P(RR < 6.4, 'black_concrete'); P((np.abs(PU - 2.8) < 1.5) & (np.abs(VV - 1.2) < .8), 'shroomlight'); P((np.abs(VV + 2.6) < .6) & (PU < 2.6), 'orange_concrete')
+MOSAIC = dict(moth_moon=f_moth, spore_cosmos=f_cap, endless_harvest=f_crop, amber_heart=f_comb, last_act=f_stage, inverted_river=f_vortex, worm_gullet=f_maw, hall_of_mirrors=f_shatter, aurora_tundra=f_flake, jade_canopy=f_jade, sky_of_feathers=f_feather, sakura_void=f_zen, midnight_trench=f_abyss, reef_dome=f_shell, prism=f_kaleido, the_scaffold=f_scaffold, infected_vein=f_cells, whale_fall=f_scales, dragon_sky=f_spine, curtain_call=f_rose, upside_garden=f_leaves, volcano_choir=f_basalt, blood_moon=f_window, sea_of_gold=f_coin, endless_rail=f_turntable, hall_of_doors=f_keyhole, nebula=f_galaxy, field_of_faces=f_tragic, heartbeat=f_veins, corona=f_sun)
+def finish(b, lights, n):
+    """Suelo propio del reino y cierre comun de la arena."""
+    if b.name in MOSAIC: ok = (RR <= 22) & (b.a[:, b.g - 1, :] > 1); MOSAIC[b.name](lambda m, mat: b.set((np.broadcast_to(m, RR.shape) & ok)[:, None, :] & (b.Y == b.g - 1), mat))
+    return finish_(b, lights, n)
 
 def moth_moon():
     b = R_(10, 'moth_moon', 140, 40); g = 40; W = [('cobweb', 1), ('white_wool', 6)]; isle(b, 30, 24, [('tuff', 3), ('calcite', 2)], [('calcite', 3), ('white_wool', 2)]); ringfloor(b, ['calcite', 'smooth_quartz', 'calcite', 'end_stone'], 6)
@@ -214,6 +328,15 @@ def the_scaffold():
     guil(C, C + 40, 10, 100, 24, .62); around(9, 48, lambda i, a, x, z: guil(x, z, 2, 50 + i * 13 % 40, 7, .3 + .06 * (i * 5 % 9)) if sin(a) < .7 else None, .1)
     # multitud encapuchada abajo con antorchas
     b.set((R <= 70) & (b.Y <= 1), 'coarse_dirt'); [(b.cone(round(C + cos(k * 2.4) * (28 + k * .19)), round(C + sin(k * 2.4) * (28 + k * .19)), 1.6, 2, 6, ['black_wool', 'gray_wool', 'brown_wool'][k % 3], .6), k % 4 == 0 and b.box(round(C + cos(k * 2.4) * (28 + k * .19)) + 2, 2, round(C + sin(k * 2.4) * (28 + k * .19)), round(C + cos(k * 2.4) * (28 + k * .19)) + 2, 8, round(C + sin(k * 2.4) * (28 + k * .19)), 'dark_oak_log') or k % 4 == 0 and b.put(round(C + cos(k * 2.4) * (28 + k * .19)) + 2, 9, round(C + sin(k * 2.4) * (28 + k * .19)), 'shroomlight')) for k in range(200)]
+    # el tribunal: siete jueces colosales con peluca, inclinados sobre la arena
+    for i in range(7):
+        a = -.35 + i * (pi + .7) / 6; x, z = C + cos(a) * 63, C + sin(a) * 63; n_ = (-cos(a), -sin(a)); t_ = (-n_[1], n_[0]); h = 62 + i * 5 % 9
+        curve(b, lambda u: (x, 2 + (h - 14) * u, z), 60, lambda u: 11 - 4.5 * u, [('black_wool', 5), ('black_concrete', 2), ('gray_wool', 1)]); hx, hz = x + n_[0] * 4, z + n_[1] * 4; ball(b, hx, h, hz, 6, 'gray_terracotta'); ball(b, hx + n_[0] * 3.4, h - .5, hz + n_[1] * 3.4, 4.2, 'black_concrete')
+        for s in (-1, 1):
+            [ball(b, hx + t_[0] * s * 5.6 - n_[0], h + 4 - k * 3, hz + t_[1] * s * 5.6 - n_[1], 2.6, 'white_wool') for k in range(6)]; ball(b, hx + n_[0] * 7.2 + t_[0] * s * 2, h + .5, hz + n_[1] * 7.2 + t_[1] * s * 2, 1, 'shroomlight')
+            line(b, (x + t_[0] * s * 8, h - 16, z + t_[1] * s * 8), (x + n_[0] * 15 + t_[0] * s * 5, h - 25, z + n_[1] * 15 + t_[1] * s * 5), 2.6, 'black_wool'); ball(b, x + n_[0] * 16 + t_[0] * s * 5, h - 25, z + n_[1] * 16 + t_[1] * s * 5, 1.8, 'bone_block')
+        [ball(b, hx - n_[0] * q, h + 6 - abs(q), hz - n_[1] * q, 3, 'white_wool') for q in (-2, 0, 2)]; ball(b, hx + n_[0] * 4, h - 6, hz + n_[1] * 4, 1.6, 'red_wool')
+        if i % 2: line(b, (x + n_[0] * 16 - t_[0] * 5, h - 25, z + n_[1] * 16 - t_[1] * 5), (x + n_[0] * 16 - t_[0] * 5, h - 13, z + n_[1] * 16 - t_[1] * 5), .8, 'stripped_oak_wood'); ball(b, x + n_[0] * 16 - t_[0] * 5, h - 12, z + n_[1] * 16 - t_[1] * 5, 3, 'dark_oak_wood')
     [chain(b, (C + cos(a) * 34, 129, C + sin(a) * 34), (C + cos(a) * 34, 74 + int(a * 7) % 20, C + sin(a) * 34), 'polished_deepslate', 1.3) or b.box(int(C + cos(a) * 34) - 2, 66 + int(a * 7) % 20, int(C + sin(a) * 34) - 2, int(C + cos(a) * 34) + 2, 72 + int(a * 7) % 20, int(C + sin(a) * 34) + 2, 'iron_bars') for a in (.4, 1.1, 2.1, 2.8, 3.6, 5.8)]; return finish(b, 'shroomlight', 29)
 
 def infected_vein():
