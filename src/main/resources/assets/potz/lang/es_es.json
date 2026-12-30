@@ -698,6 +698,8 @@
   "trim_material.potz.crimson": "Sangre Cristalizada",
   "trim_material.potz.sun": "Piedra Solar",
   "trim_material.potz.echo": "Eco Cristalizado",
+  "potz.ability_craters": "Las habilidades pesadas rompen el terreno",
+  "gamerule.potz.ability_craters": "Cráteres de las habilidades",
   "death.attack.ruin": "%1$s fue consumido por la ruina",
   "death.attack.ruin.player": "%1$s fue consumido por la ruina de %2$s",
   "dungeon.potz.0": "Cripta Olvidada",

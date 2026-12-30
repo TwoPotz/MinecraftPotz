@@ -1,1 +1,1 @@
-{"schemaVersion": 1, "id": "potz-test", "version": "1.0.0", "name": "Pruebas de Diez Ruinas", "environment": "*", "entrypoints": {"fabric-gametest": ["com.potz.test.PotzTests"], "fabric-client-gametest": ["com.potz.test.PotzTour", "com.potz.test.AnimTour"]}}
+{"schemaVersion": 1, "id": "potz-test", "version": "1.0.0", "name": "Pruebas de Diez Ruinas", "environment": "*", "entrypoints": {"fabric-gametest": ["com.potz.test.PotzTests"], "fabric-client-gametest": ["com.potz.test.PotzTour", "com.potz.test.AnimTour", "com.potz.test.VfxTour"]}}

@@ -84,8 +84,8 @@ public final class Content {
 		}
 		// daño base (sin contar el material) y velocidad: el total supera al netherite solo desde el nivel 2
 		weapon("bone_sword", 0, 3.5f, -2.4f, 5); weapon("weaver_dagger", 0, 1.5f, -1.4f, 5); weapon("reaver_scythe", 0, 5.5f, -2.9f, 7);
-		weapon("frost_sword", 1, 3.5f, -2.4f, 7); weapon("frost_staff", 1, 1, -2.6f, 4); weapon("storm_spear", 2, 3, -2.5f, 7); weapon("storm_hammer", 2, 8, -3.2f, 9); weapon("pharaoh_staff", 2, 1.5f, -2.6f, 10);
-		weapon("infernal_greatsword", 3, 7, -2.9f, 10); weapon("soul_scythe", 3, 5.5f, -2.8f, 9); weapon("ember_staff", 3, 2, -2.6f, 6); weapon("void_blade", 4, 4, -2.3f, 6); weapon("void_staff", 4, 2, -2.6f, 11); weapon("devourer_edge", 4, 9, -2.4f, 10);
+		weapon("frost_sword", 1, 3.5f, -2.4f, 7); weapon("frost_staff", 1, 6.5f, -3, 4); weapon("storm_spear", 2, 3, -2.5f, 7); weapon("storm_hammer", 2, 8, -3.2f, 9); weapon("pharaoh_staff", 2, 8.5f, -3, 10);
+		weapon("infernal_greatsword", 3, 7, -2.9f, 10); weapon("soul_scythe", 3, 5.5f, -2.8f, 9); weapon("ember_staff", 3, 10.5f, -3, 6); weapon("void_blade", 4, 4, -2.3f, 6); weapon("void_staff", 4, 12.5f, -3, 11); weapon("devourer_edge", 4, 9, -2.4f, 10);
 		for (var e : arsenal.getAsJsonArray("arms")) { var o = e.getAsJsonObject(); weapon(o.get("id").getAsString(), o.get("tier").getAsInt(), o.get("dmg").getAsFloat(), o.get("speed").getAsFloat(), o.get("cooldown").getAsFloat()); }
 		for (String t : Trims.ARMOR) add(t + "_armor_trim", p -> Trims.template(p, false), new Item.Properties().rarity(Rarity.RARE)); for (String t : Trims.WEAPON) add(t + "_weapon_trim", p -> Trims.template(p, true), new Item.Properties().rarity(Rarity.EPIC));
 		for (Bolt.Kind k : Bolt.Kind.values()) add("bolt_" + k.name().toLowerCase(java.util.Locale.ROOT), Item::new, new Item.Properties());
@@ -103,7 +103,7 @@ public final class Content {
 
 	private static void weapon(String id, int tier, float dmg, float speed, float cooldown) {
 		Item.Properties p = new Item.Properties().sword(TOOLS[tier], dmg, speed).rarity(id.equals("devourer_edge") || id.equals("architect_quill") ? Rarity.EPIC : RARITY[tier]).component(DataComponents.LORE, lore(Component.translatable("potz.ability").append(Component.translatable("item.potz." + id + ".ability")).withStyle(s -> s.withColor(ChatFormatting.AQUA).withItalic(false))));
-		add(id, q -> new PotzWeapon(q, id, tier, (int) (cooldown * 20)), tier > 2 ? p.fireResistant() : p);
+		add(id, q -> new PotzWeapon(q, id, (int) (cooldown * 20)), tier > 2 ? p.fireResistant() : p);
 	}
 
 	@SuppressWarnings("unchecked")

@@ -95,7 +95,10 @@ ARMS = [dict(zip(KEYS, a)) for a in ARMS]
 for a in ARMS: a['tier'] = int(a['tier'])
 SRC = {s[0] for s in SETS}
 NEWBOLTS = [('star', 'ffe890', 'star'), ('feather', 'd8c8a0', 'shard'), ('blood', 'ff3050', 'shard'), ('honey', 'ffb020', 'orb'), ('ink', '2a2a50', 'orb'), ('note', 'ff90d0', 'note'), ('spore', 'e07070', 'orb'), ('sun', 'ffc030', 'sun'), ('rock', '8a8078', 'rock'), ('coin', 'ffd840', 'coin'), ('wind', 'd0f0f0', 'ring'), ('gear', 'c89040', 'gear')]
-def table(): return dict(sets=[dict(id=s[0], tier=s[1]) for s in SETS], arms=[dict(id=a['id'], tier=a['tier'], dmg=float(a['dmg']), speed=float(a['speed']), cooldown=float(a['cd']), src=a['src']) for a in ARMS])
+# varitas, báculos, arcos y reliquias de conjuro: pegan despacio, pero su golpe base (el que usa la habilidad) está a la altura de su nivel
+FOCUS = {a['id'] for a in ARMS if float(a['dmg']) <= 2 and a['id'] != 'stinger'} | {'queen_scepter'}; FOCUS_DMG = [4.5, 6.5, 8.5, 10.5, 12.5]
+def _hit(a): return (FOCUS_DMG[a['tier']], -3.0) if a['id'] in FOCUS else (float(a['dmg']), float(a['speed']))
+def table(): return dict(sets=[dict(id=s[0], tier=s[1]) for s in SETS], arms=[dict(id=a['id'], tier=a['tier'], dmg=_hit(a)[0], speed=_hit(a)[1], cooldown=float(a['cd']), src=a['src']) for a in ARMS])
 if __name__ == '__main__':
     from ruins import RUINS, MYTHS, C; B = [r['boss'] for r in RUINS + MYTHS]; have = [a['src'] for a in ARMS]
     print(len(ARMS), 'jefes sin arma', set(B) - set(have), 'raros', set(have) - set(B) - SRC, 'criaturas sin esencia', {c[0] for c in C} - {m for s in SETS for m in s[12].split()}, 'repetidas', [m for m in {m for s in SETS for m in s[12].split()} if sum(m in s[12].split() for s in SETS) > 1])

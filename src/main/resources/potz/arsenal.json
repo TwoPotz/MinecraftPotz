@@ -57,112 +57,112 @@
     {
       "id": "ember_wand",
       "tier": 0,
-      "dmg": 0.0,
-      "speed": -2.0,
+      "dmg": 4.5,
+      "speed": -3.0,
       "cooldown": 1.6,
       "src": "wax"
     },
     {
       "id": "honey_wand",
       "tier": 1,
-      "dmg": 0.0,
-      "speed": -2.0,
+      "dmg": 6.5,
+      "speed": -3.0,
       "cooldown": 3.0,
       "src": "amber"
     },
     {
       "id": "gear_wand",
       "tier": 1,
-      "dmg": 0.0,
-      "speed": -2.0,
+      "dmg": 6.5,
+      "speed": -3.0,
       "cooldown": 2.5,
       "src": "gear"
     },
     {
       "id": "ink_wand",
       "tier": 1,
-      "dmg": 0.0,
-      "speed": -2.0,
+      "dmg": 6.5,
+      "speed": -3.0,
       "cooldown": 6.0,
       "src": "ink"
     },
     {
       "id": "caduceus",
       "tier": 1,
-      "dmg": 0.0,
-      "speed": -2.2,
+      "dmg": 6.5,
+      "speed": -3.0,
       "cooldown": 14.0,
       "src": "bronze"
     },
     {
       "id": "tide_wand",
       "tier": 2,
-      "dmg": 0.0,
-      "speed": -2.0,
+      "dmg": 8.5,
+      "speed": -3.0,
       "cooldown": 5.0,
       "src": "coral"
     },
     {
       "id": "jade_wand",
       "tier": 2,
-      "dmg": 0.0,
-      "speed": -2.0,
+      "dmg": 8.5,
+      "speed": -3.0,
       "cooldown": 7.0,
       "src": "jade"
     },
     {
       "id": "porcelain_wand",
       "tier": 2,
-      "dmg": 0.0,
-      "speed": -2.0,
+      "dmg": 8.5,
+      "speed": -3.0,
       "cooldown": 4.0,
       "src": "porcelain"
     },
     {
       "id": "gale_wand",
       "tier": 2,
-      "dmg": 0.0,
-      "speed": -2.0,
+      "dmg": 8.5,
+      "speed": -3.0,
       "cooldown": 7.0,
       "src": "plume"
     },
     {
       "id": "star_wand",
       "tier": 2,
-      "dmg": 0.0,
-      "speed": -2.0,
+      "dmg": 8.5,
+      "speed": -3.0,
       "cooldown": 4.0,
       "src": "stardust"
     },
     {
       "id": "blood_wand",
       "tier": 3,
-      "dmg": 0.0,
-      "speed": -2.0,
+      "dmg": 10.5,
+      "speed": -3.0,
       "cooldown": 5.0,
       "src": "crimson"
     },
     {
       "id": "sun_wand",
       "tier": 4,
-      "dmg": 1.0,
-      "speed": -2.4,
+      "dmg": 12.5,
+      "speed": -3.0,
       "cooldown": 12.0,
       "src": "sun"
     },
     {
       "id": "sonic_wand",
       "tier": 4,
-      "dmg": 1.0,
-      "speed": -2.2,
+      "dmg": 12.5,
+      "speed": -3.0,
       "cooldown": 6.0,
       "src": "echo"
     },
     {
       "id": "moth_lantern",
       "tier": 0,
-      "dmg": 1.0,
-      "speed": -2.0,
+      "dmg": 4.5,
+      "speed": -3.0,
       "cooldown": 6.0,
       "src": "moth_abbot"
     },
@@ -177,8 +177,8 @@
     {
       "id": "spore_staff",
       "tier": 0,
-      "dmg": 1.0,
-      "speed": -2.6,
+      "dmg": 4.5,
+      "speed": -3.0,
       "cooldown": 8.0,
       "src": "spore_king"
     },
@@ -209,8 +209,8 @@
     {
       "id": "puppet_cross",
       "tier": 1,
-      "dmg": 1.0,
-      "speed": -2.2,
+      "dmg": 6.5,
+      "speed": -3.0,
       "cooldown": 8.0,
       "src": "puppeteer"
     },
@@ -233,8 +233,8 @@
     {
       "id": "astrolabe",
       "tier": 2,
-      "dmg": 1.0,
-      "speed": -2.2,
+      "dmg": 8.5,
+      "speed": -3.0,
       "cooldown": 14.0,
       "src": "astronomer"
     },
@@ -249,8 +249,8 @@
     {
       "id": "blank_book",
       "tier": 2,
-      "dmg": 1.0,
-      "speed": -2.2,
+      "dmg": 8.5,
+      "speed": -3.0,
       "cooldown": 4.0,
       "src": "frozen_librarian"
     },
@@ -265,8 +265,8 @@
     {
       "id": "idol_mask",
       "tier": 3,
-      "dmg": 2.0,
-      "speed": -2.4,
+      "dmg": 10.5,
+      "speed": -3.0,
       "cooldown": 9.0,
       "src": "jade_idol"
     },
@@ -289,8 +289,8 @@
     {
       "id": "angler_rod",
       "tier": 4,
-      "dmg": 2.0,
-      "speed": -2.4,
+      "dmg": 12.5,
+      "speed": -3.0,
       "cooldown": 11.0,
       "src": "lantern_angler"
     },
@@ -321,8 +321,8 @@
     {
       "id": "miasma_censer",
       "tier": 2,
-      "dmg": 1.0,
-      "speed": -2.2,
+      "dmg": 8.5,
+      "speed": -3.0,
       "cooldown": 9.0,
       "src": "plague_doctor"
     },
@@ -337,8 +337,8 @@
     {
       "id": "whale_horn",
       "tier": 2,
-      "dmg": 1.0,
-      "speed": -2.4,
+      "dmg": 8.5,
+      "speed": -3.0,
       "cooldown": 11.0,
       "src": "sky_whale"
     },
@@ -353,16 +353,16 @@
     {
       "id": "dragon_skull",
       "tier": 3,
-      "dmg": 2.0,
-      "speed": -2.6,
+      "dmg": 10.5,
+      "speed": -3.0,
       "cooldown": 9.0,
       "src": "bone_dragon"
     },
     {
       "id": "crimson_baton",
       "tier": 3,
-      "dmg": 1.0,
-      "speed": -2.0,
+      "dmg": 10.5,
+      "speed": -3.0,
       "cooldown": 8.0,
       "src": "crimson_diva"
     },
@@ -401,8 +401,8 @@
     {
       "id": "train_whistle",
       "tier": 3,
-      "dmg": 2.0,
-      "speed": -2.4,
+      "dmg": 10.5,
+      "speed": -3.0,
       "cooldown": 13.0,
       "src": "ash_conductor"
     },
@@ -417,8 +417,8 @@
     {
       "id": "nebula_orb",
       "tier": 4,
-      "dmg": 2.0,
-      "speed": -2.2,
+      "dmg": 12.5,
+      "speed": -3.0,
       "cooldown": 13.0,
       "src": "nebula_manta"
     },
@@ -433,16 +433,16 @@
     {
       "id": "faceless_mask",
       "tier": 4,
-      "dmg": 2.0,
-      "speed": -2.4,
+      "dmg": 12.5,
+      "speed": -3.0,
       "cooldown": 12.0,
       "src": "faceless_queen"
     },
     {
       "id": "queen_scepter",
       "tier": 4,
-      "dmg": 3.0,
-      "speed": -2.5,
+      "dmg": 12.5,
+      "speed": -3.0,
       "cooldown": 8.0,
       "src": "black_king"
     },
@@ -489,8 +489,8 @@
     {
       "id": "gorgon_head",
       "tier": 2,
-      "dmg": 1.0,
-      "speed": -2.4,
+      "dmg": 8.5,
+      "speed": -3.0,
       "cooldown": 14.0,
       "src": "medusa"
     },
@@ -513,8 +513,8 @@
     {
       "id": "delphic_tripod",
       "tier": 1,
-      "dmg": 1.0,
-      "speed": -2.5,
+      "dmg": 6.5,
+      "speed": -3.0,
       "cooldown": 9.0,
       "src": "python"
     },
@@ -537,16 +537,16 @@
     {
       "id": "siren_lyre",
       "tier": 2,
-      "dmg": 1.0,
-      "speed": -2.2,
+      "dmg": 8.5,
+      "speed": -3.0,
       "cooldown": 10.0,
       "src": "parthenope"
     },
     {
       "id": "pandora_box",
       "tier": 3,
-      "dmg": 1.0,
-      "speed": -2.2,
+      "dmg": 10.5,
+      "speed": -3.0,
       "cooldown": 7.0,
       "src": "pandora"
     },
@@ -585,16 +585,16 @@
     {
       "id": "arachne_spindle",
       "tier": 1,
-      "dmg": 1.0,
-      "speed": -2.0,
+      "dmg": 6.5,
+      "speed": -3.0,
       "cooldown": 6.0,
       "src": "arachne"
     },
     {
       "id": "odysseus_bow",
       "tier": 2,
-      "dmg": 2.0,
-      "speed": -2.2,
+      "dmg": 8.5,
+      "speed": -3.0,
       "cooldown": 5.0,
       "src": "odysseus_shade"
     },
@@ -609,24 +609,24 @@
     {
       "id": "chiron_bow",
       "tier": 1,
-      "dmg": 2.0,
-      "speed": -2.0,
+      "dmg": 6.5,
+      "speed": -3.0,
       "cooldown": 4.0,
       "src": "chiron"
     },
     {
       "id": "chimera_staff",
       "tier": 3,
-      "dmg": 2.0,
-      "speed": -2.6,
+      "dmg": 10.5,
+      "speed": -3.0,
       "cooldown": 9.0,
       "src": "chimera"
     },
     {
       "id": "sphinx_tablet",
       "tier": 2,
-      "dmg": 1.0,
-      "speed": -2.2,
+      "dmg": 8.5,
+      "speed": -3.0,
       "cooldown": 18.0,
       "src": "sphinx"
     },

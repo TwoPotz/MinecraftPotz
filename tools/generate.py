@@ -3,7 +3,7 @@
 import json, os, sys, shutil
 from concurrent.futures import ProcessPoolExecutor
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from content import *; import quests, item_art as art, item_art2 as art2, mobs_models as mm, mobs_new, mobs_lords, dungeons, dungeons2, dungeons3, myths, realms, realms2, ruins, arsenal, trims, re
+from content import *; import quests, item_art as art, item_art2 as art2, mobs_models as mm, mobs_new, mobs_lords, dungeons, dungeons2, dungeons3, myths, realms, realms2, ruins, arsenal, trims, vfx_art, re
 R = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'src/main/resources'); A = R + '/assets/potz/'; DT = R + '/data/potz/'; MC = R + '/data/minecraft/'
 def J(p, o): os.makedirs(os.path.dirname(p), exist_ok=True); open(p, 'w', encoding='utf-8').write(json.dumps(o, ensure_ascii=False, indent=2) + '\n')
 def P(p, im): os.makedirs(os.path.dirname(p), exist_ok=True); im.save(p)
@@ -182,6 +182,12 @@ def world():
         J(DT + f'worldgen/feature/{r}.json', {'type': 'potz:realm', 'realm': i}); J(DT + f'worldgen/placed_feature/{r}.json', {'feature': 'potz:' + r, 'placement': []})
         J(DT + f'worldgen/biome/{r}.json', {'attributes': {}, 'carvers': [], 'downfall': 0.0, 'effects': {'water_color': '#3f76e4'}, 'features': [['potz:' + r]], 'has_precipitation': False, 'temperature': .5}); es['biome.potz.' + r] = e; en['biome.potz.' + r] = n
         J(DT + f'dimension/{r}.json', {'type': 'potz:' + r, 'generator': {'type': 'minecraft:flat', 'settings': {'biome': 'potz:' + r, 'features': True, 'lakes': False, 'layers': [{'block': 'minecraft:structure_void', 'height': 1}], 'structure_overrides': []}}})
+def vfx():
+    P(A + 'textures/vfx/atlas.png', vfx_art.atlas()); J(A + 'textures/vfx/atlas.png.mcmeta', {'texture': {'blur': True, 'clamp': True}})
+    # terreno que una habilidad pesada puede hundir: nada de construcciones, menas ni troncos
+    J(DT + 'tags/block/crater.json', {'values': ['#minecraft:' + t for t in 'base_stone_overworld base_stone_nether dirt sand badlands_terracotta ice snow leaves nylium'.split()] + ['minecraft:' + b for b in 'grass_block podzol mycelium mud gravel clay sandstone red_sandstone calcite dripstone_block pointed_dripstone moss_block pale_moss_block moss_carpet netherrack soul_sand soul_soil basalt magma_block end_stone snow snow_block powder_snow cobweb coarse_dirt rooted_dirt'.split()]})
+    es['potz.ability_craters'], en['potz.ability_craters'] = 'Las habilidades pesadas rompen el terreno', 'Heavy abilities break terrain'
+    for d, t in ((es, 'Cráteres de las habilidades'), (en, 'Ability craters')): d['gamerule.potz.ability_craters'] = t
 def icon():
     from PIL import Image
     im = Image.new('RGBA', (128, 128), (18, 14, 26, 255))
@@ -217,7 +223,7 @@ if __name__ == '__main__':
     shutil.rmtree(R + '/assets/minecraft', ignore_errors=True)
     for d in ('potz/models',): shutil.rmtree(R + '/' + d, ignore_errors=True)
     shutil.rmtree(DT, ignore_errors=True); shutil.rmtree(MC, ignore_errors=True)
-    items(); adornos(); models(); icon(); loot(); recipes(); tags(); world(); advancements(); print('misiones', text())
+    items(); adornos(); models(); icon(); vfx(); loot(); recipes(); tags(); world(); advancements(); print('misiones', text())
     if '--fast' not in sys.argv:
         with ProcessPoolExecutor(4) as ex:
             for r in ex.map(build, range(120)): print(*r[:3])

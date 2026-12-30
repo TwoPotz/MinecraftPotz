@@ -48,10 +48,11 @@ import net.minecraft.world.phys.Vec3;
 
 public class PotzTests {
 	private static PotzMob spawn(ServerLevel l, String id, Vec3 at) { PotzMob m = (PotzMob) Content.MOBS.get(id).create(l, EntitySpawnReason.COMMAND); m.snapTo(at.x, at.y, at.z); l.addFreshEntity(m); return m; }
-	private static ServerPlayer player(GameTestHelper h, Vec3 at) {
+	private static ServerPlayer player(GameTestHelper h, Vec3 at) { return fake(h.getLevel(), at); }
+	static ServerPlayer fake(ServerLevel l, Vec3 at) {
 		var cookie = net.minecraft.server.network.CommonListenerCookie.createInitial(new com.mojang.authlib.GameProfile(java.util.UUID.randomUUID(), "prueba"), false);
-		ServerPlayer p = new ServerPlayer(h.getLevel().getServer(), h.getLevel(), cookie.gameProfile(), cookie.clientInformation()) { @Override public GameType gameMode() { return GameType.SURVIVAL; } };
-		var con = new net.minecraft.network.Connection(net.minecraft.network.protocol.PacketFlow.SERVERBOUND); new io.netty.channel.embedded.EmbeddedChannel(con); h.getLevel().getServer().getPlayerList().placeNewPlayer(con, p, cookie); p.setGameMode(GameType.SURVIVAL); p.teleportTo(at.x, at.y, at.z); loaded(p); return p;
+		ServerPlayer p = new ServerPlayer(l.getServer(), l, cookie.gameProfile(), cookie.clientInformation()) { @Override public GameType gameMode() { return GameType.SURVIVAL; } };
+		var con = new net.minecraft.network.Connection(net.minecraft.network.protocol.PacketFlow.SERVERBOUND); new io.netty.channel.embedded.EmbeddedChannel(con); l.getServer().getPlayerList().placeNewPlayer(con, p, cookie); p.setGameMode(GameType.SURVIVAL); p.teleportTo(at.x, at.y, at.z); loaded(p); return p;
 	}
 	private static void loaded(ServerPlayer p) { p.connection.handleAcceptPlayerLoad(new net.minecraft.network.protocol.game.ServerboundPlayerLoadedPacket()); }
 
@@ -125,6 +126,24 @@ public class PotzTests {
 			h.runAfterDelay(74, () -> { if (m.getHealth() >= m.getMaxHealth()) dud.add(BuiltInRegistries.ITEM.getKey(ws.get(n)).getPath()); m.discard(); });
 		}); }
 		h.runAfterDelay(20 + ws.size() * 80L - 10, () -> { l.getServer().getPlayerList().remove(p); h.assertTrue(total == 87, "armas " + total); Potz.LOG.info("PRUEBA armas sin efecto: {}", dud); dud.removeAll(List.of("weaver_dagger", "caduceus", "clock_hand", "mirror_blade", "faceless_mask", "stolen_second", "sphinx_tablet", "icarus_wings", "champion_gladius")); h.assertTrue(dud.isEmpty(), "sin daño: " + dud); h.succeed(); });
+	}
+
+	/** Cualquier objetivo al que se apunta recibe, como mínimo, el daño del arma: con las 87 y sin excepciones. */
+	@GameTest(maxTicks = 1500, padding = 20) public void dano_vaca(GameTestHelper h) { dano(h, "cow"); }
+	@GameTest(maxTicks = 1500, padding = 20) public void dano_zombi(GameTestHelper h) { dano(h, "zombie"); }
+	@GameTest(maxTicks = 1500, padding = 20) public void dano_aldeano(GameTestHelper h) { dano(h, "villager"); }
+	/** Lo que dice la etiqueta del arma: 1 de la mano más su bono. */
+	private static double weaponDamage(ItemStack s) { double[] d = {1}; s.forEachModifier(EquipmentSlot.MAINHAND, (a, m) -> { if (a.is(Attributes.ATTACK_DAMAGE)) d[0] += m.amount(); }); return d[0]; }
+	private static void dano(GameTestHelper h, String who) {
+		ServerLevel l = h.getLevel(); Vec3 o = h.absoluteVec(new Vec3(4, 110, 4)); List<PotzWeapon> ws = new ArrayList<>(); Content.items().forEach(i -> { if (i instanceof PotzWeapon w) ws.add(w); }); List<String> bad = new ArrayList<>(); int lanes = 8; ServerPlayer[] ps = new ServerPlayer[lanes];
+		for (int a = 0; a < lanes; a++) { Vec3 c = o.add(a * 100, 0, 0); for (int x = -12; x <= 12; x++) for (int z = -12; z <= 12; z++) { if ((x & 7) == 0 && (z & 7) == 0) l.setChunkForced(BlockPos.containing(c).getX() + x >> 4, BlockPos.containing(c).getZ() + z >> 4, true); l.getChunk(BlockPos.containing(c).offset(x, 0, z)); l.setBlock(BlockPos.containing(c).offset(x, -1, z), Blocks.BEDROCK.defaultBlockState(), 2); } ps[a] = player(h, c); }
+		for (int i = 0; i < ws.size(); i++) { int n = i, a = i % lanes; Vec3 c = o.add(a * 100, 0, 0); h.runAfterDelay(10 + i / lanes * 125L, () -> {
+			for (var e : l.getEntitiesOfClass(net.minecraft.world.entity.Entity.class, AABB.ofSize(c, 80, 60, 80), e -> !(e instanceof ServerPlayer))) e.discard();
+			ServerPlayer p = ps[a]; p.removeAllEffects(); p.setHealth(p.getMaxHealth()); p.teleportTo(c.x, c.y, c.z); p.setDeltaMovement(Vec3.ZERO); LivingEntity t = (LivingEntity) BuiltInRegistries.ENTITY_TYPE.getValue(net.minecraft.resources.Identifier.withDefaultNamespace(who)).create(l, EntitySpawnReason.COMMAND); t.snapTo(c.x, c.y, c.z + 3.4); if (t instanceof net.minecraft.world.entity.Mob m) m.setNoAi(true); t.getAttribute(Attributes.MAX_HEALTH).setBaseValue(1000); t.setHealth(1000); l.addFreshEntity(t);
+			ItemStack s = new ItemStack(ws.get(n)); p.setItemInHand(InteractionHand.MAIN_HAND, s); p.setYRot(0); p.setYHeadRot(0); p.setXRot(8);
+			h.runAfterDelay(2, () -> { double want = weaponDamage(s) * .98; float before = t.getHealth(); ws.get(n).use(l, p, InteractionHand.MAIN_HAND); h.runAfterDelay(115, () -> { double got = before - t.getHealth(); if (got < want) bad.add(String.format("%s %.1f/%.1f", BuiltInRegistries.ITEM.getKey(ws.get(n)).getPath(), got, want)); t.discard(); }); });
+		}); }
+		h.runAfterDelay(20 + (ws.size() / lanes + 1) * 125L, () -> { for (ServerPlayer p : ps) l.getServer().getPlayerList().remove(p); for (var k : l.getForceLoadedChunks().toLongArray()) l.setChunkForced(net.minecraft.world.level.ChunkPos.getX(k), net.minecraft.world.level.ChunkPos.getZ(k), false); Potz.LOG.info("PRUEBA daño a {}: {} de {} armas fallan {}", who, bad.size(), ws.size(), bad); h.assertTrue(bad.isEmpty(), who + " fallan " + bad.size()); h.succeed(); });
 	}
 
 	/** Cada monumento se coloca entero, con cofres, generadores y altar de su reino. */

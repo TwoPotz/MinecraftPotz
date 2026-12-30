@@ -698,6 +698,8 @@
   "trim_material.potz.crimson": "Crystal Blood",
   "trim_material.potz.sun": "Sunstone",
   "trim_material.potz.echo": "Crystallized Echo",
+  "potz.ability_craters": "Heavy abilities break terrain",
+  "gamerule.potz.ability_craters": "Ability craters",
   "death.attack.ruin": "%1$s was consumed by ruin",
   "death.attack.ruin.player": "%1$s was consumed by %2$s's ruin",
   "dungeon.potz.0": "Forgotten Crypt",

@@ -1,0 +1,384 @@
+package com.potz.client;
+
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.VertexConsumer;
+import com.mojang.math.Axis;
+import com.mojang.renderpearl.api.pipeline.BlendFunction;
+import com.mojang.renderpearl.api.pipeline.ColorTargetState;
+import com.mojang.renderpearl.api.pipeline.CompareOp;
+import com.mojang.renderpearl.api.pipeline.DepthStencilState;
+import com.mojang.renderpearl.api.pipeline.RenderPipeline;
+import com.potz.Bolt;
+import com.potz.Potz;
+import com.potz.Vfx;
+import java.util.ArrayDeque;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.Iterator;
+import java.util.List;
+import java.util.Map;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
+import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderContext;
+import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.model.geom.ModelPart;
+import net.minecraft.client.model.player.PlayerModel;
+import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.renderer.OrderedSubmitNodeCollector;
+import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.entity.state.AvatarRenderState;
+import net.minecraft.client.renderer.item.ItemStackRenderState;
+import net.minecraft.client.renderer.rendertype.RenderSetup;
+import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.util.Mth;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.HumanoidArm;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.item.ItemDisplayContext;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.phys.Vec3;
+import org.joml.Matrix3f;
+import org.joml.Quaternionf;
+import org.joml.Vector3f;
+
+/** Motor de efectos: mallas con textura y mezcla aditiva, animadas en el cliente a partir de los avisos {@link Vfx}. */
+public final class VfxClient {
+	private static final int FULL = 0xF000F0, MAX = 420; private static final float PI = Mth.PI, TAU = Mth.TWO_PI;
+	private static final RenderType ADD = type("vfx_add", BlendFunction.LIGHTNING), MIX = type("vfx_mix", BlendFunction.TRANSLUCENT);
+	private static final List<Live> LIVE = new ArrayList<>();
+	private static final Map<Bolt, ArrayDeque<Vec3>> TRAILS = new HashMap<>();
+	private static final Map<Integer, Live> POSES = new HashMap<>();
+	private static final Buf add = new Buf(), mix = new Buf();
+	private static int clock; private static float now, partial, trauma, traumaLeft;
+
+	private static final class Live { final Vfx f; final int born; final int seed; ItemStackRenderState[] items; Entity on; Live(Vfx f, int born) { this.f = f; this.born = born; this.seed = Mth.floor(f.x() * 31 + f.z() * 17 + f.y() * 7) + born * 13 + f.kind().ordinal(); } }
+
+	private static RenderType type(String id, BlendFunction blend) {
+		RenderPipeline p = RenderPipelines.register(RenderPipeline.builder(RenderPipelines.ENTITY_NO_LIGHTMAP_SNIPPET, RenderPipelines.EYES_SNIPPET).withLocation(Potz.id("pipeline/" + id)).withCull(false).withColorTargetState(new ColorTargetState(blend)).withDepthStencilState(new DepthStencilState(CompareOp.GREATER_THAN_OR_EQUAL, false)).build());
+		return RenderType.create("potz_" + id, RenderSetup.builder(p).setOitPipelines(RenderPipelines.OIT_EYES).withTexture("Sampler0", Potz.id("textures/vfx/atlas.png")).createRenderSetup());
+	}
+
+	static void register() {
+		ClientPlayNetworking.registerGlobalReceiver(Vfx.TYPE, (f, ctx) -> accept(f));
+		ClientTickEvents.END_LEVEL_TICK.register(l -> tick());
+		LevelRenderEvents.COLLECT_SUBMITS.register(VfxClient::render);
+	}
+
+	/** Efectos vivos; lo usan las pruebas. */
+	public static int count() { return LIVE.size(); }
+	public static void accept(Vfx f) {
+		if (f.kind() == Vfx.Kind.POSE) { POSES.put(f.e(), new Live(f, clock)); return; }
+		if (f.kind() == Vfx.Kind.SHAKE) { var p = Minecraft.getInstance().player; if (p != null) { float k = f.s() * (1 - (float) Math.min(1, p.position().distanceTo(new Vec3(f.x(), f.y(), f.z())) / f.r())); if (k > trauma * traumaLeft) { trauma = k; traumaLeft = 1; } } return; }
+		if (LIVE.size() >= MAX) LIVE.removeFirst(); LIVE.add(new Live(f, clock));
+	}
+
+	private static void tick() {
+		Minecraft mc = Minecraft.getInstance(); clock++; traumaLeft = Math.max(0, traumaLeft - .09f); LIVE.removeIf(e -> clock - e.born > e.f.life() || e.f.e() >= 0 && e.f.kind() != Vfx.Kind.GHOST && gone(mc, e)); POSES.values().removeIf(e -> clock - e.born > e.f.life());
+		if (mc.level == null) return; for (Entity e : mc.level.entitiesForRendering()) if (e instanceof Bolt b) TRAILS.computeIfAbsent(b, k -> new ArrayDeque<>());
+		for (Iterator<Map.Entry<Bolt, ArrayDeque<Vec3>>> i = TRAILS.entrySet().iterator(); i.hasNext(); ) {
+			var t = i.next(); Bolt b = t.getKey(); if (b.level() != mc.level) { i.remove(); continue; }
+			if (b.isRemoved()) { if (b.tickCount < 98) { int c = b.kind().color; accept(new Vfx(Vfx.Kind.PUFF, b.getX(), b.getY(), b.getZ(), new Vec3(0, 1, 0), 1.1f, 9, c, 0xffffff, 11, -1, Vfx.DOT, new int[0])); } i.remove(); continue; }
+			t.getValue().addFirst(b.position()); while (t.getValue().size() > 9) t.getValue().removeLast();
+		}
+	}
+	private static boolean gone(Minecraft mc, Live e) { Entity on = mc.level == null ? null : mc.level.getEntity(e.f.e()); if (on != null) e.on = on; return e.on != null && (e.on.isRemoved() || e.on instanceof LivingEntity v && v.isDeadOrDying()); }
+
+	// ---------------------------------------------------------------- lienzo
+	private static final class Buf {
+		float[] v = new float[5 * 4096]; int[] c = new int[4096]; int n;
+		void put(double x, double y, double z, float u, float w, int argb) { if (this.n == this.c.length) { this.v = java.util.Arrays.copyOf(this.v, this.v.length * 2); this.c = java.util.Arrays.copyOf(this.c, this.c.length * 2); } int i = this.n * 5; this.v[i] = (float) x; this.v[i + 1] = (float) y; this.v[i + 2] = (float) z; this.v[i + 3] = u; this.v[i + 4] = w; this.c[this.n++] = argb; }
+		void flush(PoseStack ps, OrderedSubmitNodeCollector out, RenderType t) {
+			if (this.n == 0) return; int n = this.n; float[] v = java.util.Arrays.copyOf(this.v, n * 5); int[] c = java.util.Arrays.copyOf(this.c, n); this.n = 0;
+			out.submitCustomGeometry(ps, t, (pose, b) -> { for (int i = 0; i < n; i++) b.addVertex(pose, v[i * 5], v[i * 5 + 1], v[i * 5 + 2]).setColor(c[i]).setUv(v[i * 5 + 3], v[i * 5 + 4]).setOverlay(OverlayTexture.NO_OVERLAY).setLight(FULL).setNormal(pose, 0, 1, 0); });
+		}
+	}
+	/** Cuánta base opaca lleva debajo lo aditivo: sin ella, a pleno día la luz no se ve. */
+	private static float under; private static final float GAIN = .66f; private static Vector3f right = new Vector3f(), up = new Vector3f();
+
+	private static int argb(int rgb, float a) { return (int) (Mth.clamp(a, 0, 1) * 255) << 24 | rgb & 0xffffff; }
+	private static int deep(int rgb) { return (rgb >> 16 & 255) * 7 / 10 << 16 | (rgb >> 8 & 255) * 7 / 10 << 8 | (rgb & 255) * 7 / 10; }
+	private static int blend(int a, int b, float t) { t = Mth.clamp(t, 0, 1); int r = 0; for (int s = 0; s <= 16; s += 8) r |= (int) Mth.lerp(t, a >> s & 255, b >> s & 255) << s; return r; }
+	private static float u(int cell, float u) { return (cell % 8 + .006f + Mth.clamp(u, 0, 1) * .988f) / 8; }
+	private static float w(int cell, float v) { return (cell / 8 + .006f + Mth.clamp(v, 0, 1) * .988f) / 6; }
+	private static float saw(float x) { x = Math.abs(x % 2); return x > 1 ? 2 - x : x; }
+	private static float ss(float a, float b, float x) { float t = Mth.clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); }
+	private static float out(float t) { t = 1 - Mth.clamp(t, 0, 1); return 1 - t * t * t; }
+	private static float back(float t) { t = Mth.clamp(t, 0, 1) - 1; return 1 + 2.7f * t * t * t + 1.7f * t * t; }
+	/** Azar fijo de cada chispa: el mismo fotograma siempre sale igual. */
+	private static float rnd(int seed, int i) { int h = seed * 374761393 + i * 668265263; h = (h ^ h >>> 13) * 1274126177; return ((h ^ h >>> 16) & 0xffff) / 65536f; }
+
+	private static void vert(double x, double y, double z, int cell, float u, float v, int rgb, float a) { float uu = u(cell, u), vv = w(cell, v); add.put(x, y, z, uu, vv, argb(rgb, a * GAIN)); if (under > 0) mix.put(x, y, z, uu, vv, argb(deep(rgb), a * under)); }
+	/** Cartel que mira a la cámara. */
+	private static void bill(int cell, double x, double y, double z, float size, float rot, int rgb, float a) { bill(cell, x, y, z, size, size, rot, rgb, a); }
+	private static void bill(int cell, double x, double y, double z, float sx, float sy, float rot, int rgb, float a) {
+		a *= near(x, y, z, Math.max(sx, sy)); if (a <= .004f || sx <= 0) return; float c = Mth.cos(rot), s = Mth.sin(rot);
+		for (int i = 0; i < 4; i++) { float p = i == 0 || i == 3 ? -1 : 1, q = i < 2 ? -1 : 1, m = (p * c - q * s) * sx, n = (p * s + q * c) * sy; vert(x + right.x * m + up.x * n, y + right.y * m + up.y * n, z + right.z * m + up.z * n, cell, (p + 1) / 2, (1 - q) / 2, rgb, a); }
+	}
+	/** Lo que envuelve la cámara se apaga: el jugador nunca se queda a ciegas por su propio destello. */
+	private static float near(double x, double y, double z, float size) { return ss(.15f, 1.5f, (float) Math.sqrt(x * x + y * y + z * z) / Math.max(.3f, size)); }
+	private static void smoke(double x, double y, double z, float size, float rot, int rgb, float a) {
+		a *= near(x, y, z, size); if (a <= .004f) return; float c = Mth.cos(rot) * size, s = Mth.sin(rot) * size;
+		for (int i = 0; i < 4; i++) { float p = i == 0 || i == 3 ? -1 : 1, q = i < 2 ? -1 : 1, m = p * c - q * s, n = p * s + q * c; mix.put(x + right.x * m + up.x * n, y + right.y * m + up.y * n, z + right.z * m + up.z * n, u(5, (p + 1) / 2), w(5, (1 - q) / 2), argb(rgb, a)); }
+	}
+	/** Plano definido por dos ejes. */
+	private static void plane(int cell, double x, double y, double z, Vec3 e1, Vec3 e2, float size, float rot, int rgb, float a) {
+		if (a <= .004f || size <= 0) return; float c = Mth.cos(rot) * size, s = Mth.sin(rot) * size;
+		for (int i = 0; i < 4; i++) { float p = i == 0 || i == 3 ? -1 : 1, q = i < 2 ? -1 : 1, m = p * c - q * s, n = p * s + q * c; vert(x + e1.x * m + e2.x * n, y + e1.y * m + e2.y * n, z + e1.z * m + e2.z * n, cell, (p + 1) / 2, (1 - q) / 2, rgb, a); }
+	}
+	private static final Vec3 EX = new Vec3(1, 0, 0), EY = new Vec3(0, 1, 0), EZ = new Vec3(0, 0, 1);
+	private static Vec3[] basis(Vec3 n) { if (Math.abs(n.y) > .98) return new Vec3[] {EX, EZ}; Vec3 a = n.cross(EY).normalize(); return new Vec3[] {a, a.cross(n).normalize()}; }
+	/** Corona plana entre dos radios: v recorre el ancho. */
+	private static void annulus(double x, double y, double z, Vec3 e1, Vec3 e2, float r0, float r1, int cell, float reps, float rot, int rgb, float a) {
+		if (a <= .004f || r1 <= 0) return; r0 = Math.max(0, r0); int n = Mth.clamp((int) (r1 * 9), 28, 72);
+		for (int i = 0; i < n; i++) { float a0 = rot + TAU * i / n, a1 = rot + TAU * (i + 1) / n, u0 = reps * i / n, u1 = reps * (i + 1) / n; float s0 = saw(u0), s1 = saw(u1);
+			spoke(x, y, z, e1, e2, a0, r0, cell, s0, 1, rgb, a); spoke(x, y, z, e1, e2, a0, r1, cell, s0, 0, rgb, a); spoke(x, y, z, e1, e2, a1, r1, cell, s1, 0, rgb, a); spoke(x, y, z, e1, e2, a1, r0, cell, s1, 1, rgb, a); }
+	}
+	private static void spoke(double x, double y, double z, Vec3 e1, Vec3 e2, float ang, float r, int cell, float u, float v, int rgb, float a) { double c = Mth.cos(ang) * r, s = Mth.sin(ang) * r; vert(x + e1.x * c + e2.x * s, y + e1.y * c + e2.y * s, z + e1.z * c + e2.z * s, cell, u, v, rgb, a); }
+	/** Pared circular (cilindro o cono). */
+	private static void tube(double x, double y, double z, float r0, float r1, float h, int cell, float reps, float rot, int rgb, float a) {
+		if (a <= .004f || h == 0) return; int n = Mth.clamp((int) (Math.max(r0, r1) * 9), 24, 72);
+		for (int i = 0; i < n; i++) { float a0 = rot + TAU * i / n, a1 = rot + TAU * (i + 1) / n, s0 = saw(reps * i / n), s1 = saw(reps * (i + 1) / n), c0 = Mth.cos(a0), z0 = Mth.sin(a0), c1 = Mth.cos(a1), z1 = Mth.sin(a1);
+			vert(x + c0 * r0, y, z + z0 * r0, cell, s0, 1, rgb, a); vert(x + c1 * r0, y, z + z1 * r0, cell, s1, 1, rgb, a); vert(x + c1 * r1, y + h, z + z1 * r1, cell, s1, 0, rgb, a); vert(x + c0 * r1, y + h, z + z0 * r1, cell, s0, 0, rgb, a); }
+	}
+	/** Cinta que mira a la cámara, a lo largo de unos puntos (relativos a la cámara). */
+	private static void ribbon(double[] p, int n, float w0, float w1, int cell, float perBlock, float scroll, int c0, int c1, float a0, float a1) {
+		if (n < 2) return; double[] sx = new double[n * 3]; float run = scroll; float[] us = new float[n];
+		for (int i = 0; i < n; i++) {
+			int j = Math.max(0, i - 1) * 3, k = Math.min(n - 1, i + 1) * 3; double tx = p[k] - p[j], ty = p[k + 1] - p[j + 1], tz = p[k + 2] - p[j + 2], x = p[i * 3], y = p[i * 3 + 1], z = p[i * 3 + 2], ax = ty * z - tz * y, ay = tz * x - tx * z, az = tx * y - ty * x, q = Math.sqrt(ax * ax + ay * ay + az * az); if (q < 1e-6) q = 1; double m = Mth.lerp((float) i / (n - 1), w0, w1) / q;
+			sx[i * 3] = ax * m; sx[i * 3 + 1] = ay * m; sx[i * 3 + 2] = az * m; if (i > 0) { double dx = x - p[i * 3 - 3], dy = y - p[i * 3 - 2], dz = z - p[i * 3 - 1]; run += (float) Math.sqrt(dx * dx + dy * dy + dz * dz) * perBlock; } us[i] = perBlock == 0 ? .5f : run;
+		}
+		for (int i = 0; i + 1 < n; i++) for (int e = 0; e < 4; e++) { int k = e == 0 || e == 3 ? i : i + 1; float s = e < 2 ? -1 : 1, t = (float) k / (n - 1); vert(p[k * 3] + sx[k * 3] * s, p[k * 3 + 1] + sx[k * 3 + 1] * s, p[k * 3 + 2] + sx[k * 3 + 2] * s, cell, saw(us[k]), (s + 1) / 2, blend(c0, c1, t), Mth.lerp(t, a0, a1)); }
+	}
+	private static double[] straight(double x, double y, double z, Vec3 d, int n) { double[] p = new double[n * 3]; for (int i = 0; i < n; i++) { double t = (double) i / (n - 1); p[i * 3] = x + d.x * t; p[i * 3 + 1] = y + d.y * t; p[i * 3 + 2] = z + d.z * t; } return p; }
+	/** Estela de filo: de la cola (a0) a la punta (a1) sobre el plano e1-e2. */
+	private static void sweep(double x, double y, double z, Vec3 e1, Vec3 e2, float r0, float r1, float a0, float a1, int rgb, float a) {
+		if (a <= .004f || Math.abs(a1 - a0) < .01f) return; int n = Mth.clamp((int) (Math.abs(a1 - a0) * 9), 6, 48);
+		for (int i = 0; i < n; i++) { float t0 = (float) i / n, t1 = (float) (i + 1) / n, b0 = Mth.lerp(t0, a0, a1), b1 = Mth.lerp(t1, a0, a1); float i0 = Mth.lerp(t0, r1 * .92f, r0), i1 = Mth.lerp(t1, r1 * .92f, r0);
+			spoke(x, y, z, e1, e2, b0, i0, 3, t0, 1, rgb, a); spoke(x, y, z, e1, e2, b0, r1, 3, t0, 0, rgb, a); spoke(x, y, z, e1, e2, b1, r1, 3, t1, 0, rgb, a); spoke(x, y, z, e1, e2, b1, i1, 3, t1, 1, rgb, a); }
+	}
+	/** Chispas con gravedad, estiradas en la dirección en que vuelan. */
+	private static void sparks(double x, double y, double z, int n, float reach, float lift, float fall, float p, float size, int cell, int a, int b, int seed) {
+		float f = out(p); for (int i = 0; i < n; i++) { float q = rnd(seed, i * 5) * TAU, h = rnd(seed, i * 5 + 1), v = .35f + .65f * rnd(seed, i * 5 + 2), die = .55f + .45f * rnd(seed, i * 5 + 3); if (p > die) continue; float o = Mth.sqrt(1 - (h * 2 - 1) * (h * 2 - 1)) * v * reach, yy = ((h * 2 - 1) * reach + lift * reach) * v;
+			double px = x + Mth.cos(q) * o * f, py = y + yy * f - fall * p * p * reach, pz = z + Mth.sin(q) * o * f; float s = size * (1 - p / die) * (.5f + rnd(seed, i * 5 + 4)); int c = blend(b, a, p * 1.6f);
+			if (cell == Vfx.DOT) { double g = Math.max(0, p - .09f), k = out((float) g); double[] l = {x + Mth.cos(q) * o * k, y + yy * k - fall * g * g * reach, z + Mth.sin(q) * o * k, px, py, pz}; ribbon(l, 2, 0, s, 4, 0, 0, a, c, 0, 1); bill(Vfx.DOT, px, py, pz, s * 1.3f, 0, c, .9f); }
+			else bill(cell, px, py, pz, s * 2, q + p * 5 * (h - .5f) * 4, c, 1 - ss(die * .6f, die, p)); }
+	}
+
+	// ---------------------------------------------------------------- dibujo
+	private static void render(LevelRenderContext ctx) {
+		Minecraft mc = Minecraft.getInstance(); if (mc.level == null) return; var cam = ctx.levelState().cameraRenderState; partial = cam.cameraEntityPartialTicks; now = clock + partial; add.n = mix.n = 0;
+		cam.orientation.transform(right.set(1, 0, 0)); cam.orientation.transform(up.set(0, 1, 0)); PoseStack ps = ctx.poseStack(); SubmitNodeCollector out = ctx.submitNodeCollector(); Vec3 eye = cam.pos;
+		for (Live e : LIVE) { float t = now - e.born, p = t / e.f.life(); if (p < 0 || p >= 1) continue; under = .5f; draw(mc, ps, out, e, t, p, eye); }
+		trails(eye); mix.flush(ps, out.order(1), MIX); add.flush(ps, out.order(2), ADD);
+	}
+
+	private static void trails(Vec3 eye) {
+		under = .35f; for (var t : TRAILS.entrySet()) {
+			Bolt b = t.getKey(); if (b.isRemoved() || t.getValue().isEmpty()) continue; int c = b.kind().color, m = t.getValue().size(); Vec3 q = b.getPosition(partial).subtract(eye).add(0, b.getBbHeight() / 2, 0);
+			int n = m; double[] line = new double[n * 3]; int k = 0; for (Vec3 v : t.getValue()) { if (k == 0) { line[0] = q.x; line[1] = q.y; line[2] = q.z; } else { line[k * 3] = v.x - eye.x; line[k * 3 + 1] = v.y - eye.y + b.getBbHeight() / 2; line[k * 3 + 2] = v.z - eye.z; } k++; }
+			ribbon(line, n, .42f, .04f, 4, .4f, -now * .3f, c, c, .85f, 0); ribbon(line, n, .16f, 0, 4, 0, 0, 0xffffff, c, .9f, 0);
+			float beat = 1 + .15f * Mth.sin(now * 1.3f + b.getId()); bill(0, q.x, q.y, q.z, 1.05f * beat, 0, c, .75f); bill(1, q.x, q.y, q.z, .95f * beat, now * .25f + b.getId(), blend(c, 0xffffff, .5f), .9f);
+		}
+	}
+
+	private static void draw(Minecraft mc, PoseStack ps, SubmitNodeCollector out, Live e, float t, float p, Vec3 eye) {
+		Vfx f = e.f; double x = f.x() - eye.x, y = f.y() - eye.y, z = f.z() - eye.z; float r = f.r(), s = f.s(), fade = 1 - ss(.55f, 1, p); int a = f.a(), b = f.b(), seed = e.seed; Vec3 d = f.d();
+		if (f.e() >= 0 && f.kind() != Vfx.Kind.LINE && f.kind() != Vfx.Kind.ZONE && f.kind() != Vfx.Kind.GHOST) { Entity on = e.on != null ? e.on : mc.level.getEntity(f.e()); if (on != null) { Vec3 q = on.getPosition(partial); boolean own = f.kind() == Vfx.Kind.SIGIL || f.kind() == Vfx.Kind.CHARGE; Vec3 o = own ? new Vec3(f.x(), f.y(), f.z()).subtract(anchor(e, q)) : Vec3.ZERO; x = q.x + o.x - eye.x; y = q.y + o.y - eye.y; z = q.z + o.z - eye.z; } }
+		switch (f.kind()) {
+			case RING -> { float w = .16f + s * .11f, g = 1 + p * .04f; annulus(x, y + .04, z, EX, EZ, r * g - w, r * g + w, 4, Math.max(4, Math.round(r * 3)) * 2, now * .02f, a, .9f * (1 - p)); }
+			case LINE -> {
+				int n = Mth.clamp((int) d.length(), 2, 40); double[] l = straight(x, y, z, d, n);
+				if (f.v() == 1) { float k = p * p; ribbon(l, n, r * (.35f + .5f * k), r * (.35f + .5f * k), 4, .5f, -now * .12f, a, a, .35f + .5f * k, .35f + .5f * k); if (p > .7f) ribbon(l, n, r * .22f, r * .22f, 4, 0, 0, 0xffffff, 0xffffff, (p - .7f) * 2.6f, (p - .7f) * 2.6f); }
+				else { ribbon(l, n, r * (1 - p * .7f), r * (1 - p * .7f), 4, .5f, -now * .3f, a, a, 1 - p, 1 - p); ribbon(l, n, r * .3f, r * .3f, 4, 0, 0, 0xffffff, 0xffffff, .8f * (1 - p), .8f * (1 - p)); }
+			}
+			case SIGIL -> {
+				Vec3 n = d.normalize(); Vec3[] q = basis(n); float in = back(t / 7), al = Math.min(1, t / 3) * fade, turn = now * .035f, fl = .85f + .15f * Mth.sin(now * .7f); int cell = 16 + f.v(); double h = .06;
+				plane(0, x + n.x * h, y + n.y * h, z + n.z * h, q[0], q[1], r * 1.35f * in, 0, a, .22f * al); plane(cell, x + n.x * h, y + n.y * h, z + n.z * h, q[0], q[1], r * in, turn, a, al * fl);
+				under = 0; plane(cell, x + n.x * (h + .02), y + n.y * (h + .02), z + n.z * (h + .02), q[0], q[1], r * in, turn, b, .3f * al); double k = .18 + r * .16 * out(t / 12); plane(2, x + n.x * k, y + n.y * k, z + n.z * k, q[0], q[1], r * .82f * in, 0, b, .55f * al); plane(cell, x + n.x * k * 2, y + n.y * k * 2, z + n.z * k * 2, q[0], q[1], r * .5f * in, -turn * 2.2f, b, .7f * al);
+				if (Math.abs(n.y) > .9) tube(x, y + h, z, r * .97f * in, r * 1.04f * in, (.35f + r * .22f) * in, 7, Math.round(r * 4) * 2, turn, a, .55f * al);
+				for (int i = 0; i < 8 + r * 2; i++) { float u = (t * .035f + rnd(seed, i)) % 1, g = rnd(seed, i + 99) * TAU + turn, o = r * (.35f + .6f * rnd(seed, i + 50)) * in; double hh = u * (.6 + r * .55); bill(Vfx.DOT, x + (q[0].x * Mth.cos(g) + q[1].x * Mth.sin(g)) * o + n.x * hh, y + (q[0].y * Mth.cos(g) + q[1].y * Mth.sin(g)) * o + n.y * hh, z + (q[0].z * Mth.cos(g) + q[1].z * Mth.sin(g)) * o + n.z * hh, .09f * (1 - u), 0, b, al); }
+			}
+			case ZONE -> { // aviso de golpe: borde fijo (la zona real) y relleno que crece hasta tocarlo
+				float beat = .75f + .25f * Mth.sin(now * (.5f + p * 1.6f)), al = Math.min(1, t / 3); double h = .05; under = .75f;
+				plane(0, x, y + h, z, EX, EZ, r * 1.5f, 0, a, (.25f + .35f * p) * al); annulus(x, y + h + .01, z, EX, EZ, r - .2f, r + .14f, 4, Math.round(r * 3) * 2, 0, a, al); float g = r * p; annulus(x, y + h + .02, z, EX, EZ, Math.max(0, g - .1f - g * .35f), g, 7, Math.round(r * 2) * 2, now * .01f, a, .75f * al * beat);
+				tube(x, y + h, z, r, r, .5f + .9f * p, 7, Math.round(r * 4) * 2, now * .02f, a, (.35f + .4f * p) * al * beat); if (p > .8f) { under = 0; annulus(x, y + h + .03, z, EX, EZ, r - .12f, r + .06f, 4, 2, 0, 0xffffff, (p - .8f) * 5); }
+			}
+			case SLASH -> {
+				float roll = Float.intBitsToFloat(f.data().length > 0 ? f.data()[0] : 0); Vec3 n = d.normalize(), side = basis(n)[0], top = basis(n)[1]; if (Math.abs(n.y) > .98) { side = EX; top = EZ; } Vec3 e2 = side.scale(Mth.cos(roll)).add(top.scale(Mth.sin(roll))), n3 = e2.cross(n); if (n3.y < 0) n3 = n3.scale(-1); x += n3.x * .3; y += n3.y * .3; z += n3.z * .3; n = n.scale(Mth.cos(.36f)).subtract(n3.scale(Mth.sin(.36f)));
+				float head = -s / 2 + s * out(p / .45f), tail = -s / 2 + s * ss(.2f, 1, p) * .92f, al = 1 - ss(.55f, 1, p), rr = r * (.92f + .12f * out(p)); under = .6f;
+				sweep(x, y, z, n, e2, rr * .28f, rr, tail, head, a, al); under = 0; sweep(x, y, z, n, e2, rr * .55f, rr * .995f, Mth.lerp(.35f, tail, head), head, b, al); sweep(x, y, z, n, e2, rr * .8f, rr * 1.02f, Mth.lerp(.6f, tail, head), head, 0xffffff, al * .9f);
+				if (p < .5f) { double cx = x + (n.x * Mth.cos(head) + e2.x * Mth.sin(head)) * rr * .96, cy = y + (n.y * Mth.cos(head) + e2.y * Mth.sin(head)) * rr * .96, cz = z + (n.z * Mth.cos(head) + e2.z * Mth.sin(head)) * rr * .96; bill(1, cx, cy, cz, .4f + r * .16f, now, b, 1 - p * 2); }
+				for (int i = 0; i < 7 + r; i++) { float g = -s / 2 + s * rnd(seed, i), born = (g + s / 2) / s * .45f, k = (p - born) * 1.7f; if (k < 0 || k > 1) continue; double o = rr * (.93 + k * .45 * rnd(seed, i + 40)); bill(Vfx.DOT, x + (n.x * Mth.cos(g) + e2.x * Mth.sin(g)) * o, y + (n.y * Mth.cos(g) + e2.y * Mth.sin(g)) * o - k * k * .4, z + (n.z * Mth.cos(g) + e2.z * Mth.sin(g)) * o, .12f * (1 - k), 0, b, 1 - k); }
+			}
+			case SHOCK -> {
+				float q = f.v() == 1 ? p : out(p), rr = r * q, al = f.v() == 1 ? 1 - ss(.85f, 1, p) : 1 - ss(.35f, 1, p), h = s * (f.v() == 1 ? 1 : 1.15f - q * .7f); under = .6f;
+				annulus(x, y + .07, z, EX, EZ, rr * (f.v() == 1 ? 1 : .55f) - (f.v() == 1 ? 1.4f : 0), rr, 7, Math.round(r * 2) * 2, seed, a, .7f * al); annulus(x, y + .09, z, EX, EZ, rr - .3f, rr + .2f, 4, Math.round(r * 2) * 2, 0, a, al); tube(x, y + .02, z, rr, rr * 1.03f + .15f, h, 7, Math.round(r * 3) * 2, seed + now * .01f, a, al);
+				under = 0; tube(x, y + .02, z, rr * .985f, rr + .1f, h * .55f, 7, Math.round(r * 3) * 2, seed * 2, b, .8f * al);
+			}
+			case PILLAR -> {
+				float in = out(t / 4), thin = 1 - ss(.45f, 1, p), rr = r * (.25f + .75f * thin) * in, lite = Mth.clamp(r / 1.6f, .3f, 1); fade *= lite; under = .45f;
+				for (int i = 0; i < 3; i++) tube(x, y, z, rr * (1 - i * .22f), rr * (.85f - i * .2f), s * in, 7, 6 + i * 2, now * (.09f + .07f * i) * (i % 2 == 0 ? 1 : -1), i == 2 ? b : a, fade); double[] l = straight(x, y, z, new Vec3(0, s * in, 0), 8);
+				ribbon(l, 8, rr * 1.25f, rr * .9f, 4, .2f, -now * .3f, a, a, .8f * fade, 0); under = 0; ribbon(l, 8, rr * .5f, rr * .3f, 4, 0, 0, blend(a, 0xffffff, lite), b, fade, 0); plane(0, x, y + .08, z, EX, EZ, r * 2.6f, 0, a, .8f * fade); bill(1, x, y + .4, z, r * 2.2f * thin, now * .1f, b, fade);
+				for (int i = 0; i < 14; i++) { float u = (t * .05f + rnd(seed, i)) % 1, g = rnd(seed, i + 9) * TAU + t * .12f; bill(Vfx.DOT, x + Mth.cos(g) * r * 1.15f, y + u * s * .8f, z + Mth.sin(g) * r * 1.15f, .13f * (1 - u), 0, b, fade); }
+			}
+			case BEAM -> {
+				float k = (1 + .12f * Mth.sin(now * 2.7f)) * (1 - ss(.35f, 1, p)) * Math.min(1, .5f + t / 2); int n = Mth.clamp((int) (d.length() * 1.2), 6, 60); double[] l = straight(x, y, z, d, n); Vec3 u = d.normalize(); Vec3[] q = basis(u); under = .55f;
+				ribbon(l, n, r * 2.3f * k, r * 2.3f * k, 4, .16f, -now * .5f, a, a, .55f, .55f); ribbon(l, n, r * k, r * k, 4, .3f, -now * .8f, a, b, 1, 1); under = 0; ribbon(l, n, r * .42f * k, r * .42f * k, 4, 0, 0, 0xffffff, 0xffffff, 1, 1);
+				for (int h = 0; h < 2; h++) { int m = Mth.clamp((int) (d.length() * 3), 8, 90); double[] w = new double[m * 3]; for (int i = 0; i < m; i++) { double v = (double) i / (m - 1), g = v * d.length() * 1.1 - now * .7 + h * PI, o = r * 1.5 * (.6 + p); w[i * 3] = x + d.x * v + (q[0].x * Math.cos(g) + q[1].x * Math.sin(g)) * o; w[i * 3 + 1] = y + d.y * v + (q[0].y * Math.cos(g) + q[1].y * Math.sin(g)) * o; w[i * 3 + 2] = z + d.z * v + (q[0].z * Math.cos(g) + q[1].z * Math.sin(g)) * o; } ribbon(w, m, r * .2f, r * .2f, 4, 0, 0, b, b, .8f * (1 - p), .8f * (1 - p)); }
+				bill(0, x + d.x, y + d.y, z + d.z, r * 5 * k, 0, a, .9f); bill(1, x + d.x, y + d.y, z + d.z, r * 5.5f * k, now * .4f, b, 1); bill(1, x, y, z, r * 3.4f * k, -now * .3f, b, .9f); plane(2, x + u.x * .3, y + u.y * .3, z + u.z * .3, q[0], q[1], r * (1.5f + 3 * p), 0, b, 1 - p);
+				sparks(x + d.x, y + d.y, z + d.z, 10, 1.2f + r * 2, .4f, .8f, p, .08f + r * .06f, Vfx.DOT, a, b, seed);
+			}
+			case BOLT -> {
+				float al = (1 - p) * (((int) t & 1) == 0 ? 1 : .72f); int re = seed + (int) (t / 2) * 31; double len = d.length(); under = .4f; arcs(x, y, z, d, len, re, r, a, al, 1); for (int i = 0; i < 3; i++) { float u = .2f + .6f * rnd(re, i + 7); Vec3 k = d.scale(.28).add((rnd(re, i + 1) - .5) * len * .35, (rnd(re, i + 2) - .5) * len * .35, (rnd(re, i + 3) - .5) * len * .35); arcs(x + d.x * u, y + d.y * u, z + d.z * u, k, k.length(), re + i, r * .5f, a, al * .7f, 0); }
+				bill(0, x + d.x, y + d.y, z + d.z, r * 9, 0, a, .8f * al); bill(1, x + d.x, y + d.y, z + d.z, r * 10, now, 0xffffff, al); bill(1, x, y, z, r * 5, now, a, al);
+			}
+			case PUFF -> { float q = out(p); under = .3f; bill(0, x, y, z, r * (.5f + q * .7f), 0, a, .75f * (1 - p)); if (s > 5) bill(1, x, y, z, r * (.9f + q * .5f), seed, b, 1 - ss(0, .5f, p)); sparks(x, y, z, (int) s, r * 1.25f, .25f, f.v() == Vfx.PETAL ? .3f : .7f, p, .06f + r * .035f, f.v(), a, b, seed); }
+			case BLAST -> {
+				float q = out(p), hot = 1 - ss(0, .6f, p); under = .5f; int n = 12 + (int) (r * 3);
+				for (int i = 0; i < n; i++) { float g = rnd(seed, i * 4) * TAU, h = rnd(seed, i * 4 + 1), v = .35f + .65f * rnd(seed, i * 4 + 2), o = r * .72f * v * q; double px = x + Mth.cos(g) * o * Mth.sqrt(1 - h * h * .8f), py = y + h * r * .75f * v * q + p * .6f, pz = z + Mth.sin(g) * o * Mth.sqrt(1 - h * h * .8f); float sz = r * (.28f + .3f * rnd(seed, i * 4 + 3)) * (.5f + q * .7f), rot = g + t * .05f * (h - .5f); smoke(px, py + p * .5, pz, sz * 1.15f, rot, blend(deep(deep(a)), 0x18161c, p * 1.3f), .75f * (1 - ss(.3f, 1, p)) * Math.min(1, t / 3)); bill(6, px, py, pz, sz * (1 - p * .45f), -rot, blend(b, a, p * 2.2f), hot); }
+				under = 0; bill(0, x, y + .3, z, r * 2.1f * (.6f + q * .4f), 0, a, hot * .7f); bill(0, x, y + .3, z, r * .8f, 0, 0xffffff, 1 - ss(0, .22f, p)); bill(1, x, y + .3, z, r * 2.6f * (.5f + q), seed, b, 1 - ss(0, .45f, p));
+				for (int i = 0; i < 9; i++) { float g = rnd(seed, i + 70) * TAU, h = rnd(seed, i + 80) * 1.2f - .1f; Vec3 k = new Vec3(Math.cos(g), h, Math.sin(g)).normalize().scale(r * (1 + .7 * q)); double[] l = {x, y + .2, z, x + k.x, y + .2 + k.y, z + k.z}; ribbon(l, 2, r * .22f * hot, 0, 4, 0, 0, b, a, .7f * hot, 0); }
+				sparks(x, y + .2, z, 16 + (int) (r * 3), r * 1.7f, .5f, 1, p, .07f + r * .03f, Vfx.DOT, a, b, seed + 5);
+			}
+			case METEOR -> {
+				float q = p * p * .55f + p * .45f; double px = x + d.x * q, py = y + d.y * q, pz = z + d.z * q; Vec3 u = d.normalize(); int n = 14; double[] l = new double[n * 3]; double tail = Math.min(d.length() * q, r * 7); for (int i = 0; i < n; i++) { double k = tail * i / (n - 1); l[i * 3] = px - u.x * k; l[i * 3 + 1] = py - u.y * k; l[i * 3 + 2] = pz - u.z * k; } float in = Math.min(1, t / 4); under = .55f;
+				ribbon(l, n, r * 1.5f * in, r * .1f, 4, .12f, now * .25f, a, a, .85f, 0); ribbon(l, n, r * .8f * in, 0, 4, .2f, now * .4f, b, a, 1, 0);
+				for (int i = 0; i < 16; i++) { float k = (t * .07f + rnd(seed, i)) % 1; double o = tail * k; float w = r * (.5f - .25f * k); double jx = (rnd(seed, i + 20) - .5) * r * (1 + k), jy = (rnd(seed, i + 40) - .5) * r * (1 + k), jz = (rnd(seed, i + 60) - .5) * r * (1 + k); if (f.v() == 0) smoke(px - u.x * o + jx, py - u.y * o + jy, pz - u.z * o + jz, w * 1.5f, i + t * .05f, 0x241c1c, .5f * (1 - k)); bill(f.v() == 0 || f.v() == 2 ? 6 : Vfx.DOT, px - u.x * o + jx, py - u.y * o + jy, pz - u.z * o + jz, f.v() == 0 || f.v() == 2 ? w : w * .4f, i + t * .1f, blend(b, a, k * 1.5f), 1 - k); }
+				bill(0, px, py, pz, r * 2.7f * in, 0, a, .9f); if (f.v() == 2) { for (int i = 0; i < 3; i++) { bill(17, px, py, pz, r * (1.7f + i * .22f) * in, now * (.05f + i * .03f) * (i % 2 == 0 ? 1 : -1), i == 1 ? b : a, .8f); bill(6, px, py, pz, r * (1.15f - i * .1f) * in, now * .08f + i * 2, b, 1); } } else if (f.v() == 0) for (int i = 0; i < 4; i++) bill(6, px, py, pz, r * 1.1f * in, now * .14f * (i % 2 == 0 ? 1 : -1) + i * 1.7f, i < 2 ? a : b, 1);
+				under = 0; bill(0, px, py, pz, r * (f.v() == 2 ? 1.25f : .9f) * in, 0, 0xffffff, .95f); bill(1, px, py, pz, r * (f.v() == 1 ? 3.2f : 2.4f) * in, now * .2f, b, .9f);
+			}
+			case HOLE -> {
+				float in = out(t / 9) * (1 - ss(.9f, 1, p)), beat = 1 + .05f * Mth.sin(now * .9f), rr = r * in * beat; Vec3 tilt = new Vec3(.28, 1, .12).normalize(); Vec3[] q = basis(tilt); under = .5f;
+				for (int i = 0; i < 3; i++) plane(12, x, y, z, q[0], q[1], rr * (1.15f - i * .24f), -now * (.13f + i * .09f), i == 1 ? b : a, .95f * in); for (int i = 0; i < 26; i++) { float k = 1 - (t * .045f + rnd(seed, i)) % 1, g = rnd(seed, i + 30) * TAU + (1 - k) * 5, h = (rnd(seed, i + 60) - .5f) * 2; double o = rr * 1.5f * k + .2, ox = Math.cos(g) * o, oy = h * rr * k * .8, oz = Math.sin(g) * o, g2 = g - .28, o2 = o * 1.13; double[] l = {x + Math.cos(g2) * o2, y + oy * 1.13, z + Math.sin(g2) * o2, x + ox, y + oy, z + oz}; ribbon(l, 2, 0, .05f + r * .012f, 4, 0, 0, a, b, 0, in * (1 - k * .5f)); }
+				bill(0, x, y, z, rr * .95f, 0, a, .8f * in); float c = rr * .3f; for (int i = 0; i < 3; i++) { ink(0, x, y, z, c * 2.1f, 0x05020a, in); ink(Vfx.DOT, x, y, z, c * 2.6f, 0x000000, in); } under = 0; bill(2, x, y, z, c * 1.5f, now * .1f, b, in); bill(2, x, y, z, c * 1.62f, 0, 0xffffff, .6f * in);
+				if (p > .86f) bill(1, x, y, z, r * 2.5f * ss(.86f, 1, p), now, 0xffffff, 1);
+			}
+			case TORNADO -> {
+				float in = Math.min(1, t / 6) * fade; double px = x + d.x * p, pz = z + d.z * p, py = y + d.y * p; under = .5f; int n = 9;
+				for (int i = 0; i < n; i++) { float h = (float) i / n, w = r * (.22f + .78f * h * h + .1f * Mth.sin(now * .3f + i)), sw = Mth.sin(now * .22f + h * 3) * r * .22f * h, cw = Mth.cos(now * .19f + h * 3) * r * .22f * h, w2 = r * (.22f + .78f * (h + 1f / n) * (h + 1f / n) + .1f * Mth.sin(now * .3f + i + 1)); tube(px + sw, py + h * s, pz + cw, w, w2 * 1.05f, s / n * 1.7f, i % 2 == 0 ? 7 : 4, 6, now * (.55f - h * .28f) + i, i % 3 == 1 ? b : a, in * (.8f - h * .35f)); }
+				for (int i = 0; i < 24; i++) { float k = (t * .03f + rnd(seed, i)) % 1, g = now * .5f + i * 2.4f, w = r * (.3f + k * k); bill(i % 3 == 0 ? Vfx.PETAL : Vfx.DOT, px + Mth.cos(g) * w, py + k * s, pz + Mth.sin(g) * w, .1f + .06f * r * rnd(seed, i + 5), g, b, in); } plane(12, px, py + .08, pz, EX, EZ, r * 1.1f, -now * .4f, a, .8f * in);
+			}
+			case SPIKES -> {
+				float g = back(t / 4) * (1 - ss(.8f, 1, p)); int n = f.v(); under = 1; for (int i = 0; i < n; i++) { float an = i * 2.39996f + seed, o = r * Mth.sqrt((i + .3f) / n), h = s * (.55f + .45f * rnd(seed, i)) * (1 - .45f * o / Math.max(.01f, r)) * back(Mth.clamp((t - o * .5f) / 4, 0, 1)) * (1 - ss(.8f, 1, p)), w = .16f + h * .17f; double bx = x + Mth.cos(an) * o, bz = z + Mth.sin(an) * o; Vec3 ax = new Vec3(Mth.cos(an) * o / Math.max(.4, r) * .45 + d.x * .5 + (rnd(seed, i + 20) - .5) * .3, 1, Mth.sin(an) * o / Math.max(.4, r) * .45 + d.z * .5 + (rnd(seed, i + 40) - .5) * .3).normalize().scale(h);
+					for (int k = 0; k < 4; k++) { float q0 = k * PI / 2 + i, q1 = q0 + PI / 2, sh = k == 0 ? 1 : k == 1 ? .72f : k == 2 ? .5f : .82f; int c = blend(0, blend(a, b, .25f + .3f * rnd(seed, i + 77)), sh), base = blend(0, a, sh * .62f); float[] q = {q0, q1}; for (int e4 = 0; e4 < 4; e4++) { boolean tip = e4 < 2; double vx = tip ? bx + ax.x : bx + Mth.cos(q[e4 - 2 & 1]) * w, vy = tip ? y + ax.y : y - .1, vz = tip ? bz + ax.z : bz + Mth.sin(q[e4 - 2 & 1]) * w; float uu = tip ? .5f : e4 == 2 ? .06f : .94f; mix.put(vx, vy, vz, u(9, uu), w(9, tip ? .02f : .97f), argb(tip ? c : base, .96f)); add.put(vx, vy, vz, u(9, uu), w(9, tip ? .02f : .97f), argb(tip ? b : a, tip ? .3f : .05f)); } } }
+				under = .3f; plane(0, x, y + .06, z, EX, EZ, r * 1.7f, 0, a, .8f * g); sparks(x, y + .3, z, n * 2, r * 1.2f + .5f, .9f, 1.1f, Math.min(1, t / 16), .09f, Vfx.SHARD, a, b, seed);
+			}
+			case CRESCENT -> {
+				Vec3 n = d.normalize(), sd = basis(n)[0], tp = basis(n)[1], e2 = sd.scale(Mth.cos(s)).add(tp.scale(Mth.sin(s))), n3 = e2.cross(n); if (n3.y < 0) n3 = n3.scale(-1); x += n3.x * .5; y += n3.y * .5; z += n3.z * .5; n = n.scale(Mth.cos(.5f)).subtract(n3.scale(Mth.sin(.5f))); float al = Math.min(1, t / 2) * (1 - ss(.7f, 1, p)), rr = r * (.6f + .4f * out(p * 2)); for (int i = 3; i >= 0; i--) { float q = Math.max(0, p - i * .045f); double px = x + d.x * q - n.x * rr * .55, py = y + d.y * q - n.y * rr * .55, pz = z + d.z * q - n.z * rr * .55; float k = al * (1 - i * .24f); under = i == 0 ? .7f : 0; moon(px, py, pz, n, e2, rr, i == 0 ? a : blend(a, b, .2f), k * (i == 0 ? 1 : .5f), 1); if (i == 0) { under = 0; moon(px, py, pz, n, e2, rr * .995f, b, k, .5f); moon(px, py, pz, n, e2, rr * 1.005f, 0xffffff, k, .22f); } }
+				sparks(x + d.x * p, y + d.y * p, z + d.z * p, 10, r * .9f, .1f, .2f, (t * .12f) % 1, .1f, Vfx.DOT, a, b, seed + (int) (t * .12f));
+			}
+			case WALL -> {
+				Vec3 n = d.normalize(), sd = basis(n)[0]; float al = Math.min(1, t / 3) * (1 - ss(.75f, 1, p)), h = s * back(t / 5) * (1 - .5f * ss(.7f, 1, p)); boolean sea = f.v() == Vfx.FOAM; int m = 14;
+				for (int layer = 0; layer < (sea ? 3 : 4); layer++) { double q = Math.max(0, p - layer * (sea ? .035 : .06)); under = sea ? .85f : .5f; for (int i = 0; i < m; i++) for (int e4 = 0; e4 < 4; e4++) { int k = e4 == 0 || e4 == 3 ? i : i + 1; float u = (float) k / m * 2 - 1, bend = (1 - u * u), hh = h * (.45f + .55f * Mth.sqrt(Math.max(0, bend))) * (1 - layer * .16f) * (1 + .1f * Mth.sin(now * .5f + u * 7 + layer * 2)); boolean topv = e4 >= 2; double lean = (topv ? sea ? .75 : .15 : 0) * h * .5 + bend * r * .22; vert(x + d.x * q + sd.x * u * r + n.x * lean, y + d.y * q + (topv ? hh : -.1), z + d.z * q + sd.z * u * r + n.z * lean, f.v(), saw((u + 1) * r * .28f + layer * .37f + (sea ? now * .02f : now * .06f)), topv ? 0 : 1, layer == 0 ? a : layer == 1 ? b : a, al * (layer == 0 ? .95f : .6f)); } }
+				for (int i = 0; i < 20; i++) { float k = (t * .06f + rnd(seed, i)) % 1, u = rnd(seed, i + 30) * 2 - 1; double q = Math.max(0, p - k * .12); bill(sea ? Vfx.DOT : 6, x + d.x * q + sd.x * u * r, y + d.y * q + h * (.5 + k * .9), z + d.z * q + sd.z * u * r, (sea ? .12f : .45f) * (1 - k), i + t * .1f, b, al * (1 - k)); }
+			}
+			case GHOST -> ghost(mc, ps, out, e, t, p, x, y, z);
+			case DEBRIS -> {
+				if (e.items == null) { e.items = new ItemStackRenderState[f.data().length]; for (int i = 0; i < e.items.length; i++) e.items[i] = item(mc, new ItemStack(Block.stateById(f.data()[i]).getBlock())); } float q = t * .05f;
+				for (int i = 0; i < e.items.length; i++) { if (e.items[i].isEmpty()) continue; float g = rnd(seed, i) * TAU, v = r * (2 + 5 * rnd(seed, i + 30)), w = r * (5 + 6 * rnd(seed, i + 60)); double hy = Math.max(-1.2, w * q - 11 * q * q), px = x + Mth.cos(g) * v * Math.min(q, w / 11 + .25), pz = z + Mth.sin(g) * v * Math.min(q, w / 11 + .25); float sc = (.5f + .5f * rnd(seed, i + 90)) * (1 - ss(.75f, 1, p)); if (sc <= .02f) continue; ps.pushPose(); ps.translate(px, y + hy, pz); ps.rotateDegrees(Axis.YP, t * 14 * (rnd(seed, i + 7) - .5f) * 2 + g * 57); ps.rotateDegrees(Axis.XP, t * 17 * rnd(seed, i + 8)); ps.scale(sc, sc, sc); e.items[i].submit(ps, out, light(mc, f.x(), f.y() + 1, f.z()), OverlayTexture.NO_OVERLAY, 0); ps.popPose(); }
+				for (int i = 0; i < 14; i++) { float g = rnd(seed, i + 200) * TAU, o = r * 2.2f * out(p * 1.4f) * (.4f + rnd(seed, i + 220)); smoke(x + Mth.cos(g) * o, y + .3 + p * 1.3 * rnd(seed, i + 240), z + Mth.sin(g) * o, .7f + 1.1f * out(p), g + t * .02f, 0x8a7a68, .34f * (1 - ss(.1f, .9f, p))); }
+			}
+			case AURA -> {
+				float in = Math.min(1, t / 5) * fade; under = .45f; for (int h = 0; h < 3; h++) { int m = 22; double[] l = new double[m * 3]; for (int i = 0; i < m; i++) { float v = (float) i / (m - 1), g = v * 4.2f + now * .28f + h * TAU / 3, o = r * (1.05f - .35f * v); l[i * 3] = x + Mth.cos(g) * o; l[i * 3 + 1] = y + v * s; l[i * 3 + 2] = z + Mth.sin(g) * o; } ribbon(l, m, .16f, .03f, 4, .3f, now * .2f, a, b, in, 0); }
+				tube(x, y + .02, z, r, r * .8f, s * .7f, 7, 8, now * .05f, a, .5f * in); plane(2, x, y + .06, z, EX, EZ, r * 1.35f, 0, a, .8f * in); for (int i = 0; i < 9; i++) { float k = (t * .045f + rnd(seed, i)) % 1, g = rnd(seed, i + 9) * TAU; bill(1, x + Mth.cos(g) * r, y + k * s * 1.15, z + Mth.sin(g) * r, .2f * (1 - k), g, b, in * (1 - k)); }
+			}
+			case CHAIN -> { float q = out(t / 4) * (1 - ss(.7f, 1, p)); Vec3 k = d.scale(q); int n = Mth.clamp((int) k.length() * 2, 2, 60); under = 1; ribbon(straight(x, y, z, k, n), n, r, r, 10, .9f, 0, a, a, 1, 1); under = .2f; ribbon(straight(x, y, z, k, n), n, r * 1.3f, r * 1.3f, 4, .5f, -now * .4f, b, b, .45f, .45f); bill(1, x + k.x, y + k.y, z + k.z, r * 4, now * .3f, b, 1 - p); }
+			case DOME -> {
+				float in = back(t / 7), al = Math.min(1, t / 4) * fade; under = .35f; int m = 8, n = 28; float rr = r * in; for (int i = 0; i < m; i++) { float q0 = i * PI / 2 / m, q1 = (i + 1) * PI / 2 / m, y0 = Mth.sin(q0) * rr, y1 = Mth.sin(q1) * rr, w0 = Mth.cos(q0) * rr, w1 = Mth.cos(q1) * rr, wave = .35f + .65f * (float) Math.pow(.5f + .5f * Mth.sin(now * .25f - i * .9f), 3); for (int j = 0; j < n; j++) { float g0 = TAU * j / n + now * .01f, g1 = TAU * (j + 1) / n + now * .01f, u0 = saw(j * .25f), u1 = saw((j + 1) * .25f), v0 = saw(i * .25f), v1 = saw((i + 1) * .25f), k = al * wave * (.8f - .5f * i / m); vert(x + Mth.cos(g0) * w0, y + y0, z + Mth.sin(g0) * w0, 15, u0, v0, a, k); vert(x + Mth.cos(g1) * w0, y + y0, z + Mth.sin(g1) * w0, 15, u1, v0, a, k); vert(x + Mth.cos(g1) * w1, y + y1, z + Mth.sin(g1) * w1, 15, u1, v1, a, k); vert(x + Mth.cos(g0) * w1, y + y1, z + Mth.sin(g0) * w1, 15, u0, v1, a, k); } }
+				annulus(x, y + .06, z, EX, EZ, rr - .22f, rr + .18f, 4, 24, 0, b, al); tube(x, y, z, rr, rr, .9f, 7, 24, now * .03f, b, .7f * al);
+			}
+			case CHARGE -> { float g = out(p); under = .3f; for (int i = 0; i < 22; i++) { float k = 1 - (t * .11f + rnd(seed, i)) % 1, q = rnd(seed, i + 30) * TAU, h = rnd(seed, i + 60) * 2 - 1, w = Mth.sqrt(1 - h * h); double o = r * 2.4 * k, o2 = o + .5 + r * .25; double[] l = {x + Mth.cos(q) * w * o2, y + h * o2, z + Mth.sin(q) * w * o2, x + Mth.cos(q) * w * o, y + h * o, z + Mth.sin(q) * w * o}; ribbon(l, 2, 0, .05f + r * .03f, 4, 0, 0, a, b, 0, 1 - k * .6f); } bill(0, x, y, z, r * (.4f + g * 1.4f), 0, a, .9f); bill(1, x, y, z, r * (.4f + g * 1.9f), now * .3f, b, 1); under = 0; bill(0, x, y, z, r * g * .6f, 0, 0xffffff, 1); bill(2, x, y, z, r * 2.2f * (1 - p) + .1f, 0, b, p); }
+			case ORBIT -> { int n = f.data().length; float in = Math.min(1, t / 8) * (1 - ss(.94f, 1, p)); for (int i = 0; i < n; i++) { float w = (t / 2 * (.1f + i * .02f)) * 1.6f + i * 6.283f / n, o = r * (.7f + .12f * i) * in; int c = f.data()[i]; int m = 12; double[] l = new double[m * 3]; for (int j = 0; j < m; j++) { float g = w - j * .1f; l[j * 3] = x + Mth.cos(g) * o; l[j * 3 + 1] = y + 1 + Mth.sin(t * .05f + i) * .3f; l[j * 3 + 2] = z + Mth.sin(g) * o; } under = .4f; ribbon(l, m, .3f, 0, 4, .4f, now * .2f, c, c, .9f, 0); bill(0, l[0], l[1], l[2], .85f * in, 0, c, 1); bill(6, l[0], l[1], l[2], .42f * in, now * .1f + i, blend(c, 0xffffff, .3f), 1); under = 0; bill(0, l[0], l[1], l[2], .32f * in, 0, 0xffffff, 1); if (i % 2 == 0) plane(2, l[0], l[1], l[2], EX, new Vec3(0, .4, .9), .62f * in, 0, c, .9f); } }
+			case CRACK -> { float al = Math.min(1, t / 2) * fade, g = out(t / 5); under = 1.4f; mixplane(8, x, y + .045, z, r * g * 1.04f, seed, 0x0a0608, al); under = .5f; plane(8, x, y + .055, z, EX, EZ, r * g, seed, a, al * (1 - p * .6f)); under = 0; plane(8, x, y + .06, z, EX, EZ, r * g * .8f, seed, b, .8f * al * (1 - ss(0, .6f, p))); plane(0, x, y + .07, z, EX, EZ, r * 1.1f, 0, a, .6f * al * (1 - p)); }
+			case NUMBER -> {
+				float k = r * .27f * (t < 5 ? 1 + .9f * Mth.sin(t / 5 * PI) : 1) * (1 - ss(.75f, 1, p) * .5f), al = 1 - ss(.65f, 1, p), yy = out(p) * .9f; int dm = f.data()[0]; String txt = dm >= 100 || dm % 10 == 0 ? "" + Math.round(dm / 10f) : dm / 10 + "." + dm % 10; double step = k * 1.25, at = -(txt.length() - 1) * step / 2;
+				for (int i = 0; i < txt.length(); i++, at += step) { int cell = txt.charAt(i) == '.' ? 42 : 32 + txt.charAt(i) - '0'; double px = x + right.x * at + up.x * yy, py = y + right.y * at + up.y * yy, pz = z + right.z * at + up.z * yy; float o = k * .09f; for (int q = 0; q < 8; q++) { float g = q * PI / 4; ink(cell, px + (right.x * Mth.cos(g) + up.x * Mth.sin(g)) * o, py + (right.y * Mth.cos(g) + up.y * Mth.sin(g)) * o, pz + (right.z * Mth.cos(g) + up.z * Mth.sin(g)) * o, k, 0x140a10, al); } }
+				at = -(txt.length() - 1) * step / 2; for (int i = 0; i < txt.length(); i++, at += step) ink(txt.charAt(i) == '.' ? 42 : 32 + txt.charAt(i) - '0', x + right.x * at + up.x * yy, y + right.y * at + up.y * yy, z + right.z * at + up.z * yy, k, blend(0xffffff, blend(a, 0xffffff, .25f), t / 7), al);
+			}
+			case SHAKE, POSE -> { }
+		}
+	}
+	/** Punto de la entidad cuando nació el efecto, para seguirla sin perder el desfase. */
+	private static final Map<Live, Vec3> ANCHOR = new java.util.WeakHashMap<>();
+	private static Vec3 anchor(Live e, Vec3 q) { return ANCHOR.computeIfAbsent(e, k -> q); }
+
+	private static void ink(int cell, double x, double y, double z, float size, int rgb, float a) { for (int i = 0; i < 4; i++) { float p = i == 0 || i == 3 ? -1 : 1, q = i < 2 ? -1 : 1; mix.put(x + (right.x * p + up.x * q) * size, y + (right.y * p + up.y * q) * size, z + (right.z * p + up.z * q) * size, u(cell, (p + 1) / 2), w(cell, (1 - q) / 2), argb(rgb, a)); } }
+	private static void mixplane(int cell, double x, double y, double z, float size, float rot, int rgb, float a) { float c = Mth.cos(rot) * size, s = Mth.sin(rot) * size; for (int i = 0; i < 4; i++) { float p = i == 0 || i == 3 ? -1 : 1, q = i < 2 ? -1 : 1; mix.put(x + p * c - q * s, y, z + p * s + q * c, u(cell, (p + 1) / 2), w(cell, (1 - q) / 2), argb(rgb, a)); } }
+	private static void arcs(double x, double y, double z, Vec3 d, double len, int seed, float w, int c, float a, int core) {
+		int n = Mth.clamp((int) (len * 1.6), 5, 48); double[] p = straight(x, y, z, d, n); Vec3[] q = basis(d.normalize()); double jit = Math.min(1.1, .16 + len * .045), wx = 0, wy = 0; for (int i = 1; i + 1 < n; i++) { float k = Mth.sin(PI * i / (n - 1)); wx = wx * .55 + (rnd(seed, i * 2) - .5) * 1.5 * jit; wy = wy * .55 + (rnd(seed, i * 2 + 1) - .5) * 1.5 * jit; for (int j = 0; j < 3; j++) p[i * 3 + j] += ((j == 0 ? q[0].x : j == 1 ? q[0].y : q[0].z) * wx + (j == 0 ? q[1].x : j == 1 ? q[1].y : q[1].z) * wy) * Math.min(1, k * 2); }
+		ribbon(p, n, w * 3.4f, w * 3.4f, 4, .3f, 0, c, c, .5f * a, .5f * a); ribbon(p, n, w * 1.3f, w * 1.1f, 4, 0, 0, c, c, a, a); if (core == 1) { float o = under; under = 0; ribbon(p, n, w * .6f, w * .5f, 4, 0, 0, 0xffffff, 0xffffff, a, a); under = o; }
+	}
+	private static void moon(double x, double y, double z, Vec3 n, Vec3 e2, float r, int rgb, float a, float thick) {
+		if (a <= .004f) return; int m = 22; float half = 1.25f; for (int i = 0; i < m; i++) for (int k = 0; k < 4; k++) { int j = k == 0 || k == 3 ? i : i + 1; float g = -half + 2 * half * j / m, in = r * (1 - .52f * thick * Mth.cos(g / half * PI / 2)); boolean outer = k == 1 || k == 2; spoke2(x, y, z, n, e2, k == 0 || k == 1 ? -half + 2 * half * i / m : -half + 2 * half * (i + 1) / m, r, thick, half, outer, rgb, a); }
+	}
+	private static void spoke2(double x, double y, double z, Vec3 e1, Vec3 e2, float g, float r, float thick, float half, boolean outer, int rgb, float a) { float k = Mth.cos(g / half * PI / 2), q = outer ? r : r * (1 - .52f * thick * k); spoke(x, y, z, e1, e2, g, q, 3, .82f, outer ? 0 : 1, rgb, a * Math.min(1, k * 2.2f + .05f)); }
+
+	private static int light(Minecraft mc, double x, double y, double z) { var b = net.minecraft.core.BlockPos.containing(x, y, z); return Math.max(mc.level.getBrightness(net.minecraft.world.level.LightLayer.BLOCK, b), 4) << 4 | mc.level.getBrightness(net.minecraft.world.level.LightLayer.SKY, b) << 20; }
+	private static ItemStackRenderState item(Minecraft mc, ItemStack s) { ItemStackRenderState o = new ItemStackRenderState(); mc.getItemModelResolver().updateForTopItem(o, s, ItemDisplayContext.FIXED, mc.level, null, 0); return o; }
+
+	/** Arma espectral gigante. En el sprite la hoja apunta arriba a la derecha: se gira 45 grados para que el eje Y sea el filo. */
+	private static void ghost(Minecraft mc, PoseStack ps, SubmitNodeCollector out, Live e, float t, float p, double x, double y, double z) {
+		Vfx f = e.f; if (e.items == null) e.items = new ItemStackRenderState[] {item(mc, new ItemStack(BuiltInRegistries.ITEM.byId(f.data()[0])))}; int copies = Math.max(1, f.data()[1]); Vec3 d = f.d().lengthSqr() < 1e-6 ? EZ : f.d().normalize(), flat = new Vec3(d.x, 0, d.z).lengthSqr() < 1e-6 ? EZ : new Vec3(d.x, 0, d.z).normalize(), side = flat.cross(EY); float size = f.r(), reach = f.s(), end = 1 - ss(.82f, 1, p); int a = f.a(), b = f.b();
+		if (f.e() >= 0) { Entity on = mc.level.getEntity(f.e()); if (on != null) { Vec3 q = on.getPosition(partial).subtract(on.position()); Vec3 w = on.getPosition(partial); if (f.v() == Vfx.SPIN || f.v() == Vfx.HOVER || f.v() == Vfx.CROWN) { x = w.x - (f.x() - x); z = w.z - (f.z() - z); y += w.y - (e.items.length > 0 ? base(e, w.y) : w.y); } } }
+		if (f.v() == Vfx.SLAM && x * x + z * z < 2.6) { x += side.x * 1.1; y -= .35; z += side.z * 1.1; } // en primera persona, el mango no tapa la vista
+		for (int i = 0; i < copies; i++) {
+			Vec3 blade, normal; double px = x, py = y, pz = z; float k = size * end; under = .45f;
+			switch (f.v()) {
+				case Vfx.SLAM -> { float up = out(t / (f.life() * .22f)), hit = ss(.24f, .4f, p), g = Mth.lerp(up, .6f, 2.15f) - hit * 2.05f; hit = hit * hit; blade = flat.scale(Mth.cos(g)).add(0, Mth.sin(g), 0); normal = side; k *= up; if (p > .24f) { float al = 1 - ss(.42f, .72f, p); sweep(x, y, z, flat, EY, size * .35f, size * 1.02f, 2.1f, g, a, al); under = 0; sweep(x, y, z, flat, EY, size * .7f, size * 1.03f, Mth.lerp(.5f, 2.1f, g), g, b, al); } }
+				case Vfx.DROP -> { float q = Mth.clamp(p / .4f, 0, 1); q *= q; blade = new Vec3(0, -1, 0); normal = side; if (copies > 1) { float g = TAU * i / copies; px += Mth.cos(g) * reach; pz += Mth.sin(g) * reach; } py = y + (1 - q) * 16 + size * .86; double[] l = {px, py + 6 * (1 - ss(.4f, .6f, p)), pz, px, py, pz}; ribbon(l, 2, 0, size * .28f, 4, 0, 0, a, b, 0, .9f * (1 - ss(.4f, .65f, p))); }
+				case Vfx.THRUST -> { float q = out(p / .55f); blade = d; normal = d.cross(EY).lengthSqr() < 1e-4 ? EX : d.cross(EY).normalize(); double o = -size * .3 + reach * q; px += d.x * o; py += d.y * o; pz += d.z * o; double[] l = {x, y, z, px + d.x * size * .8, py + d.y * size * .8, pz + d.z * size * .8}; ribbon(l, 2, 0, size * .3f, 4, .2f, -now * .6f, a, b, 0, .9f * end); }
+				case Vfx.SPIN -> { float g = -t * reach + TAU * i / copies; blade = new Vec3(Mth.cos(g), 0, Mth.sin(g)); normal = EY; k *= Math.min(1, t / 4); px += blade.x * size * .15; pz += blade.z * size * .15; sweep(x, y, z, EX, EZ, size * .4f, size * 1.18f, g + Math.min(t * reach, 1.9f), g, a, end); under = 0; sweep(x, y, z, EX, EZ, size * .8f, size * 1.2f, g + Math.min(t * reach, 1.1f), g, b, end); }
+				case Vfx.DISC -> { float g = -t * 1.1f; double o = Math.sin(p * PI) * reach; px += d.x * o; pz += d.z * o; py += d.y * o; blade = new Vec3(Mth.cos(g), 0, Mth.sin(g)); normal = EY; sweep(px, py, pz, EX, EZ, size * .15f, size * .62f, g + 2.4f, g, a, end); sweep(px, py, pz, EX, EZ, size * .15f, size * .62f, g + PI + 2.4f, g + PI, a, end); under = 0; sweep(px, py, pz, EX, EZ, size * .4f, size * .64f, g + 1.4f, g, b, end); px -= blade.x * size * .5; pz -= blade.z * size * .5; }
+				case Vfx.CROWN -> { float g = now * .09f + TAU * i / copies, q = back(t / 9), dive = ss(.6f, .78f, p); blade = new Vec3(Mth.cos(g) * dive, -1 + dive * .7, Mth.sin(g) * dive).normalize(); normal = new Vec3(-Mth.sin(g), 0, Mth.cos(g)); double o = reach * q + dive * reach * 1.6; px += Mth.cos(g) * o; pz += Mth.sin(g) * o; py += 1.6 + size * .8 - dive * 1.2; bill(0, px, py - size * .4, pz, size * .7f, 0, a, .5f * end); }
+				default -> { float g = now * .12f; blade = EY; normal = new Vec3(Mth.cos(g), 0, Mth.sin(g)); k *= back(t / 7); py += Mth.sin(now * .15f) * .08; bill(0, px, py + size * .5, pz, size * 1.1f, 0, a, .8f * end); bill(1, px, py + size * .5, pz, size * 1.5f, now * .06f, b, .9f * end); }
+			}
+			if (k < .03f) continue; Vec3 cx = blade.cross(normal).normalize(); Matrix3f m = new Matrix3f((float) cx.x, (float) cx.y, (float) cx.z, (float) blade.x, (float) blade.y, (float) blade.z, (float) normal.x, (float) normal.y, (float) normal.z); double h = size * .5;
+			bill(0, px + blade.x * size * .7, py + blade.y * size * .7, pz + blade.z * size * .7, size * .55f, 0, a, .65f * end);
+			ps.pushPose(); ps.translate(px + blade.x * h, py + blade.y * h, pz + blade.z * h); ps.rotate(new Quaternionf().setFromNormalized(m)); ps.rotateDegrees(Axis.YP, 180); ps.rotateDegrees(Axis.ZP, -45); float sc = k / 1.3f; ps.scale(sc, sc, sc); e.items[0].submit(ps, out, FULL, OverlayTexture.NO_OVERLAY, 0); ps.popPose();
+		}
+	}
+	private static final Map<Live, Double> BASE = new java.util.WeakHashMap<>();
+	private static double base(Live e, double y) { return BASE.computeIfAbsent(e, k -> y); }
+
+	// ---------------------------------------------------------------- cámara y posturas (los usan los mixins)
+	/** Sacudida actual en grados {giro, cabeceo}; respeta el ajuste de inclinación por daño. */
+	public static float[] shake(float partial) {
+		if (traumaLeft <= 0) return null; float k = Math.max(0, traumaLeft - .09f * partial), m = trauma * k * k * Minecraft.getInstance().options.damageTiltStrength().get().floatValue(), t = clock + partial; return new float[] {(Mth.sin(t * 2.9f) + .6f * Mth.sin(t * 5.3f + 1)) * m, (Mth.sin(t * 3.7f + 2) + .6f * Mth.sin(t * 6.1f)) * m};
+	}
+	/** Avance 0..1 de la postura de una entidad, o -1. */
+	private static float pose(int id) { Live e = POSES.get(id); if (e == null) return -1; float p = (clock + Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(false) - e.born) / e.f.life(); return p < 0 || p >= 1 ? -1 : p; }
+
+	/** Cuerpo entero, visto desde fuera. */
+	public static void body(PlayerModel m, AvatarRenderState s) {
+		float p = pose(s.id); if (p < 0) return; int kind = POSES.get(s.id).f.v(); boolean lefty = s.mainArm == HumanoidArm.LEFT; ModelPart arm = lefty ? m.leftArm : m.rightArm, off = lefty ? m.rightArm : m.leftArm; float q = lefty ? -1 : 1, in = ss(0, .22f, p), w = in * (1 - ss(.78f, 1, p)), hx = m.head.xRot;
+		switch (kind) {
+			case Vfx.P_SLAM -> { float g = Mth.lerp(in, 0, -3) + 2.5f * ss(.32f, .5f, p); to(arm, g, -.25f * q, 0, w); to(off, g, .45f * q, 0, w); m.body.xRot += w * (-.18f + .65f * ss(.32f, .5f, p)); }
+			case Vfx.P_SWEEP -> { float g = -1.25f + 2.5f * out((p - .2f) / .35f); to(arm, -1.5f, -g * q, .15f, w); to(off, -.4f, 0, -.7f * q, w); m.body.yRot += -g * .35f * q * w; }
+			case Vfx.P_THRUST -> { float g = ss(.25f, .42f, p); to(arm, Mth.lerp(g, .7f, -1.6f) + hx, (.35f - .35f * g) * q, 0, w); to(off, Mth.lerp(g, -1.1f, .5f), 0, -.3f * q, w); m.body.yRot += (.55f - .95f * g) * q * w; }
+			case Vfx.P_SPIN -> { to(arm, -1.5f, 0, 1.35f * q, w); to(off, -1.4f, 0, -1.35f * q, w); m.root().yRot += out(p) * TAU * 2 * -q; }
+			case Vfx.P_LIFT -> { float b = Mth.sin(now * .6f) * .06f; to(arm, -2.75f + b, -.2f * q, .35f * q, w); to(off, -2.75f - b, .2f * q, -.35f * q, w); m.head.xRot = Mth.lerp(w, hx, -.5f); }
+			case Vfx.P_BOW -> { float g = ss(.35f, .45f, p); to(off, -1.57f + hx, .1f * q, 0, w); to(arm, -1.5f + hx, (-.35f + 1.1f * g) * q, 0, w); m.body.yRot += .5f * q * w; }
+			default -> { float g = ss(.25f, .4f, p); to(arm, Mth.lerp(g, -2.7f, -1.55f) + hx * g, -.1f * q, 0, w); to(off, Mth.lerp(g, -.3f, -1.2f), .5f * q, -.35f * q * (1 - g), w); m.body.xRot += w * (.12f * g - .08f); }
+		}
+	}
+	private static void to(ModelPart a, float x, float y, float z, float w) { a.xRot = Mth.lerp(w, a.xRot, x); a.yRot = Mth.lerp(w, a.yRot, y); a.zRot = Mth.lerp(w, a.zRot, z); }
+
+	/** Mano en primera persona. */
+	public static void hand(PoseStack ps, HumanoidArm side) {
+		var me = Minecraft.getInstance().player; if (me == null) return; float p = pose(me.getId()); if (p < 0) return; int kind = POSES.get(me.getId()).f.v(); float q = side == HumanoidArm.LEFT ? -1 : 1, in = ss(0, .22f, p), w = in * (1 - ss(.75f, 1, p));
+		switch (kind) {
+			case Vfx.P_SLAM -> { float g = ss(.32f, .48f, p); ps.translate(-.35f * q * w, (.55f - 1.05f * g) * w, -.25f * g * w); ps.rotateDegrees(Axis.XP, (55 - 125 * g) * w); }
+			case Vfx.P_SWEEP -> { float g = out((p - .2f) / .35f); ps.translate((.45f - 1.5f * g) * q * w, .1f * w, -.3f * w); ps.rotateDegrees(Axis.YP, (-45 + 130 * g) * q * w); ps.rotateDegrees(Axis.ZP, 60 * q * w); }
+			case Vfx.P_THRUST -> { float g = ss(.25f, .4f, p); ps.translate(-.25f * q * g * w, .12f * w, (.45f - 1.25f * g) * w); ps.rotateDegrees(Axis.XP, -62 * w); }
+			case Vfx.P_SPIN -> { float g = out(p); ps.rotateDegrees(Axis.YP, 720 * g * q); }
+			case Vfx.P_LIFT -> { ps.translate(-.42f * q * w, (.38f + .03f * Mth.sin(now * .5f)) * w, -.12f * w); ps.rotateDegrees(Axis.YP, 18 * q * w); }
+			case Vfx.P_BOW -> { float g = ss(.35f, .43f, p); ps.translate(-.32f * q * w, .16f * w, (.35f - .55f * g) * w); }
+			default -> { float g = ss(.25f, .38f, p); ps.translate(-.22f * q * w, (.34f - .24f * g) * w, (.18f - .62f * g) * w); ps.rotateDegrees(Axis.XP, (28 - 68 * g) * w); }
+		}
+	}
+	private VfxClient() { }
+}
