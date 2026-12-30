@@ -43,34 +43,34 @@ final class Bestiary {
 		mob("void_eye", 4, 185, 12, 10, .3, 6, 1.2, 1.3, "shulker", "fly kite", null, p(CAST, 12, 5, 3, 26, volley(Bolt.Kind.VOID, 3, .25, .55, 12, 2, .9)), p(CAST, 26, 9, 3, 26, beam(28, .9, 26, VOID, 1.5, 3, .3, fx(MobEffects.LEVITATION, 2, 1))));
 
 		// ==== JEFES: cada uno con un lenguaje propio y tres fases ====
-		boss("crypt_warden", 0, 400, 14, 6, .27, .8, 2.35, "wither_skeleton", "", BLEED,
+		boss("crypt_warden", 0, 400, 14, 6, .27, 1.1, 2.5, "wither_skeleton", "", BLEED,
 			p(SLAM, 22, 6, 0, 9, slam(8, 22, BONE, 1.2, UP)), p(SPIN, 26, 9, 0, 14, donut(4.5, 13, 26, BONE, 1.3)), p(DASH, 14, 7, 6, 22, dash(2, 14, 1.3, BLEED)), p(CAST, 14, 18, 0, 40, summon("crypt_stalker", 3, 5)),
 			p(CAST, 14, 9, 4, 30, rain(ParticleTypes.SOUL, 9, 8, 2.6, 24, 4, BONE, 1, null)).from(1), p(ROAR, 20, 24, 0, 40, doom(22, 3, 80, BONE, 2.4)).from(2));
-		boss("weaver_queen", 0, 480, 14, 7, .33, 1.6, 2.2, "spider", "climb", VENOM,
+		boss("weaver_queen", 0, 480, 14, 7, .33, 1.9, 2.5, "spider", "climb", VENOM,
 			p(DASH, 12, 6, 5, 24, dash(2, 12, 1.2, VENOM)), p(CAST, 12, 7, 4, 30, volley(Bolt.Kind.WEB, 7, .2, 1.1, 12, 2, .5)), p(ROAR, 14, 16, 0, 40, summon("broodling", 6, 12)), p(CAST, 16, 8, 0, 30, trail(9, 2, WEB, 1.1, 5, VENOM)),
 			p(BURIED, 40, 12, 0, 40, burrow(40, 5.5, WEB, 1.5, VENOM.and(UP))).from(1), p(CAST, 60, 16, 0, 40, spiral(Bolt.Kind.POISON, 4, 90, .5, .8)).from(1), p(ROAR, 20, 26, 0, 40, doom(22, 3, 76, WEB, 2.4)).from(2));
-		boss("crimson_pharaoh", 1, 560, 16, 8, .27, .8, 2.2, "husk", "kite", fx(MobEffects.BLINDNESS, 3, 0),
+		boss("crimson_pharaoh", 1, 560, 16, 8, .27, 1.1, 2.7, "husk", "kite", fx(MobEffects.BLINDNESS, 3, 0),
 			p(CAST, 14, 6, 3, 32, volley(Bolt.Kind.SAND, 5, .16, 1.1, 14, 3, .8)), p(CAST, 40, 13, 0, 40, timeStop(30, 40, SAND, 1.6)), p(CAST, 18, 8, 0, 40, sweep(4, 6, .26, 22, 0xff4030, 1.1)), p(SPIN, 24, 9, 0, 12, donut(4, 12, 24, SAND, 1.3)),
 			p(CAST, 14, 18, 0, 40, summon("scarab", 3, 4)).from(1), p(BURIED, 36, 12, 0, 40, burrow(36, 6, SAND, 1.5, UP)).from(1), p(ROAR, 20, 25, 0, 40, doom(22, 2, 76, 0xff4030, 2.4)).from(2));
-		boss("glacial_king", 1, 650, 18, 9, .28, .8, 2.5, "stray", "frost", FREEZE,
+		boss("glacial_king", 1, 650, 18, 9, .28, 1.1, 2.9, "stray", "frost", FREEZE,
 			p(SLAM, 20, 6, 0, 24, trail(12, 2, ICE, 1.1, 3, FREEZE)), p(CAST, 14, 7, 4, 32, volley(Bolt.Kind.ICE, 9, .14, 1.2, 14, 2, .8)), p(SLAM, 24, 9, 0, 22, wave(24, .75, 22, ICE, 1.2, 2, FREEZE)), p(CAST, 12, 18, 0, 40, summon("frost_shade", 2, 4)),
 			p(CAST, 16, 10, 0, 40, rain(ParticleTypes.SNOWFLAKE, 14, 10, 2.8, 24, 3, ICE, 1.1, FREEZE)).from(1), p(GUARD, 8, 14, 0, 20, GUARD_UP.and(after(40, donut(5, 16, 20, ICE, 1.4)))).from(1), p(ROAR, 20, 25, 0, 40, doom(22, 2, 74, ICE, 2.5)).from(2));
-		boss("mire_mother", 1, 720, 19, 10, .27, 1.8, 1.9, "ravager", "swim", VENOM,
+		boss("mire_mother", 1, 720, 19, 10, .27, 1.8, 2.6, "ravager", "swim", VENOM,
 			p(CAST, 14, 6, 3, 32, volley(Bolt.Kind.POISON, 3, .3, 1, 14, 5, .8)), p(ROAR, 16, 10, 0, 26, pull(24, 40, .2, MIRE).and(after(44, slam(7, 16, MIRE, 1.4, VENOM)))), p(SPIN, 22, 7, 0, 10, slam(9, 22, MIRE, 1.2, BACK)), p(CAST, 14, 17, 0, 40, summon("bog_lurker", 2, 4)),
 			p(CAST, 60, 14, 0, 40, spiral(Bolt.Kind.POISON, 5, 100, .45, .8)).from(1), p(BURIED, 40, 13, 0, 40, burrow(40, 7, MIRE, 1.5, UP)).from(1), p(CAST, 20, 22, 0, 40, heal(1, 40)).from(1), p(ROAR, 20, 25, 0, 40, doom(22, 2, 72, MIRE, 2.5)).from(2));
-		boss("storm_lord", 2, 800, 21, 11, .36, .9, 2.4, "phantom", "fly", CHAIN,
+		boss("storm_lord", 2, 800, 21, 11, .36, 1.1, 2.7, "phantom", "fly", CHAIN,
 			p(DASH, 12, 5, 4, 30, dash(2.4, 12, 1.3, CHAIN)), p(CAST, 12, 7, 0, 40, lightning(9, 8, 2.8, 5, 1.1)), p(CAST, 18, 9, 0, 40, sweep(3, 8, .3, 24, BOLT, 1.1)), p(CAST, 14, 18, 0, 40, summon("storm_harpy", 2, 4)),
 			p(ROAR, 14, 12, 0, 30, (m, l, t) -> Fx.repeat(l, m, 25, 2, i -> { for (var e : Fx.foes(l, m, m.arena(), 30)) Fx.shove(e, m.arena(), .11, .01); if (i % 3 == 0) Fx.ring(l, ParticleTypes.CLOUD, m.arena().add(0, .5, 0), 3 + i, i); })).from(1), p(CAST, 30, 13, 0, 40, spiral(Bolt.Kind.LIGHTNING, 4, 80, .7, .8)).from(1), p(ROAR, 20, 25, 0, 40, doom(22, 2, 70, BOLT, 2.6)).from(2));
-		boss("obsidian_colossus", 2, 880, 26, 13, .25, 1.3, 2.7, "iron_golem", "fire", BACK,
+		boss("obsidian_colossus", 2, 880, 26, 13, .25, 1.6, 3, "iron_golem", "fire", BACK,
 			p(SLAM, 26, 6, 0, 30, wave(26, .8, 24, OBS, 1.1, 3, null)), p(SLAM, 26, 8, 0, 12, slam(11, 26, OBS, 1.3, UP)), p(CAST, 18, 8, 6, 40, rain(ParticleTypes.PORTAL, 10, 9, 3.2, 28, 5, OBS, 1.1, UP)), p(DASH, 20, 10, 8, 30, dash(2.4, 20, 1.4, UP)),
 			p(CAST, 28, 11, 0, 40, beam(34, 1.4, 28, OBS, 1.4, 5, .3, null)).from(1), p(CAST, 14, 18, 0, 40, summon("crystal_sentinel", 2, 3)).from(1), p(SPIN, 26, 9, 0, 40, donut(8, 22, 34, OBS, 1.5)).from(1), p(ROAR, 20, 26, 0, 40, doom(22, 2, 72, OBS, 2.5)).from(2));
-		boss("forge_lord", 3, 950, 25, 13, .28, 1.3, 2.9, "blaze", "fire", BURN.and(BACK),
+		boss("forge_lord", 3, 950, 25, 13, .28, 1.5, 3.2, "blaze", "fire", BURN.and(BACK),
 			p(SLAM, 22, 6, 0, 24, trail(12, 2.2, FIRE, 1.1, 5, BURN)), p(CAST, 16, 8, 0, 40, rain(ParticleTypes.LAVA, 16, 11, 3, 26, 3, FIRE, 1.1, BURN)), p(DASH, 14, 7, 5, 28, dash(2.3, 14, 1.3, BURN)), p(SPIN, 24, 9, 0, 14, donut(6, 15, 24, FIRE, 1.4)),
 			p(CAST, 40, 12, 0, 40, spiral(Bolt.Kind.FIRE, 6, 90, .6, .7)).from(1), p(CAST, 14, 18, 0, 40, summon("ember_hound", 3, 5)).from(1), p(SLAM, 22, 10, 0, 40, wave(26, .9, 20, FIRE, 1.1, 4, BURN)).from(1), p(ROAR, 20, 24, 0, 40, doom(22, 2, 66, FIRE, 2.7)).from(2));
-		boss("archlich", 3, 1000, 24, 14, .29, .9, 2.5, "wither", "fire kite fly", BLEED,
+		boss("archlich", 3, 1000, 24, 14, .29, 1.1, 2.9, "wither", "fire kite fly", BLEED,
 			p(CAST, 14, 5, 3, 40, volley(Bolt.Kind.SOUL, 5, .2, .8, 14, 3, .8)), p(CAST, 18, 8, 0, 40, sweep(6, 7, .18, 26, SOUL, 1.1)), p(CAST, 12, 11, 0, 24, drain(24, 6, SOUL, .45)), p(CAST, 14, 16, 0, 40, summon("soul_reaper", 2, 3)), p(DASH, 10, 8, 4, 40, blink(SOUL, 1.4, BLEED)),
 			p(CAST, 34, 14, 0, 40, timeStop(30, 34, SOUL, 1.5)).from(1), p(CAST, 40, 12, 0, 40, spiral(Bolt.Kind.SOUL, 6, 100, .5, .7)).from(1), p(CAST, 14, 9, 0, 40, rain(ParticleTypes.SCULK_SOUL, 16, 10, 2.8, 22, 3, SOUL, 1.1, BLEED)).from(1), p(ROAR, 20, 22, 0, 40, doom(22, 2, 62, SOUL, 2.8)).from(2));
-		boss("void_devourer", 4, 1024, 28, 15, .31, 1.5, 3, "ender_dragon", "fire", BLEED.and(BACK),
+		boss("void_devourer", 4, 1024, 28, 15, .31, 1.8, 3.4, "ender_dragon", "fire", BLEED.and(BACK),
 			p(SLAM, 22, 6, 0, 13, slam(12, 22, VOID, 1.2, UP)), p(DASH, 10, 6, 5, 40, blink(VOID, 1.3, BLEED)), p(CAST, 26, 7, 0, 40, beam(38, 1.5, 26, VOID, 1.3, 7, .28, null)), p(ROAR, 14, 11, 0, 30, pull(28, 44, .23, VOID).and(after(46, donut(0, 9, 16, VOID, 1.5)))), p(CAST, 14, 20, 0, 40, summon("void_walker", 2, 3)),
 			p(CAST, 30, 13, 0, 40, flip(32, 0xff60d0, 1.5)).from(1), p(CAST, 40, 11, 0, 40, spiral(Bolt.Kind.VOID, 7, 110, .5, .7)).from(1), p(SLAM, 20, 8, 0, 40, wave(28, .95, 18, 0xff60d0, 1.1, 4, null)).from(1), p(CAST, 14, 9, 0, 40, rain(ParticleTypes.REVERSE_PORTAL, 18, 11, 3, 20, 3, VOID, 1.1, null)).from(1),
 			p(CAST, 18, 10, 0, 40, sweep(8, 9, .16, 28, 0xff60d0, 1.1)).from(2), p(CAST, 34, 16, 0, 40, timeStop(34, 34, VOID, 1.7)).from(2), p(ROAR, 20, 20, 0, 40, doom(22, 1, 64, 0xff60d0, 3)).from(2));
