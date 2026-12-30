@@ -132,7 +132,7 @@ public class PotzTests {
 	@GameTest(maxTicks = 2400) public void monumentos_b(GameTestHelper h) { monumentos(h, 35); }
 	private static void monumentos(GameTestHelper h, int from) {
 		ServerLevel l = h.getLevel(); List<String> bad = new ArrayList<>(); StringBuilder out = new StringBuilder(); var reg = l.registryAccess().lookupOrThrow(Registries.STRUCTURE);
-		for (int i = from; i < from + 35; i++) { int n = i; h.runAfterDelay(5 + (i - from) * 4L, () -> {
+		for (int i = from; i < from + 35; i++) { int n = i; h.runAfterDelay(5 + (i - from) * 4L, () -> { try {
 			String id = Worldgen.DUNGEONS.get(n); var holder = reg.getOrThrow(ResourceKey.create(Registries.STRUCTURE, Potz.id(id))); net.minecraft.world.level.ChunkPos cp = new net.minecraft.world.level.ChunkPos(200 + n * 40, 200); var gen = l.getChunkSource().getGenerator();
 			var start = holder.value().generate(holder, l.dimension(), l.registryAccess(), gen, gen.getBiomeSource(), l.getChunkSource().randomState().createClimateSampler(net.minecraft.world.level.levelgen.densityfunction.SamplerContext.EMPTY_UNCACHED), l.getChunkSource().randomState(), l.getStructureTemplateManager(), l.getSeed(), cp, 0, l, b -> true);
 			if (Ruins.get(n).end() || n >= 10) start = new net.minecraft.world.level.levelgen.structure.StructureStart(holder.value(), cp, 0, new net.minecraft.world.level.levelgen.structure.pieces.PiecesContainer(List.of(new Worldgen.Piece(n, net.minecraft.world.level.block.Rotation.CLOCKWISE_90, cp.getMinBlockX(), n < 10 ? 0 : -58, cp.getMinBlockZ())))); // en mundo plano no hay islas
@@ -141,7 +141,7 @@ public class PotzTests {
 			int chests = 0, spawners = 0, altars = 0; Set<String> kinds = new HashSet<>();
 			for (BlockPos q : BlockPos.betweenClosed(bb.minX(), bb.minY(), bb.minZ(), bb.maxX(), Math.min(bb.maxY(), l.getMaxY()), bb.maxZ())) { var s = l.getBlockState(q); if (s.is(Content.ALTAR)) { altars++; if (s.getValue(Altar.REALM) != n) bad.add(id + " altar ajeno"); } else if (s.is(Blocks.CHEST) && l.getBlockEntity(q) instanceof ChestBlockEntity c && c.getLootTable() != null) chests++; else if (s.is(Blocks.SPAWNER) && l.getBlockEntity(q) instanceof SpawnerBlockEntity) spawners++; }
 			out.append(String.format("%n%-16s cofres=%d generadores=%d altares=%d tamaño=%dx%dx%d", id, chests, spawners, altars, bb.getXSpan(), bb.getYSpan(), bb.getZSpan())); if (altars != 1 || chests < 3 || spawners < 3) bad.add(id + " c" + chests + " g" + spawners + " a" + altars);
-		}); }
+		} catch (RuntimeException e) { Potz.LOG.error("PRUEBA monumento {}", Worldgen.DUNGEONS.get(n), e); throw e; } }); }
 		h.runAfterDelay(160, () -> { Potz.LOG.info("PRUEBA monumentos:{}", out); h.assertTrue(bad.isEmpty(), String.join("; ", bad)); h.succeed(); });
 	}
 

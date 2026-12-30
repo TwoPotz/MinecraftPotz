@@ -112,7 +112,7 @@ public final class Worldgen {
 
 	static void place(WorldGenLevel level, BlockPos pos, Build.Cell c, Rotation rot, RandomSource random, String loot) {
 		BlockState s = rot == Rotation.NONE ? c.state() : c.state().rotate(rot);
-		level.setBlock(pos, s, Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
+		level.setBlock(pos, s, Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE | Block.UPDATE_SKIP_ON_PLACE);
 		if (!s.getFluidState().isEmpty() && s.liquid()) return;
 		if (c.kind() == 'c') RandomizableContainer.setBlockEntityLootTable(level, random, pos, ResourceKey.create(Registries.LOOT_TABLE, Potz.id(loot)));
 		else if (c.kind() == 's' && level.getBlockEntity(pos) instanceof SpawnerBlockEntity e) e.setEntityId(Content.MOBS.get(c.arg()), random);
