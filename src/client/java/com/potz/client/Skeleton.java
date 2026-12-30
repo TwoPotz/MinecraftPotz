@@ -56,23 +56,37 @@ final class Skeleton {
 	private boolean loose(String n) { Node p = this.nodes.get(n); return p != null && p.up == null; }
 
 	private void bones() {
-		Node body = this.get("body"), head = this.get("head"), leg = this.get("right_leg"); boolean quad = this.has("leg3") && !this.has("leg4");
+		Node body = this.get("body"), head = this.get("head"), leg = this.get("right_leg"); boolean quad = this.has("leg3") && !this.has("leg4"), serpent = this.has("seg0"), coiled = this.has("coil0"), human = this.has("right_arm");
+		// lo que se mueve por su cuenta no cuelga del cuerpo, que solo respira
+		for (Node p : this.nodes.values()) if (p.up != null && p.up == body && p.name.matches("head|torso|abdomen|neck|cape|skirt|(right|left)_arm|wing_[rl]|tail\\d")) p.up = null;
 		// cadera: patas de bípedo, cuartos traseros, bajo de la túnica, base de gusano o centro del cuerpo
-		float y = leg != null ? leg.y() : quad ? this.get("leg2").y() : this.loose("skirt") ? this.get("skirt").y() : body != null && this.has("right_arm") && body.y() < 5 ? 10 : body != null ? body.y() : head.y(), z = quad ? this.get("leg2").z() : body != null && !this.has("n0") ? body.z() : body != null ? body.z() : head.z();
-		Node spine = new Node("spine", null, null, new Matrix4f().translation(0, y, z)), waist = null; boolean serpent = this.has("seg0"), coil = this.loose("tail1");
+		float y = leg != null ? leg.y() : quad ? this.get("leg2").y() : this.loose("skirt") ? this.get("skirt").y() : coiled ? 20 : body != null && human && body.y() < 5 ? 10 : body != null ? body.y() : head.y(), z = quad ? this.get("leg2").z() : body != null ? body.z() : head != null ? head.z() : 0;
+		Node spine = new Node("spine", null, null, new Matrix4f().translation(0, y, z)), waist = null, pole = null; boolean coil = this.loose("tail1");
 		if (this.loose("torso")) { Node t = this.get("torso"); waist = new Node("waist", spine, null, new Matrix4f().translation(t.x(), t.y(), t.z())); }
+		// bailarina de caja de música: todo lo que no es la caja gira sobre ella
+		if (this.has("box")) { pole = new Node("pole", null, null, new Matrix4f().translation(0, 24, 0)); spine.up = pole; }
 		Node neck = null; java.util.ArrayList<Node> necks = new java.util.ArrayList<>(); for (Node p : this.nodes.values()) if (p.up == null && p.name.matches("nk|neck|neckc\\d*")) necks.add(p); necks.sort(java.util.Comparator.comparing(p -> -p.y()));
-		for (Node p : necks) { p.up = neck == null ? spine : neck; neck = p; } if (this.has("n0")) for (Node p : this.nodes.values()) if (p.name.matches("n\\d")) neck = p;
+		if (!serpent) for (Node p : necks) { p.up = neck == null ? spine : neck; neck = p; } if (this.has("n0")) for (Node p : this.nodes.values()) if (p.name.matches("n\\d")) neck = p;
 		if (neck != null && head != null && head.up == null) head.up = neck;
 		if (!serpent) for (Node p : this.nodes.values()) {
 			if (p.up != null) continue; String n = p.name;
-			boolean ground = n.endsWith("_leg") || n.startsWith("leg") && !(quad && (n.equals("leg0") || n.equals("leg1"))) || n.equals("skirt") || n.equals("orbit") || n.equals("boat") || n.equals("perch") || n.equals("cross") || n.equals("drip") || n.startsWith("ten") || n.startsWith("big") || n.startsWith("ghost") || n.startsWith("tail") && (coil || body != null && this.has("right_arm") && p.hang() > 0 && p.y() > 10);
-			if (!ground) p.up = waist != null && (n.equals("torso") || n.equals("head") || n.endsWith("_arm") || n.equals("cape")) ? waist : spine;
+			boolean limb = n.endsWith("_leg") || n.startsWith("leg") && !(quad && (n.equals("leg0") || n.equals("leg1"))) || n.equals("skirt"), ground = limb || n.matches("orbit|boat|perch|cross|drip|box|chest|lid|co(il|b|c)\\d+|cry\\d+|ten.*|big.*|ghost.*") || n.startsWith("tail") && (coil || coiled || body != null && human && p.hang() > 0 && p.y() > 10);
+			if (!ground) p.up = waist != null && (n.equals("torso") || n.equals("head") || n.endsWith("_arm") || n.equals("cape")) ? waist : spine; else if (limb) p.up = pole;
 		}
 		// los padres van antes que los hijos
-		Map<String, Node> old = new LinkedHashMap<>(this.nodes); this.nodes.clear(); if (!serpent) this.nodes.put("spine", spine); if (waist != null) this.nodes.put("waist", waist); for (Node p : old.values()) this.put(p);
+		Map<String, Node> old = new LinkedHashMap<>(this.nodes); this.nodes.clear(); if (!serpent) this.put(spine); if (waist != null) this.put(waist); for (Node p : old.values()) this.put(p);
 	}
 	private void put(Node p) { if (p == null || this.nodes.containsKey(p.name)) return; this.put(p.up); this.nodes.put(p.name, p); }
+
+	/** Esquinas de {@code n} y de lo que lleva encima, en su propio espacio; {@code skip} no se cuenta. */
+	List<Vector3f> corners(Node n, boolean whole, String skip) {
+		List<Vector3f> r = new java.util.ArrayList<>(); Matrix4f inv = new Matrix4f(n.world).invertAffine();
+		for (Node p : this.nodes.values()) {
+			Node u = p; while (u != n && u != null && !u.name.matches(skip)) u = u.up; if (u != n || p.cubes == null || !whole && p != n) continue; Matrix4f m = new Matrix4f(inv).mul(p.world);
+			for (JsonElement e : p.cubes) { JsonObject c = e.getAsJsonObject(); JsonArray o = c.getAsJsonArray("origin"), s = c.getAsJsonArray("size"); for (int i = 0; i < 8; i++) r.add(m.transformPosition(new Vector3f(f(o, 0) + (i & 1) * f(s, 0), f(o, 1) + (i >> 1 & 1) * f(s, 1), f(o, 2) + (i >> 2) * f(s, 2)))); }
+		}
+		return r;
+	}
 
 	LayerDefinition layer() {
 		MeshDefinition mesh = new MeshDefinition(); Map<Node, PartDefinition> done = new java.util.HashMap<>(); Vector3f at = new Vector3f(), r = new Vector3f(); Quaternionf q = new Quaternionf();

@@ -19,8 +19,8 @@ public final class PoseCheck {
 		c.runOnClient(mc -> {
 			for (Spec s : Spec.ALL.values()) {
 				PotzModel m = new PotzModel(PotzModel.load(s.id()).bakeRoot(), s); Traits k = m.traits; Map<String, String> bad = new TreeMap<>(); float base = depth(m, null);
-				for (String a : ACTS) { float worst = 0; int at = 0; for (int i = 0; i < 48; i++) { float d = depth(m, state(k, a, i)); if (!Float.isFinite(d)) { worst = 999; at = i; break; } if (d > worst) { worst = d; at = i; } } worst -= Math.max(0, base); if (worst > 1.5f && !k.air || worst > 900) bad.put(a, String.format(Locale.ROOT, "%.1f@%d %s", worst, at, who)); if (worst > 1.5f && !k.air) depth(m, state(k, a, at)); }
-				if (!bad.isEmpty() || Math.abs(base) > 2 && !k.air) Potz.LOG.info("POSTURA {} {} base={} {}", s.id(), k.plan, base, bad);
+				for (String a : ACTS) { float worst = 0; int at = 0; for (int i = 0; i < 48; i++) { float d = depth(m, state(k, a, i)); if (!Float.isFinite(d)) { worst = 999; at = i; break; } if (d > worst) { worst = d; at = i; } } worst -= Math.max(0, base); if (worst > 1.5f && !k.air || worst > 900) { depth(m, state(k, a, at)); bad.put(a, String.format(Locale.ROOT, "%.1f@%d %s", worst, at, who)); } }
+				Potz.LOG.info("POSTURA {} {} base={} {}", s.id(), k.plan, base, bad);
 			}
 			Potz.LOG.info("POSTURA fin");
 		});

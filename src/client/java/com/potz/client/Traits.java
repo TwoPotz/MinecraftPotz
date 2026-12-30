@@ -23,7 +23,7 @@ final class Traits {
 
 	Traits(Spec s, Skeleton k) {
 		String id = s.id(); boolean legs = k.has("right_leg"); Skeleton.Node body = k.get("body");
-		this.plan = k.has("leg4") ? Plan.SPIDER : s.is("mimic") ? Plan.MIMIC : k.has("leg0") ? Plan.QUAD : legs ? Plan.BIPED : k.has("seg0") ? Plan.SERPENT : k.has("n0") ? s.is("rooted") ? Plan.PLANT : Plan.WORM
+		this.plan = k.has("leg4") ? Plan.SPIDER : s.is("mimic") ? Plan.MIMIC : k.has("leg0") ? Plan.QUAD : legs ? Plan.BIPED : k.has("seg0") || k.has("coil0") && !k.has("right_arm") ? Plan.SERPENT : k.has("n0") ? s.is("rooted") ? Plan.PLANT : Plan.WORM
 			: id.contains("idol") ? Plan.IDOL : body != null && body.y() > 20 && (k.has("right_arm") || id.startsWith("chess")) ? Plan.CHESS : k.has("right_arm") && body != null && !k.has("abdomen") ? Plan.FLOATER : k.has("wing_r") ? Plan.FLYER : k.has("tent4") && body != null ? Plan.JELLY : Plan.CORE;
 		this.air = s.is("fly"); this.boss = s.boss(); this.size = s.h() * s.scale(); this.shamble = SHAMBLE.contains(id); this.knight = KNIGHT.contains(id); this.skittish = SKITTISH.contains(id) || s.is("burst") && this.size < 1.5f; this.grace = GRACE.contains(id); this.rooted = s.is("rooted");
 		// el torso ancho pesa más que el uniforme de un humanoide alto
