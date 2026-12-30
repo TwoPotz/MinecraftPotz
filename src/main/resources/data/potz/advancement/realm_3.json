@@ -1,0 +1,28 @@
+{
+  "parent": "potz:kill_crimson_pharaoh",
+  "display": {
+    "icon": {
+      "id": "potz:dungeon_altar"
+    },
+    "title": {
+      "translate": "advancements.potz.realm_3.title"
+    },
+    "description": {
+      "translate": "advancements.potz.realm_3.description"
+    },
+    "frame": "task"
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:changed_dimension",
+      "conditions": {
+        "to": "potz:frozen_tsunami"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ]
+}

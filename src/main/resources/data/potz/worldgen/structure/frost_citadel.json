@@ -1,0 +1,8 @@
+{
+  "type": "potz:dungeon",
+  "biomes": "#potz:has_structure/frost_citadel",
+  "dungeon": 3,
+  "spawn_overrides": {},
+  "step": "surface_structures",
+  "terrain_adaptation": "beard_thin"
+}

@@ -1,0 +1,14 @@
+{
+  "structures": [
+    {
+      "structure": "potz:obsidian_mines",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "spacing": 34,
+    "separation": 13,
+    "salt": 74167525
+  }
+}

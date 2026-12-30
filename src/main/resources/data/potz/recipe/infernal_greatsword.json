@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "RXR",
+    "XXX",
+    " S "
+  ],
+  "key": {
+    "X": "potz:infernal_ingot",
+    "R": "potz:infernal_ember",
+    "S": "minecraft:blaze_rod"
+  },
+  "result": {
+    "id": "potz:infernal_greatsword"
+  }
+}

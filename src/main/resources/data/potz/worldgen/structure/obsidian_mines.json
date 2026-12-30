@@ -1,0 +1,8 @@
+{
+  "type": "potz:dungeon",
+  "biomes": "#potz:has_structure/obsidian_mines",
+  "dungeon": 6,
+  "spawn_overrides": {},
+  "step": "surface_structures",
+  "terrain_adaptation": "none"
+}

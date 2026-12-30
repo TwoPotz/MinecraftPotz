@@ -1,0 +1,8 @@
+{
+  "type": "potz:dungeon",
+  "biomes": "#potz:has_structure/infernal_forge",
+  "dungeon": 7,
+  "spawn_overrides": {},
+  "step": "surface_structures",
+  "terrain_adaptation": "beard_thin"
+}

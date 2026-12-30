@@ -1,0 +1,18 @@
+{
+  "type": "potz:star_forge",
+  "generator": {
+    "type": "minecraft:flat",
+    "settings": {
+      "biome": "potz:star_forge",
+      "features": true,
+      "lakes": false,
+      "layers": [
+        {
+          "block": "minecraft:air",
+          "height": 1
+        }
+      ],
+      "structure_overrides": []
+    }
+  }
+}

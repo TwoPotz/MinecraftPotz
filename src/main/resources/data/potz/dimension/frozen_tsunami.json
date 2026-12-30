@@ -1,0 +1,18 @@
+{
+  "type": "potz:frozen_tsunami",
+  "generator": {
+    "type": "minecraft:flat",
+    "settings": {
+      "biome": "potz:frozen_tsunami",
+      "features": true,
+      "lakes": false,
+      "layers": [
+        {
+          "block": "minecraft:air",
+          "height": 1
+        }
+      ],
+      "structure_overrides": []
+    }
+  }
+}

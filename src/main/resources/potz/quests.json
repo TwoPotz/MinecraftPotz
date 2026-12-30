@@ -1,0 +1,3360 @@
+[
+  {
+    "id": "welcome",
+    "chapter": 0,
+    "type": "item",
+    "target": "potz:quest_book",
+    "count": 1,
+    "icon": "potz:quest_book",
+    "rewards": [
+      {
+        "item": "minecraft:cooked_beef",
+        "count": 16
+      },
+      {
+        "item": "minecraft:golden_apple",
+        "count": 2
+      }
+    ],
+    "xp": 30,
+    "requires": []
+  },
+  {
+    "id": "compass",
+    "chapter": 0,
+    "type": "item",
+    "target": "potz:dungeon_compass",
+    "count": 1,
+    "icon": "potz:dungeon_compass",
+    "rewards": [
+      {
+        "item": "minecraft:bread",
+        "count": 16
+      }
+    ],
+    "xp": 40,
+    "requires": []
+  },
+  {
+    "id": "elixir",
+    "chapter": 0,
+    "type": "item",
+    "target": "potz:vital_elixir",
+    "count": 3,
+    "icon": "potz:vital_elixir",
+    "rewards": [
+      {
+        "item": "minecraft:golden_apple",
+        "count": 3
+      }
+    ],
+    "xp": 60,
+    "requires": []
+  },
+  {
+    "id": "visit_forgotten_crypt",
+    "chapter": 0,
+    "type": "visit",
+    "target": "forgotten_crypt",
+    "count": 1,
+    "icon": "potz:sigil_crypt_warden",
+    "rewards": [
+      {
+        "item": "potz:vital_elixir",
+        "count": 2
+      },
+      {
+        "item": "potz:cursed_bone",
+        "count": 4
+      }
+    ],
+    "xp": 60,
+    "requires": []
+  },
+  {
+    "id": "hunt_crypt_stalker",
+    "chapter": 0,
+    "type": "kill",
+    "target": "crypt_stalker",
+    "count": 8,
+    "icon": "potz:crypt_stalker_spawn_egg",
+    "rewards": [
+      {
+        "item": "potz:cursed_bone",
+        "count": 4
+      },
+      {
+        "item": "minecraft:iron_ingot",
+        "count": 6
+      }
+    ],
+    "xp": 40,
+    "requires": []
+  },
+  {
+    "id": "slay_crypt_stalker",
+    "chapter": 0,
+    "type": "kill",
+    "target": "crypt_stalker",
+    "count": 35,
+    "icon": "potz:crypt_stalker_spawn_egg",
+    "rewards": [
+      {
+        "item": "potz:bone_ingot",
+        "count": 2
+      },
+      {
+        "item": "minecraft:diamond",
+        "count": 1
+      }
+    ],
+    "xp": 120,
+    "requires": [
+      "hunt_crypt_stalker"
+    ]
+  },
+  {
+    "id": "hunt_bone_reaver",
+    "chapter": 0,
+    "type": "kill",
+    "target": "bone_reaver",
+    "count": 8,
+    "icon": "potz:bone_reaver_spawn_egg",
+    "rewards": [
+      {
+        "item": "potz:cursed_bone",
+        "count": 4
+      },
+      {
+        "item": "minecraft:iron_ingot",
+        "count": 6
+      }
+    ],
+    "xp": 40,
+    "requires": []
+  },
+  {
+    "id": "slay_bone_reaver",
+    "chapter": 0,
+    "type": "kill",
+    "target": "bone_reaver",
+    "count": 35,
+    "icon": "potz:bone_reaver_spawn_egg",
+    "rewards": [
+      {
+        "item": "potz:bone_ingot",
+        "count": 2
+      },
+      {
+        "item": "minecraft:diamond",
+        "count": 1
+      }
+    ],
+    "xp": 120,
+    "requires": [
+      "hunt_bone_reaver"
+    ]
+  },
+  {
+    "id": "hunt_plague_rat",
+    "chapter": 0,
+    "type": "kill",
+    "target": "plague_rat",
+    "count": 8,
+    "icon": "potz:plague_rat_spawn_egg",
+    "rewards": [
+      {
+        "item": "potz:cursed_bone",
+        "count": 4
+      },
+      {
+        "item": "minecraft:iron_ingot",
+        "count": 6
+      }
+    ],
+    "xp": 40,
+    "requires": []
+  },
+  {
+    "id": "slay_plague_rat",
+    "chapter": 0,
+    "type": "kill",
+    "target": "plague_rat",
+    "count": 35,
+    "icon": "potz:plague_rat_spawn_egg",
+    "rewards": [
+      {
+        "item": "potz:bone_ingot",
+        "count": 2
+      },
+      {
+        "item": "minecraft:diamond",
+        "count": 1
+      }
+    ],
+    "xp": 120,
+    "requires": [
+      "hunt_plague_rat"
+    ]
+  },
+  {
+    "id": "hunt_grave_brute",
+    "chapter": 0,
+    "type": "kill",
+    "target": "grave_brute",
+    "count": 8,
+    "icon": "potz:grave_brute_spawn_egg",
+    "rewards": [
+      {
+        "item": "potz:cursed_bone",
+        "count": 4
+      },
+      {
+        "item": "minecraft:iron_ingot",
+        "count": 6
+      }
+    ],
+    "xp": 40,
+    "requires": []
+  },
+  {
+    "id": "slay_grave_brute",
+    "chapter": 0,
+    "type": "kill",
+    "target": "grave_brute",
+    "count": 35,
+    "icon": "potz:grave_brute_spawn_egg",
+    "rewards": [
+      {
+        "item": "potz:bone_ingot",
+        "count": 2
+      },
+      {
+        "item": "minecraft:diamond",
+        "count": 1
+      }
+    ],
+    "xp": 120,
+    "requires": [
+      "hunt_grave_brute"
+    ]
+  },
+  {
+    "id": "purge_forgotten_crypt",
+    "chapter": 0,
+    "type": "spawner",
+    "target": "forgotten_crypt",
+    "count": 3,
+    "icon": "minecraft:spawner",
+    "rewards": [
+      {
+        "item": "potz:altar_core",
+        "count": 1
+      },
+      {
+        "item": "potz:cursed_bone",
+        "count": 6
+      }
+    ],
+    "xp": 100,
+    "requires": [
+      "visit_forgotten_crypt"
+    ]
+  },
+  {
+    "id": "boss_crypt_warden",
+    "chapter": 0,
+    "type": "kill",
+    "target": "crypt_warden",
+    "count": 1,
+    "icon": "potz:sigil_crypt_warden",
+    "rewards": [
+      {
+        "item": "potz:bone_ingot",
+        "count": 4
+      },
+      {
+        "item": "potz:vital_elixir",
+        "count": 3
+      },
+      {
+        "item": "minecraft:diamond",
+        "count": 3
+      }
+    ],
+    "xp": 300,
+    "requires": [
+      "visit_forgotten_crypt"
+    ]
+  },
+  {
+    "id": "realm_0",
+    "chapter": 0,
+    "type": "realm",
+    "target": "0",
+    "count": 1,
+    "icon": "potz:dungeon_altar",
+    "rewards": [
+      {
+        "item": "potz:vital_elixir",
+        "count": 2
+      },
+      {
+        "item": "minecraft:golden_apple",
+        "count": 2
+      }
+    ],
+    "xp": 100,
+    "requires": [
+      "visit_forgotten_crypt"
+    ]
+  },
+  {
+    "id": "swift_crypt_warden",
+    "chapter": 0,
+    "type": "boss_time",
+    "target": "crypt_warden",
+    "count": 180,
+    "icon": "minecraft:clock",
+    "rewards": [
+      {
+        "item": "potz:bone_ingot",
+        "count": 5
+      },
+      {
+        "item": "minecraft:enchanted_golden_apple",
+        "count": 1
+      }
+    ],
+    "xp": 400,
+    "requires": [
+      "boss_crypt_warden"
+    ]
+  },
+  {
+    "id": "master_crypt_warden",
+    "chapter": 0,
+    "type": "kill",
+    "target": "crypt_warden",
+    "count": 3,
+    "icon": "potz:sigil_crypt_warden",
+    "rewards": [
+      {
+        "item": "potz:bone_ingot",
+        "count": 8
+      },
+      {
+        "item": "minecraft:netherite_scrap",
+        "count": 1
+      }
+    ],
+    "xp": 500,
+    "requires": [
+      "boss_crypt_warden"
+    ]
+  },
+  {
+    "id": "wield_bone_sword",
+    "chapter": 0,
+    "type": "item",
+    "target": "potz:bone_sword",
+    "count": 1,
+    "icon": "potz:bone_sword",
+    "rewards": [
+      {
+        "item": "potz:cursed_bone",
+        "count": 4
+      }
+    ],
+    "xp": 100,
+    "requires": []
+  },
+  {
+    "id": "master_bone_sword",
+    "chapter": 0,
+    "type": "kill_with",
+    "target": "potz:bone_sword",
+    "count": 25,
+    "icon": "potz:bone_sword",
+    "rewards": [
+      {
+        "item": "potz:bone_ingot",
+        "count": 3
+      },
+      {
+        "item": "minecraft:experience_bottle",
+        "count": 8
+      }
+    ],
+    "xp": 150,
+    "requires": [
+      "wield_bone_sword"
+    ]
+  },
+  {
+    "id": "wield_reaver_scythe",
+    "chapter": 0,
+    "type": "item",
+    "target": "potz:reaver_scythe",
+    "count": 1,
+    "icon": "potz:reaver_scythe",
+    "rewards": [
+      {
+        "item": "potz:cursed_bone",
+        "count": 4
+      }
+    ],
+    "xp": 100,
+    "requires": []
+  },
+  {
+    "id": "master_reaver_scythe",
+    "chapter": 0,
+    "type": "kill_with",
+    "target": "potz:reaver_scythe",
+    "count": 25,
+    "icon": "potz:reaver_scythe",
+    "rewards": [
+      {
+        "item": "potz:bone_ingot",
+        "count": 3
+      },
+      {
+        "item": "minecraft:experience_bottle",
+        "count": 8
+      }
+    ],
+    "xp": 150,
+    "requires": [
+      "wield_reaver_scythe"
+    ]
+  },
+  {
+    "id": "gather_cursed_bone",
+    "chapter": 0,
+    "type": "item",
+    "target": "potz:cursed_bone",
+    "count": 24,
+    "icon": "potz:cursed_bone",
+    "rewards": [
+      {
+        "item": "potz:bone_ingot",
+        "count": 3
+      }
+    ],
+    "xp": 80,
+    "requires": []
+  },
+  {
+    "id": "smelt_bone",
+    "chapter": 0,
+    "type": "item",
+    "target": "potz:bone_ingot",
+    "count": 8,
+    "icon": "potz:bone_ingot",
+    "rewards": [
+      {
+        "item": "minecraft:diamond",
+        "count": 2
+      }
+    ],
+    "xp": 100,
+    "requires": []
+  },
+  {
+    "id": "set_bone",
+    "chapter": 0,
+    "type": "wear",
+    "target": "bone",
+    "count": 4,
+    "icon": "potz:bone_chestplate",
+    "rewards": [
+      {
+        "item": "minecraft:golden_apple",
+        "count": 4
+      },
+      {
+        "item": "potz:altar_core",
+        "count": 1
+      }
+    ],
+    "xp": 200,
+    "requires": []
+  },
+  {
+    "id": "total_100",
+    "chapter": 0,
+    "type": "kill",
+    "target": "*",
+    "count": 100,
+    "icon": "minecraft:diamond_sword",
+    "rewards": [
+      {
+        "item": "minecraft:diamond",
+        "count": 2
+      },
+      {
+        "item": "minecraft:enchanted_golden_apple",
+        "count": 1
+      }
+    ],
+    "xp": 200,
+    "requires": []
+  },
+  {
+    "id": "total_500",
+    "chapter": 0,
+    "type": "kill",
+    "target": "*",
+    "count": 500,
+    "icon": "minecraft:diamond_sword",
+    "rewards": [
+      {
+        "item": "minecraft:diamond",
+        "count": 10
+      },
+      {
+        "item": "minecraft:enchanted_golden_apple",
+        "count": 2
+      }
+    ],
+    "xp": 1000,
+    "requires": []
+  },
+  {
+    "id": "total_1500",
+    "chapter": 0,
+    "type": "kill",
+    "target": "*",
+    "count": 1500,
+    "icon": "minecraft:diamond_sword",
+    "rewards": [
+      {
+        "item": "minecraft:diamond",
+        "count": 30
+      },
+      {
+        "item": "minecraft:enchanted_golden_apple",
+        "count": 4
+      }
+    ],
+    "xp": 3000,
+    "requires": []
+  },
+  {
+    "id": "visit_weaver_hive",
+    "chapter": 1,
+    "type": "visit",
+    "target": "weaver_hive",
+    "count": 1,
+    "icon": "potz:sigil_weaver_queen",
+    "rewards": [
+      {
+        "item": "potz:vital_elixir",
+        "count": 2
+      },
+      {
+        "item": "potz:cursed_bone",
+        "count": 4
+      }
+    ],
+    "xp": 90,
+    "requires": [
+      "boss_crypt_warden"
+    ]
+  },
+  {
+    "id": "hunt_weaver",
+    "chapter": 1,
+    "type": "kill",
+    "target": "weaver",
+    "count": 8,
+    "icon": "potz:weaver_spawn_egg",
+    "rewards": [
+      {
+        "item": "potz:cursed_bone",
+        "count": 4
+      },
+      {
+        "item": "minecraft:iron_ingot",
+        "count": 6
+      }
+    ],
+    "xp": 60,
+    "requires": [
+      "boss_crypt_warden"
+    ]
+  },
+  {
+    "id": "slay_weaver",
+    "chapter": 1,
+    "type": "kill",
+    "target": "weaver",
+    "count": 35,
+    "icon": "potz:weaver_spawn_egg",
+    "rewards": [
+      {
+        "item": "potz:bone_ingot",
+        "count": 2
+      },
+      {
+        "item": "minecraft:diamond",
+        "count": 1
+      }
+    ],
+    "xp": 160,
+    "requires": [
+      "hunt_weaver"
+    ]
+  },
+  {
+    "id": "hunt_broodling",
+    "chapter": 1,
+    "type": "kill",
+    "target": "broodling",
+    "count": 8,
+    "icon": "potz:broodling_spawn_egg",
+    "rewards": [
+      {
+        "item": "potz:cursed_bone",
+        "count": 4
+      },
+      {
+        "item": "minecraft:iron_ingot",
+        "count": 6
+      }
+    ],
+    "xp": 60,
+    "requires": [
+      "boss_crypt_warden"
+    ]
+  },
+  {
+    "id": "slay_broodling",
+    "chapter": 1,
+    "type": "kill",
+    "target": "broodling",
+    "count": 35,
+    "icon": "potz:broodling_spawn_egg",
+    "rewards": [
+      {
+        "item": "potz:bone_ingot",
+        "count": 2
+      },
+      {
+        "item": "minecraft:diamond",
+        "count": 1
+      }
+    ],
+    "xp": 160,
+    "requires": [
+      "hunt_broodling"
+    ]
+  },
+  {
+    "id": "purge_weaver_hive",
+    "chapter": 1,
+    "type": "spawner",
+    "target": "weaver_hive",
+    "count": 3,
+    "icon": "minecraft:spawner",
+    "rewards": [
+      {
+        "item": "potz:altar_core",
+        "count": 1
+      },
+      {
+        "item": "potz:cursed_bone",
+        "count": 6
+      }
+    ],
+    "xp": 140,
+    "requires": [
+      "visit_weaver_hive"
+    ]
+  },
+  {
+    "id": "boss_weaver_queen",
+    "chapter": 1,
+    "type": "kill",
+    "target": "weaver_queen",
+    "count": 1,
+    "icon": "potz:sigil_weaver_queen",
+    "rewards": [
+      {
+        "item": "potz:bone_ingot",
+        "count": 4
+      },
+      {
+        "item": "potz:vital_elixir",
+        "count": 3
+      },
+      {
+        "item": "minecraft:diamond",
+        "count": 4
+      }
+    ],
+    "xp": 420,
+    "requires": [
+      "visit_weaver_hive"
+    ]
+  },
+  {
+    "id": "realm_1",
+    "chapter": 1,
+    "type": "realm",
+    "target": "1",
+    "count": 1,
+    "icon": "potz:dungeon_altar",
+    "rewards": [
+      {
+        "item": "potz:vital_elixir",
+        "count": 2
+      },
+      {
+        "item": "minecraft:golden_apple",
+        "count": 2
+      }
+    ],
+    "xp": 140,
+    "requires": [
+      "visit_weaver_hive"
+    ]
+  },
+  {
+    "id": "swift_weaver_queen",
+    "chapter": 1,
+    "type": "boss_time",
+    "target": "weaver_queen",
+    "count": 200,
+    "icon": "minecraft:clock",
+    "rewards": [
+      {
+        "item": "potz:bone_ingot",
+        "count": 5
+      },
+      {
+        "item": "minecraft:enchanted_golden_apple",
+        "count": 1
+      }
+    ],
+    "xp": 520,
+    "requires": [
+      "boss_weaver_queen"
+    ]
+  },
+  {
+    "id": "master_weaver_queen",
+    "chapter": 1,
+    "type": "kill",
+    "target": "weaver_queen",
+    "count": 3,
+    "icon": "potz:sigil_weaver_queen",
+    "rewards": [
+      {
+        "item": "potz:bone_ingot",
+        "count": 8
+      },
+      {
+        "item": "minecraft:netherite_scrap",
+        "count": 1
+      }
+    ],
+    "xp": 650,
+    "requires": [
+      "boss_weaver_queen"
+    ]
+  },
+  {
+    "id": "wield_weaver_dagger",
+    "chapter": 1,
+    "type": "item",
+    "target": "potz:weaver_dagger",
+    "count": 1,
+    "icon": "potz:weaver_dagger",
+    "rewards": [
+      {
+        "item": "potz:cursed_bone",
+        "count": 4
+      }
+    ],
+    "xp": 140,
+    "requires": [
+      "boss_crypt_warden"
+    ]
+  },
+  {
+    "id": "master_weaver_dagger",
+    "chapter": 1,
+    "type": "kill_with",
+    "target": "potz:weaver_dagger",
+    "count": 25,
+    "icon": "potz:weaver_dagger",
+    "rewards": [
+      {
+        "item": "potz:bone_ingot",
+        "count": 3
+      },
+      {
+        "item": "minecraft:experience_bottle",
+        "count": 8
+      }
+    ],
+    "xp": 200,
+    "requires": [
+      "wield_weaver_dagger"
+    ]
+  },
+  {
+    "id": "visit_buried_temple",
+    "chapter": 2,
+    "type": "visit",
+    "target": "buried_temple",
+    "count": 1,
+    "icon": "potz:sigil_crimson_pharaoh",
+    "rewards": [
+      {
+        "item": "potz:vital_elixir",
+        "count": 2
+      },
+      {
+        "item": "potz:frost_shard",
+        "count": 4
+      }
+    ],
+    "xp": 120,
+    "requires": [
+      "boss_weaver_queen"
+    ]
+  },
+  {
+    "id": "hunt_sand_wraith",
+    "chapter": 2,
+    "type": "kill",
+    "target": "sand_wraith",
+    "count": 8,
+    "icon": "potz:sand_wraith_spawn_egg",
+    "rewards": [
+      {
+        "item": "potz:frost_shard",
+        "count": 5
+      },
+      {
+        "item": "minecraft:iron_ingot",
+        "count": 6
+      }
+    ],
+    "xp": 80,
+    "requires": [
+      "boss_weaver_queen"
+    ]
+  },
+  {
+    "id": "slay_sand_wraith",
+    "chapter": 2,
+    "type": "kill",
+    "target": "sand_wraith",
+    "count": 35,
+    "icon": "potz:sand_wraith_spawn_egg",
+    "rewards": [
+      {
+        "item": "potz:frost_ingot",
+        "count": 2
+      },
+      {
+        "item": "minecraft:diamond",
+        "count": 1
+      }
+    ],
+    "xp": 200,
+    "requires": [
+      "hunt_sand_wraith"
+    ]
+  },
+  {
+    "id": "hunt_scarab",
+    "chapter": 2,
+    "type": "kill",
+    "target": "scarab",
+    "count": 8,
+    "icon": "potz:scarab_spawn_egg",
+    "rewards": [
+      {
+        "item": "potz:frost_shard",
+        "count": 5
+      },
+      {
+        "item": "minecraft:iron_ingot",
+        "count": 6
+      }
+    ],
+    "xp": 80,
+    "requires": [
+      "boss_weaver_queen"
+    ]
+  },
+  {
+    "id": "slay_scarab",
+    "chapter": 2,
+    "type": "kill",
+    "target": "scarab",
+    "count": 35,
+    "icon": "potz:scarab_spawn_egg",
+    "rewards": [
+      {
+        "item": "potz:frost_ingot",
+        "count": 2
+      },
+      {
+        "item": "minecraft:diamond",
+        "count": 1
+      }
+    ],
+    "xp": 200,
+    "requires": [
+      "hunt_scarab"
+    ]
+  },
+  {
+    "id": "purge_buried_temple",
+    "chapter": 2,
+    "type": "spawner",
+    "target": "buried_temple",
+    "count": 3,
+    "icon": "minecraft:spawner",
+    "rewards": [
+      {
+        "item": "potz:altar_core",
+        "count": 1
+      },
+      {
+        "item": "potz:frost_shard",
+        "count": 6
+      }
+    ],
+    "xp": 180,
+    "requires": [
+      "visit_buried_temple"
+    ]
+  },
+  {
+    "id": "boss_crimson_pharaoh",
+    "chapter": 2,
+    "type": "kill",
+    "target": "crimson_pharaoh",
+    "count": 1,
+    "icon": "potz:sigil_crimson_pharaoh",
+    "rewards": [
+      {
+        "item": "potz:frost_ingot",
+        "count": 5
+      },
+      {
+        "item": "potz:vital_elixir",
+        "count": 3
+      },
+      {
+        "item": "minecraft:diamond",
+        "count": 5
+      }
+    ],
+    "xp": 540,
+    "requires": [
+      "visit_buried_temple"
+    ]
+  },
+  {
+    "id": "realm_2",
+    "chapter": 2,
+    "type": "realm",
+    "target": "2",
+    "count": 1,
+    "icon": "potz:dungeon_altar",
+    "rewards": [
+      {
+        "item": "potz:vital_elixir",
+        "count": 2
+      },
+      {
+        "item": "minecraft:golden_apple",
+        "count": 2
+      }
+    ],
+    "xp": 180,
+    "requires": [
+      "visit_buried_temple"
+    ]
+  },
+  {
+    "id": "swift_crimson_pharaoh",
+    "chapter": 2,
+    "type": "boss_time",
+    "target": "crimson_pharaoh",
+    "count": 220,
+    "icon": "minecraft:clock",
+    "rewards": [
+      {
+        "item": "potz:frost_ingot",
+        "count": 5
+      },
+      {
+        "item": "minecraft:enchanted_golden_apple",
+        "count": 1
+      }
+    ],
+    "xp": 640,
+    "requires": [
+      "boss_crimson_pharaoh"
+    ]
+  },
+  {
+    "id": "master_crimson_pharaoh",
+    "chapter": 2,
+    "type": "kill",
+    "target": "crimson_pharaoh",
+    "count": 3,
+    "icon": "potz:sigil_crimson_pharaoh",
+    "rewards": [
+      {
+        "item": "potz:frost_ingot",
+        "count": 8
+      },
+      {
+        "item": "minecraft:netherite_scrap",
+        "count": 2
+      }
+    ],
+    "xp": 800,
+    "requires": [
+      "boss_crimson_pharaoh"
+    ]
+  },
+  {
+    "id": "wield_pharaoh_staff",
+    "chapter": 2,
+    "type": "item",
+    "target": "potz:pharaoh_staff",
+    "count": 1,
+    "icon": "potz:pharaoh_staff",
+    "rewards": [
+      {
+        "item": "potz:frost_shard",
+        "count": 4
+      }
+    ],
+    "xp": 180,
+    "requires": [
+      "boss_weaver_queen"
+    ]
+  },
+  {
+    "id": "master_pharaoh_staff",
+    "chapter": 2,
+    "type": "kill_with",
+    "target": "potz:pharaoh_staff",
+    "count": 25,
+    "icon": "potz:pharaoh_staff",
+    "rewards": [
+      {
+        "item": "potz:storm_ingot",
+        "count": 3
+      },
+      {
+        "item": "minecraft:experience_bottle",
+        "count": 8
+      }
+    ],
+    "xp": 250,
+    "requires": [
+      "wield_pharaoh_staff"
+    ]
+  },
+  {
+    "id": "visit_frost_citadel",
+    "chapter": 3,
+    "type": "visit",
+    "target": "frost_citadel",
+    "count": 1,
+    "icon": "potz:sigil_glacial_king",
+    "rewards": [
+      {
+        "item": "potz:vital_elixir",
+        "count": 2
+      },
+      {
+        "item": "potz:frost_shard",
+        "count": 4
+      }
+    ],
+    "xp": 150,
+    "requires": [
+      "boss_crimson_pharaoh"
+    ]
+  },
+  {
+    "id": "hunt_frost_knight",
+    "chapter": 3,
+    "type": "kill",
+    "target": "frost_knight",
+    "count": 8,
+    "icon": "potz:frost_knight_spawn_egg",
+    "rewards": [
+      {
+        "item": "potz:frost_shard",
+        "count": 5
+      },
+      {
+        "item": "minecraft:iron_ingot",
+        "count": 6
+      }
+    ],
+    "xp": 100,
+    "requires": [
+      "boss_crimson_pharaoh"
+    ]
+  },
+  {
+    "id": "slay_frost_knight",
+    "chapter": 3,
+    "type": "kill",
+    "target": "frost_knight",
+    "count": 35,
+    "icon": "potz:frost_knight_spawn_egg",
+    "rewards": [
+      {
+        "item": "potz:frost_ingot",
+        "count": 2
+      },
+      {
+        "item": "minecraft:diamond",
+        "count": 2
+      }
+    ],
+    "xp": 240,
+    "requires": [
+      "hunt_frost_knight"
+    ]
+  },
+  {
+    "id": "hunt_frost_shade",
+    "chapter": 3,
+    "type": "kill",
+    "target": "frost_shade",
+    "count": 8,
+    "icon": "potz:frost_shade_spawn_egg",
+    "rewards": [
+      {
+        "item": "potz:frost_shard",
+        "count": 5
+      },
+      {
+        "item": "minecraft:iron_ingot",
+        "count": 6
+      }
+    ],
+    "xp": 100,
+    "requires": [
+      "boss_crimson_pharaoh"
+    ]
+  },
+  {
+    "id": "slay_frost_shade",
+    "chapter": 3,
+    "type": "kill",
+    "target": "frost_shade",
+    "count": 35,
+    "icon": "potz:frost_shade_spawn_egg",
+    "rewards": [
+      {
+        "item": "potz:frost_ingot",
+        "count": 2
+      },
+      {
+        "item": "minecraft:diamond",
+        "count": 2
+      }
+    ],
+    "xp": 240,
+    "requires": [
+      "hunt_frost_shade"
+    ]
+  },
+  {
+    "id": "hunt_dire_wolf",
+    "chapter": 3,
+    "type": "kill",
+    "target": "dire_wolf",
+    "count": 8,
+    "icon": "potz:dire_wolf_spawn_egg",
+    "rewards": [
+      {
+        "item": "potz:frost_shard",
+        "count": 5
+      },
+      {
+        "item": "minecraft:iron_ingot",
+        "count": 6
+      }
+    ],
+    "xp": 100,
+    "requires": [
+      "boss_crimson_pharaoh"
+    ]
+  },
+  {
+    "id": "slay_dire_wolf",
+    "chapter": 3,
+    "type": "kill",
+    "target": "dire_wolf",
+    "count": 35,
+    "icon": "potz:dire_wolf_spawn_egg",
+    "rewards": [
+      {
+        "item": "potz:frost_ingot",
+        "count": 2
+      },
+      {
+        "item": "minecraft:diamond",
+        "count": 2
+      }
+    ],
+    "xp": 240,
+    "requires": [
+      "hunt_dire_wolf"
+    ]
+  },
+  {
+    "id": "purge_frost_citadel",
+    "chapter": 3,
+    "type": "spawner",
+    "target": "frost_citadel",
+    "count": 3,
+    "icon": "minecraft:spawner",
+    "rewards": [
+      {
+        "item": "potz:altar_core",
+        "count": 1
+      },
+      {
+        "item": "potz:frost_shard",
+        "count": 6
+      }
+    ],
+    "xp": 220,
+    "requires": [
+      "visit_frost_citadel"
+    ]
+  },
+  {
+    "id": "boss_glacial_king",
+    "chapter": 3,
+    "type": "kill",
+    "target": "glacial_king",
+    "count": 1,
+    "icon": "potz:sigil_glacial_king",
+    "rewards": [
+      {
+        "item": "potz:frost_ingot",
+        "count": 5
+      },
+      {
+        "item": "potz:vital_elixir",
+        "count": 3
+      },
+      {
+        "item": "minecraft:diamond",
+        "count": 6
+      }
+    ],
+    "xp": 660,
+    "requires": [
+      "visit_frost_citadel"
+    ]
+  },
+  {
+    "id": "realm_3",
+    "chapter": 3,
+    "type": "realm",
+    "target": "3",
+    "count": 1,
+    "icon": "potz:dungeon_altar",
+    "rewards": [
+      {
+        "item": "potz:vital_elixir",
+        "count": 2
+      },
+      {
+        "item": "minecraft:golden_apple",
+        "count": 2
+      }
+    ],
+    "xp": 220,
+    "requires": [
+      "visit_frost_citadel"
+    ]
+  },
+  {
+    "id": "swift_glacial_king",
+    "chapter": 3,
+    "type": "boss_time",
+    "target": "glacial_king",
+    "count": 240,
+    "icon": "minecraft:clock",
+    "rewards": [
+      {
+        "item": "potz:frost_ingot",
+        "count": 5
+      },
+      {
+        "item": "minecraft:enchanted_golden_apple",
+        "count": 1
+      }
+    ],
+    "xp": 760,
+    "requires": [
+      "boss_glacial_king"
+    ]
+  },
+  {
+    "id": "master_glacial_king",
+    "chapter": 3,
+    "type": "kill",
+    "target": "glacial_king",
+    "count": 3,
+    "icon": "potz:sigil_glacial_king",
+    "rewards": [
+      {
+        "item": "potz:frost_ingot",
+        "count": 8
+      },
+      {
+        "item": "minecraft:netherite_scrap",
+        "count": 2
+      }
+    ],
+    "xp": 950,
+    "requires": [
+      "boss_glacial_king"
+    ]
+  },
+  {
+    "id": "wield_frost_sword",
+    "chapter": 3,
+    "type": "item",
+    "target": "potz:frost_sword",
+    "count": 1,
+    "icon": "potz:frost_sword",
+    "rewards": [
+      {
+        "item": "potz:frost_shard",
+        "count": 4
+      }
+    ],
+    "xp": 220,
+    "requires": [
+      "boss_crimson_pharaoh"
+    ]
+  },
+  {
+    "id": "master_frost_sword",
+    "chapter": 3,
+    "type": "kill_with",
+    "target": "potz:frost_sword",
+    "count": 25,
+    "icon": "potz:frost_sword",
+    "rewards": [
+      {
+        "item": "potz:frost_ingot",
+        "count": 3
+      },
+      {
+        "item": "minecraft:experience_bottle",
+        "count": 8
+      }
+    ],
+    "xp": 300,
+    "requires": [
+      "wield_frost_sword"
+    ]
+  },
+  {
+    "id": "wield_frost_staff",
+    "chapter": 3,
+    "type": "item",
+    "target": "potz:frost_staff",
+    "count": 1,
+    "icon": "potz:frost_staff",
+    "rewards": [
+      {
+        "item": "potz:frost_shard",
+        "count": 4
+      }
+    ],
+    "xp": 220,
+    "requires": [
+      "boss_crimson_pharaoh"
+    ]
+  },
+  {
+    "id": "master_frost_staff",
+    "chapter": 3,
+    "type": "kill_with",
+    "target": "potz:frost_staff",
+    "count": 25,
+    "icon": "potz:frost_staff",
+    "rewards": [
+      {
+        "item": "potz:frost_ingot",
+        "count": 3
+      },
+      {
+        "item": "minecraft:experience_bottle",
+        "count": 8
+      }
+    ],
+    "xp": 300,
+    "requires": [
+      "wield_frost_staff"
+    ]
+  },
+  {
+    "id": "gather_frost_shard",
+    "chapter": 3,
+    "type": "item",
+    "target": "potz:frost_shard",
+    "count": 24,
+    "icon": "potz:frost_shard",
+    "rewards": [
+      {
+        "item": "potz:frost_ingot",
+        "count": 3
+      }
+    ],
+    "xp": 140,
+    "requires": [
+      "boss_crimson_pharaoh"
+    ]
+  },
+  {
+    "id": "smelt_frost",
+    "chapter": 3,
+    "type": "item",
+    "target": "potz:frost_ingot",
+    "count": 8,
+    "icon": "potz:frost_ingot",
+    "rewards": [
+      {
+        "item": "minecraft:diamond",
+        "count": 3
+      }
+    ],
+    "xp": 160,
+    "requires": [
+      "boss_crimson_pharaoh"
+    ]
+  },
+  {
+    "id": "set_frost",
+    "chapter": 3,
+    "type": "wear",
+    "target": "frost",
+    "count": 4,
+    "icon": "potz:frost_chestplate",
+    "rewards": [
+      {
+        "item": "minecraft:golden_apple",
+        "count": 6
+      },
+      {
+        "item": "potz:altar_core",
+        "count": 1
+      }
+    ],
+    "xp": 350,
+    "requires": [
+      "boss_crimson_pharaoh"
+    ]
+  },
+  {
+    "id": "visit_mire_sanctum",
+    "chapter": 4,
+    "type": "visit",
+    "target": "mire_sanctum",
+    "count": 1,
+    "icon": "potz:sigil_mire_mother",
+    "rewards": [
+      {
+        "item": "potz:vital_elixir",
+        "count": 2
+      },
+      {
+        "item": "potz:frost_shard",
+        "count": 4
+      }
+    ],
+    "xp": 180,
+    "requires": [
+      "boss_glacial_king"
+    ]
+  },
+  {
+    "id": "hunt_bog_lurker",
+    "chapter": 4,
+    "type": "kill",
+    "target": "bog_lurker",
+    "count": 8,
+    "icon": "potz:bog_lurker_spawn_egg",
+    "rewards": [
+      {
+        "item": "potz:frost_shard",
+        "count": 5
+      },
+      {
+        "item": "minecraft:iron_ingot",
+        "count": 6
+      }
+    ],
+    "xp": 120,
+    "requires": [
+      "boss_glacial_king"
+    ]
+  },
+  {
+    "id": "slay_bog_lurker",
+    "chapter": 4,
+    "type": "kill",
+    "target": "bog_lurker",
+    "count": 35,
+    "icon": "potz:bog_lurker_spawn_egg",
+    "rewards": [
+      {
+        "item": "potz:frost_ingot",
+        "count": 2
+      },
+      {
+        "item": "minecraft:diamond",
+        "count": 2
+      }
+    ],
+    "xp": 280,
+    "requires": [
+      "hunt_bog_lurker"
+    ]
+  },
+  {
+    "id": "hunt_bog_witch",
+    "chapter": 4,
+    "type": "kill",
+    "target": "bog_witch",
+    "count": 8,
+    "icon": "potz:bog_witch_spawn_egg",
+    "rewards": [
+      {
+        "item": "potz:frost_shard",
+        "count": 5
+      },
+      {
+        "item": "minecraft:iron_ingot",
+        "count": 6
+      }
+    ],
+    "xp": 120,
+    "requires": [
+      "boss_glacial_king"
+    ]
+  },
+  {
+    "id": "slay_bog_witch",
+    "chapter": 4,
+    "type": "kill",
+    "target": "bog_witch",
+    "count": 35,
+    "icon": "potz:bog_witch_spawn_egg",
+    "rewards": [
+      {
+        "item": "potz:frost_ingot",
+        "count": 2
+      },
+      {
+        "item": "minecraft:diamond",
+        "count": 2
+      }
+    ],
+    "xp": 280,
+    "requires": [
+      "hunt_bog_witch"
+    ]
+  },
+  {
+    "id": "hunt_thorn_ent",
+    "chapter": 4,
+    "type": "kill",
+    "target": "thorn_ent",
+    "count": 8,
+    "icon": "potz:thorn_ent_spawn_egg",
+    "rewards": [
+      {
+        "item": "potz:frost_shard",
+        "count": 5
+      },
+      {
+        "item": "minecraft:iron_ingot",
+        "count": 6
+      }
+    ],
+    "xp": 120,
+    "requires": [
+      "boss_glacial_king"
+    ]
+  },
+  {
+    "id": "slay_thorn_ent",
+    "chapter": 4,
+    "type": "kill",
+    "target": "thorn_ent",
+    "count": 35,
+    "icon": "potz:thorn_ent_spawn_egg",
+    "rewards": [
+      {
+        "item": "potz:frost_ingot",
+        "count": 2
+      },
+      {
+        "item": "minecraft:diamond",
+        "count": 2
+      }
+    ],
+    "xp": 280,
+    "requires": [
+      "hunt_thorn_ent"
+    ]
+  },
+  {
+    "id": "purge_mire_sanctum",
+    "chapter": 4,
+    "type": "spawner",
+    "target": "mire_sanctum",
+    "count": 3,
+    "icon": "minecraft:spawner",
+    "rewards": [
+      {
+        "item": "potz:altar_core",
+        "count": 1
+      },
+      {
+        "item": "potz:frost_shard",
+        "count": 6
+      }
+    ],
+    "xp": 260,
+    "requires": [
+      "visit_mire_sanctum"
+    ]
+  },
+  {
+    "id": "boss_mire_mother",
+    "chapter": 4,
+    "type": "kill",
+    "target": "mire_mother",
+    "count": 1,
+    "icon": "potz:sigil_mire_mother",
+    "rewards": [
+      {
+        "item": "potz:frost_ingot",
+        "count": 5
+      },
+      {
+        "item": "potz:vital_elixir",
+        "count": 3
+      },
+      {
+        "item": "minecraft:diamond",
+        "count": 7
+      }
+    ],
+    "xp": 780,
+    "requires": [
+      "visit_mire_sanctum"
+    ]
+  },
+  {
+    "id": "realm_4",
+    "chapter": 4,
+    "type": "realm",
+    "target": "4",
+    "count": 1,
+    "icon": "potz:dungeon_altar",
+    "rewards": [
+      {
+        "item": "potz:vital_elixir",
+        "count": 2
+      },
+      {
+        "item": "minecraft:golden_apple",
+        "count": 2
+      }
+    ],
+    "xp": 260,
+    "requires": [
+      "visit_mire_sanctum"
+    ]
+  },
+  {
+    "id": "swift_mire_mother",
+    "chapter": 4,
+    "type": "boss_time",
+    "target": "mire_mother",
+    "count": 260,
+    "icon": "minecraft:clock",
+    "rewards": [
+      {
+        "item": "potz:frost_ingot",
+        "count": 5
+      },
+      {
+        "item": "minecraft:enchanted_golden_apple",
+        "count": 1
+      }
+    ],
+    "xp": 880,
+    "requires": [
+      "boss_mire_mother"
+    ]
+  },
+  {
+    "id": "master_mire_mother",
+    "chapter": 4,
+    "type": "kill",
+    "target": "mire_mother",
+    "count": 3,
+    "icon": "potz:sigil_mire_mother",
+    "rewards": [
+      {
+        "item": "potz:frost_ingot",
+        "count": 8
+      },
+      {
+        "item": "minecraft:netherite_scrap",
+        "count": 2
+      }
+    ],
+    "xp": 1100,
+    "requires": [
+      "boss_mire_mother"
+    ]
+  },
+  {
+    "id": "visit_storm_spire",
+    "chapter": 5,
+    "type": "visit",
+    "target": "storm_spire",
+    "count": 1,
+    "icon": "potz:sigil_storm_lord",
+    "rewards": [
+      {
+        "item": "potz:vital_elixir",
+        "count": 2
+      },
+      {
+        "item": "potz:storm_core",
+        "count": 4
+      }
+    ],
+    "xp": 210,
+    "requires": [
+      "boss_mire_mother"
+    ]
+  },
+  {
+    "id": "hunt_storm_harpy",
+    "chapter": 5,
+    "type": "kill",
+    "target": "storm_harpy",
+    "count": 8,
+    "icon": "potz:storm_harpy_spawn_egg",
+    "rewards": [
+      {
+        "item": "potz:storm_core",
+        "count": 6
+      },
+      {
+        "item": "minecraft:iron_ingot",
+        "count": 6
+      }
+    ],
+    "xp": 140,
+    "requires": [
+      "boss_mire_mother"
+    ]
+  },
+  {
+    "id": "slay_storm_harpy",
+    "chapter": 5,
+    "type": "kill",
+    "target": "storm_harpy",
+    "count": 35,
+    "icon": "potz:storm_harpy_spawn_egg",
+    "rewards": [
+      {
+        "item": "potz:storm_ingot",
+        "count": 2
+      },
+      {
+        "item": "minecraft:diamond",
+        "count": 2
+      }
+    ],
+    "xp": 320,
+    "requires": [
+      "hunt_storm_harpy"
+    ]
+  },
+  {
+    "id": "hunt_storm_golem",
+    "chapter": 5,
+    "type": "kill",
+    "target": "storm_golem",
+    "count": 8,
+    "icon": "potz:storm_golem_spawn_egg",
+    "rewards": [
+      {
+        "item": "potz:storm_core",
+        "count": 6
+      },
+      {
+        "item": "minecraft:iron_ingot",
+        "count": 6
+      }
+    ],
+    "xp": 140,
+    "requires": [
+      "boss_mire_mother"
+    ]
+  },
+  {
+    "id": "slay_storm_golem",
+    "chapter": 5,
+    "type": "kill",
+    "target": "storm_golem",
+    "count": 35,
+    "icon": "potz:storm_golem_spawn_egg",
+    "rewards": [
+      {
+        "item": "potz:storm_ingot",
+        "count": 2
+      },
+      {
+        "item": "minecraft:diamond",
+        "count": 2
+      }
+    ],
+    "xp": 320,
+    "requires": [
+      "hunt_storm_golem"
+    ]
+  },
+  {
+    "id": "purge_storm_spire",
+    "chapter": 5,
+    "type": "spawner",
+    "target": "storm_spire",
+    "count": 3,
+    "icon": "minecraft:spawner",
+    "rewards": [
+      {
+        "item": "potz:altar_core",
+        "count": 1
+      },
+      {
+        "item": "potz:storm_core",
+        "count": 6
+      }
+    ],
+    "xp": 300,
+    "requires": [
+      "visit_storm_spire"
+    ]
+  },
+  {
+    "id": "boss_storm_lord",
+    "chapter": 5,
+    "type": "kill",
+    "target": "storm_lord",
+    "count": 1,
+    "icon": "potz:sigil_storm_lord",
+    "rewards": [
+      {
+        "item": "potz:storm_ingot",
+        "count": 6
+      },
+      {
+        "item": "potz:vital_elixir",
+        "count": 3
+      },
+      {
+        "item": "minecraft:diamond",
+        "count": 8
+      }
+    ],
+    "xp": 900,
+    "requires": [
+      "visit_storm_spire"
+    ]
+  },
+  {
+    "id": "realm_5",
+    "chapter": 5,
+    "type": "realm",
+    "target": "5",
+    "count": 1,
+    "icon": "potz:dungeon_altar",
+    "rewards": [
+      {
+        "item": "potz:vital_elixir",
+        "count": 2
+      },
+      {
+        "item": "minecraft:golden_apple",
+        "count": 2
+      }
+    ],
+    "xp": 300,
+    "requires": [
+      "visit_storm_spire"
+    ]
+  },
+  {
+    "id": "swift_storm_lord",
+    "chapter": 5,
+    "type": "boss_time",
+    "target": "storm_lord",
+    "count": 280,
+    "icon": "minecraft:clock",
+    "rewards": [
+      {
+        "item": "potz:storm_ingot",
+        "count": 5
+      },
+      {
+        "item": "minecraft:enchanted_golden_apple",
+        "count": 1
+      }
+    ],
+    "xp": 1000,
+    "requires": [
+      "boss_storm_lord"
+    ]
+  },
+  {
+    "id": "master_storm_lord",
+    "chapter": 5,
+    "type": "kill",
+    "target": "storm_lord",
+    "count": 3,
+    "icon": "potz:sigil_storm_lord",
+    "rewards": [
+      {
+        "item": "potz:storm_ingot",
+        "count": 8
+      },
+      {
+        "item": "minecraft:netherite_scrap",
+        "count": 3
+      }
+    ],
+    "xp": 1250,
+    "requires": [
+      "boss_storm_lord"
+    ]
+  },
+  {
+    "id": "wield_storm_spear",
+    "chapter": 5,
+    "type": "item",
+    "target": "potz:storm_spear",
+    "count": 1,
+    "icon": "potz:storm_spear",
+    "rewards": [
+      {
+        "item": "potz:storm_core",
+        "count": 4
+      }
+    ],
+    "xp": 300,
+    "requires": [
+      "boss_mire_mother"
+    ]
+  },
+  {
+    "id": "master_storm_spear",
+    "chapter": 5,
+    "type": "kill_with",
+    "target": "potz:storm_spear",
+    "count": 25,
+    "icon": "potz:storm_spear",
+    "rewards": [
+      {
+        "item": "potz:storm_ingot",
+        "count": 3
+      },
+      {
+        "item": "minecraft:experience_bottle",
+        "count": 8
+      }
+    ],
+    "xp": 400,
+    "requires": [
+      "wield_storm_spear"
+    ]
+  },
+  {
+    "id": "wield_storm_hammer",
+    "chapter": 5,
+    "type": "item",
+    "target": "potz:storm_hammer",
+    "count": 1,
+    "icon": "potz:storm_hammer",
+    "rewards": [
+      {
+        "item": "potz:storm_core",
+        "count": 4
+      }
+    ],
+    "xp": 300,
+    "requires": [
+      "boss_mire_mother"
+    ]
+  },
+  {
+    "id": "master_storm_hammer",
+    "chapter": 5,
+    "type": "kill_with",
+    "target": "potz:storm_hammer",
+    "count": 25,
+    "icon": "potz:storm_hammer",
+    "rewards": [
+      {
+        "item": "potz:storm_ingot",
+        "count": 3
+      },
+      {
+        "item": "minecraft:experience_bottle",
+        "count": 8
+      }
+    ],
+    "xp": 400,
+    "requires": [
+      "wield_storm_hammer"
+    ]
+  },
+  {
+    "id": "gather_storm_core",
+    "chapter": 5,
+    "type": "item",
+    "target": "potz:storm_core",
+    "count": 24,
+    "icon": "potz:storm_core",
+    "rewards": [
+      {
+        "item": "potz:storm_ingot",
+        "count": 3
+      }
+    ],
+    "xp": 200,
+    "requires": [
+      "boss_mire_mother"
+    ]
+  },
+  {
+    "id": "smelt_storm",
+    "chapter": 5,
+    "type": "item",
+    "target": "potz:storm_ingot",
+    "count": 8,
+    "icon": "potz:storm_ingot",
+    "rewards": [
+      {
+        "item": "minecraft:diamond",
+        "count": 4
+      }
+    ],
+    "xp": 220,
+    "requires": [
+      "boss_mire_mother"
+    ]
+  },
+  {
+    "id": "set_storm",
+    "chapter": 5,
+    "type": "wear",
+    "target": "storm",
+    "count": 4,
+    "icon": "potz:storm_chestplate",
+    "rewards": [
+      {
+        "item": "minecraft:golden_apple",
+        "count": 8
+      },
+      {
+        "item": "potz:altar_core",
+        "count": 1
+      }
+    ],
+    "xp": 500,
+    "requires": [
+      "boss_mire_mother"
+    ]
+  },
+  {
+    "id": "visit_obsidian_mines",
+    "chapter": 6,
+    "type": "visit",
+    "target": "obsidian_mines",
+    "count": 1,
+    "icon": "potz:sigil_obsidian_colossus",
+    "rewards": [
+      {
+        "item": "potz:vital_elixir",
+        "count": 2
+      },
+      {
+        "item": "potz:storm_core",
+        "count": 4
+      }
+    ],
+    "xp": 240,
+    "requires": [
+      "boss_storm_lord"
+    ]
+  },
+  {
+    "id": "hunt_deep_crawler",
+    "chapter": 6,
+    "type": "kill",
+    "target": "deep_crawler",
+    "count": 8,
+    "icon": "potz:deep_crawler_spawn_egg",
+    "rewards": [
+      {
+        "item": "potz:storm_core",
+        "count": 6
+      },
+      {
+        "item": "minecraft:iron_ingot",
+        "count": 6
+      }
+    ],
+    "xp": 160,
+    "requires": [
+      "boss_storm_lord"
+    ]
+  },
+  {
+    "id": "slay_deep_crawler",
+    "chapter": 6,
+    "type": "kill",
+    "target": "deep_crawler",
+    "count": 35,
+    "icon": "potz:deep_crawler_spawn_egg",
+    "rewards": [
+      {
+        "item": "potz:storm_ingot",
+        "count": 2
+      },
+      {
+        "item": "minecraft:diamond",
+        "count": 3
+      }
+    ],
+    "xp": 360,
+    "requires": [
+      "hunt_deep_crawler"
+    ]
+  },
+  {
+    "id": "hunt_crystal_sentinel",
+    "chapter": 6,
+    "type": "kill",
+    "target": "crystal_sentinel",
+    "count": 8,
+    "icon": "potz:crystal_sentinel_spawn_egg",
+    "rewards": [
+      {
+        "item": "potz:storm_core",
+        "count": 6
+      },
+      {
+        "item": "minecraft:iron_ingot",
+        "count": 6
+      }
+    ],
+    "xp": 160,
+    "requires": [
+      "boss_storm_lord"
+    ]
+  },
+  {
+    "id": "slay_crystal_sentinel",
+    "chapter": 6,
+    "type": "kill",
+    "target": "crystal_sentinel",
+    "count": 35,
+    "icon": "potz:crystal_sentinel_spawn_egg",
+    "rewards": [
+      {
+        "item": "potz:storm_ingot",
+        "count": 2
+      },
+      {
+        "item": "minecraft:diamond",
+        "count": 3
+      }
+    ],
+    "xp": 360,
+    "requires": [
+      "hunt_crystal_sentinel"
+    ]
+  },
+  {
+    "id": "purge_obsidian_mines",
+    "chapter": 6,
+    "type": "spawner",
+    "target": "obsidian_mines",
+    "count": 3,
+    "icon": "minecraft:spawner",
+    "rewards": [
+      {
+        "item": "potz:altar_core",
+        "count": 1
+      },
+      {
+        "item": "potz:storm_core",
+        "count": 6
+      }
+    ],
+    "xp": 340,
+    "requires": [
+      "visit_obsidian_mines"
+    ]
+  },
+  {
+    "id": "boss_obsidian_colossus",
+    "chapter": 6,
+    "type": "kill",
+    "target": "obsidian_colossus",
+    "count": 1,
+    "icon": "potz:sigil_obsidian_colossus",
+    "rewards": [
+      {
+        "item": "potz:storm_ingot",
+        "count": 6
+      },
+      {
+        "item": "potz:vital_elixir",
+        "count": 3
+      },
+      {
+        "item": "minecraft:diamond",
+        "count": 9
+      }
+    ],
+    "xp": 1020,
+    "requires": [
+      "visit_obsidian_mines"
+    ]
+  },
+  {
+    "id": "realm_6",
+    "chapter": 6,
+    "type": "realm",
+    "target": "6",
+    "count": 1,
+    "icon": "potz:dungeon_altar",
+    "rewards": [
+      {
+        "item": "potz:vital_elixir",
+        "count": 2
+      },
+      {
+        "item": "minecraft:golden_apple",
+        "count": 2
+      }
+    ],
+    "xp": 340,
+    "requires": [
+      "visit_obsidian_mines"
+    ]
+  },
+  {
+    "id": "swift_obsidian_colossus",
+    "chapter": 6,
+    "type": "boss_time",
+    "target": "obsidian_colossus",
+    "count": 300,
+    "icon": "minecraft:clock",
+    "rewards": [
+      {
+        "item": "potz:storm_ingot",
+        "count": 5
+      },
+      {
+        "item": "minecraft:enchanted_golden_apple",
+        "count": 1
+      }
+    ],
+    "xp": 1120,
+    "requires": [
+      "boss_obsidian_colossus"
+    ]
+  },
+  {
+    "id": "master_obsidian_colossus",
+    "chapter": 6,
+    "type": "kill",
+    "target": "obsidian_colossus",
+    "count": 3,
+    "icon": "potz:sigil_obsidian_colossus",
+    "rewards": [
+      {
+        "item": "potz:storm_ingot",
+        "count": 8
+      },
+      {
+        "item": "minecraft:netherite_scrap",
+        "count": 3
+      }
+    ],
+    "xp": 1400,
+    "requires": [
+      "boss_obsidian_colossus"
+    ]
+  },
+  {
+    "id": "visit_infernal_forge",
+    "chapter": 7,
+    "type": "visit",
+    "target": "infernal_forge",
+    "count": 1,
+    "icon": "potz:sigil_forge_lord",
+    "rewards": [
+      {
+        "item": "potz:vital_elixir",
+        "count": 2
+      },
+      {
+        "item": "potz:infernal_ember",
+        "count": 4
+      }
+    ],
+    "xp": 270,
+    "requires": [
+      "boss_obsidian_colossus"
+    ]
+  },
+  {
+    "id": "hunt_ember_hound",
+    "chapter": 7,
+    "type": "kill",
+    "target": "ember_hound",
+    "count": 8,
+    "icon": "potz:ember_hound_spawn_egg",
+    "rewards": [
+      {
+        "item": "potz:infernal_ember",
+        "count": 7
+      },
+      {
+        "item": "minecraft:iron_ingot",
+        "count": 6
+      }
+    ],
+    "xp": 180,
+    "requires": [
+      "boss_obsidian_colossus"
+    ]
+  },
+  {
+    "id": "slay_ember_hound",
+    "chapter": 7,
+    "type": "kill",
+    "target": "ember_hound",
+    "count": 35,
+    "icon": "potz:ember_hound_spawn_egg",
+    "rewards": [
+      {
+        "item": "potz:infernal_ingot",
+        "count": 2
+      },
+      {
+        "item": "minecraft:diamond",
+        "count": 3
+      }
+    ],
+    "xp": 400,
+    "requires": [
+      "hunt_ember_hound"
+    ]
+  },
+  {
+    "id": "hunt_magma_brute",
+    "chapter": 7,
+    "type": "kill",
+    "target": "magma_brute",
+    "count": 8,
+    "icon": "potz:magma_brute_spawn_egg",
+    "rewards": [
+      {
+        "item": "potz:infernal_ember",
+        "count": 7
+      },
+      {
+        "item": "minecraft:iron_ingot",
+        "count": 6
+      }
+    ],
+    "xp": 180,
+    "requires": [
+      "boss_obsidian_colossus"
+    ]
+  },
+  {
+    "id": "slay_magma_brute",
+    "chapter": 7,
+    "type": "kill",
+    "target": "magma_brute",
+    "count": 35,
+    "icon": "potz:magma_brute_spawn_egg",
+    "rewards": [
+      {
+        "item": "potz:infernal_ingot",
+        "count": 2
+      },
+      {
+        "item": "minecraft:diamond",
+        "count": 3
+      }
+    ],
+    "xp": 400,
+    "requires": [
+      "hunt_magma_brute"
+    ]
+  },
+  {
+    "id": "hunt_hell_knight",
+    "chapter": 7,
+    "type": "kill",
+    "target": "hell_knight",
+    "count": 8,
+    "icon": "potz:hell_knight_spawn_egg",
+    "rewards": [
+      {
+        "item": "potz:infernal_ember",
+        "count": 7
+      },
+      {
+        "item": "minecraft:iron_ingot",
+        "count": 6
+      }
+    ],
+    "xp": 180,
+    "requires": [
+      "boss_obsidian_colossus"
+    ]
+  },
+  {
+    "id": "slay_hell_knight",
+    "chapter": 7,
+    "type": "kill",
+    "target": "hell_knight",
+    "count": 35,
+    "icon": "potz:hell_knight_spawn_egg",
+    "rewards": [
+      {
+        "item": "potz:infernal_ingot",
+        "count": 2
+      },
+      {
+        "item": "minecraft:diamond",
+        "count": 3
+      }
+    ],
+    "xp": 400,
+    "requires": [
+      "hunt_hell_knight"
+    ]
+  },
+  {
+    "id": "purge_infernal_forge",
+    "chapter": 7,
+    "type": "spawner",
+    "target": "infernal_forge",
+    "count": 3,
+    "icon": "minecraft:spawner",
+    "rewards": [
+      {
+        "item": "potz:altar_core",
+        "count": 1
+      },
+      {
+        "item": "potz:infernal_ember",
+        "count": 6
+      }
+    ],
+    "xp": 380,
+    "requires": [
+      "visit_infernal_forge"
+    ]
+  },
+  {
+    "id": "boss_forge_lord",
+    "chapter": 7,
+    "type": "kill",
+    "target": "forge_lord",
+    "count": 1,
+    "icon": "potz:sigil_forge_lord",
+    "rewards": [
+      {
+        "item": "potz:infernal_ingot",
+        "count": 7
+      },
+      {
+        "item": "potz:vital_elixir",
+        "count": 3
+      },
+      {
+        "item": "minecraft:diamond",
+        "count": 10
+      }
+    ],
+    "xp": 1140,
+    "requires": [
+      "visit_infernal_forge"
+    ]
+  },
+  {
+    "id": "realm_7",
+    "chapter": 7,
+    "type": "realm",
+    "target": "7",
+    "count": 1,
+    "icon": "potz:dungeon_altar",
+    "rewards": [
+      {
+        "item": "potz:vital_elixir",
+        "count": 2
+      },
+      {
+        "item": "minecraft:golden_apple",
+        "count": 2
+      }
+    ],
+    "xp": 380,
+    "requires": [
+      "visit_infernal_forge"
+    ]
+  },
+  {
+    "id": "swift_forge_lord",
+    "chapter": 7,
+    "type": "boss_time",
+    "target": "forge_lord",
+    "count": 320,
+    "icon": "minecraft:clock",
+    "rewards": [
+      {
+        "item": "potz:infernal_ingot",
+        "count": 5
+      },
+      {
+        "item": "minecraft:enchanted_golden_apple",
+        "count": 1
+      }
+    ],
+    "xp": 1240,
+    "requires": [
+      "boss_forge_lord"
+    ]
+  },
+  {
+    "id": "master_forge_lord",
+    "chapter": 7,
+    "type": "kill",
+    "target": "forge_lord",
+    "count": 3,
+    "icon": "potz:sigil_forge_lord",
+    "rewards": [
+      {
+        "item": "potz:infernal_ingot",
+        "count": 8
+      },
+      {
+        "item": "minecraft:netherite_scrap",
+        "count": 4
+      }
+    ],
+    "xp": 1550,
+    "requires": [
+      "boss_forge_lord"
+    ]
+  },
+  {
+    "id": "wield_infernal_greatsword",
+    "chapter": 7,
+    "type": "item",
+    "target": "potz:infernal_greatsword",
+    "count": 1,
+    "icon": "potz:infernal_greatsword",
+    "rewards": [
+      {
+        "item": "potz:infernal_ember",
+        "count": 4
+      }
+    ],
+    "xp": 380,
+    "requires": [
+      "boss_obsidian_colossus"
+    ]
+  },
+  {
+    "id": "master_infernal_greatsword",
+    "chapter": 7,
+    "type": "kill_with",
+    "target": "potz:infernal_greatsword",
+    "count": 25,
+    "icon": "potz:infernal_greatsword",
+    "rewards": [
+      {
+        "item": "potz:infernal_ingot",
+        "count": 3
+      },
+      {
+        "item": "minecraft:experience_bottle",
+        "count": 8
+      }
+    ],
+    "xp": 500,
+    "requires": [
+      "wield_infernal_greatsword"
+    ]
+  },
+  {
+    "id": "wield_ember_staff",
+    "chapter": 7,
+    "type": "item",
+    "target": "potz:ember_staff",
+    "count": 1,
+    "icon": "potz:ember_staff",
+    "rewards": [
+      {
+        "item": "potz:infernal_ember",
+        "count": 4
+      }
+    ],
+    "xp": 380,
+    "requires": [
+      "boss_obsidian_colossus"
+    ]
+  },
+  {
+    "id": "master_ember_staff",
+    "chapter": 7,
+    "type": "kill_with",
+    "target": "potz:ember_staff",
+    "count": 25,
+    "icon": "potz:ember_staff",
+    "rewards": [
+      {
+        "item": "potz:infernal_ingot",
+        "count": 3
+      },
+      {
+        "item": "minecraft:experience_bottle",
+        "count": 8
+      }
+    ],
+    "xp": 500,
+    "requires": [
+      "wield_ember_staff"
+    ]
+  },
+  {
+    "id": "gather_infernal_ember",
+    "chapter": 7,
+    "type": "item",
+    "target": "potz:infernal_ember",
+    "count": 24,
+    "icon": "potz:infernal_ember",
+    "rewards": [
+      {
+        "item": "potz:infernal_ingot",
+        "count": 3
+      }
+    ],
+    "xp": 260,
+    "requires": [
+      "boss_obsidian_colossus"
+    ]
+  },
+  {
+    "id": "smelt_infernal",
+    "chapter": 7,
+    "type": "item",
+    "target": "potz:infernal_ingot",
+    "count": 8,
+    "icon": "potz:infernal_ingot",
+    "rewards": [
+      {
+        "item": "minecraft:diamond",
+        "count": 5
+      }
+    ],
+    "xp": 280,
+    "requires": [
+      "boss_obsidian_colossus"
+    ]
+  },
+  {
+    "id": "set_infernal",
+    "chapter": 7,
+    "type": "wear",
+    "target": "infernal",
+    "count": 4,
+    "icon": "potz:infernal_chestplate",
+    "rewards": [
+      {
+        "item": "minecraft:golden_apple",
+        "count": 10
+      },
+      {
+        "item": "potz:altar_core",
+        "count": 1
+      }
+    ],
+    "xp": 650,
+    "requires": [
+      "boss_obsidian_colossus"
+    ]
+  },
+  {
+    "id": "visit_soul_cathedral",
+    "chapter": 8,
+    "type": "visit",
+    "target": "soul_cathedral",
+    "count": 1,
+    "icon": "potz:sigil_archlich",
+    "rewards": [
+      {
+        "item": "potz:vital_elixir",
+        "count": 2
+      },
+      {
+        "item": "potz:infernal_ember",
+        "count": 4
+      }
+    ],
+    "xp": 300,
+    "requires": [
+      "boss_forge_lord"
+    ]
+  },
+  {
+    "id": "hunt_soul_reaper",
+    "chapter": 8,
+    "type": "kill",
+    "target": "soul_reaper",
+    "count": 8,
+    "icon": "potz:soul_reaper_spawn_egg",
+    "rewards": [
+      {
+        "item": "potz:infernal_ember",
+        "count": 7
+      },
+      {
+        "item": "minecraft:iron_ingot",
+        "count": 6
+      }
+    ],
+    "xp": 200,
+    "requires": [
+      "boss_forge_lord"
+    ]
+  },
+  {
+    "id": "slay_soul_reaper",
+    "chapter": 8,
+    "type": "kill",
+    "target": "soul_reaper",
+    "count": 35,
+    "icon": "potz:soul_reaper_spawn_egg",
+    "rewards": [
+      {
+        "item": "potz:infernal_ingot",
+        "count": 2
+      },
+      {
+        "item": "minecraft:diamond",
+        "count": 3
+      }
+    ],
+    "xp": 440,
+    "requires": [
+      "hunt_soul_reaper"
+    ]
+  },
+  {
+    "id": "purge_soul_cathedral",
+    "chapter": 8,
+    "type": "spawner",
+    "target": "soul_cathedral",
+    "count": 3,
+    "icon": "minecraft:spawner",
+    "rewards": [
+      {
+        "item": "potz:altar_core",
+        "count": 1
+      },
+      {
+        "item": "potz:infernal_ember",
+        "count": 6
+      }
+    ],
+    "xp": 420,
+    "requires": [
+      "visit_soul_cathedral"
+    ]
+  },
+  {
+    "id": "boss_archlich",
+    "chapter": 8,
+    "type": "kill",
+    "target": "archlich",
+    "count": 1,
+    "icon": "potz:sigil_archlich",
+    "rewards": [
+      {
+        "item": "potz:infernal_ingot",
+        "count": 7
+      },
+      {
+        "item": "potz:vital_elixir",
+        "count": 3
+      },
+      {
+        "item": "minecraft:diamond",
+        "count": 11
+      }
+    ],
+    "xp": 1260,
+    "requires": [
+      "visit_soul_cathedral"
+    ]
+  },
+  {
+    "id": "realm_8",
+    "chapter": 8,
+    "type": "realm",
+    "target": "8",
+    "count": 1,
+    "icon": "potz:dungeon_altar",
+    "rewards": [
+      {
+        "item": "potz:vital_elixir",
+        "count": 2
+      },
+      {
+        "item": "minecraft:golden_apple",
+        "count": 2
+      }
+    ],
+    "xp": 420,
+    "requires": [
+      "visit_soul_cathedral"
+    ]
+  },
+  {
+    "id": "swift_archlich",
+    "chapter": 8,
+    "type": "boss_time",
+    "target": "archlich",
+    "count": 340,
+    "icon": "minecraft:clock",
+    "rewards": [
+      {
+        "item": "potz:infernal_ingot",
+        "count": 5
+      },
+      {
+        "item": "minecraft:enchanted_golden_apple",
+        "count": 1
+      }
+    ],
+    "xp": 1360,
+    "requires": [
+      "boss_archlich"
+    ]
+  },
+  {
+    "id": "master_archlich",
+    "chapter": 8,
+    "type": "kill",
+    "target": "archlich",
+    "count": 3,
+    "icon": "potz:sigil_archlich",
+    "rewards": [
+      {
+        "item": "potz:infernal_ingot",
+        "count": 8
+      },
+      {
+        "item": "minecraft:netherite_scrap",
+        "count": 4
+      }
+    ],
+    "xp": 1700,
+    "requires": [
+      "boss_archlich"
+    ]
+  },
+  {
+    "id": "wield_soul_scythe",
+    "chapter": 8,
+    "type": "item",
+    "target": "potz:soul_scythe",
+    "count": 1,
+    "icon": "potz:soul_scythe",
+    "rewards": [
+      {
+        "item": "potz:infernal_ember",
+        "count": 4
+      }
+    ],
+    "xp": 420,
+    "requires": [
+      "boss_forge_lord"
+    ]
+  },
+  {
+    "id": "master_soul_scythe",
+    "chapter": 8,
+    "type": "kill_with",
+    "target": "potz:soul_scythe",
+    "count": 25,
+    "icon": "potz:soul_scythe",
+    "rewards": [
+      {
+        "item": "potz:infernal_ingot",
+        "count": 3
+      },
+      {
+        "item": "minecraft:experience_bottle",
+        "count": 8
+      }
+    ],
+    "xp": 550,
+    "requires": [
+      "wield_soul_scythe"
+    ]
+  },
+  {
+    "id": "visit_void_throne",
+    "chapter": 9,
+    "type": "visit",
+    "target": "void_throne",
+    "count": 1,
+    "icon": "potz:sigil_void_devourer",
+    "rewards": [
+      {
+        "item": "potz:vital_elixir",
+        "count": 2
+      },
+      {
+        "item": "potz:void_fragment",
+        "count": 4
+      }
+    ],
+    "xp": 330,
+    "requires": [
+      "boss_archlich"
+    ]
+  },
+  {
+    "id": "hunt_void_walker",
+    "chapter": 9,
+    "type": "kill",
+    "target": "void_walker",
+    "count": 8,
+    "icon": "potz:void_walker_spawn_egg",
+    "rewards": [
+      {
+        "item": "potz:void_fragment",
+        "count": 8
+      },
+      {
+        "item": "minecraft:iron_ingot",
+        "count": 6
+      }
+    ],
+    "xp": 220,
+    "requires": [
+      "boss_archlich"
+    ]
+  },
+  {
+    "id": "slay_void_walker",
+    "chapter": 9,
+    "type": "kill",
+    "target": "void_walker",
+    "count": 35,
+    "icon": "potz:void_walker_spawn_egg",
+    "rewards": [
+      {
+        "item": "potz:void_ingot",
+        "count": 2
+      },
+      {
+        "item": "minecraft:diamond",
+        "count": 4
+      }
+    ],
+    "xp": 480,
+    "requires": [
+      "hunt_void_walker"
+    ]
+  },
+  {
+    "id": "hunt_void_eye",
+    "chapter": 9,
+    "type": "kill",
+    "target": "void_eye",
+    "count": 8,
+    "icon": "potz:void_eye_spawn_egg",
+    "rewards": [
+      {
+        "item": "potz:void_fragment",
+        "count": 8
+      },
+      {
+        "item": "minecraft:iron_ingot",
+        "count": 6
+      }
+    ],
+    "xp": 220,
+    "requires": [
+      "boss_archlich"
+    ]
+  },
+  {
+    "id": "slay_void_eye",
+    "chapter": 9,
+    "type": "kill",
+    "target": "void_eye",
+    "count": 35,
+    "icon": "potz:void_eye_spawn_egg",
+    "rewards": [
+      {
+        "item": "potz:void_ingot",
+        "count": 2
+      },
+      {
+        "item": "minecraft:diamond",
+        "count": 4
+      }
+    ],
+    "xp": 480,
+    "requires": [
+      "hunt_void_eye"
+    ]
+  },
+  {
+    "id": "purge_void_throne",
+    "chapter": 9,
+    "type": "spawner",
+    "target": "void_throne",
+    "count": 4,
+    "icon": "minecraft:spawner",
+    "rewards": [
+      {
+        "item": "potz:altar_core",
+        "count": 1
+      },
+      {
+        "item": "potz:void_fragment",
+        "count": 6
+      }
+    ],
+    "xp": 460,
+    "requires": [
+      "visit_void_throne"
+    ]
+  },
+  {
+    "id": "boss_void_devourer",
+    "chapter": 9,
+    "type": "kill",
+    "target": "void_devourer",
+    "count": 1,
+    "icon": "potz:sigil_void_devourer",
+    "rewards": [
+      {
+        "item": "potz:void_ingot",
+        "count": 8
+      },
+      {
+        "item": "potz:vital_elixir",
+        "count": 3
+      },
+      {
+        "item": "minecraft:diamond",
+        "count": 12
+      }
+    ],
+    "xp": 1380,
+    "requires": [
+      "visit_void_throne"
+    ]
+  },
+  {
+    "id": "realm_9",
+    "chapter": 9,
+    "type": "realm",
+    "target": "9",
+    "count": 1,
+    "icon": "potz:dungeon_altar",
+    "rewards": [
+      {
+        "item": "potz:vital_elixir",
+        "count": 2
+      },
+      {
+        "item": "minecraft:golden_apple",
+        "count": 2
+      }
+    ],
+    "xp": 460,
+    "requires": [
+      "visit_void_throne"
+    ]
+  },
+  {
+    "id": "swift_void_devourer",
+    "chapter": 9,
+    "type": "boss_time",
+    "target": "void_devourer",
+    "count": 360,
+    "icon": "minecraft:clock",
+    "rewards": [
+      {
+        "item": "potz:void_ingot",
+        "count": 5
+      },
+      {
+        "item": "minecraft:enchanted_golden_apple",
+        "count": 1
+      }
+    ],
+    "xp": 1480,
+    "requires": [
+      "boss_void_devourer"
+    ]
+  },
+  {
+    "id": "master_void_devourer",
+    "chapter": 9,
+    "type": "kill",
+    "target": "void_devourer",
+    "count": 3,
+    "icon": "potz:sigil_void_devourer",
+    "rewards": [
+      {
+        "item": "potz:void_ingot",
+        "count": 8
+      },
+      {
+        "item": "minecraft:netherite_scrap",
+        "count": 5
+      }
+    ],
+    "xp": 1850,
+    "requires": [
+      "boss_void_devourer"
+    ]
+  },
+  {
+    "id": "wield_void_blade",
+    "chapter": 9,
+    "type": "item",
+    "target": "potz:void_blade",
+    "count": 1,
+    "icon": "potz:void_blade",
+    "rewards": [
+      {
+        "item": "potz:void_fragment",
+        "count": 4
+      }
+    ],
+    "xp": 460,
+    "requires": [
+      "boss_archlich"
+    ]
+  },
+  {
+    "id": "master_void_blade",
+    "chapter": 9,
+    "type": "kill_with",
+    "target": "potz:void_blade",
+    "count": 25,
+    "icon": "potz:void_blade",
+    "rewards": [
+      {
+        "item": "potz:void_ingot",
+        "count": 3
+      },
+      {
+        "item": "minecraft:experience_bottle",
+        "count": 8
+      }
+    ],
+    "xp": 600,
+    "requires": [
+      "wield_void_blade"
+    ]
+  },
+  {
+    "id": "wield_void_staff",
+    "chapter": 9,
+    "type": "item",
+    "target": "potz:void_staff",
+    "count": 1,
+    "icon": "potz:void_staff",
+    "rewards": [
+      {
+        "item": "potz:void_fragment",
+        "count": 4
+      }
+    ],
+    "xp": 460,
+    "requires": [
+      "boss_archlich"
+    ]
+  },
+  {
+    "id": "master_void_staff",
+    "chapter": 9,
+    "type": "kill_with",
+    "target": "potz:void_staff",
+    "count": 25,
+    "icon": "potz:void_staff",
+    "rewards": [
+      {
+        "item": "potz:void_ingot",
+        "count": 3
+      },
+      {
+        "item": "minecraft:experience_bottle",
+        "count": 8
+      }
+    ],
+    "xp": 600,
+    "requires": [
+      "wield_void_staff"
+    ]
+  },
+  {
+    "id": "wield_devourer_edge",
+    "chapter": 9,
+    "type": "item",
+    "target": "potz:devourer_edge",
+    "count": 1,
+    "icon": "potz:devourer_edge",
+    "rewards": [
+      {
+        "item": "minecraft:netherite_ingot",
+        "count": 4
+      }
+    ],
+    "xp": 2000,
+    "requires": [
+      "boss_archlich"
+    ]
+  },
+  {
+    "id": "master_devourer_edge",
+    "chapter": 9,
+    "type": "kill_with",
+    "target": "potz:devourer_edge",
+    "count": 25,
+    "icon": "potz:devourer_edge",
+    "rewards": [
+      {
+        "item": "potz:void_ingot",
+        "count": 3
+      },
+      {
+        "item": "minecraft:experience_bottle",
+        "count": 8
+      }
+    ],
+    "xp": 600,
+    "requires": [
+      "wield_devourer_edge"
+    ]
+  },
+  {
+    "id": "gather_void_fragment",
+    "chapter": 9,
+    "type": "item",
+    "target": "potz:void_fragment",
+    "count": 24,
+    "icon": "potz:void_fragment",
+    "rewards": [
+      {
+        "item": "potz:void_ingot",
+        "count": 3
+      }
+    ],
+    "xp": 320,
+    "requires": [
+      "boss_archlich"
+    ]
+  },
+  {
+    "id": "smelt_void",
+    "chapter": 9,
+    "type": "item",
+    "target": "potz:void_ingot",
+    "count": 8,
+    "icon": "potz:void_ingot",
+    "rewards": [
+      {
+        "item": "minecraft:diamond",
+        "count": 6
+      }
+    ],
+    "xp": 340,
+    "requires": [
+      "boss_archlich"
+    ]
+  },
+  {
+    "id": "set_void",
+    "chapter": 9,
+    "type": "wear",
+    "target": "void",
+    "count": 4,
+    "icon": "potz:void_chestplate",
+    "rewards": [
+      {
+        "item": "minecraft:golden_apple",
+        "count": 12
+      },
+      {
+        "item": "potz:altar_core",
+        "count": 1
+      }
+    ],
+    "xp": 800,
+    "requires": [
+      "boss_archlich"
+    ]
+  }
+]

@@ -1,0 +1,34 @@
+{
+  "parent": "potz:realm_8",
+  "display": {
+    "icon": {
+      "id": "potz:sigil_archlich"
+    },
+    "title": {
+      "translate": "advancements.potz.kill_archlich.title"
+    },
+    "description": {
+      "translate": "advancements.potz.kill_archlich.description"
+    },
+    "frame": "challenge"
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "potz:archlich"
+          }
+        }
+      }
+    }
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ]
+}

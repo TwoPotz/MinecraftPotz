@@ -1,0 +1,18 @@
+{
+  "type": "potz:shattered_choir",
+  "generator": {
+    "type": "minecraft:flat",
+    "settings": {
+      "biome": "potz:shattered_choir",
+      "features": true,
+      "lakes": false,
+      "layers": [
+        {
+          "block": "minecraft:air",
+          "height": 1
+        }
+      ],
+      "structure_overrides": []
+    }
+  }
+}

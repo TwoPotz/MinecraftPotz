@@ -1,0 +1,8 @@
+{
+  "type": "potz:dungeon",
+  "biomes": "#potz:has_structure/void_throne",
+  "dungeon": 9,
+  "spawn_overrides": {},
+  "step": "surface_structures",
+  "terrain_adaptation": "none"
+}

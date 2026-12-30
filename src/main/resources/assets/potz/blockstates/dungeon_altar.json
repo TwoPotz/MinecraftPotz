@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "charged=true": {
+      "model": "potz:block/dungeon_altar"
+    },
+    "charged=false": {
+      "model": "potz:block/dungeon_altar_off"
+    }
+  }
+}
