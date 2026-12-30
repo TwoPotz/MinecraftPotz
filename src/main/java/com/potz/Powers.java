@@ -39,30 +39,32 @@ public final class Powers {
 
 	/** Golpe en círculo alrededor propio. */
 	static Act slam(double r, int delay, int color, double k, Act hit) {
-		return (m, l, t) -> { Fx.zone(l, m, m.position(), r, delay, color, m.dmg(k), m.ruin(k), on(m, l, hit)); Fx.later(l, delay, () -> { if (Fx.here(l, m)) { Fx.sound(l, m.position(), SoundEvents.MACE_SMASH_GROUND_HEAVY, 1.5f, .8f); Fx.burst(l, ParticleTypes.EXPLOSION, m.position().add(0, .5, 0), 3, r / 3, 0); } }); };
+		return (m, l, t) -> { Vec3 c = m.floor(); Fx.zone(l, m, c, r, delay, color, m.dmg(k), m.ruin(k), on(m, l, hit)); Fx.later(l, delay, () -> { if (Fx.here(l, m)) { Fx.sound(l, c, SoundEvents.MACE_SMASH_GROUND_HEAVY, 1.5f, .8f); Fx.burst(l, ParticleTypes.EXPLOSION, c.add(0, .5, 0), 3, r / 3, 0); } }); };
 	}
 	/** Dona: solo es seguro pegarse al enemigo o alejarse mucho. */
 	static Act donut(double in, double out, int delay, int color, double k) {
 		return (m, l, t) -> {
-			Vec3 c = m.position(); ParticleOptions d = Fx.dust(color, 1.6f);
+			Vec3 c = m.floor(); ParticleOptions d = Fx.dust(color, 1.6f);
 			for (int i = 0; i < delay; i += 5) Fx.later(l, i, () -> { if (Fx.here(l, m)) { Fx.ring(l, d, c, in, 0); Fx.ring(l, d, c, out, 0); Fx.ring(l, d, c, (in + out) / 2, .1); } });
 			Fx.later(l, delay, () -> { if (!Fx.here(l, m)) return; for (double r = in; r <= out; r += 1.6) { Fx.ring(l, d, c.add(0, .6, 0), r, r); } Fx.sound(l, c, SoundEvents.GENERIC_EXPLODE.value(), 1.4f, .7f);
 				for (LivingEntity e : Fx.foes(l, m, c, out)) { double q = Math.hypot(e.getX() - c.x, e.getZ() - c.z); if (q > in && Math.abs(e.getY() - c.y) < 4) Fx.hurt(m, e, m.dmg(k), m.ruin(k)); } });
 		};
 	}
 	static Act wave(double max, double speed, int delay, int color, double k, int count, Act hit) {
-		return (m, l, t) -> { for (int i = 0; i < count; i++) Fx.later(l, delay + i * 18, () -> { if (Fx.here(l, m)) { Fx.sound(l, m.position(), SoundEvents.MACE_SMASH_GROUND_HEAVY, 1.6f, .6f); Fx.wave(l, m, m.position(), max, speed, color, m.dmg(k), m.ruin(k), on(m, l, hit)); } }); };
+		return (m, l, t) -> { for (int i = 0; i < count; i++) Fx.later(l, delay + i * 18, () -> { if (Fx.here(l, m)) { Fx.sound(l, m.position(), SoundEvents.MACE_SMASH_GROUND_HEAVY, 1.6f, .6f); Fx.wave(l, m, m.floor(), max, speed, color, m.dmg(k), m.ruin(k), on(m, l, hit)); } }); };
 	}
 	static Act volley(Bolt.Kind kind, int n, double spread, double speed, int delay, int bursts, double k) {
-		return (m, l, t) -> Fx.repeat(l, m, bursts, 9, b -> Fx.later(l, delay, () -> {
+		return (m, l, t) -> { charge(l, m, kind.trail, delay); Fx.repeat(l, m, bursts, 9, b -> Fx.later(l, delay, () -> {
 			if (!Fx.here(l, m) || !Fx.here(l, t)) return;
 			Vec3 from = m.muzzle(), d = t.getBoundingBox().getCenter().add(t.getDeltaMovement().multiply(4, 0, 4)).subtract(from).normalize();
 			for (int i = 0; i < n; i++) Bolt.fire(l, m, kind, from, d.yRot((float) ((i - (n - 1) / 2.0) * spread)), speed, m.dmg(k), m.ruin(k)); Fx.sound(l, from, SoundEvents.BLAZE_SHOOT, 1, .8f + m.getRandom().nextFloat() * .5f);
-		}));
+		})); };
 	}
+	/** Chispas que se juntan en la boca o la mano mientras carga el disparo. */
+	static void charge(ServerLevel l, PotzMob m, ParticleOptions q, int ticks) { Fx.repeat(l, m, Math.max(1, ticks / 3), 3, i -> { double r = 1.1 * (1 - i * 3.0 / ticks) + .2; for (int a = 0; a < 4; a++) { double w = i * .9 + a * 1.571; Fx.burst(l, q, m.muzzle().add(Math.cos(w) * r, Math.sin(w) * r * .6, Math.sin(w) * r), 1, .03, 0); } }); }
 	/** Espiral de proyectiles: hay que moverse con ella. */
 	static Act spiral(Bolt.Kind kind, int arms, int ticks, double speed, double k) {
-		return (m, l, t) -> Fx.repeat(l, m, ticks / 3, 3, i -> { for (int a = 0; a < arms; a++) { double q = i * .21 + Math.PI * 2 * a / arms; Vec3 d = new Vec3(Math.cos(q), 0, Math.sin(q)); Bolt.fire(l, m, kind, new Vec3(m.getX(), m.getY() + 1.1, m.getZ()).add(d.scale(1.4)), d, speed, m.dmg(k), m.ruin(k)); } });
+		return (m, l, t) -> { charge(l, m, kind.trail, 15); Fx.repeat(l, m, ticks / 3, 3, i -> { Vec3 o = m.floor().add(0, 1.1, 0); if (i < 5) { Fx.ring(l, kind.trail, o, 3 - i * .4, i); return; } for (int a = 0; a < arms; a++) { double q = i * .21 + Math.PI * 2 * a / arms; Vec3 d = new Vec3(Math.cos(q), 0, Math.sin(q)); Bolt.fire(l, m, kind, o.add(d.scale(1.4)), d, speed, m.dmg(k), m.ruin(k)); } }); };
 	}
 	/** Impactos desde el cielo con zona de aviso, uno siempre sobre el objetivo. */
 	static Act rain(ParticleOptions fall, int n, double area, double r, int delay, int gap, int color, double k, Act hit) {
@@ -78,10 +80,10 @@ public final class Powers {
 	}
 	/** Rayos en estrella que giran alrededor del jefe. */
 	static Act sweep(int arms, int steps, double turn, double len, int color, double k) {
-		return (m, l, t) -> { double a0 = Math.atan2(t.getZ() - m.getZ(), t.getX() - m.getX()) + .4; Fx.repeat(l, m, steps, 12, i -> { for (int a = 0; a < arms; a++) { double q = a0 + turn * i + Math.PI * 2 * a / arms; Vec3 o = new Vec3(m.getX(), m.getY() + 1, m.getZ()); Fx.beam(l, m, o, o.add(Math.cos(q) * len, 0, Math.sin(q) * len), .8, 18, color, m.dmg(k), m.ruin(k), null); } }); };
+		return (m, l, t) -> { double a0 = Math.atan2(t.getZ() - m.getZ(), t.getX() - m.getX()) + .4; Fx.repeat(l, m, steps, 12, i -> { for (int a = 0; a < arms; a++) { double q = a0 + turn * i + Math.PI * 2 * a / arms; Vec3 o = m.floor().add(0, 1, 0); Fx.beam(l, m, o, o.add(Math.cos(q) * len, 0, Math.sin(q) * len), .8, 18, color, m.dmg(k), m.ruin(k), null); } }); };
 	}
 	static Act dash(double power, int delay, double k, Act hit) {
-		return (m, l, t) -> { Vec3 d = Fx.flat(t.position().subtract(m.position())); Fx.line(l, Fx.dust(0xff4040, 1.2f), m.position().add(0, .3, 0), m.position().add(d.scale(power * 7)).add(0, .3, 0), .6);
+		return (m, l, t) -> { Vec3 d = Fx.flat(t.position().subtract(m.position())); Fx.sound(l, m.position(), SoundEvents.GOAT_PREPARE_RAM, 1.2f, .7f); Fx.line(l, Fx.dust(0xff4040, 1.2f), m.position().add(0, .3, 0), m.position().add(d.scale(power * 7)).add(0, .3, 0), .6);
 			Fx.later(l, delay, () -> { if (!Fx.here(l, m)) return; double lift = m.spec.is("fly") ? Math.clamp((t.getY() - m.getY()) * .12, -1, .4) : .25; m.setDeltaMovement(d.x * power, lift, d.z * power); m.needsSync = true; List<LivingEntity> done = new java.util.ArrayList<>(); Fx.sound(l, m.position(), SoundEvents.TRIDENT_RIPTIDE_3.value(), 1, .8f);
 				Fx.repeat(l, m, 12, 1, i -> { Fx.burst(l, ParticleTypes.CLOUD, m.position().add(0, .4, 0), 2, .2, .01); for (LivingEntity e : Fx.foes(l, m, m.getBoundingBox().getCenter(), m.getBbWidth() * .7 + .9)) if (!done.contains(e)) { done.add(e); if (Fx.hurt(m, e, m.dmg(k), m.ruin(k))) { Fx.shove(e, m.position(), .8, .35); if (hit != null) hit.run(m, l, e); } } }); }); };
 	}
@@ -105,7 +107,7 @@ public final class Powers {
 	static Act rally(double r) { return (m, l, t) -> { Fx.sound(l, m.position(), SoundEvents.RAVAGER_ROAR, 1.5f, 1.1f); for (PotzMob a : allies(m, r)) { Fx.effect(a, MobEffects.SPEED, 160, 1); Fx.effect(a, MobEffects.STRENGTH, 160, 0); a.setTarget(t); Fx.burst(l, ParticleTypes.ANGRY_VILLAGER, a.getBoundingBox().getCenter(), 4, .4, 0); } }; }
 	static List<PotzMob> allies(PotzMob m, double r) { return m.level().getEntitiesOfClass(PotzMob.class, m.getBoundingBox().inflate(r), a -> a.isAlive() && !(a.spec.boss() && a != m)); }
 	static Act drain(double r, int pulses, int color, double k) {
-		return (m, l, t) -> Fx.repeat(l, m, pulses, 8, i -> { for (LivingEntity e : Fx.foes(l, m, m.position(), r)) if (m.hasLineOfSight(e)) { Fx.line(l, Fx.dust(color, 1.2f), e.getBoundingBox().getCenter(), m.getBoundingBox().getCenter(), .5); if (Fx.hurt(m, e, 0, m.ruin(k))) m.heal((float) m.ruin(k) * 1.5f); } });
+		return (m, l, t) -> Fx.repeat(l, m, pulses, 8, i -> { for (LivingEntity e : Fx.foes(l, m, m.position(), r)) if (m.hasLineOfSight(e)) { Fx.line(l, Fx.dust(color, 1.2f), e.getBoundingBox().getCenter(), m.getBoundingBox().getCenter(), .5); if (i > 1 && Fx.hurt(m, e, 0, m.ruin(k))) m.heal((float) m.ruin(k) * 1.5f); } });
 	}
 	/** Se entierra (invulnerable) y emerge bajo el objetivo. */
 	static Act burrow(int ticks, double r, int color, double k, Act hit) {

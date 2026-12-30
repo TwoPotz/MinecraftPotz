@@ -14,6 +14,7 @@ import net.minecraft.world.BossEvent;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
@@ -30,6 +31,8 @@ public class PotzBoss extends PotzMob {
 	}
 	private final ServerBossEvent bar = new ServerBossEvent(UUID.randomUUID(), Component.empty(), BossEvent.BossBarColor.PURPLE, BossEvent.BossBarOverlay.NOTCHED_6);
 	private int phase, shield, age;
+	/** Al cambiar de fase abre con la mecánica nueva. */
+	private boolean opener;
 	/** Último momento con alguien enfrente. Se guarda: si todos caen o huyen, el reino se descarga y nadie contaría el tiempo. */
 	private long seen = -1;
 	private Vec3 home;
@@ -57,12 +60,14 @@ public class PotzBoss extends PotzMob {
 		}
 		float f = this.getHealth() / this.getMaxHealth(); this.bar.setProgress(f);
 		int next = f < .33f ? 2 : f < .66f ? 1 : 0;
-		if (next > this.phase) { this.phase = next; this.shield = 50; this.announce(level); }
+		if (next > this.phase) { this.phase = next; this.shield = 50; this.opener = true; this.announce(level); }
+		if (this.opener && this.shield <= 0 && this.idle() && this.getTarget() instanceof LivingEntity t && t.level() == level) { this.opener = false; for (Powers.Power p : this.spec.powers()) if (p.phase() == this.phase) { this.use(level, p, t); break; } }
 		if (this.home != null && (this.position().distanceTo(this.home) > 34 || this.getY() < this.home.y - 6)) { this.teleportTo(this.home.x, this.home.y, this.home.z); this.setDeltaMovement(Vec3.ZERO); Fx.sound(level, this.home, SoundEvents.ENDERMAN_TELEPORT, 2, .5f); }
 	}
 
 	private void announce(ServerLevel level) {
 		Fx.sound(level, this.position(), SoundEvents.ENDER_DRAGON_GROWL, 3, .6f); Fx.burst(level, ParticleTypes.EXPLOSION_EMITTER, this.position().add(0, 1, 0), 2, 1, 0);
+		int c = Ruins.get(this.spec.index()).color(); Fx.repeat(level, this, 12, 4, i -> { Fx.ring(level, Fx.dust(c, 2.4f), this.floor(), 1 + i * 1.6, i * .2); Fx.ring(level, Fx.dust(c, 1.6f), this.floor().add(0, i * .3, 0), 2.2 + this.getBbWidth() - i * .15, i * .5); });
 		for (ServerPlayer p : this.fighters(level)) { p.sendOverlayMessage(Component.translatable("potz.boss.phase", this.getDisplayName(), this.phase + 1)); Fx.shove(p, this.position(), 1.4, .5); }
 		Fx.effect(this, MobEffects.SPEED, 99999, this.phase - 1);
 	}
