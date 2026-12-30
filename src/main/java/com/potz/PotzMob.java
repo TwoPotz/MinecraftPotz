@@ -42,7 +42,11 @@ import net.minecraft.world.phys.Vec3;
 
 /** Toda criatura de las ruinas: la ficha {@link Spec} define estadísticas y habilidades. */
 public class PotzMob extends Monster {
-	private static final EntityDataAccessor<Byte> CAST = SynchedEntityData.defineId(PotzMob.class, EntityDataSerializers.BYTE);
+	/** CAST: postura (4 bits bajos) y número de habilidad (4 altos). MOOD: fase (2 bits), parada por estatua, mímico o aturdimiento (4) y en guardia (8). */
+	private static final EntityDataAccessor<Byte> CAST = SynchedEntityData.defineId(PotzMob.class, EntityDataSerializers.BYTE), MOOD = SynchedEntityData.defineId(PotzMob.class, EntityDataSerializers.BYTE);
+	/** Solo cliente: esqueleto animado de esta criatura. */
+	public Object rig;
+	private boolean still;
 	public final Spec spec;
 	/** Invocada por otro: no cuenta para misiones de jefe ni suelta tanto. */
 	public boolean minion;
@@ -89,9 +93,12 @@ public class PotzMob extends Monster {
 		return checkMonsterSpawnRules(type, level, why, pos, random);
 	}
 
-	@Override protected void defineSynchedData(SynchedEntityData.Builder b) { super.defineSynchedData(b); b.define(CAST, (byte) 0); }
+	@Override protected void defineSynchedData(SynchedEntityData.Builder b) { super.defineSynchedData(b); b.define(CAST, (byte) 0); b.define(MOOD, (byte) 0); }
 
-	public int cast() { return this.entityData.get(CAST); }
+	public int cast() { return this.entityData.get(CAST) & 15; }
+	public int mood() { return this.entityData.get(MOOD); }
+	/** Habilidad en curso según el cliente: de ella saca el modelo la duración del aviso y el gesto. */
+	public Powers.Power casting() { int i = this.entityData.get(CAST) >> 4 & 15; return i < this.spec.powers().size() ? this.spec.powers().get(i) : null; }
 	private void setCast(int style) { this.entityData.set(CAST, (byte) style); }
 
 	@Override
@@ -132,7 +139,7 @@ public class PotzMob extends Monster {
 	public void tick() {
 		super.tick();
 		if (this.cast() != 0) this.castTicks++; else this.castTicks = 0;
-		if (this.level().isClientSide()) this.trailParticles();
+		if (this.level().isClientSide()) this.trailParticles(); else this.entityData.set(MOOD, (byte) (this.phase() | (this.still ? 4 : 0) | (this.guard > 0 && this.cast() != Powers.BURIED ? 8 : 0)));
 	}
 
 	/** Flotar, flamear, chispear: cada tema deja su rastro. */
@@ -178,6 +185,7 @@ public class PotzMob extends Monster {
 	private boolean dormant(ServerLevel level, LivingEntity target) {
 		if (this.stunRest > 0) this.stunRest--; if (this.stunned > 0) { this.stunned--; if (this.stunned % 6 == 0) Fx.ring(level, ParticleTypes.ENCHANTED_HIT, this.position().add(0, this.getBbHeight() + .3, 0), .5, this.stunned); }
 		boolean still = this.stunned > 0 || this.spec.is("statue") && this.watched(level) || this.spec.is("mimic") && !this.awake && !(this.awake = this.hurtTime > 0 || target != null && this.distanceTo(target) < 4.5);
+		this.still = still;
 		if (this.awake && this.held > 0) { this.held = 0; this.rest = Math.max(this.rest, 18); Fx.sound(level, this.position(), SoundEvents.CHEST_OPEN, 1.5f, .5f); Fx.burst(level, ParticleTypes.CRIT, this.getBoundingBox().getCenter(), 20, .5, .2); } // la tapa se abre antes del mordisco
 		if (still) this.held++; else { if (this.held > 20 && this.spec.is("statue")) Fx.sound(level, this.position(), SoundEvents.GRINDSTONE_USE, .7f, .5f); this.held = 0; } // la piedra cruje al echar a andar
 		if (still) { this.getNavigation().stop(); this.setDeltaMovement(0, Math.min(0, this.getDeltaMovement().y), 0); this.setYRot(this.yRotO); this.yBodyRot = this.yRotO; this.setYHeadRot(this.yRotO); }
@@ -201,7 +209,7 @@ public class PotzMob extends Monster {
 
 	/** Lanza una habilidad ahora mismo (también la usan las pruebas). */
 	public void use(ServerLevel level, Powers.Power p, LivingEntity target) {
-		this.setCast(p.style()); this.castTicks = 0; this.castLeft = p.windup() + 8; if (p.style() == Powers.BURIED) this.setInvisible(true);
+		this.setCast(p.style() | Math.max(0, this.spec.powers().indexOf(p)) << 4); this.castTicks = 0; this.castLeft = p.windup() + 8; if (p.style() == Powers.BURIED) this.setInvisible(true);
 		if (p.style() == Powers.CAST) this.playSound(SoundEvents.EVOKER_CAST_SPELL, .8f, .7f + this.spec.tier() * .1f); else if (p.style() == Powers.ROAR) this.playSound(this.voice("ambient"), 2, .6f);
 		p.act().run(this, level, target);
 	}
@@ -245,6 +253,9 @@ public class PotzMob extends Monster {
 		}
 		super.die(source);
 	}
+	/** Los jefes tardan más en caer: su muerte se anima. */
+	@Override protected void tickDeath() { if (!this.spec.boss()) { super.tickDeath(); return; } if (++this.deathTime >= BOSS_DEATH && !this.level().isClientSide() && !this.isRemoved()) { this.level().broadcastEntityEvent(this, (byte) 60); this.remove(RemovalReason.KILLED); } }
+	public static final int BOSS_DEATH = 46;
 	@Override public boolean removeWhenFarAway(double d) { return !this.horde && super.removeWhenFarAway(d); }
 	/** Los esbirros y las copias no sobreviven a la descarga: volverían sueltos, sin dueño y con botín. */
 	@Override public boolean shouldBeSaved() { return !this.minion && super.shouldBeSaved(); }
