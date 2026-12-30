@@ -20,7 +20,7 @@ import net.minecraft.world.item.ItemStack;
 public class QuestScreen extends Screen {
 	private static final int INK = 0xFF120E1A, PANEL = 0xFF1C1628, LINE = 0xFF3B2F55, TEXT = 0xFFE9E1F5, DIM = 0xFF8E83A6, GOLD = 0xFFFFC857, OK = 0xFF7CE38B, ROW = 0xFF261E37, HOVER = 0xFF33284B, PICK = 0xFF46356B;
 	/** 0-49 ruinas, 50 mitos griegos, 51 magia y hordas. */
-	private static final int CHAPTERS = 52, RH = 22;
+	private static final int CHAPTERS = 52, RH = 25;
 	private static final List<List<Quest>> BY_CHAPTER = java.util.stream.IntStream.range(0, CHAPTERS).mapToObj(c -> Quests.ALL.values().stream().filter(q -> q.chapter() == c).toList()).toList();
 	private static double side;
 	private static int chapter = -1;
@@ -32,7 +32,7 @@ public class QuestScreen extends Screen {
 
 	@Override
 	protected void init() {
-		this.pw = Math.min(this.width - 12, 440); this.ph = Math.min(this.height - 12, 250); this.px = (this.width - this.pw) / 2; this.py = (this.height - this.ph) / 2; this.left = this.pw < 380 ? 26 : 118; this.mid = (this.pw - this.left) * 48 / 100;
+		this.pw = Math.min(this.width - 12, 440); this.ph = Math.min(this.height - 12, 250); this.px = (this.width - this.pw) / 2; this.py = (this.height - this.ph) / 2; this.left = this.pw < 380 ? 26 : 118; this.mid = (this.pw - this.left) * 52 / 100;
 		if (chapter < 0) { Progress p = this.progress(); chapter = 0; for (int i = 0; i < 9; i++) if (p.claimed().contains("boss_" + com.potz.Spec.BOSSES.get(i))) chapter = i + 1; side = chapter * RH - this.listHeight() / 3.0; }
 	}
 
@@ -60,7 +60,7 @@ public class QuestScreen extends Screen {
 		for (int i = 0; i < CHAPTERS; i++) {
 			int x = this.px + 4, y = st + i * rh - (int) side, w = this.left - 6; if (y < st - rh || y > st + sh) continue; List<Quest> qs = of(i); long done = qs.stream().filter(q -> p.claimed().contains(q.id())).count(); boolean ready = qs.stream().anyMatch(q -> Quests.ready(p, q));
 			g.fill(x, y, x + w, y + rh - 1, i == chapter ? PICK : inside && in(mx, my, x, y, w, rh - 1) ? HOVER : ROW); g.fill(x, y, x + 2, y + rh - 1, color(i)); g.item(emblem(i), x + 3, y + (rh - 17) / 2);
-			if (this.left > 60) { g.text(this.font, this.clip(Component.translatable("chapter.potz." + i), w - 24), x + 21, y + rh / 2 - 8, i == chapter ? TEXT : 0xFFC9BFDC); g.fill(x + 21, y + rh / 2 + 4, x + w - 4, y + rh / 2 + 6, INK); g.fill(x + 21, y + rh / 2 + 4, x + 21 + (int) ((w - 25) * done / qs.size()), y + rh / 2 + 6, color(i)); }
+			if (this.left > 60) { this.title(g, Component.translatable("chapter.potz." + i), x + 21, y + 1, w - 24, i == chapter ? TEXT : 0xFFC9BFDC, true); g.fill(x + 21, y + rh - 4, x + w - 4, y + rh - 2, INK); g.fill(x + 21, y + rh - 4, x + 21 + (int) ((w - 25) * done / qs.size()), y + rh - 2, color(i)); }
 			if (ready) g.fill(x + w - 5, y + 2, x + w - 2, y + 5, GOLD);
 		}
 		g.disableScissor(); int sb = Math.max(12, sh * sh / (CHAPTERS * rh)), sy = st + (int) ((sh - sb) * side / Math.max(1, this.sideMax())); g.fill(this.px + 1, st, this.px + 3, st + sh, PANEL); g.fill(this.px + 1, sy, this.px + 3, sy + sb, accent);
@@ -72,8 +72,10 @@ public class QuestScreen extends Screen {
 			Quest q = list.get(i); int y = lt + i * 24 - (int) this.scroll; if (y < lt - 24 || y > lt + lh) continue; boolean claimed = p.claimed().contains(q.id()), open = Quests.unlocked(p, q), ready = Quests.ready(p, q);
 			g.fill(lx, y, lx + lw - 6, y + 23, q.id().equals(picked) ? PICK : in(mx, my, lx, y, lw - 6, 23) && in(mx, my, lx, lt, lw, lh) ? HOVER : ROW); if (ready) g.outline(lx, y, lw - 6, 23, GOLD);
 			g.item(icon(q.icon()), lx + 3, y + 3); if (!open && !claimed) g.fill(lx + 3, y + 3, lx + 19, y + 19, 0xA0120E1A);
-			g.text(this.font, this.clip(Component.translatable("quest.potz." + q.id()), lw - 34), lx + 23, y + 3, claimed ? DIM : ready ? GOLD : open ? TEXT : DIM);
-			g.text(this.font, this.status(p, q), lx + 23, y + 13, claimed || ready ? OK : DIM);
+			// el estado va debajo del título; si este ocupa dos líneas, a su derecha cuando cabe (el detalle lo muestra siempre)
+			Component state = this.status(p, q), name = Component.translatable("quest.potz." + q.id()); boolean locked = !open && !claimed; int ink = claimed ? DIM : ready ? GOLD : open ? TEXT : DIM, sc = claimed || ready ? OK : DIM, full = lw - 32, sw = this.font.width(state);
+			if (locked) lock(g, lx + 13, y + 12); if (!this.title(g, name, lx + 23, y + 3, full, ink, false)) g.text(this.font, state, lx + 23, y + 13, sc);
+			else if (!locked && this.font.width(lines(this.font, name.getString(), full)[1]) + sw + 4 <= full) g.text(this.font, state, lx + lw - 9 - sw, y + 13, sc);
 		}
 		g.disableScissor(); if (max > 0) { int bar = Math.max(12, lh * lh / (list.size() * 24)), by = lt + (int) ((lh - bar) * this.scroll / max); g.fill(lx + lw - 4, lt, lx + lw - 2, lt + lh, PANEL); g.fill(lx + lw - 4, by, lx + lw - 2, by + bar, accent); }
 		// detalle
@@ -92,6 +94,17 @@ public class QuestScreen extends Screen {
 		return Component.literal(q.type().equals("boss_time") ? (n == 0 ? "—" : n + " s") + " / " + q.count() + " s" : Math.min(n, q.count()) + " / " + q.count());
 	}
 	private net.minecraft.util.FormattedCharSequence clip(Component c, int w) { return this.font.width(c) <= w ? c.getVisualOrderText() : Component.literal(this.font.plainSubstrByWidth(c.getString(), w - this.font.width("…")) + "…").getVisualOrderText(); }
+	/** Parte un título en una línea si cabe en w1 y si no en dos, por palabras. */
+	public static String[] lines(net.minecraft.client.gui.Font f, String s, int w1) {
+		if (f.width(s) <= w1) return new String[] {s}; int cut = s.indexOf(' '); if (cut < 0) return new String[] {s};
+		for (int n = s.indexOf(' ', cut + 1); n > 0 && f.width(s.substring(0, n)) <= w1; n = s.indexOf(' ', n + 1)) cut = n; return new String[] {s.substring(0, cut), s.substring(cut + 1)};
+	}
+	/** Dibuja el título y devuelve si ocupó dos. */
+	private boolean title(GuiGraphicsExtractor g, Component c, int x, int y, int w1, int ink, boolean center) {
+		String[] l = lines(this.font, c.getString(), w1); g.text(this.font, this.clip(Component.literal(l[0]), w1), x, y + (center && l.length == 1 ? 5 : 0), ink);
+		if (l.length > 1) g.text(this.font, this.clip(Component.literal(l[1]), w1), x, y + 10, ink); return l.length > 1;
+	}
+	private static void lock(GuiGraphicsExtractor g, int x, int y) { g.fill(x - 1, y - 1, x + 8, y + 10, INK); g.fill(x + 1, y + 1, x + 2, y + 4, GOLD); g.fill(x + 5, y + 1, x + 6, y + 4, GOLD); g.fill(x + 2, y, x + 5, y + 1, GOLD); g.fill(x, y + 4, x + 7, y + 9, GOLD); g.fill(x + 3, y + 5, x + 4, y + 8, INK); }
 	private void button(GuiGraphicsExtractor g, int x, int y, int w, int h, Component c, int mx, int my) { boolean hot = in(mx, my, x, y, w, h); g.fill(x, y, x + w, y + h, hot ? 0xFFFFDC8A : GOLD); g.text(this.font, c.getVisualOrderText(), x + (w - this.font.width(c)) / 2, y + (h - 8) / 2, INK, false); }
 
 	@Override

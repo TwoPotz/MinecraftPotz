@@ -10781,7 +10781,7 @@
     "type": "visit",
     "target": "minotaur_labyrinth",
     "count": 1,
-    "icon": "minecraft:quartz_pillar",
+    "icon": "potz:labrys",
     "rewards": [
       {
         "item": "potz:vital_elixir",
@@ -10865,7 +10865,7 @@
     "type": "visit",
     "target": "cyclops_cave",
     "count": 1,
-    "icon": "minecraft:quartz_pillar",
+    "icon": "potz:cyclops_club",
     "rewards": [
       {
         "item": "potz:vital_elixir",
@@ -10949,7 +10949,7 @@
     "type": "visit",
     "target": "nemean_den",
     "count": 1,
-    "icon": "minecraft:quartz_pillar",
+    "icon": "potz:nemean_claws",
     "rewards": [
       {
         "item": "potz:vital_elixir",
@@ -11033,7 +11033,7 @@
     "type": "visit",
     "target": "chiron_grove",
     "count": 1,
-    "icon": "minecraft:quartz_pillar",
+    "icon": "potz:chiron_bow",
     "rewards": [
       {
         "item": "potz:vital_elixir",
@@ -11117,7 +11117,7 @@
     "type": "visit",
     "target": "gorgon_garden",
     "count": 1,
-    "icon": "minecraft:quartz_pillar",
+    "icon": "potz:gorgon_head",
     "rewards": [
       {
         "item": "potz:vital_elixir",
@@ -11201,7 +11201,7 @@
     "type": "visit",
     "target": "oracle_of_delphi",
     "count": 1,
-    "icon": "minecraft:quartz_pillar",
+    "icon": "potz:delphic_tripod",
     "rewards": [
       {
         "item": "potz:vital_elixir",
@@ -11265,7 +11265,7 @@
     "type": "visit",
     "target": "icarus_tower",
     "count": 1,
-    "icon": "minecraft:quartz_pillar",
+    "icon": "potz:icarus_wings",
     "rewards": [
       {
         "item": "potz:vital_elixir",
@@ -11349,7 +11349,7 @@
     "type": "visit",
     "target": "siren_reef",
     "count": 1,
-    "icon": "minecraft:quartz_pillar",
+    "icon": "potz:siren_lyre",
     "rewards": [
       {
         "item": "potz:vital_elixir",
@@ -11433,7 +11433,7 @@
     "type": "visit",
     "target": "arachne_loom",
     "count": 1,
-    "icon": "minecraft:quartz_pillar",
+    "icon": "potz:arachne_spindle",
     "rewards": [
       {
         "item": "potz:vital_elixir",
@@ -11497,7 +11497,7 @@
     "type": "visit",
     "target": "lernaean_marsh",
     "count": 1,
-    "icon": "minecraft:quartz_pillar",
+    "icon": "potz:hydra_fangs",
     "rewards": [
       {
         "item": "potz:vital_elixir",
@@ -11561,7 +11561,7 @@
     "type": "visit",
     "target": "styx_ferry",
     "count": 1,
-    "icon": "minecraft:quartz_pillar",
+    "icon": "potz:charon_oar",
     "rewards": [
       {
         "item": "potz:vital_elixir",
@@ -11625,7 +11625,7 @@
     "type": "visit",
     "target": "trojan_horse",
     "count": 1,
-    "icon": "minecraft:quartz_pillar",
+    "icon": "potz:odysseus_bow",
     "rewards": [
       {
         "item": "potz:vital_elixir",
@@ -11689,7 +11689,7 @@
     "type": "visit",
     "target": "sphinx_riddle",
     "count": 1,
-    "icon": "minecraft:quartz_pillar",
+    "icon": "potz:sphinx_tablet",
     "rewards": [
       {
         "item": "potz:vital_elixir",
@@ -11753,7 +11753,7 @@
     "type": "visit",
     "target": "pandora_vault",
     "count": 1,
-    "icon": "minecraft:quartz_pillar",
+    "icon": "potz:pandora_box",
     "rewards": [
       {
         "item": "potz:vital_elixir",
@@ -11817,7 +11817,7 @@
     "type": "visit",
     "target": "talos_foundry",
     "count": 1,
-    "icon": "minecraft:quartz_pillar",
+    "icon": "potz:talos_hammer",
     "rewards": [
       {
         "item": "potz:vital_elixir",
@@ -11881,7 +11881,7 @@
     "type": "visit",
     "target": "chimera_peak",
     "count": 1,
-    "icon": "minecraft:quartz_pillar",
+    "icon": "potz:chimera_staff",
     "rewards": [
       {
         "item": "potz:vital_elixir",
@@ -11945,7 +11945,7 @@
     "type": "visit",
     "target": "tartarus_pit",
     "count": 1,
-    "icon": "minecraft:quartz_pillar",
+    "icon": "potz:cerberus_chain",
     "rewards": [
       {
         "item": "potz:vital_elixir",
@@ -12009,7 +12009,7 @@
     "type": "visit",
     "target": "atlas_shoulders",
     "count": 1,
-    "icon": "minecraft:quartz_pillar",
+    "icon": "potz:atlas_globe",
     "rewards": [
       {
         "item": "potz:vital_elixir",
@@ -12073,7 +12073,7 @@
     "type": "visit",
     "target": "poseidon_shrine",
     "count": 1,
-    "icon": "minecraft:quartz_pillar",
+    "icon": "potz:scylla_trident",
     "rewards": [
       {
         "item": "potz:vital_elixir",
@@ -12137,7 +12137,7 @@
     "type": "visit",
     "target": "olympus_stair",
     "count": 1,
-    "icon": "minecraft:quartz_pillar",
+    "icon": "potz:zeus_bolt",
     "rewards": [
       {
         "item": "potz:vital_elixir",

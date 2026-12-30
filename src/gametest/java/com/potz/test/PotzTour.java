@@ -42,7 +42,7 @@ public class PotzTour implements FabricClientGameTest {
 	public void runTest(ClientGameTestContext c) {
 		c.runOnClient(mc -> { mc.options.renderDistance().set(on("dungeons") ? 10 : 8); mc.options.enableVsync().set(false); mc.options.framerateLimit().set(260); mc.gui.hud.toggle(); });
 		if (on("gal_")) c.getInput().resizeWindow(960, 640);
-		if (on("gal_m") || on("mobs") || on("gear") || on("realms") || on("book")) try (TestSingleplayerContext w = c.worldBuilder().create()) { c.waitTicks(20); if (on("gal_m")) this.retratos(c, w); if (on("mobs")) this.mobs(c, w); if (on("gear")) this.gear(c, w); if (on("book")) this.book(c, w); if (on("realms")) this.realms(c, w); }
+		if (on("gal_m") || on("mobs") || on("gear") || on("realms") || on("book") || on("libro")) try (TestSingleplayerContext w = c.worldBuilder().create()) { c.waitTicks(20); if (on("gal_m")) this.retratos(c, w); if (on("mobs")) this.mobs(c, w); if (on("gear")) this.gear(c, w); if (on("book") || on("libro")) this.book(c, w); if (on("realms")) this.realms(c, w); }
 		if (on("dungeons")) try (TestSingleplayerContext w = c.worldBuilder().setUseConsistentSettings(false).adjustSettings(s -> s.setSeed("diezruinas")).create()) { c.waitTicks(20); this.dungeons(c, w); }
 		if (on("spawns")) try (TestSingleplayerContext w = c.worldBuilder().setUseConsistentSettings(false).adjustSettings(s -> s.setSeed("diezruinas")).create()) {
 			w.getServer().runCommand("gamemode creative @a"); w.getServer().runCommand("difficulty hard"); w.getServer().runCommand("time set 16000"); c.waitTicks(500);
@@ -80,7 +80,22 @@ public class PotzTour implements FabricClientGameTest {
 		}
 	}
 
+	/** Ningún título del libro puede salir recortado, ni con el panel a su ancho normal ni en una ventana de 854 px. */
+	private void titulos(ClientGameTestContext c, String lang) {
+		c.runOnClient(mc -> { var f = mc.font; int n = 0; if (net.minecraft.client.resources.language.I18n.get("chapter.potz.50").contains("Greek") != lang.equals("en_us")) this.bad.add("idioma " + lang);
+			for (int panel : new int[] {440, 415}) { int lw = (panel - 118) * 52 / 100, full = lw - 32;
+				for (Quests.Quest q : Quests.ALL.values()) { String s = net.minecraft.client.resources.language.I18n.get("quest.potz." + q.id()); String[] l = com.potz.client.QuestScreen.lines(f, s, full);
+					for (String x : l) if (f.width(x) > full) { n++; this.bad.add(lang + " " + panel + " cortado: " + s + " (" + (f.width(x) - full) + ")"); } }
+				for (int i = 0; i < 52; i++) { String s = net.minecraft.client.resources.language.I18n.get("chapter.potz." + i); for (String l : com.potz.client.QuestScreen.lines(f, s, 88)) if (f.width(l) > 88) { n++; this.bad.add(lang + " capítulo cortado: " + s); } } }
+			Potz.LOG.info("RECORRIDO títulos {} cortados {}", lang, n); });
+	}
+
 	private void book(ClientGameTestContext c, TestSingleplayerContext w) {
+		if (on("libro")) {
+			for (String lang : List.of("en_us", "es_es")) { c.runOnClient(mc -> { mc.getWindow().setGuiScale(2); mc.options.guiScale().set(2); mc.getLanguageManager().setSelected(lang); mc.options.languageCode = lang; mc.reloadResourcePacks(); }); c.waitTicks(200); this.titulos(c, lang); }
+			w.getServer().runOnServer(s -> { ServerPlayer p = me(s); for (int i = 0; i < 30; i++) Quests.bump(p, "kill:crypt_stalker", 1); Quests.bump(p, "visit:0", 1); Quests.atLeast(p, "kill:crypt_warden", 1); Quests.bump(p, "kill:minotaur", 1); Quests.bump(p, "kill:hoplite", 6); }); c.waitTicks(10);
+			for (int ch : new int[] {0, 13, 49, 50, 51}) { c.runOnClient(mc -> { com.potz.QuestBook.open.run(); try { Class<?> k = Class.forName("com.potz.client.QuestScreen"); var a = k.getDeclaredField("chapter"); a.setAccessible(true); a.setInt(null, ch); var b = k.getDeclaredField("side"); b.setAccessible(true); b.setDouble(null, ch * 25 - 75); } catch (Exception e) { throw new RuntimeException(e); } }); c.waitTicks(10); c.takeScreenshot("libro_" + ch); }
+			c.setScreen(() -> null); return; }
 		w.getServer().runCommand("gamemode survival @a"); w.getServer().runOnServer(s -> { ServerPlayer p = me(s); if (!p.getInventory().contains(x -> x.is(Content.item("quest_book")))) this.bad.add("sin libro al entrar"); p.addItem(new ItemStack(Content.item("dungeon_compass"))); for (int i = 0; i < 9; i++) Quests.bump(p, "kill:crypt_stalker", 1); }); c.waitTicks(30);
 		c.runOnClient(mc -> { com.potz.QuestBook.open.run(); if (mc.player != null && Quests.count(mc.player, "kill:crypt_stalker") != 9) this.bad.add("misiones sin sincronizar"); }); c.waitTicks(10); c.takeScreenshot("book_a");
 		c.runOnClient(mc -> net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking.send(new Quests.Claim("*"))); c.waitTicks(10); c.takeScreenshot("book_b");

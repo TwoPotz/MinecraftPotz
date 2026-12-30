@@ -92,7 +92,7 @@ def build(realm=None):
         es[f'chapter.potz.{ch}'] = f"{ch + 1}. {r['es']}"; en[f'chapter.potz.{ch}'] = f"{ch + 1}. {r['en']}"
     for r in sorted(MYTHS, key=lambda r: r['rank']):
         k, t = r['rank'], r['tier']; ing, w, bid = TIERS[t][0] + '_ingot', arm[r['boss']], r['boss']; v = [f"visit_{r['id']}"]
-        add(50, v[0], 'visit', r['id'], 1, 'minecraft:quartz_pillar', [('vital_elixir', 2), ('bronze_essence', 3)], 60 + 30 * k, f"Mito: {r['es']}", f"Myth: {r['en']}", r['les'], r['len'], [])
+        add(50, v[0], 'visit', r['id'], 1, w['id'], [('vital_elixir', 2), ('bronze_essence', 3)], 60 + 30 * k, f"Mito: {r['es']}", f"Myth: {r['en']}", r['les'], r['len'], [])
         add(50, f'boss_{bid}', 'kill', bid, 1, bid + '_spawn_egg', [(ing, 3 + t), ('minecraft:diamond', 2 + k), ('altar_core', 1)], 250 + 100 * k, f"Guardián: {r['bes']}", f"Guardian: {r['ben']}", 'Toca el altar del santuario: el guardián aparece ahí mismo, sin velo que cruzar.', 'Touch the shrine altar: the guardian appears right there, no veil to cross.', v)
         add(50, 'wield_' + w['id'], 'item', 'potz:' + w['id'], 1, w['id'], [('bronze_essence', 6)], 100 + 40 * k, f"Reliquia: {w['es']}", f"Relic: {w['en']}", f"{w['aes']}.", f"{w['aen']}.", [f'boss_{bid}'])
         for m in r['mobs']:
@@ -113,7 +113,8 @@ def build(realm=None):
     add(51, 'trim_first', 'trim', 'armor', 1, 'labyrinth_armor_trim', [('labyrinth_armor_trim', 1)], 100, 'Sastre de guerra', 'War Tailor', 'Lleva puesta una pieza con un adorno de las ruinas.', 'Wear a piece with a ruin trim.', [])
     add(51, 'trim_full', 'trim', 'armor', 4, 'sunburst_armor_trim', [('minecraft:netherite_ingot', 2), ('sunburst_armor_trim', 1)], 400, 'Alta costura', 'Haute Couture', 'Lleva las cuatro piezas con adornos de las ruinas. Sus efectos se suman.', 'Wear four pieces with ruin trims. Their effects add up.', ['trim_first'])
     add(51, 'trim_blade', 'trim', 'weapon', 1, 'fang_weapon_trim', [('fang_weapon_trim', 1), ('minecraft:diamond', 6)], 250, 'Acero con nombre', 'Named Steel', 'Empuña un arma con adorno. Cada adorno de arma cambia lo que hacen tus golpes.', 'Wield a trimmed weapon. Each weapon trim changes what your blows do.', [])
-    es['chapter.potz.50'] = '51. Mitos griegos'; en['chapter.potz.50'] = '51. Greek Myths'; es['chapter.potz.51'] = '52. Magia, adornos y hordas'; en['chapter.potz.51'] = '52. Magic, Trims and Hordes'
+    es['chapter.potz.24'] = '25. Serpiente Emplumada'; en['chapter.potz.43'] = '44. Impossible Staircase'  # caben en dos líneas del libro
+    es['chapter.potz.50'] = '51. Mitos griegos'; en['chapter.potz.50'] = '51. Greek Myths'; es['chapter.potz.51'] = '52. Magia y hordas'; en['chapter.potz.51'] = '52. Magic and Hordes'
     Q.sort(key=lambda q: q['chapter'])
     ids = [q['id'] for q in Q]; assert len(ids) == len(set(ids)) and all(r in ids for q in Q for r in q['requires'])
     for i, (d, a, b) in enumerate(DUNGEONS): es[f'chapter.potz.{i}'] = f'{i + 1}. {a}'; en[f'chapter.potz.{i}'] = f'{i + 1}. {b}'
