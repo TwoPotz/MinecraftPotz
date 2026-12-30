@@ -97,7 +97,7 @@ public final class VfxClient {
 		}
 	}
 	/** Cuánta base opaca lleva debajo lo aditivo: sin ella, a pleno día la luz no se ve. */
-	private static float under; private static final float GAIN = .66f; private static Vector3f right = new Vector3f(), up = new Vector3f();
+	private static float under; private static final float GAIN = .54f; private static Vector3f right = new Vector3f(), up = new Vector3f();
 
 	private static int argb(int rgb, float a) { return (int) (Mth.clamp(a, 0, 1) * 255) << 24 | rgb & 0xffffff; }
 	private static int deep(int rgb) { return (rgb >> 16 & 255) * 7 / 10 << 16 | (rgb >> 8 & 255) * 7 / 10 << 8 | (rgb & 255) * 7 / 10; }
@@ -118,6 +118,8 @@ public final class VfxClient {
 		a *= near(x, y, z, Math.max(sx, sy)); if (a <= .004f || sx <= 0) return; float c = Mth.cos(rot), s = Mth.sin(rot);
 		for (int i = 0; i < 4; i++) { float p = i == 0 || i == 3 ? -1 : 1, q = i < 2 ? -1 : 1, m = (p * c - q * s) * sx, n = (p * s + q * c) * sy; vert(x + right.x * m + up.x * n, y + right.y * m + up.y * n, z + right.z * m + up.z * n, cell, (p + 1) / 2, (1 - q) / 2, rgb, a); }
 	}
+	/** Quien está dentro de una columna de luz la ve tenue. */
+	private static float inside(double x, double y, double z, double r, double s) { return y > .5 || y + s < -.5 ? 1 : .1f + .9f * ss((float) r * 1.1f, (float) r * 1.6f + 1.6f, (float) Math.hypot(x, z)); }
 	/** Lo que envuelve la cámara se apaga: el jugador nunca se queda a ciegas por su propio destello. */
 	private static float near(double x, double y, double z, float size) { return ss(.15f, 1.5f, (float) Math.sqrt(x * x + y * y + z * z) / Math.max(.3f, size)); }
 	private static void smoke(double x, double y, double z, float size, float rot, int rgb, float a) {
@@ -220,7 +222,7 @@ public final class VfxClient {
 				under = 0; tube(x, y + .02, z, rr * .985f, rr + .1f, h * .55f, 7, Math.round(r * 3) * 2, seed * 2, b, .8f * al);
 			}
 			case PILLAR -> {
-				float in = out(t / 4), thin = 1 - ss(.45f, 1, p), rr = r * (.25f + .75f * thin) * in, lite = Mth.clamp(r / 1.6f, .3f, 1); fade *= lite; under = .45f;
+				float in = out(t / 4), thin = 1 - ss(.45f, 1, p), rr = r * (.25f + .75f * thin) * in, lite = Mth.clamp(r / 1.6f, .3f, 1); fade *= lite * inside(x, y, z, r, s); under = .45f;
 				for (int i = 0; i < 3; i++) tube(x, y, z, rr * (1 - i * .22f), rr * (.85f - i * .2f), s * in, 7, 6 + i * 2, now * (.09f + .07f * i) * (i % 2 == 0 ? 1 : -1), i == 2 ? b : a, fade); double[] l = straight(x, y, z, new Vec3(0, s * in, 0), 8);
 				ribbon(l, 8, rr * 1.25f, rr * .9f, 4, .2f, -now * .3f, a, a, .8f * fade, 0); under = 0; ribbon(l, 8, rr * .5f, rr * .3f, 4, 0, 0, blend(a, 0xffffff, lite), b, fade, 0); plane(0, x, y + .08, z, EX, EZ, r * 2.6f, 0, a, .8f * fade); bill(1, x, y + .4, z, r * 2.2f * thin, now * .1f, b, fade);
 				for (int i = 0; i < 14; i++) { float u = (t * .05f + rnd(seed, i)) % 1, g = rnd(seed, i + 9) * TAU + t * .12f; bill(Vfx.DOT, x + Mth.cos(g) * r * 1.15f, y + u * s * .8f, z + Mth.sin(g) * r * 1.15f, .13f * (1 - u), 0, b, fade); }
@@ -283,7 +285,7 @@ public final class VfxClient {
 				for (int i = 0; i < 14; i++) { float g = rnd(seed, i + 200) * TAU, o = r * 2.2f * out(p * 1.4f) * (.4f + rnd(seed, i + 220)); smoke(x + Mth.cos(g) * o, y + .3 + p * 1.3 * rnd(seed, i + 240), z + Mth.sin(g) * o, .7f + 1.1f * out(p), g + t * .02f, 0x8a7a68, .34f * (1 - ss(.1f, .9f, p))); }
 			}
 			case AURA -> {
-				float in = Math.min(1, t / 5) * fade; under = .45f; for (int h = 0; h < 3; h++) { int m = 22; double[] l = new double[m * 3]; for (int i = 0; i < m; i++) { float v = (float) i / (m - 1), g = v * 4.2f + now * .28f + h * TAU / 3, o = r * (1.05f - .35f * v); l[i * 3] = x + Mth.cos(g) * o; l[i * 3 + 1] = y + v * s; l[i * 3 + 2] = z + Mth.sin(g) * o; } ribbon(l, m, .16f, .03f, 4, .3f, now * .2f, a, b, in, 0); }
+				float in = Math.min(1, t / 5) * fade * inside(x, y, z, r, s); under = .45f; for (int h = 0; h < 3; h++) { int m = 22; double[] l = new double[m * 3]; for (int i = 0; i < m; i++) { float v = (float) i / (m - 1), g = v * 4.2f + now * .28f + h * TAU / 3, o = r * (1.05f - .35f * v); l[i * 3] = x + Mth.cos(g) * o; l[i * 3 + 1] = y + v * s; l[i * 3 + 2] = z + Mth.sin(g) * o; } ribbon(l, m, .16f, .03f, 4, .3f, now * .2f, a, b, in, 0); }
 				tube(x, y + .02, z, r, r * .8f, s * .7f, 7, 8, now * .05f, a, .5f * in); plane(2, x, y + .06, z, EX, EZ, r * 1.35f, 0, a, .8f * in); for (int i = 0; i < 9; i++) { float k = (t * .045f + rnd(seed, i)) % 1, g = rnd(seed, i + 9) * TAU; bill(1, x + Mth.cos(g) * r, y + k * s * 1.15, z + Mth.sin(g) * r, .2f * (1 - k), g, b, in * (1 - k)); }
 			}
 			case CHAIN -> { float q = out(t / 4) * (1 - ss(.7f, 1, p)); Vec3 k = d.scale(q); int n = Mth.clamp((int) k.length() * 2, 2, 60); under = 1; ribbon(straight(x, y, z, k, n), n, r, r, 10, .9f, 0, a, a, 1, 1); under = .2f; ribbon(straight(x, y, z, k, n), n, r * 1.3f, r * 1.3f, 4, .5f, -now * .4f, b, b, .45f, .45f); bill(1, x + k.x, y + k.y, z + k.z, r * 4, now * .3f, b, 1 - p); }

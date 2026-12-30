@@ -211,14 +211,18 @@ public class PotzMob extends Monster {
 	public void use(ServerLevel level, Powers.Power p, LivingEntity target) {
 		this.setCast(p.style() | Math.max(0, this.spec.powers().indexOf(p)) << 4); this.castTicks = 0; this.castLeft = p.windup() + 8; if (p.style() == Powers.BURIED) this.setInvisible(true);
 		if (p.style() == Powers.CAST) this.playSound(SoundEvents.EVOKER_CAST_SPELL, .8f, .7f + this.spec.tier() * .1f); else if (p.style() == Powers.ROAR) this.playSound(this.voice("ambient"), 2, .6f);
+		if (p.windup() >= 8 && (p.style() == Powers.CAST || p.style() == Powers.ROAR)) { int c = this.tint(), b = Fx.light(c); Vfx.sigil(level, this.floor(), new Vec3(0, 1, 0), (this.spec.boss() ? 1.8 : 1) + this.getBbWidth() * .7, this.crest(), c, b, p.windup() + 8, this); if (p.style() == Powers.ROAR) Vfx.shock(level, this.floor(), 2.5 + this.getBbWidth(), 1, c, b, 14); }
 		p.act().run(this, level, target);
 	}
+	/** Color y emblema con que conjura cada uno. */
+	int tint() { return this.spec.boss() ? Ruins.get(this.spec.index()).color() : this.spec.is("frost") ? 0x90d8ff : this.spec.is("fire") ? 0xff8030 : this.spec.is("swim") ? 0x40c8d8 : this.spec.id().startsWith("void") ? 0xb060ff : this.spec.id().startsWith("storm") ? 0x80d8ff : new int[] {0xc080ff, 0xff6070, 0x70e090, 0xffd060, 0x80a8ff}[Math.floorMod(this.spec.id().hashCode(), 5)]; }
+	int crest() { return this.spec.is("frost") ? Vfx.SNOW : this.spec.is("fire") ? Vfx.SUN : this.spec.is("swim") ? Vfx.WAVE : this.spec.id().startsWith("void") ? Vfx.VOID : this.spec.id().startsWith("storm") ? Vfx.STORM : Math.floorMod(this.spec.id().hashCode() / 7, 16); }
 
 	@Override
 	public boolean doHurtTarget(ServerLevel level, Entity target) {
 		if (this.stunned > 0 || this.cast() == Powers.BURIED || this.spec.is("statue") && this.watched(level) || this.spec.is("mimic") && !this.awake) return false;
 		boolean hit = super.doHurtTarget(level, target);
-		if (hit && target instanceof LivingEntity t) { Fx.hurt(this, t, 0, this.spec.ruin() * this.packed()); if (this.spec.hit() != null && t.isAlive()) this.spec.hit().run(this, level, t); }
+		if (hit && target instanceof LivingEntity t) { int c = this.tint(); Vfx.slash(level, t.getBoundingBox().getCenter().add(Fx.flat(this.position().subtract(t.position())).scale(1)), Fx.flat(t.position().subtract(this.position())), 1.2 + this.getBbWidth() * .6, (this.random.nextFloat() - .5) * 1.6, 2.2, c, Fx.light(c), 8); Fx.hurt(this, t, 0, this.spec.ruin() * this.packed()); if (this.spec.hit() != null && t.isAlive()) this.spec.hit().run(this, level, t); }
 		return hit;
 	}
 
@@ -246,9 +250,9 @@ public class PotzMob extends Monster {
 	public void die(DamageSource source) {
 		if (this.level() instanceof ServerLevel l) {
 			if (this.spec.is("rebirth") && !this.risen && !this.minion) { // se levanta una vez, con media vida y más rápido
-				this.risen = true; this.setHealth(this.getMaxHealth() * .5f); Fx.effect(this, net.minecraft.world.effect.MobEffects.SPEED, 9999, 0); Fx.burst(l, ParticleTypes.SOUL, this.getBoundingBox().getCenter(), 40, .5, .08); Fx.sound(l, this.position(), SoundEvents.TOTEM_USE, .8f, .6f); return;
+				this.risen = true; this.setHealth(this.getMaxHealth() * .5f); Fx.effect(this, net.minecraft.world.effect.MobEffects.SPEED, 9999, 0); Fx.burst(l, ParticleTypes.SOUL, this.getBoundingBox().getCenter(), 40, .5, .08); Vfx.pillar(l, this.position(), .8, 7, 0x40e0e0, 0xe0ffff, 24); Vfx.sigil(l, this.position(), 2, Vfx.BONE, 0x40e0e0, 0xe0ffff, 30); Fx.sound(l, this.position(), SoundEvents.TOTEM_USE, .8f, .6f); return;
 			}
-			if (this.spec.is("burst")) { Vec3 c = this.position(); Spec s = this.spec; Fx.sound(l, c, SoundEvents.CREEPER_PRIMED, 1.2f, 1.2f); for (int i = 0; i < 15; i += 3) { double r = 3.6 * i / 15 + .4; Fx.later(l, i, () -> { Fx.ring(l, Fx.dust(0xff4020, 1.4f), c, 3.6, r); Fx.ring(l, Fx.dust(0xffc040, 1.4f), c, r, r); }); }
+			if (this.spec.is("burst")) { Vec3 c = this.position(); Spec s = this.spec; Fx.sound(l, c, SoundEvents.CREEPER_PRIMED, 1.2f, 1.2f); Vfx.zone(l, c, 3.6, 0xff4020, 15, null); Vfx.charge(l, c.add(0, .8, 0), 1, 0xff4020, 0xffd080, 15, null); for (int i = 0; i < 15; i += 3) { double r = 3.6 * i / 15 + .4; Fx.later(l, i, () -> { Fx.ring(l, Fx.dust(0xff4020, 1.4f), c, 3.6, r); Fx.ring(l, Fx.dust(0xffc040, 1.4f), c, r, r); }); }
 				Fx.later(l, 15, () -> { Fx.burst(l, ParticleTypes.EXPLOSION, c.add(0, .6, 0), 4, 1, 0); Fx.sound(l, c, SoundEvents.GENERIC_EXPLODE.value(), 1.2f, 1.1f); for (LivingEntity e : Fx.foes(l, this, c, 3.6)) { Fx.hurt(this, e, this.dmg(1.1), this.ruin(1.3)); Fx.shove(e, c, 1, .4); if (s.hit() != null && e.isAlive()) s.hit().run(this, l, e); } }); } // la mecha da tres cuartos de segundo para apartarse
 		}
 		super.die(source);

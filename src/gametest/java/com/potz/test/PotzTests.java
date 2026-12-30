@@ -118,7 +118,7 @@ public class PotzTests {
 	@GameTest(maxTicks = 3700, padding = 20) public void armas_a(GameTestHelper h) { armas(h, 0); }
 	@GameTest(maxTicks = 3700, padding = 20) public void armas_b(GameTestHelper h) { armas(h, 1); }
 	private static void armas(GameTestHelper h, int half) {
-		ServerLevel l = h.getLevel(); Vec3 c = h.absoluteVec(new Vec3(4, 90, 4)); for (int x = -14; x <= 14; x++) for (int z = -14; z <= 14; z++) l.setBlock(BlockPos.containing(c).offset(x, -1, z), Blocks.STONE.defaultBlockState(), 2);
+		ServerLevel l = h.getLevel(); Vec3 c = h.absoluteVec(new Vec3(4, 90, 4)); for (int x = -14; x <= 14; x++) for (int z = -14; z <= 14; z++) l.setBlock(BlockPos.containing(c).offset(x, -1, z), Blocks.BEDROCK.defaultBlockState(), 2);
 		ServerPlayer p = player(h, c); List<PotzWeapon> ws = new ArrayList<>(); Content.items().forEach(i -> { if (i instanceof PotzWeapon w) ws.add(w); }); int total = ws.size(); for (int i = total - 1; i >= 0; i--) if (i % 2 != half) ws.remove(i); List<String> dud = new ArrayList<>();
 		for (int i = 0; i < ws.size(); i++) { int n = i; h.runAfterDelay(10 + i * 80L, () -> {
 			for (LivingEntity e : l.getEntitiesOfClass(LivingEntity.class, AABB.ofSize(c, 60, 40, 60), e -> !(e instanceof ServerPlayer))) e.discard();
@@ -128,6 +128,17 @@ public class PotzTests {
 		h.runAfterDelay(20 + ws.size() * 80L - 10, () -> { l.getServer().getPlayerList().remove(p); h.assertTrue(total == 87, "armas " + total); Potz.LOG.info("PRUEBA armas sin efecto: {}", dud); dud.removeAll(List.of("weaver_dagger", "caduceus", "clock_hand", "mirror_blade", "faceless_mask", "stolen_second", "sphinx_tablet", "icarus_wings", "champion_gladius")); h.assertTrue(dud.isEmpty(), "sin daño: " + dud); h.succeed(); });
 	}
 
+	/** El martillo abre el terreno natural y deja intactos cofre, tablas y cristal; con la regla apagada no toca nada. */
+	@GameTest(maxTicks = 400, padding = 24) public void crateres(GameTestHelper h) {
+		ServerLevel l = h.getLevel(); BlockPos o = h.absolutePos(new BlockPos(4, 6, 4)); var keep = java.util.Map.of(o.offset(0, 0, 4), Blocks.CHEST, o.offset(1, 0, 4), Blocks.OAK_PLANKS, o.offset(-1, 0, 5), Blocks.GLASS);
+		Runnable floor = () -> { for (BlockPos q : BlockPos.betweenClosed(o.offset(-9, -4, -9), o.offset(9, 6, 13))) l.setBlock(q, (q.getY() < o.getY() - 1 || q.getY() == o.getY() - 1 ? Blocks.DIRT : Blocks.AIR).defaultBlockState(), 2); keep.forEach((q, b) -> l.setBlock(q, b.defaultBlockState(), 2)); };
+		java.util.function.IntSupplier dug = () -> { int n = 0; for (BlockPos q : BlockPos.betweenClosed(o.offset(-9, -4, -9), o.offset(9, -1, 13))) if (l.getBlockState(q).isAir()) n++; return n; };
+		var rule = net.minecraft.core.registries.BuiltInRegistries.GAME_RULE.getValue(Potz.id("ability_craters")); h.assertTrue(rule != null, "sin regla");
+		ServerPlayer p = fake(l, Vec3.atBottomCenterOf(o)); p.setYRot(0); p.setYHeadRot(0); p.setXRot(10); Runnable hit = () -> { ItemStack s = new ItemStack(Content.item("storm_hammer")); p.setItemInHand(InteractionHand.MAIN_HAND, s); p.getCooldowns().removeCooldown(p.getCooldowns().getCooldownGroup(s)); ((PotzWeapon) s.getItem()).use(l, p, InteractionHand.MAIN_HAND); };
+		floor.run(); l.getServer().getCommands().performPrefixedCommand(l.getServer().createCommandSourceStack().withSuppressedOutput(), "gamerule potz:ability_craters false"); hit.run();
+		h.runAfterDelay(50, () -> { int off = dug.getAsInt(); l.getServer().getCommands().performPrefixedCommand(l.getServer().createCommandSourceStack().withSuppressedOutput(), "gamerule potz:ability_craters true"); p.teleportTo(o.getX() + .5, o.getY(), o.getZ() + .5); hit.run();
+			h.runAfterDelay(50, () -> { int on = dug.getAsInt(); Potz.LOG.info("PRUEBA cráteres: regla apagada {} bloques, encendida {}", off, on); keep.forEach((q, b) -> h.assertTrue(l.getBlockState(q).is(b), "rompió " + b)); l.getServer().getPlayerList().remove(p); h.assertTrue(off == 0, "rompió con la regla apagada"); h.assertTrue(on > 5, "no abrió cráter"); h.succeed(); }); });
+	}
 	/** Cualquier objetivo al que se apunta recibe, como mínimo, el daño del arma: con las 87 y sin excepciones. */
 	@GameTest(maxTicks = 1500, padding = 20) public void dano_vaca(GameTestHelper h) { dano(h, "cow"); }
 	@GameTest(maxTicks = 1500, padding = 20) public void dano_zombi(GameTestHelper h) { dano(h, "zombie"); }

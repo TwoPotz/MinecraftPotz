@@ -49,7 +49,7 @@ public class PotzBoss extends PotzMob {
 	@Override
 	protected void customServerAiStep(ServerLevel level) {
 		if (this.home == null) this.home = this.position();
-		if (this.shield > 0) { this.shield--; if (this.shield % 5 == 0) Fx.ring(level, Fx.dust(0xffffff, 1.6f), this.position(), this.getBbWidth(), this.shield); return; }
+		if (this.shield > 0) { this.shield--; return; }
 		super.customServerAiStep(level);
 		List<ServerPlayer> near = this.fighters(level);
 		long now = level.getGameTime(); if (this.seen >= 0 && now - this.seen > 100 && (this.age > 0 || this.getHealth() < this.getMaxHealth())) { this.setHealth(this.getMaxHealth()); this.phase = 0; this.age = 0; this.removeEffect(MobEffects.SPEED); }
@@ -66,10 +66,17 @@ public class PotzBoss extends PotzMob {
 	}
 
 	private void announce(ServerLevel level) {
-		Fx.sound(level, this.position(), SoundEvents.ENDER_DRAGON_GROWL, 3, .6f); Fx.burst(level, ParticleTypes.EXPLOSION_EMITTER, this.position().add(0, 1, 0), 2, 1, 0);
-		int c = Ruins.get(this.spec.index()).color(); Fx.repeat(level, this, 12, 4, i -> { Fx.ring(level, Fx.dust(c, 2.4f), this.floor(), 1 + i * 1.6, i * .2); Fx.ring(level, Fx.dust(c, 1.6f), this.floor().add(0, i * .3, 0), 2.2 + this.getBbWidth() - i * .15, i * .5); });
+		Fx.sound(level, this.position(), SoundEvents.ENDER_DRAGON_GROWL, 3, .6f); int c = Ruins.get(this.spec.index()).color(), b = Fx.light(c); Vec3 o = this.floor(); double w = this.getBbWidth();
+		Vfx.dome(level, this.position(), Math.max(w, this.getBbHeight()) + .8, c, 0xffffff, 50, this); Vfx.sigil(level, o, new Vec3(0, 1, 0), 6 + w, this.crest(), c, b, 54, this); Vfx.pillar(level, o, 1.4 + w * .7, 30, c, b, 40); Vfx.crack(level, o, 7, c, b, 90); Crater.rubble(level, o, 5); Vfx.shake(level, o, 3.4, 40);
+		Fx.repeat(level, this, 3, 9, i -> Vfx.shock(level, o, 10 + i * 5, 2.4 + i, c, b, 20)); for (int i = 0; i < 6; i++) { double a = i * 1.0472; Vfx.bolt(level, o.add(Math.cos(a) * 9, 12, Math.sin(a) * 9), o.add(Math.cos(a) * 5, 0, Math.sin(a) * 5), .3, c, 16); }
 		for (ServerPlayer p : this.fighters(level)) { p.sendOverlayMessage(Component.translatable("potz.boss.phase", this.getDisplayName(), this.phase + 1)); Fx.shove(p, this.position(), 1.4, .5); }
 		Fx.effect(this, MobEffects.SPEED, 99999, this.phase - 1);
+	}
+
+	/** Al caer: la luz se hunde en un vacío y luego sale toda de golpe. */
+	private void fall(ServerLevel level) {
+		int c = Ruins.get(this.spec.index()).color(), b = Fx.light(c); Vec3 o = this.floor(), q = this.getBoundingBox().getCenter(); Vfx.hole(level, o.add(0, this.getBbHeight() + 2.6, 0), 3.8, c, b, 34); Vfx.sigil(level, o, 9, this.crest(), c, b, 60); Vfx.shake(level, o, 2, 40);
+		Fx.later(level, 32, () -> { Vfx.pillar(level, o, 3.2, 44, c, 0xffffff, 44); Vfx.blast(level, q, 6.5, c, b); for (int i = 0; i < 3; i++) Vfx.shock(level, o, 12 + i * 7, 3 + i * 1.5, c, b, 22 + i * 6); Vfx.crack(level, o, 9, c, b, 120); Crater.rubble(level, o, 7); Vfx.shake(level, o, 4, 50); Fx.sound(level, o, SoundEvents.GENERIC_EXPLODE.value(), 3, .5f); });
 	}
 
 	public List<ServerPlayer> fighters(ServerLevel level) { Vec3 c = this.arena(); return level.getPlayers(p -> p.isAlive() && !p.isSpectator() && !p.isCreative() && p.position().distanceTo(c) < 64); }
@@ -86,7 +93,7 @@ public class PotzBoss extends PotzMob {
 	public void die(DamageSource source) {
 		super.die(source);
 		if (this.level() instanceof ServerLevel level) {
-			this.bar.removeAllPlayers(); int s = this.fightSeconds(); List<ServerPlayer> team = level.getPlayers(p -> !p.isSpectator() && p.position().distanceTo(this.arena()) < 80);
+			this.bar.removeAllPlayers(); this.fall(level); int s = this.fightSeconds(); List<ServerPlayer> team = level.getPlayers(p -> !p.isSpectator() && p.position().distanceTo(this.arena()) < 80);
 			for (ServerPlayer p : team) { p.sendSystemMessage(Component.translatable("potz.boss.defeated", this.getDisplayName(), s)); Quests.bossKilled(p, this.spec.id(), s); }
 			for (PotzMob m : level.getEntitiesOfClass(PotzMob.class, this.getBoundingBox().inflate(60), m -> m.minion)) m.kill(level);
 			Realms.conquered(level, this);
