@@ -41,7 +41,8 @@ public class PotzTour implements FabricClientGameTest {
 	@Override
 	public void runTest(ClientGameTestContext c) {
 		c.runOnClient(mc -> { mc.options.renderDistance().set(on("dungeons") ? 10 : 8); mc.options.enableVsync().set(false); mc.options.framerateLimit().set(260); mc.gui.hud.toggle(); });
-		if (on("mobs") || on("gear") || on("realms") || on("book")) try (TestSingleplayerContext w = c.worldBuilder().create()) { c.waitTicks(20); if (on("mobs")) this.mobs(c, w); if (on("gear")) this.gear(c, w); if (on("book")) this.book(c, w); if (on("realms")) this.realms(c, w); }
+		if (on("gal_")) c.getInput().resizeWindow(960, 640);
+		if (on("gal_m") || on("mobs") || on("gear") || on("realms") || on("book")) try (TestSingleplayerContext w = c.worldBuilder().create()) { c.waitTicks(20); if (on("gal_m")) this.retratos(c, w); if (on("mobs")) this.mobs(c, w); if (on("gear")) this.gear(c, w); if (on("book")) this.book(c, w); if (on("realms")) this.realms(c, w); }
 		if (on("dungeons")) try (TestSingleplayerContext w = c.worldBuilder().setUseConsistentSettings(false).adjustSettings(s -> s.setSeed("diezruinas")).create()) { c.waitTicks(20); this.dungeons(c, w); }
 		if (on("spawns")) try (TestSingleplayerContext w = c.worldBuilder().setUseConsistentSettings(false).adjustSettings(s -> s.setSeed("diezruinas")).create()) {
 			w.getServer().runCommand("gamemode creative @a"); w.getServer().runCommand("difficulty hard"); w.getServer().runCommand("time set 16000"); c.waitTicks(500);
@@ -51,6 +52,13 @@ public class PotzTour implements FabricClientGameTest {
 	}
 
 	private void look(TestSingleplayerContext w, Vec3 eye, Vec3 at) { w.getServer().runOnServer(s -> { ServerPlayer p = me(s); Vec3 d = at.subtract(eye.add(0, 1.62, 0)); p.getAbilities().flying = true; p.onUpdateAbilities(); p.teleportTo(p.level(), eye.x, eye.y, eye.z, java.util.Set.of(), (float) Math.toDegrees(Math.atan2(-d.x, d.z)), (float) -Math.toDegrees(Math.atan2(d.y, d.horizontalDistance())), true); }); }
+
+	private void retratos(ClientGameTestContext c, TestSingleplayerContext w) {
+		w.getServer().runCommand("time set 6000"); w.getServer().runCommand("gamemode spectator @a"); List<String> ids = new ArrayList<>(Spec.ALL.keySet());
+		for (int i : range("POTZ_N", 150)) { String id = ids.get(i);
+			double[] q = w.getServer().computeOnServer(s -> { ServerLevel l = s.overworld(); for (LivingEntity e : l.getEntitiesOfClass(LivingEntity.class, new AABB(-60, -70, -60, 60, 60, 60), e -> !(e instanceof ServerPlayer))) e.discard(); PotzMob m = (PotzMob) Content.MOBS.get(id).create(l, EntitySpawnReason.COMMAND); m.snapTo(0, -60 + (m.spec.is("fly") ? .5 : 0), 0, 180, 0); m.setNoAi(true); m.setYBodyRot(180); m.setYHeadRot(180); l.addFreshEntity(m); float z = m.spec.boss() ? m.getScale() * 1.12f : 1; return new double[] {m.getBbWidth() * z, m.getBbHeight() * z}; });
+			double k = Math.max(q[1], q[0] * 1.15), d = k * (Spec.ALL.get(id).boss() ? 1.15 : .95) + q[0] / 2 + .45; this.look(w, new Vec3(d * .5, -60 + q[1] * .75 - 1.62 + .3, -d * .87), new Vec3(0, -60 + q[1] * .55 , 0)); c.waitTicks(id.isEmpty() ? 0 : Spec.ALL.get(id).boss() ? 14 : 9); c.takeScreenshot("mob_" + id); }
+	}
 
 	private void mobs(ClientGameTestContext c, TestSingleplayerContext w) {
 		w.getServer().runCommand("time set 6000"); w.getServer().runCommand("gamemode spectator @a"); List<String> ids = new ArrayList<>(Spec.ALL.keySet());
@@ -89,9 +97,9 @@ public class PotzTour implements FabricClientGameTest {
 			w.getServer().runOnServer(s -> {
 				ServerPlayer p = me(s); ServerLevel realm = Realms.level(s, r); if (p.level() != realm) { this.bad.add("no cruzó a " + r); return; } if (s.overworld().getBlockState(altar).getValue(Altar.CHARGED)) this.bad.add("altar sin gastar " + r);
 				if (Math.abs(p.getY() - Realms.floor(r)) > 12) this.bad.add("altura " + r + " y=" + p.getY()); List<PotzBoss> bs = realm.getEntitiesOfClass(PotzBoss.class, new AABB(-80, 0, -80, 80, 256, 80)); if (bs.size() != 1 || bs.getFirst().spec.index() != r) this.bad.add("jefe en " + r + ": " + bs);
-				Potz.LOG.info("RECORRIDO reino {} jugador y={} suelo={} jefe={}", r, p.getY(), Realms.floor(r), bs); for (PotzBoss b : bs) b.setNoAi(true); p.setGameMode(GameType.SPECTATOR); p.removeAllEffects();
+				Potz.LOG.info("RECORRIDO reino {} jugador y={} suelo={} jefe={}", r, p.getY(), Realms.floor(r), bs); for (PotzBoss b : bs) { b.setNoAi(true); if (on("gal_")) { b.snapTo(.5, Realms.floor(r) + (b.spec.is("fly") ? 1 : 0), 2, 180, 0); b.setYBodyRot(180); b.setYHeadRot(180); } } p.setGameMode(GameType.SPECTATOR); p.removeAllEffects();
 			});
-			int g = Realms.floor(r); this.look(w, new Vec3(.5, g + 1, -17), new Vec3(.5, g + 7, 0)); c.waitTicks(60); c.takeScreenshot("realm_" + r + "_a");
+			int g = Realms.floor(r); this.look(w, on("gal_") ? new Vec3(9, g + 3, -21) : new Vec3(.5, g + 1, -17), new Vec3(.5, g + (on("gal_") ? 9 : 7), 0)); c.waitTicks(60); if (on("gal_")) w.getConnection().waitForChunksRender(false, 1200); c.takeScreenshot("realm_" + r + "_a");
 			this.look(w, new Vec3(52, g + 26, -52), new Vec3(0, g + 8, 0)); c.waitTicks(20); c.takeScreenshot("realm_" + r + "_b");
 			w.getServer().runOnServer(s -> { ServerPlayer p = me(s); p.setGameMode(GameType.SURVIVAL); p.teleportTo(.5, g, -16.5); ServerLevel realm = Realms.level(s, r); for (PotzBoss b : realm.getEntitiesOfClass(PotzBoss.class, new AABB(-80, 0, -80, 80, 256, 80))) b.kill(realm); }); c.waitTicks(8);
 			w.getServer().runOnServer(s -> { ServerPlayer p = me(s); ServerLevel realm = Realms.level(s, r); boolean chest = false; for (int x = -4; x < 5; x++) chest |= realm.getBlockEntity(new BlockPos(x, g, 0)) instanceof ChestBlockEntity q && q.getLootTable() != null; if (!chest) this.bad.add("sin cofre " + r); if (Quests.count(p, "kill:" + Spec.BOSSES.get(r)) < 1 || Quests.count(p, "realm:" + r) < 1) this.bad.add("misiones reino " + r);
@@ -110,7 +118,7 @@ public class PotzTour implements FabricClientGameTest {
 			});
 			if (at == null) { this.bad.add(id + " no aparece"); continue; }
 			c.waitTicks(100); double cx = (at[0] + at[3]) / 2.0, cz = (at[2] + at[5]) / 2.0, half = (at[3] - at[0]) / 2.0; int g = at[6], h = at[4] - g; boolean nether = com.potz.Ruins.get(n).nether();
-			if (n == 6) this.look(w, new Vec3(cx - half * .9, g + 40, cz - half * .9), new Vec3(cx, g - 20, cz)); else this.look(w, nether ? new Vec3(cx - half * .85, g + 14, cz - half * .85) : new Vec3(cx - half * 1.7, g + h * .45, cz - half * 1.7), new Vec3(cx, g + h * .4, cz)); c.waitTicks(System.getenv("POTZ_SLOW") != null ? 400 : 60); c.takeScreenshot("dungeon_" + n + "_a");
+			if (n == 6) this.look(w, new Vec3(cx - half * .9, g + 40, cz - half * .9), new Vec3(cx, g - 20, cz)); else this.look(w, nether ? new Vec3(cx - half * .85, g + 14, cz - half * .85) : new Vec3(cx - half * 1.7, g + h * .45, cz - half * 1.7), new Vec3(cx, g + h * .4, cz)); c.waitTicks(40); if (on("gal_")) { w.getServer().runCommand("weather clear 999999"); w.getServer().runCommand("effect give @a minecraft:night_vision infinite 0 true"); try { w.getConnection().waitForChunksDownload(1500); w.getConnection().waitForChunksRender(false, 900); } catch (Throwable e) { Potz.LOG.info("lento {}", id); } } c.waitTicks(15); c.takeScreenshot("dungeon_" + n + "_a");
 			w.getServer().runOnServer(s -> { ServerPlayer p = me(s); if (!p.level().structureManager().getStructureWithPieceAt(BlockPos.containing(cx, g + 1, cz), net.minecraft.tags.TagKey.create(Registries.STRUCTURE, Potz.id("dungeons"))).isValid()) this.bad.add(id + " no se reconoce al entrar"); });
 		}
 	}
