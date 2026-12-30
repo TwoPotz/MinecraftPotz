@@ -107,6 +107,7 @@ RTIER = [0, 0, 1, 1, 1, 2, 2, 3, 3, 4]
 KEYS = 'id es en boss bes ben ea eb realm res ren rank kind bio color grav haz mobs sky les len'.split(); MKEYS = 'id es en boss bes ben ea eb rank kind bio color mobs les len'.split()
 RUINS = [dict(zip(KEYS, r)) for r in R]; MYTHS = [dict(zip(MKEYS, m)) for m in M]
 for r in RUINS + MYTHS: r['mobs'] = r['mobs'].split(); r['tier'] = RTIER[r['rank']]
+CID = [c[0] for c in C]
 def table():
     """Lo que Java necesita saber de cada lugar."""
     a = [dict(id=D0[i][0], boss=B0[i][0], realm=OLD_REALMS[i], tier=RTIER[i], rank=i, kind=OLD_KIND[i], color=int(OLD_COL[i], 16), gravity=OLD_GRAV[i], hazards=[]) for i in range(10)]
