@@ -43,6 +43,10 @@ public class PotzTour implements FabricClientGameTest {
 		c.runOnClient(mc -> { mc.options.renderDistance().set(on("dungeons") ? 10 : 8); mc.options.enableVsync().set(false); mc.options.framerateLimit().set(260); mc.gui.hud.toggle(); });
 		if (on("mobs") || on("realms") || on("book")) try (TestSingleplayerContext w = c.worldBuilder().create()) { c.waitTicks(20); if (on("mobs")) this.mobs(c, w); if (on("book")) this.book(c, w); if (on("realms")) this.realms(c, w); }
 		if (on("dungeons")) try (TestSingleplayerContext w = c.worldBuilder().setUseConsistentSettings(false).adjustSettings(s -> s.setSeed("diezruinas")).create()) { c.waitTicks(20); this.dungeons(c, w); }
+		if (on("spawns")) try (TestSingleplayerContext w = c.worldBuilder().setUseConsistentSettings(false).adjustSettings(s -> s.setSeed("diezruinas")).create()) {
+			w.getServer().runCommand("gamemode creative @a"); w.getServer().runCommand("difficulty hard"); w.getServer().runCommand("time set 16000"); c.waitTicks(500);
+			w.getServer().runOnServer(s -> { int[] n = {0, 0}; java.util.Map<String, Integer> k = new java.util.TreeMap<>(); for (var e : s.overworld().getAllEntities()) { if (e instanceof PotzMob m) { n[0]++; k.merge(m.spec.id(), 1, Integer::sum); } else if (e instanceof net.minecraft.world.entity.monster.Enemy) n[1]++; } Potz.LOG.info("RECORRIDO noche: propias={} vanilla={} {}", n[0], n[1], k); if (n[0] < 8) this.bad.add("aparecen pocas: " + n[0]); });
+		}
 		Potz.LOG.info("RECORRIDO fallos: {}", this.bad); if (!this.bad.isEmpty()) throw new AssertionError(String.join("; ", this.bad));
 	}
 
@@ -99,7 +103,7 @@ public class PotzTour implements FabricClientGameTest {
 			});
 			if (at == null) { this.bad.add(id + " no aparece"); continue; }
 			c.waitTicks(100); double cx = (at[0] + at[3]) / 2.0, cz = (at[2] + at[5]) / 2.0, half = (at[3] - at[0]) / 2.0; int g = at[6], h = at[4] - g; boolean nether = n == 7 || n == 8;
-			if (n == 6) this.look(w, new Vec3(cx - half * .9, g + 40, cz - half * .9), new Vec3(cx, g - 20, cz)); else this.look(w, nether ? new Vec3(cx - half * .85, g + 14, cz - half * .85) : new Vec3(cx - half * 1.7, g + h * .45, cz - half * 1.7), new Vec3(cx, g + h * .4, cz)); c.waitTicks(60); c.takeScreenshot("dungeon_" + n + "_a");
+			if (n == 6) this.look(w, new Vec3(cx - half * .9, g + 40, cz - half * .9), new Vec3(cx, g - 20, cz)); else this.look(w, nether ? new Vec3(cx - half * .85, g + 14, cz - half * .85) : new Vec3(cx - half * 1.7, g + h * .45, cz - half * 1.7), new Vec3(cx, g + h * .4, cz)); c.waitTicks(System.getenv("POTZ_SLOW") != null ? 400 : 60); c.takeScreenshot("dungeon_" + n + "_a");
 			w.getServer().runOnServer(s -> { ServerPlayer p = me(s); if (!p.level().structureManager().getStructureWithPieceAt(BlockPos.containing(cx, g + 1, cz), net.minecraft.tags.TagKey.create(Registries.STRUCTURE, Potz.id("dungeons"))).isValid()) this.bad.add(id + " no se reconoce al entrar"); });
 		}
 	}

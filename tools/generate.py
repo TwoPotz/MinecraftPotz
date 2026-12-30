@@ -9,6 +9,7 @@ def J(p, o): os.makedirs(os.path.dirname(p), exist_ok=True); open(p, 'w', encodi
 def P(p, im): os.makedirs(os.path.dirname(p), exist_ok=True); im.save(p)
 es, en = {}, {}
 TNAMES = [t[0] for t in TIERS]; PIECES = [('helmet', 'Yelmo', 'Helmet'), ('chestplate', 'Pechera', 'Chestplate'), ('leggings', 'Grebas', 'Leggings'), ('boots', 'Botas', 'Boots')]
+ADJ = {('bone', 'chestplate'): 'Ósea', ('bone', 'leggings'): 'Óseas', ('bone', 'boots'): 'Óseas', ('infernal', 'leggings'): 'Infernales', ('infernal', 'boots'): 'Infernales'}
 def item(id, img, e, n, handheld=False):
     P(A + f'textures/item/{id}.png', img); J(A + f'models/item/{id}.json', {'parent': 'minecraft:item/' + ('handheld' if handheld else 'generated'), 'textures': {'layer0': 'potz:item/' + id}})
     J(A + f'items/{id}.json', {'model': {'type': 'minecraft:model', 'model': 'potz:item/' + id}}); es['item.potz.' + id] = e; en['item.potz.' + id] = n
@@ -16,7 +17,7 @@ def items():
     for i, (id, sh, e, n, c) in enumerate(RAW): item(id, art.auto(id, art.ESS[sh], art.ramp(c), spark=.08), e, n)
     for i, (t, e, n, c, g) in enumerate(TIERS):
         item(t + '_ingot', art.ingot(t, c, g), INGOT[i], n + ' Ingot')
-        for k, pe, pn in PIECES: item(f'{t}_{k}', art.armor_item(t + k, k, c, g), f'{pe} {e}', f'{n} {pn}')
+        for k, pe, pn in PIECES: item(f'{t}_{k}', art.armor_item(t + k, k, c, g), f'{pe} {ADJ.get((t, k), e)}', f'{n} {pn}')
         P(A + f'textures/entity/equipment/humanoid/{t}.png', art.armor_layer(t, c, g, False)); P(A + f'textures/entity/equipment/humanoid_leggings/{t}.png', art.armor_layer(t, c, g, True))
         L = [{'texture': 'potz:' + t}]; J(A + f'equipment/{t}.json', {'layers': {'humanoid': L, 'humanoid_leggings': L}})
     for w in WEAPONS: item(w[0], art.weapon(w[0], w[1], *w[3:6]), w[6], w[7], True)
@@ -91,7 +92,7 @@ def tags():
 BIOMES = [['plains', 'sunflower_plains', 'forest', 'birch_forest', 'flower_forest', 'meadow', 'old_growth_birch_forest', 'dappled_forest'], ['dark_forest', 'jungle', 'sparse_jungle', 'bamboo_jungle', 'pale_garden'], ['desert', 'badlands', 'wooded_badlands', 'savanna'], ['snowy_plains', 'ice_spikes', 'snowy_taiga'], ['swamp', 'mangrove_swamp'], ['windswept_hills', 'windswept_forest', 'windswept_gravelly_hills', 'stony_peaks', 'meadow', 'grove', 'cherry_grove', 'snowy_slopes', 'old_growth_spruce_taiga'], ['taiga', 'old_growth_pine_taiga', 'old_growth_spruce_taiga', 'plains', 'forest', 'savanna', 'savanna_plateau'], ['nether_wastes', 'basalt_deltas', 'crimson_forest'], ['soul_sand_valley', 'warped_forest'], ['end_highlands', 'end_midlands']]
 SPREAD = [(26, 10), (24, 9), (24, 9), (26, 10), (22, 8), (28, 11), (34, 13), (18, 7), (18, 7), (26, 10)]
 #          cielo      niebla     fin    luz amb.   tinte cielo particula                     prob   estrellas musica/ambiente
-SKY = [('#0b1f14', '#16301f', 150, '#4a6a50', '#9dffb0', 'ash', .012, .9, 'soul_sand_valley'), ('#3a0410', '#5a0a1c', 160, '#7a4650', '#ff8090', 'crimson_spore', .02, .35, 'crimson_forest'), ('#c8741a', '#e8a040', 200, '#a08050', '#ffd080', 'white_ash', .03, .0, 'nether_wastes'),
+SKY = [('#1c4a30', '#3c7850', 210, '#88b090', '#c8ffd4', 'ash', .012, .9, 'soul_sand_valley'), ('#3a0410', '#5a0a1c', 160, '#7a4650', '#ff8090', 'crimson_spore', .02, .35, 'crimson_forest'), ('#c8741a', '#e8a040', 200, '#a08050', '#ffd080', 'white_ash', .03, .0, 'nether_wastes'),
  ('#04152e', '#8fc8ec', 170, '#8098b0', '#c8ecff', 'snowflake', .025, 1.0, None), ('#0a2a2c', '#1f5a4c', 170, '#6a9080', '#a0ffd8', 'spore_blossom_air', .02, .6, 'warped_forest'), ('#2c3a4c', '#74879a', 150, '#9098a4', '#c0dcff', 'rain', .02, .0, 'basalt_deltas'),
  ('#12061f', '#2c1244', 190, '#8a70a8', '#d8a0ff', 'glow', .004, .0, None), ('#1a0400', '#6a1a04', 210, '#a07050', '#ffb060', 'small_flame', .008, .5, 'basalt_deltas'), ('#060a26', '#122a4e', 180, '#6a80a0', '#90e0ff', 'soul', .004, 1.0, 'soul_sand_valley'), ('#050008', '#1c0428', 190, '#80609a', '#ff90f0', 'reverse_portal', .02, 1.0, 'warped_forest')]
 REALM = [('inverted_graveyard', 'El Cementerio Invertido', 'The Inverted Graveyard'), ('crimson_loom', 'El Telar Carmesí', 'The Crimson Loom'), ('eclipse_hourglass', 'El Reloj del Eclipse', 'The Eclipse Hourglass'), ('frozen_tsunami', 'La Ola que Nunca Cayó', 'The Wave That Never Fell'), ('drowned_bloom', 'La Flor Ahogada', 'The Drowned Bloom'),
