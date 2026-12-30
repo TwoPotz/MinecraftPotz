@@ -34,3 +34,8 @@ java {
 }
 // Recorridos de cliente en paralelo: -Ptour=nombre usa su propia carpeta de juego
 if (project.hasProperty('tour')) loom.runs.named('clientGameTest') { runDir = "build/run/tour_${project.property('tour')}" }
+// Pruebas de servidor en paralelo: -Pshard=nombre -Ptests=patrón
+if (project.hasProperty('shard')) loom.runs.named('gameTest') {
+	runDir = "build/run/shard_${project.property('shard')}"
+	vmArg "-Dfabric-api.gametest.filter=${project.property('tests')}"
+}
