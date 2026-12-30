@@ -1,0 +1,23 @@
+package com.potz;
+
+import net.fabricmc.api.ModInitializer;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import net.minecraft.resources.Identifier;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+public class Potz implements ModInitializer {
+	public static final String ID = "potz";
+	public static final Logger LOG = LoggerFactory.getLogger("Diez Ruinas");
+
+	public static Identifier id(String path) { return Identifier.fromNamespaceAndPath(ID, path); }
+
+	@Override
+	public void onInitialize() {
+		Content.register(); Worldgen.register(); Realms.register(); Quests.register(); SetBonus.register(); Spawns.register();
+		ServerTickEvents.END_SERVER_TICK.register(s -> Fx.tick());
+		ServerLifecycleEvents.SERVER_STOPPED.register(s -> Fx.clear());
+		LOG.info("{} criaturas, {} misiones y 10 reinos listos", Content.MOBS.size(), Quests.ALL.size());
+	}
+}

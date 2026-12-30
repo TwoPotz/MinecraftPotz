@@ -1,0 +1,93 @@
+package com.potz;
+
+import java.util.List;
+import java.util.UUID;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerBossEvent;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.tags.DamageTypeTags;
+import net.minecraft.world.BossEvent;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.phys.Vec3;
+
+/** Jefe: barra, tres fases, tope de daño por golpe, escala por jugadores y peligros propios de su reino. */
+public class PotzBoss extends PotzMob {
+	/** Daño máximo por golpe antes de la reducción: anula mazas, TNT y camas. */
+	static final float HIT_CAP = 42;
+	private static final BossEvent.BossBarColor[] BAR = {BossEvent.BossBarColor.GREEN, BossEvent.BossBarColor.RED, BossEvent.BossBarColor.YELLOW, BossEvent.BossBarColor.WHITE, BossEvent.BossBarColor.GREEN, BossEvent.BossBarColor.BLUE, BossEvent.BossBarColor.PURPLE, BossEvent.BossBarColor.RED, BossEvent.BossBarColor.BLUE, BossEvent.BossBarColor.PINK};
+	private final ServerBossEvent bar = new ServerBossEvent(UUID.randomUUID(), Component.empty(), BossEvent.BossBarColor.PURPLE, BossEvent.BossBarOverlay.NOTCHED_6);
+	private int phase, shield, age, alone;
+	private Vec3 home;
+
+	public PotzBoss(EntityType<? extends PotzBoss> type, Level level) {
+		super(type, level); this.setPersistenceRequired(); this.bar.setColor(BAR[this.spec.index()]); this.bar.setDarkenScreen(true); this.bar.setPlayBossMusic(true); this.bar.setName(this.getType().getDescription());
+	}
+
+	@Override public int phase() { return this.phase; }
+	@Override public Vec3 arena() { return this.home == null ? this.position() : this.home; }
+	public void setHome(Vec3 home) { this.home = home; }
+	public int fightSeconds() { return this.age / 20; }
+
+	@Override
+	protected void customServerAiStep(ServerLevel level) {
+		if (this.home == null) this.home = this.position();
+		if (this.shield > 0) { this.shield--; if (this.shield % 5 == 0) Fx.ring(level, Fx.dust(0xffffff, 1.6f), this.position(), this.getBbWidth(), this.shield); return; }
+		super.customServerAiStep(level);
+		List<ServerPlayer> near = this.fighters(level);
+		if (near.isEmpty()) { if (++this.alone > 100 && this.getHealth() < this.getMaxHealth()) { this.setHealth(this.getMaxHealth()); this.phase = 0; this.age = 0; } }
+		else {
+			this.alone = 0; this.age++; Realms.hazard(this, level, near, this.age);
+			if (this.getTarget() == null || !this.getTarget().isAlive() || this.age % 200 == 0) this.setTarget(near.get(this.random.nextInt(near.size())));
+			if (this.getTarget() instanceof ServerPlayer t && t.level() != level) this.setTarget(null);
+		}
+		float f = this.getHealth() / this.getMaxHealth(); this.bar.setProgress(f);
+		int now = f < .33f ? 2 : f < .66f ? 1 : 0;
+		if (now > this.phase) { this.phase = now; this.shield = 50; this.announce(level); }
+		if (this.home != null && (this.position().distanceTo(this.home) > 34 || this.getY() < this.home.y - 6)) { this.teleportTo(this.home.x, this.home.y, this.home.z); this.setDeltaMovement(Vec3.ZERO); Fx.sound(level, this.home, SoundEvents.ENDERMAN_TELEPORT, 2, .5f); }
+	}
+
+	private void announce(ServerLevel level) {
+		Fx.sound(level, this.position(), SoundEvents.ENDER_DRAGON_GROWL, 3, .6f); Fx.burst(level, ParticleTypes.EXPLOSION_EMITTER, this.position().add(0, 1, 0), 2, 1, 0);
+		for (ServerPlayer p : this.fighters(level)) { p.sendOverlayMessage(Component.translatable("potz.boss.phase", this.getDisplayName(), this.phase + 1)); Fx.shove(p, this.position(), 1.4, .5); }
+		Fx.effect(this, MobEffects.SPEED, 99999, this.phase - 1);
+	}
+
+	public List<ServerPlayer> fighters(ServerLevel level) { Vec3 c = this.arena(); return level.getPlayers(p -> p.isAlive() && !p.isSpectator() && !p.isCreative() && p.position().distanceTo(c) < 64); }
+
+	@Override
+	public boolean hurtServer(ServerLevel level, DamageSource source, float damage) {
+		if (source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) return super.hurtServer(level, source, damage);
+		if (this.shield > 0 || source.getEntity() == null || source.getEntity().distanceTo(this) > 40) return false;
+		double k = Spec.TAKEN[this.spec.index()] / (1 + .5 * Math.max(0, this.fighters(level).size() - 1));
+		return super.hurtServer(level, source, (float) (Math.min(damage, HIT_CAP) * k));
+	}
+
+	@Override
+	public void die(DamageSource source) {
+		super.die(source);
+		if (this.level() instanceof ServerLevel level) {
+			this.bar.removeAllPlayers(); int s = this.fightSeconds(); List<ServerPlayer> team = level.getPlayers(p -> !p.isSpectator() && p.position().distanceTo(this.arena()) < 80);
+			for (ServerPlayer p : team) { p.sendSystemMessage(Component.translatable("potz.boss.defeated", this.getDisplayName(), s)); Quests.bossKilled(p, this.spec.id(), s); }
+			for (PotzMob m : level.getEntitiesOfClass(PotzMob.class, this.getBoundingBox().inflate(60), m -> m.minion)) m.kill(level);
+			Realms.conquered(level, this);
+		}
+	}
+
+	@Override public void startSeenByPlayer(ServerPlayer p) { super.startSeenByPlayer(p); this.bar.addPlayer(p); }
+	@Override public void stopSeenByPlayer(ServerPlayer p) { super.stopSeenByPlayer(p); this.bar.removePlayer(p); }
+	@Override public void remove(RemovalReason why) { this.bar.removeAllPlayers(); super.remove(why); }
+	@Override public boolean removeWhenFarAway(double d) { return false; }
+	@Override protected boolean canRide(net.minecraft.world.entity.Entity e) { return false; }
+	@Override protected void addAdditionalSaveData(ValueOutput out) { super.addAdditionalSaveData(out); out.putInt("PotzPhase", this.phase); out.putInt("PotzAge", this.age); if (this.home != null) out.store("PotzHome", Vec3.CODEC, this.home); }
+	@Override protected void readAdditionalSaveData(ValueInput in) { super.readAdditionalSaveData(in); this.phase = in.getIntOr("PotzPhase", 0); this.age = in.getIntOr("PotzAge", 0); this.home = in.read("PotzHome", Vec3.CODEC).orElse(null); }
+	static BlockPos under(PotzBoss b) { return BlockPos.containing(b.arena()); }
+}

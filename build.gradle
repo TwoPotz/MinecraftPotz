@@ -32,3 +32,5 @@ java {
 	sourceCompatibility = JavaVersion.VERSION_25
 	targetCompatibility = JavaVersion.VERSION_25
 }
+// Recorridos de cliente en paralelo: -Ptour=nombre usa su propia carpeta de juego
+if (project.hasProperty('tour')) loom.runs.named('clientGameTest') { runDir = "build/run/tour_${project.property('tour')}" }

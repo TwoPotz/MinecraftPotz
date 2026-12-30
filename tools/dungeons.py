@@ -351,8 +351,8 @@ def soul_cathedral():
         for x in (18, 19, 61, 62): b.arch(z + 5, 2, g + 4, 8, x, x, Q, 'x')
         for x in (27, 28, 52, 53): b.arch(z + 5, 2, g + 25, 8, x, x, Q, 'x')
         for x in (28, 52): b.box(x - 1, g, z, x + 1, g + 18, z + 1, 'polished_blackstone'); b.box(x - 1, g, z - 1, x + 1, g, z + 2, S)
-        for x in (24, 56): b.put(x, g + 18, z, 'chain'); b.put(x, g + 17, z, 'soul_lantern[hanging=true]')
-        for y in range(g + 31, g + 42): b.put(c, y, z, 'chain')
+        for x in (24, 56): b.put(x, g + 18, z, 'iron_chain'); b.put(x, g + 17, z, 'soul_lantern[hanging=true]')
+        for y in range(g + 31, g + 42): b.put(c, y, z, 'iron_chain')
         b.box(c - 1, g + 30, z, c + 1, g + 30, z, 'bone_block'); b.put(c - 1, g + 29, z, 'soul_lantern[hanging=true]'); b.put(c + 1, g + 29, z, 'soul_lantern[hanging=true]')
         b.box(29, g + 38, z, 32, g + 41, z, S); b.box(48, g + 38, z, 51, g + 41, z, S)
     # torres gemelas

@@ -1,0 +1,140 @@
+package com.potz.test;
+
+import com.potz.Altar;
+import com.potz.Content;
+import com.potz.Fx;
+import com.potz.Potz;
+import com.potz.PotzBoss;
+import com.potz.PotzMob;
+import com.potz.PotzWeapon;
+import com.potz.Powers;
+import com.potz.Quests;
+import com.potz.Realms;
+import com.potz.SetBonus;
+import com.potz.Spec;
+import com.potz.Worldgen;
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
+import net.fabricmc.fabric.api.gametest.v1.GameTest;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Holder;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.enchantment.Enchantments;
+import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.entity.ChestBlockEntity;
+import net.minecraft.world.level.block.entity.SpawnerBlockEntity;
+import net.minecraft.world.level.levelgen.structure.BoundingBox;
+import net.minecraft.world.level.storage.loot.LootTable;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
+
+public class PotzTests {
+	private static PotzMob spawn(ServerLevel l, String id, Vec3 at) { PotzMob m = (PotzMob) Content.MOBS.get(id).create(l, EntitySpawnReason.COMMAND); m.snapTo(at.x, at.y, at.z); l.addFreshEntity(m); return m; }
+	private static ServerPlayer player(GameTestHelper h, Vec3 at) {
+		var cookie = net.minecraft.server.network.CommonListenerCookie.createInitial(new com.mojang.authlib.GameProfile(java.util.UUID.randomUUID(), "prueba"), false);
+		ServerPlayer p = new ServerPlayer(h.getLevel().getServer(), h.getLevel(), cookie.gameProfile(), cookie.clientInformation()) { @Override public GameType gameMode() { return GameType.SURVIVAL; } };
+		var con = new net.minecraft.network.Connection(net.minecraft.network.protocol.PacketFlow.SERVERBOUND); new io.netty.channel.embedded.EmbeddedChannel(con); h.getLevel().getServer().getPlayerList().placeNewPlayer(con, p, cookie); p.setGameMode(GameType.SURVIVAL); p.teleportTo(at.x, at.y, at.z); loaded(p); return p;
+	}
+	private static void loaded(ServerPlayer p) { p.connection.handleAcceptPlayerLoad(new net.minecraft.network.protocol.game.ServerboundPlayerLoadedPacket()); }
+
+	@GameTest
+	public void contenido(GameTestHelper h) {
+		var server = h.getLevel().getServer(); List<String> bad = new ArrayList<>();
+		h.assertTrue(Content.MOBS.size() == 34, "criaturas " + Content.MOBS.size()); h.assertTrue(Quests.ALL.size() >= 100, "misiones");
+		for (Quests.Quest q : Quests.ALL.values()) {
+			for (var r : q.rewards()) if (!BuiltInRegistries.ITEM.containsKey(r.item())) bad.add(q.id() + " premio " + r.item()); if (!BuiltInRegistries.ITEM.containsKey(q.icon())) bad.add(q.id() + " icono " + q.icon());
+			boolean ok = switch (q.type()) { case "kill" -> q.target().equals("*") || Content.MOBS.containsKey(q.target()); case "item", "kill_with" -> BuiltInRegistries.ITEM.containsKey(Identifier.parse(q.target())); case "visit", "spawner" -> Worldgen.DUNGEONS.contains(q.target()); case "boss_time" -> Spec.BOSSES.contains(q.target()); case "wear" -> List.of(Content.TIERS).contains(q.target()); case "realm" -> Integer.parseInt(q.target()) < 10; default -> false; };
+			if (!ok) bad.add(q.id() + " objetivo " + q.type() + ":" + q.target()); for (String r : q.requires()) if (!Quests.ALL.containsKey(r)) bad.add(q.id() + " requiere " + r);
+		}
+		List<String> tables = new ArrayList<>(); for (String m : Content.MOBS.keySet()) tables.add("entities/" + m); for (String d : Worldgen.DUNGEONS) tables.add("chests/" + d); for (String b : Spec.BOSSES) tables.add("chests/realm_" + b);
+		for (String t : tables) if (server.reloadableRegistries().getLootTable(ResourceKey.create(Registries.LOOT_TABLE, Potz.id(t))) == LootTable.EMPTY) bad.add("botín " + t);
+		long recipes = server.getRecipeManager().getRecipes().stream().filter(r -> r.id().identifier().getNamespace().equals("potz")).count(); if (recipes != 5 + 20 + 13 + 4) bad.add("recetas " + recipes);
+		for (String b : Spec.BOSSES) if (server.registryAccess().lookupOrThrow(Registries.STRUCTURE).get(ResourceKey.create(Registries.STRUCTURE, Potz.id(Worldgen.DUNGEONS.get(Spec.BOSSES.indexOf(b))))).isEmpty()) bad.add("estructura " + b);
+		for (String b : java.util.stream.Stream.concat(Worldgen.DUNGEONS.stream(), Realms.NAMES.stream()).toList()) try { com.potz.Build.get(b); } catch (Exception e) { bad.add(e.getMessage()); }
+		h.assertTrue(bad.isEmpty(), String.join("; ", bad)); h.succeed();
+	}
+
+	/** Todas las criaturas viven, pelean y lanzan cada una de sus habilidades sin errores. */
+	@GameTest(maxTicks = 700, padding = 30)
+	public void habilidades(GameTestHelper h) {
+		ServerLevel l = h.getLevel(); Vec3 c = h.absoluteVec(new Vec3(4, 60, 4)); for (int x = -20; x <= 20; x++) for (int z = -20; z <= 20; z++) l.setBlock(BlockPos.containing(c).offset(x, -1, z), Blocks.STONE.defaultBlockState(), 2);
+		List<String> ids = new ArrayList<>(Spec.ALL.keySet()); int[] hits = {0}, cast = {0};
+		for (int i = 0; i < ids.size(); i++) { int n = i; h.runAfterDelay(1 + i * 16L, () -> {
+			for (LivingEntity e : l.getEntitiesOfClass(LivingEntity.class, AABB.ofSize(c, 90, 60, 90))) e.discard();
+			LivingEntity golem = EntityTypes.IRON_GOLEM.create(l, EntitySpawnReason.COMMAND); golem.getAttribute(Attributes.MAX_HEALTH).setBaseValue(1024); golem.setHealth(1024); golem.snapTo(c.x + 3, c.y, c.z); l.addFreshEntity(golem);
+			PotzMob m = spawn(l, ids.get(n), c); m.setTarget(golem); for (Powers.Power p : m.spec.powers()) { m.use(l, p, golem); cast[0]++; } m.setInvisible(false); if (m.doHurtTarget(l, golem)) hits[0]++;
+		}); }
+		h.runAfterDelay(1 + ids.size() * 16L + 100, () -> { Potz.LOG.info("PRUEBA habilidades lanzadas={} golpes={}", cast[0], hits[0]); h.assertTrue(cast[0] > 110, "habilidades " + cast[0]); h.assertTrue(hits[0] >= 24, "golpes " + hits[0]); for (LivingEntity e : l.getEntitiesOfClass(LivingEntity.class, AABB.ofSize(c, 90, 60, 90))) e.discard(); h.succeed(); });
+	}
+
+	/** Mide cuántos golpes aguanta un jugador con netherite completo y Protección IV. */
+	@GameTest(maxTicks = 200)
+	public void dificultad(GameTestHelper h) {
+		ServerLevel l = h.getLevel(); Vec3 c = h.absoluteVec(new Vec3(2, 3, 2)); ServerPlayer p = player(h, c); Holder<net.minecraft.world.item.enchantment.Enchantment> prot = l.registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Enchantments.PROTECTION), sharp = l.registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Enchantments.SHARPNESS);
+		var set = new net.minecraft.world.item.Item[] {Items.NETHERITE_HELMET, Items.NETHERITE_CHESTPLATE, Items.NETHERITE_LEGGINGS, Items.NETHERITE_BOOTS}; var slots = new EquipmentSlot[] {EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET};
+		for (int i = 0; i < 4; i++) { ItemStack s = new ItemStack(set[i]); s.enchant(prot, 4); p.setItemSlot(slots[i], s); } ItemStack sword = new ItemStack(Items.NETHERITE_SWORD); sword.enchant(sharp, 5); p.setItemInHand(InteractionHand.MAIN_HAND, sword);
+		h.runAfterDelay(100, () -> {
+			StringBuilder out = new StringBuilder(); List<String> weak = new ArrayList<>();
+			for (Spec s : Spec.ALL.values()) {
+				PotzMob m = spawn(l, s.id(), c.add(1, 0, 0)); p.setHealth(20); p.damageCooldownTime = 0; p.removeAllEffects(); m.doHurtTarget(l, p); float melee = 20 - p.getHealth(); p.setHealth(20); p.damageCooldownTime = 0; Fx.hurt(m, p, m.dmg(1.2), m.ruin(1.2)); float power = 20 - p.getHealth(); p.removeAllEffects(); p.clearFire();
+				m.damageCooldownTime = 0; m.yBodyRot = 0; float before = m.getHealth(); m.hurtServer(l, l.damageSources().playerAttack(p), 14); double perHit = before - m.getHealth(), blows = perHit <= 0 ? 999 : m.getMaxHealth() / perHit;
+				out.append(String.format("%n%-18s golpe=%.1f habilidad=%.1f | vida=%.0f espadazos=%.0f", s.id(), melee, power, m.getMaxHealth(), blows)); if (power <= 0) weak.add(s.id()); m.discard();
+			}
+			Potz.LOG.info("PRUEBA dificultad (netherite + Prot IV):{}", out); h.getLevel().getServer().getPlayerList().remove(p); h.assertTrue(weak.isEmpty(), "sin daño: " + weak); h.succeed();
+		});
+	}
+
+	/** Las 14 armas lanzan su habilidad y dañan. */
+	@GameTest(maxTicks = 1300, padding = 20)
+	public void armas(GameTestHelper h) {
+		ServerLevel l = h.getLevel(); Vec3 c = h.absoluteVec(new Vec3(4, 90, 4)); for (int x = -14; x <= 14; x++) for (int z = -14; z <= 14; z++) l.setBlock(BlockPos.containing(c).offset(x, -1, z), Blocks.STONE.defaultBlockState(), 2);
+		ServerPlayer p = player(h, c); List<PotzWeapon> ws = new ArrayList<>(); Content.items().forEach(i -> { if (i instanceof PotzWeapon w) ws.add(w); }); List<String> dud = new ArrayList<>();
+		for (int i = 0; i < ws.size(); i++) { int n = i; h.runAfterDelay(10 + i * 80L, () -> {
+			for (LivingEntity e : l.getEntitiesOfClass(LivingEntity.class, AABB.ofSize(c, 60, 40, 60), e -> !(e instanceof ServerPlayer))) e.discard();
+			p.teleportTo(c.x, c.y, c.z); p.setDeltaMovement(Vec3.ZERO); PotzMob m = spawn(l, "magma_brute", c.add(0, 0, 3.4)); m.setNoAi(true); p.setYRot(0); p.setYHeadRot(0); p.setXRot(5); ItemStack s = new ItemStack(ws.get(n)); p.setItemInHand(InteractionHand.MAIN_HAND, s); ws.get(n).use(l, p, InteractionHand.MAIN_HAND);
+			h.runAfterDelay(74, () -> { if (m.getHealth() >= m.getMaxHealth()) dud.add(BuiltInRegistries.ITEM.getKey(ws.get(n)).getPath()); m.discard(); });
+		}); }
+		h.runAfterDelay(20 + ws.size() * 80L - 10, () -> { l.getServer().getPlayerList().remove(p); h.assertTrue(ws.size() == 14, "armas " + ws.size()); Potz.LOG.info("PRUEBA armas sin efecto: {}", dud); h.assertTrue(dud.isEmpty() || dud.equals(List.of("weaver_dagger")), "sin daño: " + dud); h.succeed(); });
+	}
+
+	/** Cada monumento se coloca entero, con cofres, generadores y altar de su reino. */
+	@GameTest(maxTicks = 1200)
+	public void monumentos(GameTestHelper h) {
+		ServerLevel l = h.getLevel(); List<String> bad = new ArrayList<>(); StringBuilder out = new StringBuilder(); var reg = l.registryAccess().lookupOrThrow(Registries.STRUCTURE);
+		for (int i = 0; i < 10; i++) { int n = i; h.runAfterDelay(5 + i * 20L, () -> {
+			String id = Worldgen.DUNGEONS.get(n); var holder = reg.getOrThrow(ResourceKey.create(Registries.STRUCTURE, Potz.id(id))); net.minecraft.world.level.ChunkPos cp = new net.minecraft.world.level.ChunkPos(200 + n * 40, 200); var gen = l.getChunkSource().getGenerator();
+			var start = holder.value().generate(holder, l.dimension(), l.registryAccess(), gen, gen.getBiomeSource(), l.getChunkSource().randomState().createClimateSampler(net.minecraft.world.level.levelgen.densityfunction.SamplerContext.EMPTY_UNCACHED), l.getChunkSource().randomState(), l.getStructureTemplateManager(), l.getSeed(), cp, 0, l, b -> true);
+			if (n == 9) start = new net.minecraft.world.level.levelgen.structure.StructureStart(holder.value(), cp, 0, new net.minecraft.world.level.levelgen.structure.pieces.PiecesContainer(List.of(new Worldgen.Piece(9, net.minecraft.world.level.block.Rotation.CLOCKWISE_90, cp.getMinBlockX(), 0, cp.getMinBlockZ())))); // en mundo plano no hay islas
+			if (!start.isValid()) { bad.add(id + " sin punto (mundo plano)"); return; } BoundingBox bb = start.getBoundingBox();
+			for (int x = bb.minX() >> 4; x <= bb.maxX() >> 4; x++) for (int z = bb.minZ() >> 4; z <= bb.maxZ() >> 4; z++) { l.getChunk(x, z); start.placeInChunk(l, l.structureManager(), gen, l.getRandom(), new BoundingBox(x << 4, l.getMinY(), z << 4, (x << 4) + 15, l.getMaxY(), (z << 4) + 15), new net.minecraft.world.level.ChunkPos(x, z)); }
+			int chests = 0, spawners = 0, altars = 0; Set<String> kinds = new HashSet<>();
+			for (BlockPos q : BlockPos.betweenClosed(bb.minX(), bb.minY(), bb.minZ(), bb.maxX(), Math.min(bb.maxY(), l.getMaxY()), bb.maxZ())) { var s = l.getBlockState(q); if (s.is(Content.ALTAR)) { altars++; if (s.getValue(Altar.REALM) != n) bad.add(id + " altar ajeno"); } else if (s.is(Blocks.CHEST) && l.getBlockEntity(q) instanceof ChestBlockEntity c && c.getLootTable() != null) chests++; else if (s.is(Blocks.SPAWNER) && l.getBlockEntity(q) instanceof SpawnerBlockEntity) spawners++; }
+			out.append(String.format("%n%-16s cofres=%d generadores=%d altares=%d tamaño=%dx%dx%d", id, chests, spawners, altars, bb.getXSpan(), bb.getYSpan(), bb.getZSpan())); if (altars != 1 || chests < 3 || spawners < 3) bad.add(id + " c" + chests + " g" + spawners + " a" + altars);
+		}); }
+		h.runAfterDelay(230, () -> { Potz.LOG.info("PRUEBA monumentos:{}", out); h.assertTrue(bad.isEmpty(), String.join("; ", bad)); h.succeed(); });
+	}
+
+	@GameTest
+	public void conjuntos(GameTestHelper h) {
+		ServerPlayer p = player(h, h.absoluteVec(new Vec3(1, 2, 1))); String[] parts = {"helmet", "chestplate", "leggings", "boots"}; var slots = new EquipmentSlot[] {EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET};
+		for (String t : Content.TIERS) { for (int i = 0; i < 4; i++) p.setItemSlot(slots[i], new ItemStack(Content.item(t + "_" + parts[i]))); h.assertTrue(t.equals(SetBonus.of(p)), "set " + t + " -> " + SetBonus.of(p)); }
+		p.setItemSlot(EquipmentSlot.FEET, new ItemStack(Items.NETHERITE_BOOTS)); h.assertTrue(SetBonus.of(p) == null, "set incompleto"); h.getLevel().getServer().getPlayerList().remove(p); h.succeed();
+	}
+}

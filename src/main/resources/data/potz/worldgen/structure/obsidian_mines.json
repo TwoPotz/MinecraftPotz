@@ -2,7 +2,31 @@
   "type": "potz:dungeon",
   "biomes": "#potz:has_structure/obsidian_mines",
   "dungeon": 6,
-  "spawn_overrides": {},
+  "spawn_overrides": {
+    "monster": {
+      "bounding_box": "piece",
+      "spawns": [
+        {
+          "type": "potz:deep_crawler",
+          "weight": 10,
+          "count": {
+            "type": "minecraft:uniform",
+            "min_inclusive": 1,
+            "max_inclusive": 3
+          }
+        },
+        {
+          "type": "potz:crystal_sentinel",
+          "weight": 10,
+          "count": {
+            "type": "minecraft:uniform",
+            "min_inclusive": 1,
+            "max_inclusive": 3
+          }
+        }
+      ]
+    }
+  },
   "step": "surface_structures",
   "terrain_adaptation": "none"
 }

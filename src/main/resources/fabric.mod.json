@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "id": "potz",
+  "version": "${version}",
+  "name": "Diez Ruinas",
+  "description": "34 criaturas, 10 monumentos con jefe en su propio reino, 5 armaduras, 14 armas con habilidad y 157 misiones.",
+  "authors": ["TwoPotz"],
+  "contact": {"sources": "https://github.com/TwoPotz/MinecraftPotz"},
+  "license": "MIT",
+  "icon": "assets/potz/icon.png",
+  "environment": "*",
+  "entrypoints": {"main": ["com.potz.Potz"], "client": ["com.potz.client.PotzClient"]},
+  "depends": {"fabricloader": ">=0.20.1", "minecraft": "~26.3", "java": ">=25", "fabric-api": "*"}
+}

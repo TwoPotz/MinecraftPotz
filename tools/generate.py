@@ -98,7 +98,7 @@ REALM = [('inverted_graveyard', 'El Cementerio Invertido', 'The Inverted Graveya
  ('hurricane_eye', 'El Ojo del Huracán', 'The Eye of the Hurricane'), ('titan_palm', 'La Palma del Titán', "The Titan's Palm"), ('star_forge', 'La Fragua de la Estrella', 'The Star Forge'), ('shattered_choir', 'El Coro Hecho Añicos', 'The Shattered Choir'), ('devourer_eye', 'El Iris del Devorador', "The Devourer's Iris")]
 def world():
     for i, (d, e, n) in enumerate(DUNGEONS):
-        T(DT, 'worldgen/biome', 'has_structure/' + d, ['minecraft:' + b for b in BIOMES[i]]); J(DT + f'worldgen/structure/{d}.json', {'type': 'potz:dungeon', 'biomes': f'#potz:has_structure/{d}', 'dungeon': i, 'spawn_overrides': {}, 'step': 'surface_structures', 'terrain_adaptation': 'none' if i in (6, 9) else 'beard_thin'})
+        T(DT, 'worldgen/biome', 'has_structure/' + d, ['minecraft:' + b for b in BIOMES[i]]); J(DT + f'worldgen/structure/{d}.json', {'type': 'potz:dungeon', 'biomes': f'#potz:has_structure/{d}', 'dungeon': i, 'spawn_overrides': {'monster': {'bounding_box': 'piece', 'spawns': [{'type': 'potz:' + m, 'weight': 10, 'count': {'type': 'minecraft:uniform', 'min_inclusive': 1, 'max_inclusive': 3}} for m in quests.CH_MOBS[i]]}}, 'step': 'surface_structures', 'terrain_adaptation': 'none'})
         J(DT + f'worldgen/structure_set/{d}.json', {'structures': [{'structure': 'potz:' + d, 'weight': 1}], 'placement': {'type': 'minecraft:random_spread', 'spacing': SPREAD[i][0], 'separation': SPREAD[i][1], 'salt': 74120011 + i * 7919}}); T(DT, 'worldgen/structure', d, [d]); es['dungeon.potz.' + str(i)] = e; en['dungeon.potz.' + str(i)] = n
     T(DT, 'worldgen/structure', 'dungeons', [d[0] for d in DUNGEONS])
     for i, (r, e, n) in enumerate(REALM):
@@ -109,7 +109,13 @@ def world():
         J(DT + f'dimension_type/{r}.json', {'ambient_light': .35, 'attributes': at, 'coordinate_scale': 1.0, 'has_ceiling': False, 'has_ender_dragon_fight': False, 'has_fixed_time': True, 'has_skylight': True, 'height': 256, 'logical_height': 256, 'min_y': 0, 'infiniburn': '#minecraft:infiniburn_overworld', 'monster_spawn_block_light_limit': 0, 'monster_spawn_light_level': 0, 'skybox': 'overworld'})
         J(DT + f'worldgen/feature/{r}.json', {'type': 'potz:realm', 'realm': i}); J(DT + f'worldgen/placed_feature/{r}.json', {'feature': 'potz:' + r, 'placement': []})
         J(DT + f'worldgen/biome/{r}.json', {'attributes': {}, 'carvers': [], 'downfall': 0.0, 'effects': {'water_color': '#3f76e4'}, 'features': [['potz:' + r]], 'has_precipitation': False, 'temperature': .5}); es['biome.potz.' + r] = e; en['biome.potz.' + r] = n
-        J(DT + f'dimension/{r}.json', {'type': 'potz:' + r, 'generator': {'type': 'minecraft:flat', 'settings': {'biome': 'potz:' + r, 'features': True, 'lakes': False, 'layers': [{'block': 'minecraft:air', 'height': 1}], 'structure_overrides': []}}})
+        J(DT + f'dimension/{r}.json', {'type': 'potz:' + r, 'generator': {'type': 'minecraft:flat', 'settings': {'biome': 'potz:' + r, 'features': True, 'lakes': False, 'layers': [{'block': 'minecraft:structure_void', 'height': 1}], 'structure_overrides': []}}})
+def icon():
+    from PIL import Image
+    im = Image.new('RGBA', (128, 128), (18, 14, 26, 255))
+    for i in range(10):
+        s = Image.open(A + f'textures/item/sigil_{BOSSES[i][0]}.png').convert('RGBA'); import math; a = i * math.pi / 5 - math.pi / 2; x, y = int(56 + 46 * math.cos(a)), int(56 + 46 * math.sin(a)); im.alpha_composite(s, (x, y))
+    w = Image.open(A + 'textures/item/devourer_edge.png').convert('RGBA'); w = w.resize((64, 64), Image.NEAREST); im.alpha_composite(w, (32, 32)); P(A + 'icon.png', im)
 def advancements():
     def adv(id, parent, icon, te, tn, de, dn, trig, cond, frame='task', bg=None):
         d = {'icon': {'id': 'potz:' + icon}, 'title': {'translate': f'advancements.potz.{id}.title'}, 'description': {'translate': f'advancements.potz.{id}.description'}, 'frame': frame}
@@ -132,7 +138,7 @@ if __name__ == '__main__':
     if os.path.isdir(A): shutil.rmtree(A)
     for d in ('potz/models',): shutil.rmtree(R + '/' + d, ignore_errors=True)
     shutil.rmtree(DT, ignore_errors=True); shutil.rmtree(MC, ignore_errors=True)
-    items(); models(); loot(); recipes(); tags(); world(); advancements(); print('misiones', text())
+    items(); models(); icon(); loot(); recipes(); tags(); world(); advancements(); print('misiones', text())
     if '--fast' not in sys.argv:
         with ProcessPoolExecutor(4) as ex:
             for r in ex.map(build, range(20)): print(*r[:3])
