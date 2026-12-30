@@ -54,6 +54,9 @@ public final class Horde {
 	/** Dificultad alcanzada por el jugador: crece con los jefes vencidos. */
 	static int reach(ServerPlayer p) { int n = 0; for (Ruins.Site s : Ruins.ALL) if (Quests.count(p, "kill:" + s.boss()) > 0) n = Math.max(n, s.tier() + 1); return Math.min(4, n); }
 
+	/** ¿Puede este jugador con criaturas de ese nivel? Pide el jefe del nivel anterior; a los niveles 1 y 2 también basta una buena armadura. */
+	static boolean ready(ServerPlayer p, int tier) { return tier <= 0 || reach(p) >= Math.max(1, tier - 1) || tier <= 2 && p.getArmorValue() >= 12 + 3 * tier; }
+
 	public static boolean start(ServerPlayer p, int band) {
 		ServerLevel l = p.level(); if (l.getDifficulty() == Difficulty.PEACEFUL) return false; for (Horde h : ACTIVE) if (h.level == l && h.home.distanceTo(p.position()) < 120) return false;
 		int t = reach(p); List<Band> ok = BANDS.stream().filter(x -> x.tier <= t && x.tier >= t - 1).toList(); Band b = band >= 0 ? BANDS.get(band) : ok.get(l.getRandom().nextInt(ok.size())); ACTIVE.add(new Horde(l, p, b, t, 3 + t / 2)); announce(l, p, b); return true;
@@ -61,23 +64,24 @@ public final class Horde {
 
 	/** Primera entrada de la sesión a una ruina: sus habitantes salen en tromba. */
 	static void ambush(ServerPlayer p, int site) {
-		ServerLevel l = p.level(); if (p.isCreative() || l.getDifficulty() == Difficulty.PEACEFUL || !AMBUSHED.add(p.getUUID() + ":" + site)) return; Ruins.Site s = Ruins.get(site); if (s.mobs().isEmpty()) return;
+		ServerLevel l = p.level(); if (p.isCreative() || l.getDifficulty() == Difficulty.PEACEFUL || !ready(p, Ruins.get(site).tier()) || !AMBUSHED.add(p.getUUID() + ":" + site)) return; Ruins.Site s = Ruins.get(site); if (s.mobs().isEmpty()) return;
 		Fx.later(l, 200, () -> { if (!p.isAlive() || p.level() != l || ACTIVE.stream().anyMatch(h -> h.prey == p)) return; Band b = new Band("ambush", s.tier(), s.mobs(), s.mobs().getLast()); ACTIVE.add(new Horde(l, p, b, s.tier(), 2)); announce(l, p, b); });
 	}
 
 	private static void announce(ServerLevel l, ServerPlayer p, Band b) { for (ServerPlayer q : l.getPlayers(q -> q.distanceTo(p) < 64)) { Realms.title(q, Component.translatable("horde.potz." + b.id), Component.translatable("potz.horde.start"), 10, 50, 20); l.playSound(null, q.blockPosition(), SoundEvents.RAID_HORN.value(), net.minecraft.sounds.SoundSource.HOSTILE, 8, .7f); } }
 
 	private boolean tick() {
-		if (this.prey.isRemoved() || !this.prey.isAlive() || this.prey.level() != this.level || ++this.idle > 20 * 240) return this.end(false);
+		if (this.prey.isRemoved() || !this.prey.isAlive() || this.prey.level() != this.level || this.level.getDifficulty() == Difficulty.PEACEFUL || ++this.idle > 20 * 240) return this.end(false);
 		this.alive.removeIf(m -> !m.isAlive() || m.isRemoved());
-		if (this.level.getServer().getTickCount() % 10 == 0) { for (ServerPlayer p : this.level.players()) if (p.distanceTo(this.prey) < 64) this.bar.addPlayer(p); else this.bar.removePlayer(p); for (PotzMob m : this.alive) { if (m.getTarget() == null) m.setTarget(this.prey); if (m.distanceTo(this.prey) > 60) { Vec3 q = this.spot(); if (q != null) m.teleportTo(q.x, q.y, q.z); } } }
+		if (this.level.getServer().getTickCount() % 10 == 0) { for (ServerPlayer p : List.copyOf(this.bar.getPlayers())) if (p.isRemoved() || p.level() != this.level || p.distanceTo(this.prey) >= 64) this.bar.removePlayer(p); for (ServerPlayer p : this.level.players()) if (p.distanceTo(this.prey) < 64) this.bar.addPlayer(p); for (PotzMob m : this.alive) { if (m.getTarget() == null) m.setTarget(this.prey); if (m.distanceTo(this.prey) > 60) { Vec3 q = this.spot(); if (q != null) m.teleportTo(q.x, q.y, q.z); } } }
 		this.bar.setProgress(this.total == 0 ? 1 : Math.clamp((float) this.alive.size() / this.total, 0, 1));
 		if (this.alive.size() > this.total / 5 || this.pause-- > 0) return false;
 		if (this.wave >= this.waves) return this.alive.isEmpty() && this.end(true);
-		this.wave++; this.pause = 80; this.idle = 0; this.bar.setName(Component.translatable("potz.horde.bar", Component.translatable("horde.potz." + this.band.id), this.wave, this.waves));
+		this.wave++; this.pause = 80; this.bar.setName(Component.translatable("potz.horde.bar", Component.translatable("horde.potz." + this.band.id), this.wave, this.waves));
 		int party = Math.max(1, this.level.getPlayers(p -> p.distanceTo(this.prey) < 64).size()), n = 4 + this.wave * 2 + this.tier + (party - 1) * 3;
 		for (int i = 0; i < n; i++) this.spawn(this.band.mobs.get(this.level.getRandom().nextInt(this.band.mobs.size())), false); if (this.wave == this.waves) this.spawn(this.band.captain, true);
-		this.total = this.alive.size(); Fx.sound(this.level, this.prey.position(), SoundEvents.RAID_HORN.value(), 5, .9f); if (this.total == 0) this.pause = 100; return false;
+		this.total = this.alive.size(); if (this.total == 0) { this.wave--; this.pause = 100; return false; } // sin sitio donde salir la oleada no cuenta: nada de ganar gratis en alta mar
+		this.idle = 0; Fx.sound(this.level, this.prey.position(), SoundEvents.RAID_HORN.value(), 5, .9f); return false;
 	}
 
 	private Vec3 spot() {

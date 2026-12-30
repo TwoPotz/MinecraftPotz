@@ -10,6 +10,7 @@ import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.damagesource.DamageSource;
@@ -22,6 +23,8 @@ import net.minecraft.world.entity.TamableAnimal;
 import net.minecraft.world.entity.animal.golem.IronGolem;
 import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.entity.npc.villager.AbstractVillager;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -46,7 +49,7 @@ public final class Fx {
 
 	/** Llama a {@code step} con i = 0..times-1, una vez cada {@code every} ticks, mientras {@code owner} siga vivo. */
 	public static void repeat(ServerLevel level, Entity owner, int times, int every, IntConsumer step) {
-		for (int i = 0; i < times; i++) { int n = i; later(level, i * every, () -> { if (alive(owner)) step.accept(n); }); }
+		for (int i = 0; i < times; i++) { int n = i; later(level, i * every, () -> { if (here(level, owner)) step.accept(n); }); }
 	}
 
 	static void tick() {
@@ -57,11 +60,14 @@ public final class Fx {
 	static void clear() { TASKS.clear(); ADDED.clear(); }
 
 	public static boolean alive(Entity e) { return e == null || e.isAlive() && !e.isRemoved(); }
+	/** Vivo y todavía en esta dimensión: un conjuro no sigue a quien ya cruzó a otra. */
+	public static boolean here(ServerLevel l, Entity e) { return e == null || alive(e) && e.level() == l; }
 
 	// ---------------------------------------------------------------- objetivos y daño
 	public static boolean hostileTo(LivingEntity owner, Entity e) {
-		if (!(e instanceof LivingEntity t) || t == owner || !t.isAlive() || t instanceof ArmorStand || t.isAlliedTo(owner)) return false;
-		if (owner instanceof Player) return !(t instanceof Player) && !(t instanceof AbstractVillager) && !(t instanceof IronGolem) && !(t instanceof TamableAnimal p && p.isTame());
+		if (!(e instanceof LivingEntity t) || t == owner || !t.isAlive() || t.level() != owner.level() || t instanceof ArmorStand || t.isAlliedTo(owner)) return false;
+		// el ganado, los caballos y demás inocentes no pagan los conjuros: solo monstruos, quien persiga a un jugador o el animal al que ya se atacó a mano
+		if (owner instanceof Player o) return !(t instanceof Player) && !(t instanceof AbstractVillager) && !(t instanceof IronGolem) && !(t instanceof TamableAnimal p && p.isTame()) && (t instanceof Enemy || o.getLastHurtMob() == t || t instanceof Mob m && m.getTarget() instanceof Player);
 		if (t instanceof Player p) return !p.isCreative() && !p.isSpectator();
 		return t instanceof AbstractVillager || t instanceof IronGolem || t instanceof TamableAnimal p && p.isTame() || owner instanceof PotzMob m && m.getTarget() == t;
 	}
@@ -96,16 +102,20 @@ public final class Fx {
 	// ---------------------------------------------------------------- partículas y sonido
 	public static ParticleOptions dust(int color, float size) { return new DustParticleOptions(color, size); }
 
-	public static void burst(ServerLevel l, ParticleOptions p, Vec3 c, int n, double spread, double speed) { l.sendParticles(p, true, false, c.x, c.y, c.z, n, spread, spread, spread, speed); }
+	/** Partícula forzada, solo para quien está cerca: el juego la mandaría a 512 bloques. */
+	public static void send(ServerLevel l, ParticleOptions p, double x, double y, double z, int n, double dx, double dy, double dz, double speed) {
+		for (ServerPlayer q : l.players()) if (q.distanceToSqr(x, y, z) < 96 * 96) l.sendParticles(q, p, true, false, x, y, z, n, dx, dy, dz, speed);
+	}
+	public static void burst(ServerLevel l, ParticleOptions p, Vec3 c, int n, double spread, double speed) { send(l, p, c.x, c.y, c.z, n, spread, spread, spread, speed); }
 
 	public static void ring(ServerLevel l, ParticleOptions p, Vec3 c, double r, double phase) {
 		int n = (int) Math.clamp(r * 6, 10, 56);
-		for (int i = 0; i < n; i++) { double a = Math.PI * 2 * i / n + phase; l.sendParticles(p, true, false, c.x + Math.cos(a) * r, c.y + .15, c.z + Math.sin(a) * r, 1, 0, 0, 0, 0); }
+		for (int i = 0; i < n; i++) { double a = Math.PI * 2 * i / n + phase; send(l, p, c.x + Math.cos(a) * r, c.y + .15, c.z + Math.sin(a) * r, 1, 0, 0, 0, 0); }
 	}
 
 	public static void line(ServerLevel l, ParticleOptions p, Vec3 a, Vec3 b, double step) {
 		Vec3 d = b.subtract(a); int n = (int) Math.min(120, d.length() / step);
-		for (int i = 0; i <= n; i++) { Vec3 q = a.add(d.scale((double) i / Math.max(1, n))); l.sendParticles(p, true, false, q.x, q.y, q.z, 1, 0, 0, 0, 0); }
+		for (int i = 0; i <= n; i++) { Vec3 q = a.add(d.scale((double) i / Math.max(1, n))); send(l, p, q.x, q.y, q.z, 1, 0, 0, 0, 0); }
 	}
 
 	public static void sound(ServerLevel l, Vec3 c, SoundEvent s, float vol, float pitch) { l.playSound(null, c.x, c.y, c.z, s, SoundSource.HOSTILE, vol, pitch); }
@@ -114,9 +124,9 @@ public final class Fx {
 	/** Círculo que avisa durante {@code delay} ticks y luego golpea a quien siga dentro. */
 	public static void zone(ServerLevel l, LivingEntity owner, Vec3 c, double r, int delay, int color, double dmg, double ruin, Consumer<LivingEntity> extra) {
 		ParticleOptions edge = dust(color, 1.5f), core = dust(color, 1f);
-		for (int t = 0; t < delay; t += 5) { double k = (double) t / delay; later(l, t, () -> { if (!alive(owner)) return; ring(l, edge, c, r, k * 2); if (r > 1.5) ring(l, core, c, r * k, -k * 3); }); }
+		for (int t = 0; t < delay; t += 5) { double k = (double) t / delay; later(l, t, () -> { if (!here(l, owner)) return; ring(l, edge, c, r, k * 2); if (r > 1.5) ring(l, core, c, r * k, -k * 3); }); }
 		later(l, delay, () -> {
-			if (!alive(owner)) return;
+			if (!here(l, owner)) return;
 			for (double q = .5; q <= r; q += 1.5) ring(l, edge, c.add(0, .4, 0), q, q);
 			burst(l, edge, c.add(0, .8, 0), (int) (12 * r), r / 2.5, .1);
 			for (LivingEntity t : foes(l, owner, c.add(0, 1, 0), r + 1.2)) {
@@ -141,9 +151,9 @@ public final class Fx {
 	/** Rayo recto: línea de aviso y descarga. */
 	public static void beam(ServerLevel l, LivingEntity owner, Vec3 from, Vec3 to, double width, int delay, int color, double dmg, double ruin, Consumer<LivingEntity> extra) {
 		ParticleOptions thin = dust(color, .7f), fat = dust(color, 2.4f); Vec3 dir = to.subtract(from); double len = dir.length(); Vec3 u = dir.normalize();
-		for (int t = 0; t < delay; t += 4) later(l, t, () -> { if (alive(owner)) line(l, thin, from, to, .8); });
+		for (int t = 0; t < delay; t += 4) later(l, t, () -> { if (here(l, owner)) line(l, thin, from, to, .8); });
 		later(l, delay, () -> {
-			if (!alive(owner)) return;
+			if (!here(l, owner)) return;
 			line(l, fat, from, to, .45); sound(l, from, net.minecraft.sounds.SoundEvents.WARDEN_SONIC_BOOM, 1.2f, 1.5f);
 			for (LivingEntity t : foes(l, owner, from.add(u.scale(len / 2)), len / 2 + 2)) {
 				Vec3 q = t.getBoundingBox().getCenter().subtract(from); double along = q.dot(u);

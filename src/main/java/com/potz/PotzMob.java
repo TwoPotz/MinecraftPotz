@@ -32,6 +32,8 @@ import net.minecraft.world.entity.ai.navigation.PathNavigation;
 import net.minecraft.world.entity.ai.navigation.WallClimberNavigation;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.projectile.Projectile;
+import net.minecraft.world.entity.projectile.ProjectileDeflection;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.levelgen.Heightmap;
@@ -50,11 +52,14 @@ public class PotzMob extends Monster {
 	public int castTicks;
 	/** Miembro de una horda: no olvida a su presa ni desaparece. */
 	public boolean horde;
-	private int castLeft, rest = 30;
-	private boolean risen, awake;
+	/** Le acaban de golpear la guardia: lo consulta la parada con respuesta. */
+	boolean parried;
+	private int castLeft, rest = 30, held, strafe = 1, tired;
+	private Vec3 mark;
+	private boolean risen, awake, stinging, blind;
 	private int stunned, stunRest;
 	/** Detenida por magia. Los jefes solo un instante y con descanso entre paradas. */
-	public void stun(int ticks) { if (this.spec.boss()) { if (this.stunRest > 0) return; ticks = Math.min(ticks, 24); this.stunRest = 200; } this.stunned = Math.max(this.stunned, ticks); }
+	public void stun(int ticks) { if (this.cast() == Powers.BURIED) return; if (this.spec.boss()) { if (this.stunRest > 0) return; ticks = Math.min(ticks, 24); this.stunRest = 200; } this.stunned = Math.max(this.stunned, ticks); }
 	private final int[] cooldowns;
 	private Vec3 roam;
 
@@ -78,11 +83,9 @@ public class PotzMob extends Monster {
 		if (EntitySpawnReason.isSpawner(why)) return level.getBlockState(pos).getCollisionShape(level, pos).isEmpty();
 		Spec s = Spec.ALL.get(BuiltInRegistries.ENTITY_TYPE.getKey(type).getPath());
 		if (level.getLevel().dimension() != Level.OVERWORLD) return checkAnyLightMonsterSpawnRules(type, level, why, pos, random);
+		if (level.getLevel().getNearestPlayer(pos.getX(), pos.getY(), pos.getZ(), 128, false) instanceof net.minecraft.server.level.ServerPlayer p && !Horde.ready(p, s.tier() == 1 && s.dmg() + s.ruin() < 18 ? 0 : s.tier())) return false;
 		if (s.is("day") && random.nextInt(6) == 0 && level.canSeeSky(pos)) return checkAnyLightMonsterSpawnRules(type, level, why, pos, random);
-		if (s.tier() >= 3) { // las peores solo salen de noche y cerca de quien ya ha vencido a jefes serios
-			if (level.getLevel().getNearestPlayer(pos.getX(), pos.getY(), pos.getZ(), 128, false) instanceof net.minecraft.server.level.ServerPlayer p && Horde.reach(p) + 1 < s.tier()) return false;
-			if (!level.getLevel().isDarkOutside() || random.nextBoolean()) return false;
-		}
+		if (s.tier() >= 3 && (!level.getLevel().isDarkOutside() || random.nextBoolean())) return false; // las peores solo salen de noche
 		return checkMonsterSpawnRules(type, level, why, pos, random);
 	}
 
@@ -98,6 +101,7 @@ public class PotzMob extends Monster {
 		if (!s.is("swim")) this.goalSelector.addGoal(0, new FloatGoal(this));
 		if (s.is("rooted")) this.goalSelector.addGoal(3, new RootedGoal());
 		else if (!s.is("fly")) {
+			if (s.is("pack")) this.goalSelector.addGoal(2, new FlankGoal());
 			this.goalSelector.addGoal(3, s.is("kite") ? new KiteGoal() : new MeleeAttackGoal(this, 1.15, true));
 			this.goalSelector.addGoal(7, new WaterAvoidingRandomStrollGoal(this, .8));
 		}
@@ -116,7 +120,11 @@ public class PotzMob extends Monster {
 	public double dmg(double k) { return this.getAttributeValue(Attributes.ATTACK_DAMAGE) * k; }
 	public double ruin(double k) { return this.spec.ruin() * k; }
 	public Vec3 muzzle() { return new Vec3(this.getX(), this.getY() + this.getBbHeight() * .7, this.getZ()); }
-	public Vec3 arena() { return this.position(); }
+	public Vec3 arena() { return this.floor(); }
+	/** Suelo bajo sus pies: quien vuela también golpea a ras de tierra. */
+	public Vec3 floor() { return this.spec.is("fly") && this.level() instanceof ServerLevel l ? Fx.ground(l, this.position()) : this.position(); }
+	/** Libre para sumarse a un ataque en grupo. */
+	boolean idle() { return this.castLeft <= 0 && this.stunned <= 0; }
 	public int phase() { return 0; }
 
 	// ---------------------------------------------------------------- combate
@@ -145,7 +153,7 @@ public class PotzMob extends Monster {
 		super.customServerAiStep(level);
 		if (this.guard > 0) this.guard--;
 		for (int i = 0; i < this.cooldowns.length; i++) if (this.cooldowns[i] > 0) this.cooldowns[i]--;
-		LivingEntity target = this.getTarget();
+		LivingEntity target = this.getTarget(); if (target != null && target.level() != level) { this.setTarget(null); target = null; }
 		if (this.dormant(level, target)) return;
 		if (this.spec.is("regen") && this.tickCount % 20 == 0 && this.getRemainingFireTicks() <= 0 && this.getHealth() < this.getMaxHealth()) this.heal(this.getMaxHealth() * (this.spec.boss() ? .004f : .02f));
 		if (this.spec.is("burst") && !this.spec.boss() && target != null && this.distanceTo(target) < 1.6 + this.getBbWidth() / 2 && this.spec.speed() > .33) { this.kill(level); return; }
@@ -156,13 +164,22 @@ public class PotzMob extends Monster {
 		} else if (this.rest > 0) this.rest--;
 		else if (target != null && target.isAlive()) this.pickPower(level, target);
 		if (this.spec.is("fly")) this.fly(target);
-		if (this.spec.is("swim") && this.isInWater() && target != null) { Vec3 d = target.position().subtract(this.position()).normalize(); this.setDeltaMovement(this.getDeltaMovement().scale(.9).add(d.scale(.06))); }
+		else if (this.spec.is("swim") && this.isInWater() && target != null) { Vec3 d = target.getBoundingBox().getCenter().subtract(this.getBoundingBox().getCenter()).normalize(), v = this.getDeltaMovement().scale(.9).add(d.scale(.06)); this.setDeltaMovement(this.horizontalCollision ? v.with(net.minecraft.core.Direction.Axis.Y, .3) : v); } // contra la orilla, sube
+		else if (target != null && this.tickCount % 40 == 0) this.unstick(target);
+	}
+
+	/** Dos segundos empujando contra un tronco o un escalón: salta por encima. */
+	private void unstick(LivingEntity target) {
+		Vec3 was = this.mark; this.mark = this.position(); if (was == null || this.castLeft > 0 || !this.onGround() || this.spec.is("rooted") || this.spec.is("kite") || this.distanceTo(target) < 3 + this.getBbWidth() || was.distanceTo(this.mark) > .8) return;
+		Vec3 d = Fx.flat(target.position().subtract(this.mark)).yRot((this.random.nextFloat() - .5f) * 1.6f); this.setDeltaMovement(d.x * .45, .68, d.z * .45); this.needsSync = true;
 	}
 
 	/** Estatuas (quietas mientras alguien las mira) y mímicos (quietos hasta que te acercas). */
 	private boolean dormant(ServerLevel level, LivingEntity target) {
 		if (this.stunRest > 0) this.stunRest--; if (this.stunned > 0) { this.stunned--; if (this.stunned % 6 == 0) Fx.ring(level, ParticleTypes.ENCHANTED_HIT, this.position().add(0, this.getBbHeight() + .3, 0), .5, this.stunned); }
 		boolean still = this.stunned > 0 || this.spec.is("statue") && this.watched(level) || this.spec.is("mimic") && !this.awake && !(this.awake = this.hurtTime > 0 || target != null && this.distanceTo(target) < 4.5);
+		if (this.awake && this.held > 0) { this.held = 0; this.rest = Math.max(this.rest, 18); Fx.sound(level, this.position(), SoundEvents.CHEST_OPEN, 1.5f, .5f); Fx.burst(level, ParticleTypes.CRIT, this.getBoundingBox().getCenter(), 20, .5, .2); } // la tapa se abre antes del mordisco
+		if (still) this.held++; else { if (this.held > 20 && this.spec.is("statue")) Fx.sound(level, this.position(), SoundEvents.GRINDSTONE_USE, .7f, .5f); this.held = 0; } // la piedra cruje al echar a andar
 		if (still) { this.getNavigation().stop(); this.setDeltaMovement(0, Math.min(0, this.getDeltaMovement().y), 0); this.setYRot(this.yRotO); this.yBodyRot = this.yRotO; this.setYHeadRot(this.yRotO); }
 		return still;
 	}
@@ -206,13 +223,13 @@ public class PotzMob extends Monster {
 		if (!absolute) {
 			if (source.getEntity() instanceof PotzMob || this.cast() == Powers.BURIED) return false;
 			Entity by = source.getDirectEntity();
-			if (this.spec.is("reflect") && by instanceof net.minecraft.world.entity.projectile.Projectile q) { if (q instanceof Bolt b) b.reflect(this); else { q.setOwner(this); q.setDeltaMovement(q.getDeltaMovement().scale(-1)); q.needsSync = true; } this.playSound(SoundEvents.AMETHYST_BLOCK_RESONATE, 1, 1.6f); return false; }
 			boolean front = by != null && Fx.flat(by.position().subtract(this.position())).dot(Fx.flat(Vec3.directionFromRotation(0, this.yBodyRot))) > .1;
-			if (front && (this.cast() == Powers.GUARD || this.guard > 0)) { damage *= .15f; this.playSound(SoundEvents.SHIELD_BLOCK.value(), 1, 1); }
+			if (front && (this.cast() == Powers.GUARD || this.guard > 0)) { damage *= .15f; this.parried = true; this.playSound(SoundEvents.SHIELD_BLOCK.value(), 1, 1); }
 			else if (front && this.spec.is("hide")) { damage *= .3f; this.playSound(SoundEvents.ANVIL_LAND, .4f, 1.8f); }
 			else if (front && this.spec.is("shell")) damage *= .6f;
 			if (this.spec.is("statue") && this.watched(level)) damage *= .6f;
-			if (this.spec.is("thorns") && source.isDirect() && source.getEntity() instanceof LivingEntity a) Fx.hurt(this, a, 0, 2);
+			// sin el cerrojo, espinas contra espinas (o contra la Hoja del Reflejo) se responden sin fin
+			if (this.spec.is("thorns") && !this.stinging && source.isDirect() && source.getEntity() instanceof LivingEntity a) { this.stinging = true; try { Fx.hurt(this, a, 0, 2); } finally { this.stinging = false; } }
 		}
 		return super.hurtServer(level, source, damage);
 	}
@@ -223,21 +240,34 @@ public class PotzMob extends Monster {
 			if (this.spec.is("rebirth") && !this.risen && !this.minion) { // se levanta una vez, con media vida y más rápido
 				this.risen = true; this.setHealth(this.getMaxHealth() * .5f); Fx.effect(this, net.minecraft.world.effect.MobEffects.SPEED, 9999, 0); Fx.burst(l, ParticleTypes.SOUL, this.getBoundingBox().getCenter(), 40, .5, .08); Fx.sound(l, this.position(), SoundEvents.TOTEM_USE, .8f, .6f); return;
 			}
-			if (this.spec.is("burst")) { Vec3 c = this.position(); Spec s = this.spec; Fx.burst(l, ParticleTypes.EXPLOSION, c.add(0, .6, 0), 4, 1, 0); Fx.sound(l, c, SoundEvents.GENERIC_EXPLODE.value(), 1.2f, 1.1f); for (LivingEntity e : Fx.foes(l, this, c, 3.6)) { Fx.hurt(this, e, this.dmg(1.1), this.ruin(1.3)); Fx.shove(e, c, 1, .4); if (s.hit() != null) s.hit().run(this, l, e); } }
+			if (this.spec.is("burst")) { Vec3 c = this.position(); Spec s = this.spec; Fx.sound(l, c, SoundEvents.CREEPER_PRIMED, 1.2f, 1.2f); for (int i = 0; i < 15; i += 3) { double r = 3.6 * i / 15 + .4; Fx.later(l, i, () -> { Fx.ring(l, Fx.dust(0xff4020, 1.4f), c, 3.6, r); Fx.ring(l, Fx.dust(0xffc040, 1.4f), c, r, r); }); }
+				Fx.later(l, 15, () -> { Fx.burst(l, ParticleTypes.EXPLOSION, c.add(0, .6, 0), 4, 1, 0); Fx.sound(l, c, SoundEvents.GENERIC_EXPLODE.value(), 1.2f, 1.1f); for (LivingEntity e : Fx.foes(l, this, c, 3.6)) { Fx.hurt(this, e, this.dmg(1.1), this.ruin(1.3)); Fx.shove(e, c, 1, .4); if (s.hit() != null && e.isAlive()) s.hit().run(this, l, e); } }); } // la mecha da tres cuartos de segundo para apartarse
 		}
 		super.die(source);
 	}
 	@Override public boolean removeWhenFarAway(double d) { return !this.horde && super.removeWhenFarAway(d); }
+	/** Los esbirros y las copias no sobreviven a la descarga: volverían sueltos, sin dueño y con botín. */
+	@Override public boolean shouldBeSaved() { return !this.minion && super.shouldBeSaved(); }
+	@Override protected void addAdditionalSaveData(net.minecraft.world.level.storage.ValueOutput out) { super.addAdditionalSaveData(out); out.putBoolean("PotzRisen", this.risen); }
+	/** Si se guardó en pleno salto, vuelve a pesar. */
+	@Override protected void readAdditionalSaveData(net.minecraft.world.level.storage.ValueInput in) { super.readAdditionalSaveData(in); this.risen = in.getBooleanOr("PotzRisen", false); if (!this.isNoAi()) this.setNoGravity(this.spec.is("fly")); }
+
+	/** Los espejos devuelven el proyectil por donde vino. */
+	private static final ProjectileDeflection MIRROR = (q, by, random, power) -> { q.setDeltaMovement(q.getDeltaMovement().scale(-1)); q.needsSync = true; if (by != null) by.playSound(SoundEvents.AMETHYST_BLOCK_RESONATE, 1, 1.6f); };
+	@Override public ProjectileDeflection deflection(Projectile q) { return this.spec.is("reflect") && q.getOwner() != this ? MIRROR : super.deflection(q); }
 
 	/** Vuelo simple: rodea al objetivo a cierta altura; sin objetivo, deambula cerca del suelo. */
 	private void fly(LivingEntity target) {
 		if (this.castLeft > 0 && (this.cast() == Powers.DASH || this.cast() == Powers.SLAM)) return;
 		Vec3 goal; double speed = this.getAttributeValue(Attributes.MOVEMENT_SPEED);
 		if (target != null) {
-			this.getLookControl().setLookAt(target, 30, 30); this.yBodyRot = this.yHeadRot; double a = this.tickCount * .03 + this.getId();
-			boolean kite = this.spec.is("kite"); double r = kite ? 8 : 0, h = kite ? 3.5 : .3;
-			if (!kite) { if (this.tickCount % 80 < 30 && !this.spec.id().equals("soul_reaper")) { r = 5; h = 4; } if (this.isWithinMeleeAttackRange(target) && this.tickCount % 18 == 0 && this.castLeft == 0) { this.swing(net.minecraft.world.InteractionHand.MAIN_HAND, net.minecraft.world.item.component.SwingAnimation.DEFAULT); this.doHurtTarget((ServerLevel) this.level(), target); } }
-			goal = target.position().add(Math.cos(a) * r, h, Math.sin(a) * r);
+			this.getLookControl().setLookAt(target, 30, 30); this.yBodyRot = this.yHeadRot; int beat = (this.tickCount + this.getId() * 13) % 100; // cada cual a su compás
+			if (this.horizontalCollision && this.random.nextInt(10) == 0) this.strafe = -this.strafe; double a = Math.atan2(this.getZ() - target.getZ(), this.getX() - target.getX()) + .45 * this.strafe;
+			boolean kite = this.spec.is("kite"); double r = kite ? 7 + this.getBbWidth() : 0, h = kite ? 3.5 : .3;
+			if (!kite) { if (beat < 45 && !this.spec.id().equals("soul_reaper")) { r = 4 + this.getBbWidth(); h = 3 + this.getBbHeight() * .4; } else speed *= 1.25; // ronda en círculo y luego se lanza en picado
+				 if (this.isWithinMeleeAttackRange(target) && this.tickCount % 18 == 0 && this.castLeft == 0) { this.swing(net.minecraft.world.InteractionHand.MAIN_HAND, net.minecraft.world.item.component.SwingAnimation.DEFAULT); this.doHurtTarget((ServerLevel) this.level(), target); } }
+			if (this.tickCount % 10 == 0) this.blind = !this.hasLineOfSight(target); if (this.horizontalCollision || this.blind) h += 3;
+			goal = target.position().add(Math.cos(a) * r, h, Math.sin(a) * r); if (this.horizontalCollision) this.setDeltaMovement(this.getDeltaMovement().add(0, .08, 0));
 		} else {
 			if (this.roam == null || this.random.nextInt(100) == 0 || this.distanceToSqr(this.roam) < 2) { Vec3 g = Fx.ground((ServerLevel) this.level(), this.position().add(this.random.nextInt(17) - 8, 2, this.random.nextInt(17) - 8)); this.roam = g.add(0, 1.5 + this.random.nextInt(3), 0); }
 			goal = this.roam; speed *= .5; Vec3 v = this.getDeltaMovement(); if (v.horizontalDistanceSqr() > .002) this.setYRot((float) (Math.atan2(v.z, v.x) * 57.2958) - 90); this.yBodyRot = this.getYRot();
@@ -277,10 +307,21 @@ public class PotzMob extends Monster {
 		@Override public void tick() {
 			LivingEntity t = getTarget(); if (t == null) return; double d = distanceTo(t); getLookControl().setLookAt(t, 30, 30);
 			if (castLeft > 0 || tickCount % 10 != 0) return;
+			tired = d < 6 ? tired + 1 : Math.max(0, tired - 1);
 			if (d > 14 || !hasLineOfSight(t)) getNavigation().moveTo(t, 1.1);
-			else { Vec3 away = Fx.flat(position().subtract(t.position())), side = away.yRot(d < 6 ? .5f : 1.5f); Vec3 g = position().add(side.scale(5)); getNavigation().moveTo(g.x, g.y, g.z, d < 6 ? 1.3 : .9); }
+			else if (d < 6 && tired > 6) { getNavigation().moveTo(t, 1); if (tired > 12) tired = 0; } // no huye sin fin: tras tres segundos planta cara
+			else { if (random.nextInt(8) == 0) strafe = -strafe; Vec3 away = Fx.flat(position().subtract(t.position())); for (int i = 0; i < 2; i++) { Vec3 g = position().add(away.yRot((d < 6 ? .5f : 1.5f) * strafe).scale(5)); if (getNavigation().moveTo(g.x, g.y, g.z, d < 6 ? 1.3 : .9)) break; strafe = -strafe; } } // pared o barranco: prueba el otro lado
 			if (d < 2.4 + getBbWidth() / 2 && tickCount % 20 == 0) { swing(net.minecraft.world.InteractionHand.MAIN_HAND, net.minecraft.world.item.component.SwingAnimation.DEFAULT); doHurtTarget((ServerLevel) level(), t); }
 		}
+	}
+
+	/** Manada: mientras uno distrae, los demás dan la vuelta para llegar por los lados. */
+	private final class FlankGoal extends Goal {
+		private int left;
+		FlankGoal() { this.setFlags(EnumSet.of(Goal.Flag.MOVE)); }
+		@Override public boolean canUse() { LivingEntity t = getTarget(); return t != null && t.isAlive() && castLeft <= 0 && tickCount % 20 < 2 && random.nextInt(3) == 0 && distanceTo(t) > 5 && distanceTo(t) < 16 && packed() > 1; }
+		@Override public boolean canContinueToUse() { LivingEntity t = getTarget(); return t != null && t.isAlive() && --this.left > 0 && castLeft <= 0 && distanceTo(t) > 4 && !getNavigation().isDone(); }
+		@Override public void start() { LivingEntity t = getTarget(); this.left = 30; Vec3 g = t.position().add(Fx.flat(position().subtract(t.position())).yRot((getId() & 1) == 0 ? 1.5f : -1.5f).scale(3.5)); getNavigation().moveTo(g.x, g.y, g.z, 1.25); }
 	}
 
 	static Heightmap.Types heightmap() { return Heightmap.Types.MOTION_BLOCKING_NO_LEAVES; }

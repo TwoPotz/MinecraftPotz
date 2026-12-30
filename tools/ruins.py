@@ -4,7 +4,7 @@ G = {  # grupos de biomas
  'bosque': ['plains', 'sunflower_plains', 'forest', 'birch_forest', 'flower_forest', 'old_growth_birch_forest', 'meadow'], 'oscuro': ['dark_forest', 'pale_garden', 'forest', 'taiga', 'old_growth_pine_taiga'],
  'costa': ['beach', 'stony_shore', 'river', 'swamp', 'mangrove_swamp', 'plains', 'snowy_beach'], 'desierto': ['desert', 'badlands', 'eroded_badlands', 'wooded_badlands'], 'sabana': ['savanna', 'savanna_plateau', 'windswept_savanna', 'plains', 'badlands'],
  'nieve': ['snowy_plains', 'ice_spikes', 'snowy_taiga', 'grove', 'snowy_slopes', 'taiga'], 'jungla': ['jungle', 'sparse_jungle', 'bamboo_jungle'], 'cerezo': ['cherry_grove', 'meadow', 'bamboo_jungle', 'flower_forest', 'birch_forest'],
- 'monte': ['windswept_hills', 'windswept_forest', 'windswept_gravelly_hills', 'stony_peaks', 'meadow', 'jagged_peaks', 'frozen_peaks', 'old_growth_spruce_taiga'], 'llano': ['plains', 'sunflower_plains', 'savanna', 'snowy_plains', 'desert', 'forest'],
+ 'monte': ['windswept_hills', 'windswept_forest', 'windswept_gravelly_hills', 'stony_peaks', 'meadow', 'jagged_peaks', 'frozen_peaks', 'old_growth_spruce_taiga', 'old_growth_pine_taiga', 'taiga', 'grove', 'snowy_slopes', 'cherry_grove'], 'llano': ['plains', 'sunflower_plains', 'savanna', 'snowy_plains', 'desert', 'forest'],
  'nether': ['nether_wastes', 'crimson_forest', 'warped_forest', 'basalt_deltas', 'soul_sand_valley'], 'carmesi': ['crimson_forest', 'nether_wastes'], 'distorsion': ['warped_forest', 'soul_sand_valley'], 'basalto': ['basalt_deltas', 'nether_wastes'], 'end': ['end_highlands', 'end_midlands']}
 # id, es, en | jefe id, es, en, huevo a, b | reino id, es, en | rango, tipo, biomas, color, gravedad, peligros | criaturas | cielo | cronica es, en
 R = [

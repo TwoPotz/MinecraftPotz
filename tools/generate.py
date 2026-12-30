@@ -141,6 +141,7 @@ def tags():
     for st in arsenal.SETS: T(DT, 'item', 'repairs_' + st[0], [st[0] + '_essence'])
     T(DT, 'item', 'essences', [st[0] + '_essence' for st in arsenal.SETS]); T(MC, 'item', 'swords', [w[0] for w in WEAPONS] + [a['id'] for a in arsenal.ARMS])
     for k, tg in (('helmet', 'head_armor'), ('chestplate', 'chest_armor'), ('leggings', 'leg_armor'), ('boots', 'foot_armor')): T(MC, 'item', tg, [f'{t}_{k}' for t in TNAMES + [x[0] for x in arsenal.SETS]])
+    for n in ('wither_immune', 'dragon_immune'): T(MC, 'block', n, ['dungeon_altar'])
     for n in ('bypasses_armor', 'bypasses_cooldown', 'no_knockback'): T(MC, 'damage_type', n, ['ruin'])
     J(DT + 'damage_type/ruin.json', {'exhaustion': .1, 'message_id': 'ruin', 'scaling': 'when_caused_by_living_non_player'})
     es.update({'death.attack.ruin': '%1$s fue consumido por la ruina', 'death.attack.ruin.player': '%1$s fue consumido por la ruina de %2$s'}); en.update({'death.attack.ruin': '%1$s was consumed by ruin', 'death.attack.ruin.player': "%1$s was consumed by %2$s's ruin"})
