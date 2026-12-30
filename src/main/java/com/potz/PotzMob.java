@@ -32,6 +32,8 @@ import net.minecraft.world.entity.ai.navigation.PathNavigation;
 import net.minecraft.world.entity.ai.navigation.WallClimberNavigation;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.projectile.Projectile;
+import net.minecraft.world.entity.projectile.ProjectileDeflection;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.levelgen.Heightmap;
@@ -51,10 +53,10 @@ public class PotzMob extends Monster {
 	/** Miembro de una horda: no olvida a su presa ni desaparece. */
 	public boolean horde;
 	private int castLeft, rest = 30;
-	private boolean risen, awake;
+	private boolean risen, awake, stinging;
 	private int stunned, stunRest;
 	/** Detenida por magia. Los jefes solo un instante y con descanso entre paradas. */
-	public void stun(int ticks) { if (this.spec.boss()) { if (this.stunRest > 0) return; ticks = Math.min(ticks, 24); this.stunRest = 200; } this.stunned = Math.max(this.stunned, ticks); }
+	public void stun(int ticks) { if (this.cast() == Powers.BURIED) return; if (this.spec.boss()) { if (this.stunRest > 0) return; ticks = Math.min(ticks, 24); this.stunRest = 200; } this.stunned = Math.max(this.stunned, ticks); }
 	private final int[] cooldowns;
 	private Vec3 roam;
 
@@ -78,11 +80,9 @@ public class PotzMob extends Monster {
 		if (EntitySpawnReason.isSpawner(why)) return level.getBlockState(pos).getCollisionShape(level, pos).isEmpty();
 		Spec s = Spec.ALL.get(BuiltInRegistries.ENTITY_TYPE.getKey(type).getPath());
 		if (level.getLevel().dimension() != Level.OVERWORLD) return checkAnyLightMonsterSpawnRules(type, level, why, pos, random);
+		if (level.getLevel().getNearestPlayer(pos.getX(), pos.getY(), pos.getZ(), 128, false) instanceof net.minecraft.server.level.ServerPlayer p && !Horde.ready(p, s.tier() == 1 && s.dmg() + s.ruin() < 18 ? 0 : s.tier())) return false;
 		if (s.is("day") && random.nextInt(6) == 0 && level.canSeeSky(pos)) return checkAnyLightMonsterSpawnRules(type, level, why, pos, random);
-		if (s.tier() >= 3) { // las peores solo salen de noche y cerca de quien ya ha vencido a jefes serios
-			if (level.getLevel().getNearestPlayer(pos.getX(), pos.getY(), pos.getZ(), 128, false) instanceof net.minecraft.server.level.ServerPlayer p && Horde.reach(p) + 1 < s.tier()) return false;
-			if (!level.getLevel().isDarkOutside() || random.nextBoolean()) return false;
-		}
+		if (s.tier() >= 3 && (!level.getLevel().isDarkOutside() || random.nextBoolean())) return false; // las peores solo salen de noche
 		return checkMonsterSpawnRules(type, level, why, pos, random);
 	}
 
@@ -145,7 +145,7 @@ public class PotzMob extends Monster {
 		super.customServerAiStep(level);
 		if (this.guard > 0) this.guard--;
 		for (int i = 0; i < this.cooldowns.length; i++) if (this.cooldowns[i] > 0) this.cooldowns[i]--;
-		LivingEntity target = this.getTarget();
+		LivingEntity target = this.getTarget(); if (target != null && target.level() != level) { this.setTarget(null); target = null; }
 		if (this.dormant(level, target)) return;
 		if (this.spec.is("regen") && this.tickCount % 20 == 0 && this.getRemainingFireTicks() <= 0 && this.getHealth() < this.getMaxHealth()) this.heal(this.getMaxHealth() * (this.spec.boss() ? .004f : .02f));
 		if (this.spec.is("burst") && !this.spec.boss() && target != null && this.distanceTo(target) < 1.6 + this.getBbWidth() / 2 && this.spec.speed() > .33) { this.kill(level); return; }
@@ -206,13 +206,13 @@ public class PotzMob extends Monster {
 		if (!absolute) {
 			if (source.getEntity() instanceof PotzMob || this.cast() == Powers.BURIED) return false;
 			Entity by = source.getDirectEntity();
-			if (this.spec.is("reflect") && by instanceof net.minecraft.world.entity.projectile.Projectile q) { if (q instanceof Bolt b) b.reflect(this); else { q.setOwner(this); q.setDeltaMovement(q.getDeltaMovement().scale(-1)); q.needsSync = true; } this.playSound(SoundEvents.AMETHYST_BLOCK_RESONATE, 1, 1.6f); return false; }
 			boolean front = by != null && Fx.flat(by.position().subtract(this.position())).dot(Fx.flat(Vec3.directionFromRotation(0, this.yBodyRot))) > .1;
 			if (front && (this.cast() == Powers.GUARD || this.guard > 0)) { damage *= .15f; this.playSound(SoundEvents.SHIELD_BLOCK.value(), 1, 1); }
 			else if (front && this.spec.is("hide")) { damage *= .3f; this.playSound(SoundEvents.ANVIL_LAND, .4f, 1.8f); }
 			else if (front && this.spec.is("shell")) damage *= .6f;
 			if (this.spec.is("statue") && this.watched(level)) damage *= .6f;
-			if (this.spec.is("thorns") && source.isDirect() && source.getEntity() instanceof LivingEntity a) Fx.hurt(this, a, 0, 2);
+			// sin el cerrojo, espinas contra espinas (o contra la Hoja del Reflejo) se responden sin fin
+			if (this.spec.is("thorns") && !this.stinging && source.isDirect() && source.getEntity() instanceof LivingEntity a) { this.stinging = true; try { Fx.hurt(this, a, 0, 2); } finally { this.stinging = false; } }
 		}
 		return super.hurtServer(level, source, damage);
 	}
@@ -228,6 +228,15 @@ public class PotzMob extends Monster {
 		super.die(source);
 	}
 	@Override public boolean removeWhenFarAway(double d) { return !this.horde && super.removeWhenFarAway(d); }
+	/** Los esbirros y las copias no sobreviven a la descarga: volverían sueltos, sin dueño y con botín. */
+	@Override public boolean shouldBeSaved() { return !this.minion && super.shouldBeSaved(); }
+	@Override protected void addAdditionalSaveData(net.minecraft.world.level.storage.ValueOutput out) { super.addAdditionalSaveData(out); out.putBoolean("PotzRisen", this.risen); }
+	/** Si se guardó en pleno salto, vuelve a pesar. */
+	@Override protected void readAdditionalSaveData(net.minecraft.world.level.storage.ValueInput in) { super.readAdditionalSaveData(in); this.risen = in.getBooleanOr("PotzRisen", false); if (!this.isNoAi()) this.setNoGravity(this.spec.is("fly")); }
+
+	/** Los espejos devuelven el proyectil por donde vino. */
+	private static final ProjectileDeflection MIRROR = (q, by, random, power) -> { q.setDeltaMovement(q.getDeltaMovement().scale(-1)); q.needsSync = true; if (by != null) by.playSound(SoundEvents.AMETHYST_BLOCK_RESONATE, 1, 1.6f); };
+	@Override public ProjectileDeflection deflection(Projectile q) { return this.spec.is("reflect") && q.getOwner() != this ? MIRROR : super.deflection(q); }
 
 	/** Vuelo simple: rodea al objetivo a cierta altura; sin objetivo, deambula cerca del suelo. */
 	private void fly(LivingEntity target) {

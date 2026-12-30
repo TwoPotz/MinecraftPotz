@@ -29,7 +29,9 @@ public class PotzBoss extends PotzMob {
 		if (r == hi) return g > 150 && b < 150 ? BossEvent.BossBarColor.YELLOW : b > 110 ? BossEvent.BossBarColor.PINK : BossEvent.BossBarColor.RED; if (g == hi) return BossEvent.BossBarColor.GREEN; return r > 130 ? BossEvent.BossBarColor.PURPLE : BossEvent.BossBarColor.BLUE;
 	}
 	private final ServerBossEvent bar = new ServerBossEvent(UUID.randomUUID(), Component.empty(), BossEvent.BossBarColor.PURPLE, BossEvent.BossBarOverlay.NOTCHED_6);
-	private int phase, shield, age, alone;
+	private int phase, shield, age;
+	/** Último momento con alguien enfrente. Se guarda: si todos caen o huyen, el reino se descarga y nadie contaría el tiempo. */
+	private long seen = -1;
 	private Vec3 home;
 
 	public PotzBoss(EntityType<? extends PotzBoss> type, Level level) {
@@ -47,15 +49,15 @@ public class PotzBoss extends PotzMob {
 		if (this.shield > 0) { this.shield--; if (this.shield % 5 == 0) Fx.ring(level, Fx.dust(0xffffff, 1.6f), this.position(), this.getBbWidth(), this.shield); return; }
 		super.customServerAiStep(level);
 		List<ServerPlayer> near = this.fighters(level);
-		if (near.isEmpty()) { if (++this.alone > 100 && this.getHealth() < this.getMaxHealth()) { this.setHealth(this.getMaxHealth()); this.phase = 0; this.age = 0; } }
-		else {
-			this.alone = 0; this.age++; Realms.hazard(this, level, near, this.age);
+		long now = level.getGameTime(); if (this.seen >= 0 && now - this.seen > 100 && (this.age > 0 || this.getHealth() < this.getMaxHealth())) { this.setHealth(this.getMaxHealth()); this.phase = 0; this.age = 0; this.removeEffect(MobEffects.SPEED); }
+		if (!near.isEmpty()) {
+			this.seen = now; this.age++; Realms.hazard(this, level, near, this.age);
 			if (this.getTarget() == null || !this.getTarget().isAlive() || this.age % 200 == 0) this.setTarget(near.get(this.random.nextInt(near.size())));
 			if (this.getTarget() instanceof ServerPlayer t && t.level() != level) this.setTarget(null);
 		}
 		float f = this.getHealth() / this.getMaxHealth(); this.bar.setProgress(f);
-		int now = f < .33f ? 2 : f < .66f ? 1 : 0;
-		if (now > this.phase) { this.phase = now; this.shield = 50; this.announce(level); }
+		int next = f < .33f ? 2 : f < .66f ? 1 : 0;
+		if (next > this.phase) { this.phase = next; this.shield = 50; this.announce(level); }
 		if (this.home != null && (this.position().distanceTo(this.home) > 34 || this.getY() < this.home.y - 6)) { this.teleportTo(this.home.x, this.home.y, this.home.z); this.setDeltaMovement(Vec3.ZERO); Fx.sound(level, this.home, SoundEvents.ENDERMAN_TELEPORT, 2, .5f); }
 	}
 
@@ -90,8 +92,9 @@ public class PotzBoss extends PotzMob {
 	@Override public void stopSeenByPlayer(ServerPlayer p) { super.stopSeenByPlayer(p); this.bar.removePlayer(p); }
 	@Override public void remove(RemovalReason why) { this.bar.removeAllPlayers(); super.remove(why); }
 	@Override public boolean removeWhenFarAway(double d) { return false; }
+	@Override public boolean canUsePortal(boolean ignorePassenger) { return false; }
 	@Override protected boolean canRide(net.minecraft.world.entity.Entity e) { return false; }
-	@Override protected void addAdditionalSaveData(ValueOutput out) { super.addAdditionalSaveData(out); out.putInt("PotzPhase", this.phase); out.putInt("PotzAge", this.age); if (this.home != null) out.store("PotzHome", Vec3.CODEC, this.home); }
-	@Override protected void readAdditionalSaveData(ValueInput in) { super.readAdditionalSaveData(in); this.phase = in.getIntOr("PotzPhase", 0); this.age = in.getIntOr("PotzAge", 0); this.home = in.read("PotzHome", Vec3.CODEC).orElse(null); }
+	@Override protected void addAdditionalSaveData(ValueOutput out) { super.addAdditionalSaveData(out); out.putInt("PotzPhase", this.phase); out.putInt("PotzAge", this.age); out.putLong("PotzSeen", this.seen); if (this.home != null) out.store("PotzHome", Vec3.CODEC, this.home); }
+	@Override protected void readAdditionalSaveData(ValueInput in) { super.readAdditionalSaveData(in); this.phase = in.getIntOr("PotzPhase", 0); this.age = in.getIntOr("PotzAge", 0); this.seen = in.getLongOr("PotzSeen", -1); this.home = in.read("PotzHome", Vec3.CODEC).orElse(null); }
 	static BlockPos under(PotzBoss b) { return BlockPos.containing(b.arena()); }
 }
