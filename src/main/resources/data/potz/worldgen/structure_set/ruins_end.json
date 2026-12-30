@@ -1,0 +1,30 @@
+{
+  "structures": [
+    {
+      "structure": "potz:void_throne",
+      "weight": 1
+    },
+    {
+      "structure": "potz:nebula_nest",
+      "weight": 1
+    },
+    {
+      "structure": "potz:impossible_stair",
+      "weight": 1
+    },
+    {
+      "structure": "potz:memory_palace",
+      "weight": 1
+    },
+    {
+      "structure": "potz:architect_table",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "spacing": 18,
+    "separation": 8,
+    "salt": 74143768
+  }
+}

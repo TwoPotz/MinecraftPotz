@@ -1,0 +1,32 @@
+{
+  "type": "potz:dungeon",
+  "biomes": "#potz:has_structure/styx_ferry",
+  "dungeon": 55,
+  "spawn_overrides": {
+    "monster": {
+      "bounding_box": "piece",
+      "spawns": [
+        {
+          "type": "potz:soul_reaper",
+          "weight": 10,
+          "count": {
+            "type": "minecraft:uniform",
+            "min_inclusive": 1,
+            "max_inclusive": 3
+          }
+        },
+        {
+          "type": "potz:spartoi",
+          "weight": 10,
+          "count": {
+            "type": "minecraft:uniform",
+            "min_inclusive": 1,
+            "max_inclusive": 3
+          }
+        }
+      ]
+    }
+  },
+  "step": "surface_structures",
+  "terrain_adaptation": "none"
+}

@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "potz:item/mirror_twin_spawn_egg"
+  }
+}

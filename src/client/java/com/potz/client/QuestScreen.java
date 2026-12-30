@@ -19,7 +19,10 @@ import net.minecraft.world.item.ItemStack;
 /** La Crónica: capítulos a la izquierda, misiones en el centro y detalle a la derecha. */
 public class QuestScreen extends Screen {
 	private static final int INK = 0xFF120E1A, PANEL = 0xFF1C1628, LINE = 0xFF3B2F55, TEXT = 0xFFE9E1F5, DIM = 0xFF8E83A6, GOLD = 0xFFFFC857, OK = 0xFF7CE38B, ROW = 0xFF261E37, HOVER = 0xFF33284B, PICK = 0xFF46356B;
-	private static final int[] CHAPTER = {0xFFB6FF4A, 0xFFFF3060, 0xFFE8C060, 0xFFA8ECFF, 0xFF90E030, 0xFF7FE0FF, 0xFFA24DFF, 0xFFFF7A18, 0xFF45F0E0, 0xFFFF60D0};
+	/** 0-49 ruinas, 50 mitos griegos, 51 magia y hordas. */
+	private static final int CHAPTERS = 52, RH = 22;
+	private static final List<List<Quest>> BY_CHAPTER = java.util.stream.IntStream.range(0, CHAPTERS).mapToObj(c -> Quests.ALL.values().stream().filter(q -> q.chapter() == c).toList()).toList();
+	private static double side;
 	private static int chapter = -1;
 	private static String picked;
 	private double scroll;
@@ -30,11 +33,14 @@ public class QuestScreen extends Screen {
 	@Override
 	protected void init() {
 		this.pw = Math.min(this.width - 12, 440); this.ph = Math.min(this.height - 12, 250); this.px = (this.width - this.pw) / 2; this.py = (this.height - this.ph) / 2; this.left = this.pw < 380 ? 26 : 118; this.mid = (this.pw - this.left) * 48 / 100;
-		if (chapter < 0) { Progress p = this.progress(); chapter = 0; for (int i = 0; i < 9; i++) if (p.claimed().contains("boss_" + com.potz.Spec.BOSSES.get(i))) chapter = i + 1; }
+		if (chapter < 0) { Progress p = this.progress(); chapter = 0; for (int i = 0; i < 9; i++) if (p.claimed().contains("boss_" + com.potz.Spec.BOSSES.get(i))) chapter = i + 1; side = chapter * RH - this.listHeight() / 3.0; }
 	}
 
 	private Progress progress() { return this.minecraft.player == null ? Progress.EMPTY : Quests.of(this.minecraft.player); }
-	private static List<Quest> of(int c) { return Quests.ALL.values().stream().filter(q -> q.chapter() == c).toList(); }
+	private static List<Quest> of(int c) { return BY_CHAPTER.get(c); }
+	private static int color(int c) { return c < 50 ? 0xFF000000 | com.potz.Ruins.get(c).color() : c == 50 ? 0xFFF0E0A0 : 0xFFFF7A18; }
+	private static ItemStack emblem(int c) { return icon(com.potz.Potz.id(c < 50 ? "sigil_" + com.potz.Ruins.get(c).boss() : c == 50 ? "labrys" : "ember_wand")); }
+	private double sideMax() { return Math.max(0, CHAPTERS * RH - this.listHeight()); }
 	/** Primero lo reclamable, luego lo activo, después lo bloqueado y al final lo completado. */
 	private List<Quest> sorted(Progress p) { List<Quest> l = new ArrayList<>(of(chapter)); l.sort(java.util.Comparator.comparingInt(q -> Quests.ready(p, q) ? 0 : p.claimed().contains(q.id()) ? 3 : Quests.unlocked(p, q) ? 1 : 2)); return l; }
 	private static ItemStack icon(net.minecraft.resources.Identifier id) { return new ItemStack(BuiltInRegistries.ITEM.getValue(id)); }
@@ -45,18 +51,19 @@ public class QuestScreen extends Screen {
 	@Override
 	public void extractRenderState(GuiGraphicsExtractor g, int mx, int my, float a) {
 		super.extractRenderState(g, mx, my, a);
-		Progress p = this.progress(); int accent = CHAPTER[chapter];
+		Progress p = this.progress(); int accent = color(chapter);
 		g.fill(this.px - 2, this.py - 2, this.px + this.pw + 2, this.py + this.ph + 2, LINE); g.fill(this.px, this.py, this.px + this.pw, this.py + this.ph, INK); g.fill(this.px, this.py, this.px + this.pw, this.py + 18, PANEL); g.fill(this.px, this.py + 18, this.px + this.pw, this.py + 19, accent);
 		g.text(this.font, this.title, this.px + 7, this.py + 5, GOLD); Component total = Component.translatable("potz.quest.total", p.claimed().size(), Quests.ALL.size()); int all = this.px + this.pw - 7 - this.font.width(total); g.text(this.font, total, all, this.py + 5, DIM);
 		if (Quests.ALL.values().stream().anyMatch(q -> Quests.ready(p, q))) { Component c = Component.translatable("potz.quest.claimall"); int w = this.font.width(c) + 10; this.button(g, all - w - 8, this.py + 2, w, 14, c, mx, my); }
 		// capítulos
-		int rh = Math.min(22, this.listHeight() / 10);
-		for (int i = 0; i < 10; i++) {
-			int x = this.px + 4, y = this.listTop() + i * rh, w = this.left - 6; List<Quest> qs = of(i); long done = qs.stream().filter(q -> p.claimed().contains(q.id())).count(); boolean ready = qs.stream().anyMatch(q -> Quests.ready(p, q));
-			g.fill(x, y, x + w, y + rh - 1, i == chapter ? PICK : in(mx, my, x, y, w, rh - 1) ? HOVER : ROW); g.fill(x, y, x + 2, y + rh - 1, CHAPTER[i]); g.item(icon(com.potz.Potz.id("sigil_" + com.potz.Spec.BOSSES.get(i))), x + 3, y + (rh - 17) / 2);
-			if (this.left > 60) { g.text(this.font, this.clip(Component.translatable("dungeon.potz." + i), w - 24), x + 21, y + rh / 2 - 8, i == chapter ? TEXT : 0xFFC9BFDC); g.fill(x + 21, y + rh / 2 + 4, x + w - 4, y + rh / 2 + 6, INK); g.fill(x + 21, y + rh / 2 + 4, x + 21 + (int) ((w - 25) * done / qs.size()), y + rh / 2 + 6, CHAPTER[i]); }
+		int rh = RH, st = this.listTop(), sh = this.listHeight(); side = Mth.clamp(side, 0, this.sideMax()); g.enableScissor(this.px, st, this.px + this.left, st + sh); boolean inside = in(mx, my, this.px, st, this.left, sh);
+		for (int i = 0; i < CHAPTERS; i++) {
+			int x = this.px + 4, y = st + i * rh - (int) side, w = this.left - 6; if (y < st - rh || y > st + sh) continue; List<Quest> qs = of(i); long done = qs.stream().filter(q -> p.claimed().contains(q.id())).count(); boolean ready = qs.stream().anyMatch(q -> Quests.ready(p, q));
+			g.fill(x, y, x + w, y + rh - 1, i == chapter ? PICK : inside && in(mx, my, x, y, w, rh - 1) ? HOVER : ROW); g.fill(x, y, x + 2, y + rh - 1, color(i)); g.item(emblem(i), x + 3, y + (rh - 17) / 2);
+			if (this.left > 60) { g.text(this.font, this.clip(Component.translatable("chapter.potz." + i), w - 24), x + 21, y + rh / 2 - 8, i == chapter ? TEXT : 0xFFC9BFDC); g.fill(x + 21, y + rh / 2 + 4, x + w - 4, y + rh / 2 + 6, INK); g.fill(x + 21, y + rh / 2 + 4, x + 21 + (int) ((w - 25) * done / qs.size()), y + rh / 2 + 6, color(i)); }
 			if (ready) g.fill(x + w - 5, y + 2, x + w - 2, y + 5, GOLD);
 		}
+		g.disableScissor(); int sb = Math.max(12, sh * sh / (CHAPTERS * rh)), sy = st + (int) ((sh - sb) * side / Math.max(1, this.sideMax())); g.fill(this.px + 1, st, this.px + 3, st + sh, PANEL); g.fill(this.px + 1, sy, this.px + 3, sy + sb, accent);
 		// lista
 		List<Quest> list = this.sorted(p); int lx = this.px + this.left, lw = this.mid, lt = this.listTop(), lh = this.listHeight(); int max = Math.max(0, list.size() * 24 - lh); this.scroll = Mth.clamp(this.scroll, 0, max);
 		if (picked == null || list.stream().noneMatch(q -> q.id().equals(picked))) picked = list.getFirst().id();
@@ -89,15 +96,15 @@ public class QuestScreen extends Screen {
 
 	@Override
 	public boolean mouseClicked(MouseButtonEvent e, boolean twice) {
-		double mx = e.x(), my = e.y(); Progress p = this.progress(); int rh = Math.min(22, this.listHeight() / 10);
+		double mx = e.x(), my = e.y(); Progress p = this.progress();
 		if (my < this.py + 18 && my > this.py && Quests.ALL.values().stream().anyMatch(q -> Quests.ready(p, q))) { int all = this.px + this.pw - 7 - this.font.width(Component.translatable("potz.quest.total", p.claimed().size(), Quests.ALL.size())), w = this.font.width(Component.translatable("potz.quest.claimall")) + 10; if (in(mx, my, all - w - 8, this.py + 2, w, 14)) { this.send("*"); return true; } }
-		for (int i = 0; i < 10; i++) if (in(mx, my, this.px + 4, this.listTop() + i * rh, this.left - 6, rh - 1)) { chapter = i; this.scroll = 0; picked = null; this.click(); return true; }
+		if (in(mx, my, this.px + 4, this.listTop(), this.left - 6, this.listHeight())) { chapter = Mth.clamp((int) ((my - this.listTop() + side) / RH), 0, CHAPTERS - 1); this.scroll = 0; picked = null; this.click(); return true; }
 		int lx = this.px + this.left; if (in(mx, my, lx, this.listTop(), this.mid - 6, this.listHeight())) { List<Quest> l = this.sorted(p); int i = (int) ((my - this.listTop() + this.scroll) / 24); if (i < l.size()) { picked = l.get(i).id(); this.click(); return true; } }
 		int dx = lx + this.mid + 5, dw = this.px + this.pw - lx - this.mid - 14; if (picked != null && in(mx, my, dx, this.listTop() + this.listHeight() - 18, dw, 14) && Quests.ready(p, Quests.ALL.get(picked))) { this.send(picked); return true; }
 		return super.mouseClicked(e, twice);
 	}
 	private void send(String id) { ClientPlayNetworking.send(new Quests.Claim(id)); this.click(); }
 	private void click() { this.minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1)); }
-	@Override public boolean mouseScrolled(double x, double y, double dx, double dy) { this.scroll -= dy * 24; return true; }
+	@Override public boolean mouseScrolled(double x, double y, double dx, double dy) { if (x < this.px + this.left) side = Mth.clamp(side - dy * RH * 2, 0, this.sideMax()); else this.scroll -= dy * 24; return true; }
 	@Override public boolean isPauseScreen() { return false; }
 }

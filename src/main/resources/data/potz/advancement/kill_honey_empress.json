@@ -1,0 +1,34 @@
+{
+  "parent": "potz:kill_harvest_king",
+  "display": {
+    "icon": {
+      "id": "potz:sigil_honey_empress"
+    },
+    "title": {
+      "translate": "advancements.potz.kill_honey_empress.title"
+    },
+    "description": {
+      "translate": "advancements.potz.kill_honey_empress.description"
+    },
+    "frame": "goal"
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "potz:honey_empress"
+          }
+        }
+      }
+    }
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ]
+}

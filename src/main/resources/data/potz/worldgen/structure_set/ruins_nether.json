@@ -1,0 +1,38 @@
+{
+  "structures": [
+    {
+      "structure": "potz:infernal_forge",
+      "weight": 1
+    },
+    {
+      "structure": "potz:soul_cathedral",
+      "weight": 1
+    },
+    {
+      "structure": "potz:crimson_opera",
+      "weight": 1
+    },
+    {
+      "structure": "potz:warped_garden",
+      "weight": 1
+    },
+    {
+      "structure": "potz:basalt_organ",
+      "weight": 1
+    },
+    {
+      "structure": "potz:gold_vault",
+      "weight": 1
+    },
+    {
+      "structure": "potz:ash_train",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "spacing": 13,
+    "separation": 6,
+    "salt": 74167525
+  }
+}

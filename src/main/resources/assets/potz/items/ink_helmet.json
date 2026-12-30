@@ -1,0 +1,19 @@
+{
+  "model": {
+    "type": "minecraft:select",
+    "property": "minecraft:display_context",
+    "cases": [
+      {
+        "when": "head",
+        "model": {
+          "type": "minecraft:model",
+          "model": "potz:item/helm_ink"
+        }
+      }
+    ],
+    "fallback": {
+      "type": "minecraft:model",
+      "model": "potz:item/ink_helmet"
+    }
+  }
+}

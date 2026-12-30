@@ -1,0 +1,34 @@
+{
+  "parent": "potz:realm_9",
+  "display": {
+    "icon": {
+      "id": "potz:sigil_chronophage"
+    },
+    "title": {
+      "translate": "advancements.potz.kill_chronophage.title"
+    },
+    "description": {
+      "translate": "advancements.potz.kill_chronophage.description"
+    },
+    "frame": "challenge"
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "potz:chronophage"
+          }
+        }
+      }
+    }
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ]
+}

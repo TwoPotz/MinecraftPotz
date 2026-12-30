@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "potz:item/snapper_plant_spawn_egg"
+  }
+}

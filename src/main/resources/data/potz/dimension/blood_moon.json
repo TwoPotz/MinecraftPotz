@@ -1,0 +1,18 @@
+{
+  "type": "potz:blood_moon",
+  "generator": {
+    "type": "minecraft:flat",
+    "settings": {
+      "biome": "potz:blood_moon",
+      "features": true,
+      "lakes": false,
+      "layers": [
+        {
+          "block": "minecraft:structure_void",
+          "height": 1
+        }
+      ],
+      "structure_overrides": []
+    }
+  }
+}

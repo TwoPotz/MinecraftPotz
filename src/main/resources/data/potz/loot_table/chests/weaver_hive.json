@@ -170,6 +170,30 @@
       ]
     },
     {
+      "rolls": {
+        "type": "minecraft:uniform",
+        "min": 1,
+        "max": 2
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "potz:wax_essence",
+          "weight": 1,
+          "modifier": [
+            {
+              "type": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 2,
+                "max": 5
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
       "rolls": 1,
       "entries": [
         {
@@ -235,7 +259,7 @@
         {
           "type": "minecraft:item",
           "name": "potz:bone_helmet",
-          "weight": 1,
+          "weight": 2,
           "modifier": [
             {
               "type": "minecraft:enchant_with_levels",
@@ -251,7 +275,7 @@
         {
           "type": "minecraft:item",
           "name": "potz:bone_chestplate",
-          "weight": 1,
+          "weight": 2,
           "modifier": [
             {
               "type": "minecraft:enchant_with_levels",
@@ -267,7 +291,7 @@
         {
           "type": "minecraft:item",
           "name": "potz:bone_leggings",
-          "weight": 1,
+          "weight": 2,
           "modifier": [
             {
               "type": "minecraft:enchant_with_levels",
@@ -283,6 +307,70 @@
         {
           "type": "minecraft:item",
           "name": "potz:bone_boots",
+          "weight": 2,
+          "modifier": [
+            {
+              "type": "minecraft:enchant_with_levels",
+              "levels": {
+                "type": "minecraft:uniform",
+                "min": 7,
+                "max": 17
+              },
+              "options": "#minecraft:on_random_loot"
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "potz:wax_helmet",
+          "weight": 1,
+          "modifier": [
+            {
+              "type": "minecraft:enchant_with_levels",
+              "levels": {
+                "type": "minecraft:uniform",
+                "min": 7,
+                "max": 17
+              },
+              "options": "#minecraft:on_random_loot"
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "potz:wax_chestplate",
+          "weight": 1,
+          "modifier": [
+            {
+              "type": "minecraft:enchant_with_levels",
+              "levels": {
+                "type": "minecraft:uniform",
+                "min": 7,
+                "max": 17
+              },
+              "options": "#minecraft:on_random_loot"
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "potz:wax_leggings",
+          "weight": 1,
+          "modifier": [
+            {
+              "type": "minecraft:enchant_with_levels",
+              "levels": {
+                "type": "minecraft:uniform",
+                "min": 7,
+                "max": 17
+              },
+              "options": "#minecraft:on_random_loot"
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "potz:wax_boots",
           "weight": 1,
           "modifier": [
             {
@@ -343,6 +431,11 @@
               "options": "#minecraft:on_random_loot"
             }
           ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "potz:ember_wand",
+          "weight": 2
         }
       ],
       "condition": {

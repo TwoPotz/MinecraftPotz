@@ -4,6 +4,19 @@
     "potz:frost_chestplate",
     "potz:storm_chestplate",
     "potz:infernal_chestplate",
-    "potz:void_chestplate"
+    "potz:void_chestplate",
+    "potz:wax_chestplate",
+    "potz:amber_chestplate",
+    "potz:gear_chestplate",
+    "potz:ink_chestplate",
+    "potz:bronze_chestplate",
+    "potz:coral_chestplate",
+    "potz:jade_chestplate",
+    "potz:porcelain_chestplate",
+    "potz:plume_chestplate",
+    "potz:stardust_chestplate",
+    "potz:crimson_chestplate",
+    "potz:sun_chestplate",
+    "potz:echo_chestplate"
   ]
 }

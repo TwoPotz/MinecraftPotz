@@ -1,0 +1,34 @@
+{
+  "parent": "potz:kill_plumed_serpent",
+  "display": {
+    "icon": {
+      "id": "potz:sigil_oni_general"
+    },
+    "title": {
+      "translate": "advancements.potz.kill_oni_general.title"
+    },
+    "description": {
+      "translate": "advancements.potz.kill_oni_general.description"
+    },
+    "frame": "goal"
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "potz:oni_general"
+          }
+        }
+      }
+    }
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ]
+}

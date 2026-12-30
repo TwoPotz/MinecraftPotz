@@ -1,0 +1,18 @@
+{
+  "type": "potz:the_scaffold",
+  "generator": {
+    "type": "minecraft:flat",
+    "settings": {
+      "biome": "potz:the_scaffold",
+      "features": true,
+      "lakes": false,
+      "layers": [
+        {
+          "block": "minecraft:structure_void",
+          "height": 1
+        }
+      ],
+      "structure_overrides": []
+    }
+  }
+}

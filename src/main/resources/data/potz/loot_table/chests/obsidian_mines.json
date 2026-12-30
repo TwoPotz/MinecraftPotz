@@ -170,6 +170,45 @@
       ]
     },
     {
+      "rolls": {
+        "type": "minecraft:uniform",
+        "min": 1,
+        "max": 2
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "potz:coral_essence",
+          "weight": 1,
+          "modifier": [
+            {
+              "type": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 2,
+                "max": 7
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "potz:jade_essence",
+          "weight": 1,
+          "modifier": [
+            {
+              "type": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 2,
+                "max": 7
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
       "rolls": 2,
       "entries": [
         {
@@ -235,7 +274,7 @@
         {
           "type": "minecraft:item",
           "name": "potz:storm_helmet",
-          "weight": 1,
+          "weight": 2,
           "modifier": [
             {
               "type": "minecraft:enchant_with_levels",
@@ -251,7 +290,7 @@
         {
           "type": "minecraft:item",
           "name": "potz:storm_chestplate",
-          "weight": 1,
+          "weight": 2,
           "modifier": [
             {
               "type": "minecraft:enchant_with_levels",
@@ -267,7 +306,7 @@
         {
           "type": "minecraft:item",
           "name": "potz:storm_leggings",
-          "weight": 1,
+          "weight": 2,
           "modifier": [
             {
               "type": "minecraft:enchant_with_levels",
@@ -283,6 +322,134 @@
         {
           "type": "minecraft:item",
           "name": "potz:storm_boots",
+          "weight": 2,
+          "modifier": [
+            {
+              "type": "minecraft:enchant_with_levels",
+              "levels": {
+                "type": "minecraft:uniform",
+                "min": 17,
+                "max": 27
+              },
+              "options": "#minecraft:on_random_loot"
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "potz:coral_helmet",
+          "weight": 1,
+          "modifier": [
+            {
+              "type": "minecraft:enchant_with_levels",
+              "levels": {
+                "type": "minecraft:uniform",
+                "min": 17,
+                "max": 27
+              },
+              "options": "#minecraft:on_random_loot"
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "potz:coral_chestplate",
+          "weight": 1,
+          "modifier": [
+            {
+              "type": "minecraft:enchant_with_levels",
+              "levels": {
+                "type": "minecraft:uniform",
+                "min": 17,
+                "max": 27
+              },
+              "options": "#minecraft:on_random_loot"
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "potz:coral_leggings",
+          "weight": 1,
+          "modifier": [
+            {
+              "type": "minecraft:enchant_with_levels",
+              "levels": {
+                "type": "minecraft:uniform",
+                "min": 17,
+                "max": 27
+              },
+              "options": "#minecraft:on_random_loot"
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "potz:coral_boots",
+          "weight": 1,
+          "modifier": [
+            {
+              "type": "minecraft:enchant_with_levels",
+              "levels": {
+                "type": "minecraft:uniform",
+                "min": 17,
+                "max": 27
+              },
+              "options": "#minecraft:on_random_loot"
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "potz:jade_helmet",
+          "weight": 1,
+          "modifier": [
+            {
+              "type": "minecraft:enchant_with_levels",
+              "levels": {
+                "type": "minecraft:uniform",
+                "min": 17,
+                "max": 27
+              },
+              "options": "#minecraft:on_random_loot"
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "potz:jade_chestplate",
+          "weight": 1,
+          "modifier": [
+            {
+              "type": "minecraft:enchant_with_levels",
+              "levels": {
+                "type": "minecraft:uniform",
+                "min": 17,
+                "max": 27
+              },
+              "options": "#minecraft:on_random_loot"
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "potz:jade_leggings",
+          "weight": 1,
+          "modifier": [
+            {
+              "type": "minecraft:enchant_with_levels",
+              "levels": {
+                "type": "minecraft:uniform",
+                "min": 17,
+                "max": 27
+              },
+              "options": "#minecraft:on_random_loot"
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "potz:jade_boots",
           "weight": 1,
           "modifier": [
             {
@@ -343,6 +510,51 @@
               "options": "#minecraft:on_random_loot"
             }
           ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "potz:honey_wand",
+          "weight": 2
+        },
+        {
+          "type": "minecraft:item",
+          "name": "potz:gear_wand",
+          "weight": 2
+        },
+        {
+          "type": "minecraft:item",
+          "name": "potz:ink_wand",
+          "weight": 2
+        },
+        {
+          "type": "minecraft:item",
+          "name": "potz:caduceus",
+          "weight": 2
+        },
+        {
+          "type": "minecraft:item",
+          "name": "potz:tide_wand",
+          "weight": 2
+        },
+        {
+          "type": "minecraft:item",
+          "name": "potz:jade_wand",
+          "weight": 2
+        },
+        {
+          "type": "minecraft:item",
+          "name": "potz:porcelain_wand",
+          "weight": 2
+        },
+        {
+          "type": "minecraft:item",
+          "name": "potz:gale_wand",
+          "weight": 2
+        },
+        {
+          "type": "minecraft:item",
+          "name": "potz:star_wand",
+          "weight": 2
         }
       ],
       "condition": {

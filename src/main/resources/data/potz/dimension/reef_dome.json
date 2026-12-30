@@ -1,0 +1,18 @@
+{
+  "type": "potz:reef_dome",
+  "generator": {
+    "type": "minecraft:flat",
+    "settings": {
+      "biome": "potz:reef_dome",
+      "features": true,
+      "lakes": false,
+      "layers": [
+        {
+          "block": "minecraft:structure_void",
+          "height": 1
+        }
+      ],
+      "structure_overrides": []
+    }
+  }
+}

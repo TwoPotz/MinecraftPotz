@@ -1,0 +1,18 @@
+{
+  "type": "potz:orrery",
+  "generator": {
+    "type": "minecraft:flat",
+    "settings": {
+      "biome": "potz:orrery",
+      "features": true,
+      "lakes": false,
+      "layers": [
+        {
+          "block": "minecraft:structure_void",
+          "height": 1
+        }
+      ],
+      "structure_overrides": []
+    }
+  }
+}

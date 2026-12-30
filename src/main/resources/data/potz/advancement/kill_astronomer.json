@@ -1,0 +1,34 @@
+{
+  "parent": "potz:kill_dune_worm",
+  "display": {
+    "icon": {
+      "id": "potz:sigil_astronomer"
+    },
+    "title": {
+      "translate": "advancements.potz.kill_astronomer.title"
+    },
+    "description": {
+      "translate": "advancements.potz.kill_astronomer.description"
+    },
+    "frame": "goal"
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "potz:astronomer"
+          }
+        }
+      }
+    }
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ]
+}

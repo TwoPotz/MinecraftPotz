@@ -1,0 +1,34 @@
+{
+  "parent": "potz:realm_8",
+  "display": {
+    "icon": {
+      "id": "potz:sigil_nebula_manta"
+    },
+    "title": {
+      "translate": "advancements.potz.kill_nebula_manta.title"
+    },
+    "description": {
+      "translate": "advancements.potz.kill_nebula_manta.description"
+    },
+    "frame": "challenge"
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "potz:nebula_manta"
+          }
+        }
+      }
+    }
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ]
+}

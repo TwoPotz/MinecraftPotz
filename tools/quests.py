@@ -1,5 +1,7 @@
-"""Genera el libro de misiones (10 capitulos). Los contadores son globales: el progreso nunca se pierde."""
+"""Genera el libro de misiones (52 capitulos). Los contadores son globales: el progreso nunca se pierde."""
 from content import *
+from ruins import RUINS, MYTHS, C
+from arsenal import ARMS, SETS
 LORE = {  # mob: (es, en)
  'crypt_stalker': ('Se funde con las sombras y salta por la espalda. No le des nunca la espalda.', 'It melts into shadow and leaps at your back. Never turn around.'),
  'bone_reaver': ('Su torbellino de guadaña abre heridas que sangran. Retrocede cuando levante el arma.', 'Its scythe whirl opens bleeding wounds. Back off when the weapon rises.'),
@@ -42,10 +44,10 @@ TIER = [0, 0, 1, 1, 1, 2, 2, 3, 3, 4]
 def build(realm=None):
     Q, es, en = [], {}, {}; M = {m[0]: m for m in MOBS}; W = {w[0]: w for w in WEAPONS}
     def add(ch, id, typ, target, n, icon, rew, xp, t_es, t_en, d_es, d_en, req=None):
-        Q.append(dict(id=id, chapter=ch, type=typ, target=target, count=n, icon=icon if ':' in icon else 'potz:' + icon, rewards=[dict(item=i if ':' in i else 'potz:' + i, count=c) for i, c in rew], xp=xp, requires=req or ([] if ch == 0 else [f'boss_{BOSSES[ch - 1][0]}'])))
+        Q.append(dict(id=id, chapter=ch, type=typ, target=target, count=n, icon=icon if ':' in icon else 'potz:' + icon, rewards=[dict(item=i if ':' in i else 'potz:' + i, count=c) for i, c in rew], xp=xp, requires=([] if ch == 0 else [f'boss_{BOSSES[ch - 1][0]}']) if req is None else req))
         for L, t, d in ((es, t_es, d_es), (en, t_en, d_en)): L[f'quest.potz.{id}'] = t; L[f'quest.potz.{id}.desc'] = d
-    add(0, 'welcome', 'item', 'potz:quest_book', 1, 'quest_book', [('minecraft:cooked_beef', 16), ('minecraft:golden_apple', 2)], 30, 'El primer paso', 'The First Step', 'Diez ruinas despertaron a la vez y sus criaturas ya caminan por el mundo. Este libro guía tu caza. Reclama las provisiones.', 'Ten ruins awoke at once and their creatures walk the world. This book guides your hunt. Claim your supplies.')
-    add(0, 'compass', 'item', 'potz:dungeon_compass', 1, 'dungeon_compass', [('minecraft:bread', 16)], 40, 'Orientarse', 'Find Your Bearings', 'Fabrica una Brújula de Ruinas. Al usarla señala la mazmorra de tu capítulo actual.', "Craft a Ruin Compass. Using it points to your current chapter's dungeon.")
+    add(0, 'welcome', 'item', 'potz:quest_book', 1, 'quest_book', [('minecraft:cooked_beef', 16), ('minecraft:golden_apple', 2)], 30, 'El primer paso', 'The First Step', 'Cincuenta ruinas despertaron a la vez, los mitos griegos con ellas, y sus criaturas ya caminan por el mundo. Este libro guía tu caza. Reclama las provisiones.', 'Fifty ruins awoke at once, the Greek myths with them, and their creatures walk the world. This book guides your hunt. Claim your supplies.')
+    add(0, 'compass', 'item', 'potz:dungeon_compass', 1, 'dungeon_compass', [('minecraft:bread', 16)], 40, 'Orientarse', 'Find Your Bearings', 'Fabrica una Brújula de Ruinas. Al usarla señala la ruina más fácil que te quede; agachado, el siguiente mito griego.', 'Craft a Ruin Compass. Using it points to the easiest ruin you have left; while sneaking, to the next Greek myth.')
     add(0, 'elixir', 'item', 'potz:vital_elixir', 3, 'vital_elixir', [('minecraft:golden_apple', 3)], 60, 'Medicina de guerra', 'War Medicine', 'Prepara 3 Elixires Vitales. Curan al instante incluso con heridas abiertas.', 'Prepare 3 Vital Elixirs. They heal instantly even with open wounds.')
     for ch in range(10):
         t = TIER[ch]; raw, ing = RAW[t][0], TIERS[t][0] + '_ingot'; did, des, den = DUNGEONS[ch]; bid, bes, ben = BOSSES[ch][:3]; k = ch + 1
@@ -74,6 +76,38 @@ def build(realm=None):
         add(ch, 'set_' + tid, 'wear', tid, 4, tid + '_chestplate', [('minecraft:golden_apple', 4 + 2 * t), ('altar_core', 1)], 200 + 150 * t, f'Set completo: Armadura {te}' if te[0].isupper() else f'Set completo: Armadura {te}', f'Full Set: {tn} Armor', 'Viste las cuatro piezas a la vez para activar la bonificación de set.', 'Wear all four pieces at once to activate the set bonus.')
     for n, e_, x in ((100, 'Cazador de ruinas', 'Ruin Hunter'), (500, 'Azote de las ruinas', 'Scourge of the Ruins'), (1500, 'Leyenda viva', 'Living Legend')):
         add(0, f'total_{n}', 'kill', '*', n, 'minecraft:diamond_sword', [('minecraft:diamond', n // 50), ('minecraft:enchanted_golden_apple', 1 + n // 500)], n * 2, e_, x, f'Derrota a {n} criaturas de las ruinas, de cualquier tipo.', f'Defeat {n} ruin creatures of any kind.')
+    arm = {a['src']: a for a in ARMS}; lore = {c[0]: c for c in C}; told = set()
+    for i, r in enumerate(RUINS):
+        ch, k, t = 10 + i, r['rank'], r['tier']; raw, ing, w, bid = RAW[t][0], TIERS[t][0] + '_ingot', arm[r['boss']], r['boss']; gate = [] if k == 0 else [f'boss_{BOSSES[k - 1][0]}']; v = [f"visit_{r['id']}"]
+        add(ch, v[0], 'visit', r['id'], 1, f'sigil_{bid}', [('vital_elixir', 2), (raw, 4)], 60 + 30 * k, f"Hallar: {r['es']}", f"Find: {r['en']}", r['les'], r['len'], gate)
+        for m in r['mobs']:
+            if m in told or m not in lore: continue
+            told.add(m); c = lore[m]; add(ch, f'hunt_{m}', 'kill', m, 8, m + '_spawn_egg', [(raw, 4 + t), ('minecraft:iron_ingot', 6)], 40 + 20 * k, f'Caza: {c[1]}', f'Hunt: {c[2]}', f'Derrota a 8. {c[6]}', f'Defeat 8. {c[7]}', gate)
+            add(ch, f'slay_{m}', 'kill', m, 30, m + '_spawn_egg', [(ing, 2), ('minecraft:diamond', 1 + k // 3)], 120 + 40 * k, f'Exterminio: {c[1]}', f'Extermination: {c[2]}', 'Derrota a 30 en total. Que su especie aprenda tu nombre.', 'Defeat 30 in total. Let their kind learn your name.', [f'hunt_{m}'])
+        add(ch, f"purge_{r['id']}", 'spawner', r['id'], 3, 'minecraft:spawner', [('altar_core', 1), (raw, 6)], 100 + 40 * k, f"Purga: {r['es']}", f"Purge: {r['en']}", 'Destruye 3 generadores dentro de la ruina.', 'Destroy 3 spawners inside the ruin.', v)
+        add(ch, f'realm_{ch}', 'realm', str(ch), 1, 'dungeon_altar', [('vital_elixir', 2), ('minecraft:golden_apple', 2)], 100 + 40 * k, f"Cruzar el velo: {r['res']}", f"Cross the Veil: {r['ren']}", 'Usa el altar de la ruina.', 'Use the altar of the ruin.', v)
+        last = ch == 49; add(ch, f'boss_{bid}', 'kill', bid, 1, f'sigil_{bid}', [(ing, 4 + t), ('vital_elixir', 3), ('minecraft:diamond', 3 + k)], (300 + 120 * k) * (4 if last else 1), f"Jefe: {r['bes']}", f"Boss: {r['ben']}", 'El verdadero final. Exige haber vencido al Devorador y a otros 24 jefes.' if last else 'Vence al jefe en su reino y abre su cofre.', 'The true ending. It demands that you have defeated the Devourer and 24 other bosses.' if last else 'Defeat the boss in its realm and open its chest.', v)
+        add(ch, 'wield_' + w['id'], 'item', 'potz:' + w['id'], 1, w['id'], [(raw, 6)], 100 + 40 * k, f"Trofeo: {w['es']}", f"Trophy: {w['en']}", 'Solo aparece en el cofre del jefe. Prueba su habilidad con clic derecho.', "Found only in the boss's chest. Try its ability with right click.", [f'boss_{bid}'])
+        add(ch, 'master_' + w['id'], 'kill_with', 'potz:' + w['id'], 25, w['id'], [(ing, 3), ('minecraft:experience_bottle', 8)], 150 + 50 * k, f"Dominio: {w['es']}", f"Prowess: {w['en']}", 'Derrota a 25 criaturas de las ruinas empuñándola.', 'Defeat 25 ruin creatures while wielding it.', ['wield_' + w['id']])
+        es[f'chapter.potz.{ch}'] = f"{ch + 1}. {r['es']}"; en[f'chapter.potz.{ch}'] = f"{ch + 1}. {r['en']}"
+    for r in sorted(MYTHS, key=lambda r: r['rank']):
+        k, t = r['rank'], r['tier']; ing, w, bid = TIERS[t][0] + '_ingot', arm[r['boss']], r['boss']; v = [f"visit_{r['id']}"]
+        add(50, v[0], 'visit', r['id'], 1, 'minecraft:quartz_pillar', [('vital_elixir', 2), ('bronze_essence', 3)], 60 + 30 * k, f"Mito: {r['es']}", f"Myth: {r['en']}", r['les'], r['len'], [])
+        add(50, f'boss_{bid}', 'kill', bid, 1, bid + '_spawn_egg', [(ing, 3 + t), ('minecraft:diamond', 2 + k), ('altar_core', 1)], 250 + 100 * k, f"Guardián: {r['bes']}", f"Guardian: {r['ben']}", 'Toca el altar del santuario: el guardián aparece ahí mismo, sin velo que cruzar.', 'Touch the shrine altar: the guardian appears right there, no veil to cross.', v)
+        add(50, 'wield_' + w['id'], 'item', 'potz:' + w['id'], 1, w['id'], [('bronze_essence', 6)], 100 + 40 * k, f"Reliquia: {w['es']}", f"Relic: {w['en']}", f"{w['aes']}.", f"{w['aen']}.", [f'boss_{bid}'])
+        for m in r['mobs']:
+            if m in told or m not in lore: continue
+            told.add(m); c = lore[m]; add(50, f'hunt_{m}', 'kill', m, 12, m + '_spawn_egg', [('bronze_essence', 4), (RAW[c[5]][0], 6)], 60 + 30 * k, f'Caza: {c[1]}', f'Hunt: {c[2]}', f'Derrota a 12. {c[6]}', f'Defeat 12. {c[7]}', [])
+    assert told == {c[0] for c in C}, {c[0] for c in C} - told
+    for (sid, t, _, _, _, e1, n1, ae, an, bs, bn, _, ms) in SETS:
+        w = arm[sid]; who = ms.split(); M2 = {**{c[0]: (c[1], c[2]) for c in C}, **{m[0]: (m[1], m[2]) for m in MOBS}}
+        add(51, 'gather_' + sid, 'item', f'potz:{sid}_essence', 16, sid + '_essence', [(TIERS[t][0] + '_ingot', 3)], 80 + 60 * t, f'Esencia: {e1}', f'Essence: {n1}', 'Reúne 16. La sueltan: ' + ', '.join(M2[m][0] for m in who) + '.', 'Gather 16. Dropped by: ' + ', '.join(M2[m][1] for m in who) + '.', [])
+        add(51, 'wield_' + w['id'], 'item', 'potz:' + w['id'], 1, w['id'], [(sid + '_essence', 4)], 100 + 60 * t, f"Conjurar: {w['es']}", f"Conjure: {w['en']}", f"{w['aes']}. Se fabrica con esencias.", f"{w['aen']}. Crafted from essences.", ['gather_' + sid])
+        add(51, 'master_' + w['id'], 'kill_with', 'potz:' + w['id'], 25, w['id'], [('minecraft:experience_bottle', 12), ('altar_core', 1)], 200 + 60 * t, f"Archimago: {w['es']}", f"Archmage: {w['en']}", 'Derrota a 25 criaturas de las ruinas con ella.', 'Defeat 25 ruin creatures with it.', ['wield_' + w['id']])
+        add(51, 'set_' + sid, 'wear', sid, 4, sid + '_chestplate', [('minecraft:golden_apple', 4 + 2 * t), ('minecraft:diamond', 3 + t)], 200 + 150 * t, f'Set completo: Armadura {ae}', f'Full Set: {an} Armor', bs + '.', bn + '.', ['gather_' + sid])
+    add(51, 'horn', 'item', 'potz:horde_horn', 1, 'horde_horn', [('vital_elixir', 3)], 100, 'Llamar a la tormenta', 'Call the Storm', 'Fabrica un Cuerno de Horda. Las hordas también llegan solas de noche.', 'Craft a Horde Horn. Hordes also come on their own at night.', [])
+    for n, e_, x in ((1, 'Primera horda', 'First Horde'), (5, 'Rompeolas', 'Breakwater'), (15, 'Muro humano', 'Human Wall'), (40, 'Señor de las hordas', 'Lord of Hordes')): add(51, f'horde_{n}', 'horde', '*', n, 'horde_horn', [('minecraft:diamond', 2 + n), ('minecraft:enchanted_golden_apple', 1 + n // 8)], 150 * n, e_, x, f'Sobrevive a {n} hordas completas.' if n > 1 else 'Sobrevive a una horda completa.', f'Survive {n} full hordes.' if n > 1 else 'Survive a full horde.', [])
+    es['chapter.potz.50'] = '51. Mitos griegos'; en['chapter.potz.50'] = '51. Greek Myths'; es['chapter.potz.51'] = '52. Magia y hordas'; en['chapter.potz.51'] = '52. Magic and Hordes'
     Q.sort(key=lambda q: q['chapter'])
     ids = [q['id'] for q in Q]; assert len(ids) == len(set(ids)) and all(r in ids for q in Q for r in q['requires'])
     for i, (d, a, b) in enumerate(DUNGEONS): es[f'chapter.potz.{i}'] = f'{i + 1}. {a}'; en[f'chapter.potz.{i}'] = f'{i + 1}. {b}'

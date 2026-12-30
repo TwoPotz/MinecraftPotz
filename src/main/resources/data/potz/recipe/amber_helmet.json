@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "XIX",
+    "X X"
+  ],
+  "key": {
+    "X": "potz:amber_essence",
+    "I": "potz:frost_ingot"
+  },
+  "result": {
+    "id": "potz:amber_helmet"
+  }
+}

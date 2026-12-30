@@ -1,0 +1,18 @@
+{
+  "type": "potz:hall_of_mirrors",
+  "generator": {
+    "type": "minecraft:flat",
+    "settings": {
+      "biome": "potz:hall_of_mirrors",
+      "features": true,
+      "lakes": false,
+      "layers": [
+        {
+          "block": "minecraft:structure_void",
+          "height": 1
+        }
+      ],
+      "structure_overrides": []
+    }
+  }
+}

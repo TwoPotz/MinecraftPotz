@@ -1,0 +1,34 @@
+{
+  "parent": "potz:kill_moth_abbot",
+  "display": {
+    "icon": {
+      "id": "potz:sigil_drowned_admiral"
+    },
+    "title": {
+      "translate": "advancements.potz.kill_drowned_admiral.title"
+    },
+    "description": {
+      "translate": "advancements.potz.kill_drowned_admiral.description"
+    },
+    "frame": "goal"
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "potz:drowned_admiral"
+          }
+        }
+      }
+    }
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ]
+}

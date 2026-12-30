@@ -79,7 +79,10 @@ public class PotzMob extends Monster {
 		Spec s = Spec.ALL.get(BuiltInRegistries.ENTITY_TYPE.getKey(type).getPath());
 		if (level.getLevel().dimension() != Level.OVERWORLD) return checkAnyLightMonsterSpawnRules(type, level, why, pos, random);
 		if (s.is("day") && random.nextInt(6) == 0 && level.canSeeSky(pos)) return checkAnyLightMonsterSpawnRules(type, level, why, pos, random);
-		if (s.tier() >= 3) return false;
+		if (s.tier() >= 3) { // las peores solo salen de noche y cerca de quien ya ha vencido a jefes serios
+			if (level.getLevel().getNearestPlayer(pos.getX(), pos.getY(), pos.getZ(), 128, false) instanceof net.minecraft.server.level.ServerPlayer p && Horde.reach(p) + 1 < s.tier()) return false;
+			if (!level.getLevel().isDarkOutside() || random.nextBoolean()) return false;
+		}
 		return checkMonsterSpawnRules(type, level, why, pos, random);
 	}
 

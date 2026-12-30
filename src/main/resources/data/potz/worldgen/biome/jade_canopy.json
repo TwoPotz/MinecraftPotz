@@ -1,0 +1,15 @@
+{
+  "attributes": {},
+  "carvers": [],
+  "downfall": 0.0,
+  "effects": {
+    "water_color": "#3f76e4"
+  },
+  "features": [
+    [
+      "potz:jade_canopy"
+    ]
+  ],
+  "has_precipitation": false,
+  "temperature": 0.5
+}
