@@ -40,7 +40,7 @@ public class PotzModel extends EntityModel<PotzState> {
 	private final ModelPart[] legs, legb, necks, tails, segs, chain, shards, rays, fangs, ghosts, bigs, veins, jaws, crawl;
 	private final Dangler[] danglers;
 	private final float half, segLen, armK, top, sole; private final float[] bent;
-	private final boolean gear, knees, coiled;
+	private final boolean gear, knees, coiled, sideKey;
 	/** Punta que no debe hundirse y la articulación que la levanta (eje z primero en las alas); {@code dead}: solo al caer muerto. */
 	private record Tip(ModelPart joint, Reach at, boolean z, float max, boolean dead) { }
 	/** Lo que pisa y lo que sostiene el cuerpo entero. */
@@ -57,7 +57,7 @@ public class PotzModel extends EntityModel<PotzState> {
 		List<ModelPart> nk = new ArrayList<>(); if (k.has("head") && !carried) for (Skeleton.Node n = k.get("head").up; n != null; n = n.up) if (n.name.startsWith("n") && !n.name.matches("n\\d")) nk.add(m.get(n.name)); this.necks = nk.toArray(new ModelPart[0]);
 		List<Dangler> d = new ArrayList<>(); for (Skeleton.Node n : k.nodes.values()) for (Sway s : SWAYS) if (n.name.matches("(" + s.of + ")(-?\\d+)?(x\\d+)?f?") && !nk.contains(m.get(n.name))) { String[] q = n.name.replaceAll("^\\D*|f$", "").split("x"); int i = (q[0].isEmpty() ? 0 : Integer.parseInt(q[0])) + (n.name.contains("-") ? 2 : 0), link = q.length > 1 ? Integer.parseInt(q[1]) : n.name.endsWith("f") ? 1 : 0; d.add(new Dangler(m.get(n.name), s, i, i * s.gap + link * .8f, n.hi[1] - n.lo[1] < Math.max(n.hi[0] - n.lo[0], n.hi[2] - n.lo[2]) ? 0 : n.hang())); break; } this.danglers = d.toArray(new Dangler[0]);
 		Skeleton.Node b = k.get("body"), a = k.get("right_arm"); org.joml.Quaternionf held = new org.joml.Quaternionf(); float raise = a == null ? 0 : (float) Math.acos(Mth.clamp(a.world.getNormalizedRotation(held).transform(new org.joml.Vector3f(0, 1, 0)).y, -1, 1));
-		this.half = b != null && b.solid() ? (b.hi[0] - b.lo[0]) / 2 : 6; this.segLen = k.has("seg1") ? k.get("seg1").z() - k.get("seg0").z() : 8; this.armK = raise > 2 ? .15f : raise > 1.2f || a != null && a.solid() && a.lo[2] < -12 ? .4f : 1; this.gear = k.has("orbit") && !k.has("shard0"); this.knees = k.has("right_shin"); this.coiled = k.has("coil0"); float hi = 24; for (Skeleton.Node n : k.nodes.values()) if (n.solid()) hi = Math.min(hi, n.y() + (n.hang() < 0 ? n.lo[1] : 0)); this.top = 24 - hi;
+		this.half = b != null && b.solid() ? (b.hi[0] - b.lo[0]) / 2 : 6; this.segLen = k.has("seg1") ? k.get("seg1").z() - k.get("seg0").z() : 8; this.armK = raise > 2 ? .15f : raise > 1.2f || a != null && a.solid() && a.lo[2] < -12 ? .4f : 1; this.gear = k.has("orbit") && !k.has("shard0"); this.knees = k.has("right_shin"); this.coiled = k.has("coil0"); this.sideKey = k.has("key") && k.get("key").lo[0] >= 0; float hi = 24; for (Skeleton.Node n : k.nodes.values()) if (n.solid()) hi = Math.min(hi, n.y() + (n.hang() < 0 ? n.lo[1] : 0)); this.top = 24 - hi;
 		this.bent = new float[] {this.fore[0].xRot, this.fore[1].xRot, this.shin[0].xRot, this.shin[1].xRot};
 		// ---- puntos de apoyo y puntas
 		boolean snake = this.traits.plan == Plan.SERPENT; this.feet = reach(k, m, snake ? "seg\\d|coil\\d" : "(right|left)_(leg|shin).*|leg.*|ro-?\\d+", false, "-"); float sole = -999; for (Reach r : this.feet) sole = Math.max(sole, r.rest); this.sole = sole; this.trunk = reach(k, m, "body|torso|head|abdomen", false, "-"); 
@@ -132,7 +132,7 @@ public class PotzModel extends EntityModel<PotzState> {
 		if (g.hurt > .01f) { float h = g.hurt * Mth.lerp(this.traits.weight, 1, .35f); this.bend(-.22f * h); rot(this.spine, 0, .25f * h * g.hurtSide, .12f * h * g.hurtSide); this.nod(-.3f * h); this.head.zRot += .25f * h * g.hurtSide; this.arms(-.35f * h, 0, .3f * h, .3f * h); this.gape(.4f * h); }
 		if (g.stun > .01f && d == 0) this.slump(g.stun, g);
 		if (s.birth > 0) this.wake(sm(s.birth * 1.25f));
-		this.limits(); this.plant(); if (d > 0) this.die(d); else if (!this.traits.air) this.clear();
+		this.limits(); this.plant(); if (d > 0) this.die(d); else if (!this.traits.air && g.cast != Powers.BURIED) this.clear();
 	}
 
 	// ---------------------------------------------------------------- andar, volar y estar quieto
@@ -176,7 +176,7 @@ public class PotzModel extends EntityModel<PotzState> {
 		for (int i = 0; i < this.bigs.length; i++) { this.bigs[i].y += sin(t * .07f + i * 1.7f) * 2 - fight * 1.5f; rot(this.bigs[i], sin(t * .06f + i) * .15f - .4f * fight, 0, (i % 2 == 0 ? 1 : -1) * (.1f + sin(t * .05f + i * 2) * .1f)); }
 		// ---- órbitas y mecanismos
 		float o = g.spin; if (this.gear) this.orbit.zRot += Rig.tick(o * 3, .4f); else this.orbit.yRot += o; for (int i = 0; i < this.shards.length; i++) { this.shards[i].y += sin(t * .11f + i * 1.05f) * 1.3f; this.shards[i].yRot += t * .07f; float r = 1 + .14f * rage + .06f * sin(t * .05f) - .25f * sin(Math.min(1, g.castT / g.wind) * PI) * g.castW; this.shards[i].x *= r; this.shards[i].z *= r; }
-		for (int i = 0; i < this.crawl.length; i++) this.crawl[i].yRot += sin(g.step * 2.6f - i / 2 * .9f + i % 2 * PI) * .45f * a; this.wheel.zRot += sin(t * .03f) * .5f; this.key.zRot += Rig.tick(t * .1f, .5f); this.tilt.yRot += t * .03f; this.globe.yRot += t * .012f;
+		for (int i = 0; i < this.crawl.length; i++) this.crawl[i].yRot += sin(g.step * 2.6f - i / 2 * .9f + i % 2 * PI) * .45f * a; this.wheel.zRot += sin(t * .03f) * .5f; if (this.sideKey) this.key.xRot += Rig.tick(t * .1f, .5f); else this.key.zRot += Rig.tick(t * .1f, .5f); this.tilt.yRot += t * .03f; this.globe.yRot += t * .012f;
 	}
 	private static float pulse(float u, float at) { float x = (u - at) / .09f; return (float) Math.exp(-x * x); }
 
