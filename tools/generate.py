@@ -141,6 +141,7 @@ def tags():
     for st in arsenal.SETS: T(DT, 'item', 'repairs_' + st[0], [st[0] + '_essence'])
     T(DT, 'item', 'essences', [st[0] + '_essence' for st in arsenal.SETS]); T(MC, 'item', 'swords', [w[0] for w in WEAPONS] + [a['id'] for a in arsenal.ARMS])
     for k, tg in (('helmet', 'head_armor'), ('chestplate', 'chest_armor'), ('leggings', 'leg_armor'), ('boots', 'foot_armor')): T(MC, 'item', tg, [f'{t}_{k}' for t in TNAMES + [x[0] for x in arsenal.SETS]])
+    for n in ('wither_immune', 'dragon_immune'): T(MC, 'block', n, ['dungeon_altar'])
     for n in ('bypasses_armor', 'bypasses_cooldown', 'no_knockback'): T(MC, 'damage_type', n, ['ruin'])
     J(DT + 'damage_type/ruin.json', {'exhaustion': .1, 'message_id': 'ruin', 'scaling': 'when_caused_by_living_non_player'})
     es.update({'death.attack.ruin': '%1$s fue consumido por la ruina', 'death.attack.ruin.player': '%1$s fue consumido por la ruina de %2$s'}); en.update({'death.attack.ruin': '%1$s was consumed by ruin', 'death.attack.ruin.player': "%1$s was consumed by %2$s's ruin"})
@@ -171,7 +172,7 @@ def world():
     dim = lambda i: 'nether' if KIND[i] == 'nether' else 'end' if KIND[i] == 'end' else 'over'
     def sset(name, ids, sp, sep, salt, **k): J(DT + f'worldgen/structure_set/{name}.json', {'structures': [{'structure': 'potz:' + SITES[i], 'weight': 1} for i in ids], 'placement': {'type': 'minecraft:random_spread', 'spacing': sp, 'separation': sep, 'salt': salt, **k}})
     for q, (sp, sep) in dict(over=(16, 7), nether=(13, 6), end=(18, 8)).items(): sset('ruins_' + q, [i for i in range(50) if dim(i) == q], sp, sep, 74120011 + len(q) * 7919)
-    sset('myths_over', [i for i in range(50, 70) if dim(i) == 'over'], 20, 8, 90210077, exclusion_zone={'other_set': 'potz:ruins_over', 'chunk_count': 7}); sset('myths_nether', [i for i in range(50, 70) if dim(i) == 'nether'], 24, 9, 90210177, exclusion_zone={'other_set': 'potz:ruins_nether', 'chunk_count': 7})
+    sset('myths_over', [i for i in range(50, 70) if dim(i) == 'over'], 20, 8, 90210077, exclusion_zone={'other_set': 'potz:ruins_over', 'chunk_count': 5}); sset('myths_nether', [i for i in range(50, 70) if dim(i) == 'nether'], 24, 9, 90210177, exclusion_zone={'other_set': 'potz:ruins_nether', 'chunk_count': 5})
     for i, (r, e, n) in enumerate(REALM):
         sky, fog, fend, amb, lt, part, prob, star, snd = SKY[i]; es[f'realm.potz.{i}'] = e; en[f'realm.potz.{i}'] = n
         at = {'minecraft:visual/sky_color': sky, 'minecraft:visual/fog_color': fog, 'minecraft:visual/fog_start_distance': 24.0, 'minecraft:visual/fog_end_distance': float(fend), 'minecraft:visual/ambient_light_color': amb, 'minecraft:visual/sky_light_color': lt, 'minecraft:visual/sky_light_factor': .75, 'minecraft:visual/star_brightness': star, 'minecraft:visual/cloud_color': '#00000000', 'minecraft:visual/sun_angle': 180.0, 'minecraft:visual/moon_angle': 180.0,

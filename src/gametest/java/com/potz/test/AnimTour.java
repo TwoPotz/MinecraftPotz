@@ -20,7 +20,7 @@ import net.minecraft.world.phys.Vec3;
 
 /**
  * Tiras de animación; solo si POTZ_TOUR contiene «anim». POTZ_ANIM: escenas separadas por «;», cada una acción:id,id,…
- * Acciones: idle, walk, run, fight, swing, hurt, die, wake, guard, phase (salta a la tercera fase) o p0, p1… (habilidad n).
+ * Acciones: idle, walk, run, fight, swing, hurt, die, wake, guard, spent (agotado), phase (salta a la tercera fase) o p0, p1… (habilidad n).
  */
 public class AnimTour implements FabricClientGameTest {
 	private static final int SHOTS = 8;
@@ -39,7 +39,7 @@ public class AnimTour implements FabricClientGameTest {
 	}
 
 	private void scene(ClientGameTestContext c, TestSingleplayerContext w, int n, String act, String[] ids) {
-		boolean move = act.equals("walk") || act.equals("run"), live = act.equals("wake") || act.equals("phase"); List<PotzMob> cast = new ArrayList<>(); double[] span = {0, 0};
+		boolean move = act.equals("walk") || act.equals("run"), live = act.matches("wake|phase|spent"); List<PotzMob> cast = new ArrayList<>(); double[] span = {0, 0};
 		w.getServer().runOnServer(s -> {
 			ServerLevel l = s.overworld(); for (LivingEntity e : l.getEntitiesOfClass(LivingEntity.class, new AABB(-90, -70, -90, 90, 60, 90), e -> !(e instanceof ServerPlayer))) e.discard();
 			for (String id : ids) { Spec p = Spec.ALL.get(id); double r = Math.max(.7, p.w() * p.scale() * (p.is("fly") ? 1.1 : .85) + .15); PotzMob m = (PotzMob) Content.MOBS.get(id).create(l, EntitySpawnReason.COMMAND); float yaw = move ? -90 : 145; m.minion = true; m.snapTo(span[0] + r, -60 + (p.is("fly") ? .5 : 0), 0, yaw, 0); m.setYBodyRot(yaw); m.setYHeadRot(yaw); m.setNoAi(!live); span[0] += 2 * r; span[1] = Math.max(span[1], p.h() * p.scale()); cast.add(m); if (!live) l.addFreshEntity(m); }
@@ -47,6 +47,7 @@ public class AnimTour implements FabricClientGameTest {
 		double wide = span[0], tall = span[1] + 1, far = Math.max(wide * .41, tall * .78) + .9; this.look(w, wide / 2, tall, far); c.waitTicks(live ? 10 : 14);
 		w.getServer().runOnServer(s -> { ServerLevel l = s.overworld(); for (PotzMob m : cast) switch (act) {
 			case "wake" -> l.addFreshEntity(m); case "phase" -> { l.addFreshEntity(m); m.setHealth(m.getMaxHealth() * .3f); }
+			case "spent" -> { l.addFreshEntity(m); m.stun(200); }
 			case "fight" -> m.setAggressive(true); case "guard" -> { m.setAggressive(true); m.guard = 60; }
 			case "die" -> m.kill(l); case "hurt" -> m.hurtServer(l, l.damageSources().generic(), 1);
 			default -> { if (act.matches("p\\d+")) pose(m, power(m, act)); }

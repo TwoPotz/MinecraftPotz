@@ -5,7 +5,9 @@ import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityReference;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.projectile.ProjectileDeflection;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.projectile.throwableitemprojectile.ThrowableItemProjectile;
 import net.minecraft.world.item.Item;
@@ -60,7 +62,6 @@ public class Bolt extends ThrowableItemProjectile {
 	@Override
 	protected void onHitEntity(EntityHitResult hit) {
 		super.onHitEntity(hit);
-		if (hit.getEntity() instanceof PotzMob m && m.spec.is("reflect") && this.level() instanceof ServerLevel) return;
 		if (!(this.level() instanceof ServerLevel l) || !(hit.getEntity() instanceof LivingEntity t) || !(this.getOwner() instanceof LivingEntity o) || !Fx.hurt(o, t, this.dmg, this.ruin)) return;
 		switch (this.kind) {
 			case ICE -> { t.setTicksFrozen(Math.min(400, t.getTicksFrozen() + 120)); Fx.effect(t, MobEffects.SLOWNESS, 60, 1); }
@@ -94,8 +95,8 @@ public class Bolt extends ThrowableItemProjectile {
 		}
 		this.pop(l);
 	}
-	/** Devuelto por un espejo: cambia de dueño y de rumbo. */
-	void reflect(LivingEntity by) { this.setOwner(by); this.setDeltaMovement(this.getDeltaMovement().scale(-1.1)); this.needsSync = true; }
+	/** Devuelto por un espejo: cambia de dueño, y así puede herir a quien lo lanzó. */
+	@Override public boolean deflect(ProjectileDeflection how, Entity by, EntityReference<Entity> owner, boolean attack, Vec3 power) { return super.deflect(how, by, by instanceof PotzMob ? EntityReference.of(by) : owner, attack, power); }
 	private void pop(ServerLevel l) { l.sendParticles(this.kind.trail, this.getX(), this.getY(), this.getZ(), 10, .15, .15, .15, .08); this.discard(); }
 	@Override public boolean shouldBeSaved() { return false; }
 }

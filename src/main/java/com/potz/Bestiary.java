@@ -1,5 +1,6 @@
 package com.potz;
 
+import static com.potz.Arts.*;
 import static com.potz.Powers.*;
 import static com.potz.Spec.boss;
 import static com.potz.Spec.mob;
@@ -13,14 +14,14 @@ final class Bestiary {
 
 	static void register() {
 		// ---- nivel 0: hueso y seda
-		mob("crypt_stalker", 0, 75, 7, 3, .31, 4, .6, 1.95, "husk", "", fx(MobEffects.DARKNESS, 3, 0), p(DASH, 10, 5, 4, 12, dash(1.1, 10, 1.2, BLEED)), p(ROAR, 8, 14, 5, 16, (m, l, t) -> { Fx.effect(m, MobEffects.INVISIBILITY, 80, 0); Fx.effect(m, MobEffects.SPEED, 80, 1); }));
-		mob("bone_reaver", 0, 95, 8, 4, .27, 8, .7, 2.3, "skeleton", "", null, p(SPIN, 18, 6, 0, 4.5, slam(4, 18, BONE, 1.3, BLEED)), p(CAST, 12, 8, 5, 16, volley(Bolt.Kind.BONE, 3, .18, 1.1, 12, 1, .8)));
-		mob("grave_brute", 0, 185, 12, 5, .23, 6, 1.2, 2.5, "zombie", "", BACK, p(SLAM, 22, 7, 0, 6, slam(5.5, 22, BONE, 1.2, UP)), p(ROAR, 14, 12, 6, 18, dash(1.3, 14, 1.1, null)));
-		mob("plague_rat", 0, 26, 4, 2, .36, 0, .7, .75, "silverfish", "day", fx(MobEffects.HUNGER, 8, 1).and(fx(MobEffects.POISON, 3, 0)), p(DASH, 5, 4, 2, 6, dash(.8, 5, 1, null)));
+		mob("crypt_stalker", 0, 75, 7, 3, .31, 4, .6, 1.95, "husk", "", fx(MobEffects.DARKNESS, 3, 0), p(DASH, 10, 5, 4, 12, dash(1.1, 10, 1.2, BLEED)), p(ROAR, 8, 14, 5, 16, (m, l, t) -> { Fx.effect(m, MobEffects.INVISIBILITY, 50, 0); Fx.effect(m, MobEffects.SPEED, 50, 1); Fx.burst(l, ParticleTypes.LARGE_SMOKE, m.muzzle(), 20, .4, .02); after(46, blink(BONE, 1.3, BLEED)).run(m, l, t); }));
+		mob("bone_reaver", 0, 95, 8, 4, .27, 8, .7, 2.3, "skeleton", "", null, p(SPIN, 18, 6, 0, 4.5, slam(4, 18, BONE, 1.3, BLEED)), p(CAST, 12, 8, 5, 16, volley(Bolt.Kind.BONE, 3, .18, 1.1, 12, 1, .8)), p(SLAM, 16, 12, 3, 14, crown(7, 3.4, 1.4, BONE, .8, null)));
+		mob("grave_brute", 0, 185, 12, 5, .23, 6, 1.2, 2.5, "zombie", "", BACK, p(SLAM, 22, 7, 0, 6, slam(5.5, 22, BONE, 1.2, UP)), p(DASH, 14, 12, 6, 18, dash(1.3, 14, 1.1, null)), p(ROAR, 14, 11, 3, 16, haunt(5, 9, 1.8, 0x7a6a50, .5, fx(MobEffects.SLOWNESS, 2, 5))));
+		mob("plague_rat", 0, 26, 4, 2, .36, 0, .7, .75, "silverfish", "day", fx(MobEffects.HUNGER, 8, 1).and(fx(MobEffects.POISON, 3, 0)), p(DASH, 5, 4, 2, 6, dash(.8, 5, 1, null)), p(ROAR, 8, 11, 3, 12, chorus(12, 5, p(DASH, 6, 0, 0, 16, dash(1, 6, 1.2, HUNGER)))));
 		mob("weaver", 0, 85, 7, 3, .32, 4, 1.4, .95, "spider", "climb", VENOM, p(CAST, 10, 6, 4, 16, volley(Bolt.Kind.WEB, 1, 0, 1.3, 10, 2, .4)), p(DASH, 8, 5, 3, 9, dash(1.1, 8, 1.2, VENOM)));
-		mob("broodling", 0, 19, 3, 2, .38, 0, .7, .45, "cave_spider", "climb", fx(MobEffects.POISON, 3, 0), p(DASH, 4, 4, 2, 6, dash(.9, 4, 1, null)));
+		mob("broodling", 0, 19, 3, 2, .38, 0, .7, .45, "cave_spider", "climb", fx(MobEffects.POISON, 3, 0), p(DASH, 4, 4, 2, 6, dash(.9, 4, 1, null)), p(CAST, 8, 12, 0, 9, wake(4, 8, 1.3, 60, WEB, .3, fx(MobEffects.SLOWNESS, 2, 2))));
 		// ---- nivel 1: hielo, arena y fango
-		mob("dire_wolf", 1, 80, 8, 4, .37, 2, .9, 1.4, "wolf", "day", BLEED, p(ROAR, 12, 15, 3, 24, rally(20)), p(DASH, 7, 5, 3, 9, dash(1.2, 7, 1.2, BLEED)));
+		mob("dire_wolf", 1, 80, 8, 4, .37, 2, .9, 1.4, "wolf", "day", BLEED, p(ROAR, 12, 15, 3, 24, rally(20).and(after(16, chorus(16, 9, p(DASH, 8, 0, 0, 24, dash(1.4, 8, 1.2, BLEED)))))), p(DASH, 7, 5, 3, 9, dash(1.2, 7, 1.2, BLEED)));
 		mob("thorn_ent", 1, 220, 13, 5, .22, 10, 1.4, 2.7, "creaking", "day thorns", BACK, p(CAST, 16, 7, 3, 16, rain(ParticleTypes.CHERRY_LEAVES, 4, 3, 2, 18, 6, 0x4f8a34, .9, fx(MobEffects.SLOWNESS, 3, 5))), p(SLAM, 20, 8, 0, 6, slam(5, 20, 0x6b4a2c, 1.1, UP)));
 		mob("sand_wraith", 1, 100, 8, 5, .3, 2, .7, 2.1, "husk", "day", fx(MobEffects.BLINDNESS, 3, 0), p(CAST, 12, 6, 4, 18, volley(Bolt.Kind.SAND, 3, .15, 1.1, 12, 1, .7)), p(BURIED, 30, 9, 4, 18, burrow(30, 3, SAND, 1.3, fx(MobEffects.BLINDNESS, 4, 0))));
 		mob("scarab", 1, 135, 8, 4, .28, 14, 1.2, .95, "silverfish", "day shell", null, p(GUARD, 5, 8, 0, 10, GUARD_UP), p(DASH, 10, 6, 3, 10, dash(1.3, 10, 1.4, UP)));
@@ -30,7 +31,7 @@ final class Bestiary {
 		mob("bog_witch", 1, 100, 6, 4, .28, 0, .6, 2.1, "witch", "kite", null, p(CAST, 12, 5, 3, 18, volley(Bolt.Kind.POISON, 2, .2, .9, 12, 2, .9)), p(CAST, 10, 7, 0, 24, heal(14, 25)), p(CAST, 12, 12, 3, 20, rain(ParticleTypes.WITCH, 3, 3, 2.4, 22, 6, 0xa040ff, .8, fx(MobEffects.WEAKNESS, 8, 1))));
 		// ---- nivel 2: tormenta y profundidad
 		mob("storm_harpy", 2, 120, 10, 6, .32, 4, .8, 1.9, "phantom", "fly", null, p(DASH, 10, 4, 3, 20, dash(1.7, 10, 1.3, CHAIN)), p(CAST, 12, 9, 5, 22, lightning(2, 3, 2.2, 8, .9)));
-		mob("storm_golem", 2, 290, 15, 7, .23, 14, 1.4, 2.7, "iron_golem", "", BACK.and(CHAIN), p(SLAM, 22, 7, 0, 7, slam(6, 22, BOLT, 1.1, CHAIN)), p(CAST, 14, 9, 5, 20, lightning(4, 4, 2.4, 7, .9)));
+		mob("storm_golem", 2, 290, 15, 7, .23, 14, 1.4, 2.7, "iron_golem", "", BACK.and(CHAIN), p(SLAM, 22, 7, 0, 7, slam(6, 22, BOLT, 1.1, CHAIN)), p(CAST, 14, 9, 5, 20, lightning(4, 4, 2.4, 7, .9)), p(GUARD, 50, 13, 0, 10, riposte(54, BOLT, donut(0, 7, 14, BOLT, 1.4).and(lightning(3, 5, 2.2, 5, .8)))));
 		mob("deep_crawler", 2, 155, 11, 6, .33, 10, 1.2, .8, "endermite", "climb", VENOM, p(BURIED, 34, 7, 3, 20, burrow(34, 3.2, 0x30f0c0, 1.4, UP)), p(DASH, 8, 6, 2, 8, dash(1.1, 8, 1.1, VENOM)));
 		mob("crystal_sentinel", 2, 155, 8, 7, .26, 10, .9, 1.9, "allay", "fly kite", null, p(CAST, 24, 5, 3, 26, beam(26, .7, 24, 0xf0a0ff, 1.4, 1, 0, null)), p(CAST, 26, 11, 3, 24, beam(24, .7, 26, 0xf0a0ff, 1.1, 5, .35, null)));
 		// ---- nivel 3: fuego y almas
@@ -57,7 +58,7 @@ final class Bestiary {
 			p(CAST, 16, 10, 0, 40, rain(ParticleTypes.SNOWFLAKE, 14, 10, 2.8, 24, 3, ICE, 1.1, FREEZE)).from(1), p(GUARD, 8, 14, 0, 20, GUARD_UP.and(after(40, donut(5, 16, 20, ICE, 1.4)))).from(1), p(ROAR, 20, 25, 0, 40, doom(22, 2, 74, ICE, 2.5)).from(2));
 		boss("mire_mother", 1, 720, 19, 10, .27, 1.8, 2.6, "ravager", "swim", VENOM,
 			p(CAST, 14, 6, 3, 32, volley(Bolt.Kind.POISON, 3, .3, 1, 14, 5, .8)), p(ROAR, 16, 10, 0, 26, pull(24, 40, .2, MIRE).and(after(44, slam(7, 16, MIRE, 1.4, VENOM)))), p(SPIN, 22, 7, 0, 10, slam(9, 22, MIRE, 1.2, BACK)), p(CAST, 14, 17, 0, 40, summon("bog_lurker", 2, 4)),
-			p(CAST, 60, 14, 0, 40, spiral(Bolt.Kind.POISON, 5, 100, .45, .8)).from(1), p(BURIED, 40, 13, 0, 40, burrow(40, 7, MIRE, 1.5, UP)).from(1), p(CAST, 20, 22, 0, 40, heal(1, 40)).from(1), p(ROAR, 20, 25, 0, 40, doom(22, 2, 72, MIRE, 2.5)).from(2));
+			p(CAST, 60, 14, 0, 40, spiral(Bolt.Kind.POISON, 5, 100, .45, .8)).from(1), p(BURIED, 40, 13, 0, 40, burrow(40, 7, MIRE, 1.5, UP)).from(1), p(CAST, 90, 22, 0, 40, bloom(90, .03, .07, MIRE)).from(1), p(ROAR, 20, 25, 0, 40, doom(22, 2, 72, MIRE, 2.5)).from(2));
 		boss("storm_lord", 2, 800, 21, 11, .36, 1.1, 2.7, "phantom", "fly", CHAIN,
 			p(DASH, 12, 5, 4, 30, dash(2.4, 12, 1.3, CHAIN)), p(CAST, 12, 7, 0, 40, lightning(9, 8, 2.8, 5, 1.1)), p(CAST, 18, 9, 0, 40, sweep(3, 8, .3, 24, BOLT, 1.1)), p(CAST, 14, 18, 0, 40, summon("storm_harpy", 2, 4)),
 			p(ROAR, 14, 12, 0, 30, (m, l, t) -> Fx.repeat(l, m, 25, 2, i -> { for (var e : Fx.foes(l, m, m.arena(), 30)) Fx.shove(e, m.arena(), .11, .01); if (i % 3 == 0) Fx.ring(l, ParticleTypes.CLOUD, m.arena().add(0, .5, 0), 3 + i, i); })).from(1), p(CAST, 30, 13, 0, 40, spiral(Bolt.Kind.LIGHTNING, 4, 80, .7, .8)).from(1), p(ROAR, 20, 25, 0, 40, doom(22, 2, 70, BOLT, 2.6)).from(2));

@@ -64,7 +64,7 @@ public final class Worldgen {
 			else {
 				int min = Integer.MAX_VALUE, max = Integer.MIN_VALUE, sum = 0; for (int i = 0; i < 9; i++) { int h = c.chunkGenerator().getFirstFreeHeight(x0 + w * (1 + i % 3 * 2) / 6, z0 + d * (1 + i / 3 * 2) / 6, Heightmap.Types.OCEAN_FLOOR_WG, c.heightAccessor(), c.randomState()); min = Math.min(min, h); max = Math.max(max, h); sum += h; }
 				if (site.end()) { if (max < 40) return Optional.empty(); floor = Math.min(max + 22, 150); }
-				else { floor = Math.max(sum / 9, c.chunkGenerator().getSeaLevel()); if (max - min > (site.kind().equals("steep") ? 60 : site.myth() ? 18 : 26) || min < c.chunkGenerator().getSeaLevel() - 14) return Optional.empty(); }
+				else { floor = Math.max(sum / 9, c.chunkGenerator().getSeaLevel()); if (max - min > (site.kind().equals("steep") ? 60 : site.myth() ? 24 : 26) || min < c.chunkGenerator().getSeaLevel() - 14) return Optional.empty(); }
 			}
 			int y0 = Math.max(floor - b.ground(), c.heightAccessor().getMinY() + 1);
 			return Optional.of(new GenerationStub(new BlockPos(cx, y0 + b.ground(), cz), p -> p.addPiece(new Piece(this.index, rot, x0, y0, z0))));

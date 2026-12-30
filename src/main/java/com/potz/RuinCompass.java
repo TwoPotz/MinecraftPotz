@@ -1,5 +1,8 @@
 package com.potz;
 
+import java.util.HashMap;
+import java.util.Map;
+import java.util.WeakHashMap;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.Registries;
@@ -26,12 +29,20 @@ public class RuinCompass extends Item {
 		return best < 0 ? from + p.getRandom().nextInt(to - from) : best;
 	}
 
+	/** Última respuesta por dimensión y lugar: buscar una estructura rara puede congelar el servidor varios segundos. */
+	private record Found(BlockPos from, BlockPos at) { }
+	private static final Map<ServerLevel, Map<Integer, Found>> FOUND = new WeakHashMap<>();
+	private static BlockPos find(ServerLevel l, int n, BlockPos from) {
+		var m = FOUND.computeIfAbsent(l, k -> new HashMap<>()); Found f = m.get(n); if (f != null && f.from.closerThan(from, f.at == null ? 800 : 250)) return f.at;
+		BlockPos at = l.findNearestMapStructure(TagKey.create(Registries.STRUCTURE, Potz.id(Ruins.get(n).id())), from, 40, false); m.put(n, new Found(from, at)); return at;
+	}
+
 	@Override
 	public InteractionResult use(Level level, Player who, InteractionHand hand) {
 		if (!(level instanceof ServerLevel l) || !(who instanceof ServerPlayer p)) return InteractionResult.SUCCESS;
 		boolean myth = p.isShiftKeyDown(); int n = myth ? next(p, Ruins.COUNT, Ruins.ALL.size()) : next(p, 0, Ruins.COUNT);
 		Component name = Component.translatable("dungeon.potz." + n); p.getCooldowns().addCooldown(p.getItemInHand(hand), 60);
-		BlockPos at = l.findNearestMapStructure(TagKey.create(Registries.STRUCTURE, Potz.id(Ruins.get(n).id())), p.blockPosition(), 40, false);
+		BlockPos at = find(l, n, p.blockPosition());
 		if (at == null) { p.sendSystemMessage(Component.translatable("potz.compass.none", name, Component.translatable("potz.dim." + Ruins.get(n).dim()))); return InteractionResult.SUCCESS; }
 		double dx = at.getX() - p.getX(), dz = at.getZ() - p.getZ(); int dir = Math.floorMod((int) Math.round(Math.atan2(-dx, dz) / (Math.PI / 4)), 8);
 		p.sendSystemMessage(Component.translatable("potz.compass.found", name, (int) Math.hypot(dx, dz), Component.translatable("potz.dir." + dir), at.getX(), at.getZ()));

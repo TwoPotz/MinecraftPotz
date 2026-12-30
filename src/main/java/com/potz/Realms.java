@@ -43,10 +43,13 @@ public final class Realms {
 	private static final AttachmentType<Return> RETURN = AttachmentRegistry.create(Potz.id("return"), b -> b.persistent(Return.CODEC).copyOnDeath());
 	private static final AttachmentType<Integer> STATE = AttachmentRegistry.create(Potz.id("realm_state"), b -> b.persistent(Codec.INT));
 
+	private static final java.util.Map<String, Integer> INDEX = new java.util.HashMap<>();
+	static { for (int i = 0; i < NAMES.size(); i++) INDEX.put(NAMES.get(i), i); }
+
 	private Realms() { }
 
 	/** Índice del reino de esta dimensión, o -1. */
-	public static int of(Level l) { return l.dimension().identifier().getNamespace().equals(Potz.ID) ? NAMES.indexOf(l.dimension().identifier().getPath()) : -1; }
+	public static int of(Level l) { return l.dimension().identifier().getNamespace().equals(Potz.ID) ? INDEX.getOrDefault(l.dimension().identifier().getPath(), -1) : -1; }
 	public static ServerLevel level(net.minecraft.server.MinecraftServer s, int i) { return s.getLevel(ResourceKey.create(Registries.DIMENSION, Potz.id(NAMES.get(i)))); }
 	public static int floor(int i) { return Build.meta(NAMES.get(i)).ground(); }
 
@@ -54,7 +57,7 @@ public final class Realms {
 		ServerTickEvents.END_LEVEL_TICK.register(l -> { int r = of(l); if (r >= 0) tick(l, r); });
 		PlayerBlockBreakEvents.BEFORE.register((l, p, pos, s, be) -> p.isCreative() || of(l) < 0 || s.is(Blocks.COBWEB));
 		// Nadie se encierra a construir en mitad del combate.
-		UseBlockCallback.EVENT.register((p, l, hand, hit) -> { if (of(l) < 0 || p.isCreative()) return InteractionResult.PASS; BlockState s = l.getBlockState(hit.getBlockPos()); if (s.is(Content.ALTAR) || s.getBlock() instanceof ChestBlock) return p.isSecondaryUseActive() ? InteractionResult.FAIL : InteractionResult.PASS; var i = p.getItemInHand(hand).getItem(); return i instanceof net.minecraft.world.item.BlockItem || i instanceof net.minecraft.world.item.BucketItem ? InteractionResult.FAIL : InteractionResult.PASS; });
+		UseBlockCallback.EVENT.register((p, l, hand, hit) -> { if (of(l) < 0 || p.isCreative()) return InteractionResult.PASS; BlockState s = l.getBlockState(hit.getBlockPos()); if (s.is(Content.ALTAR) || s.getBlock() instanceof ChestBlock) return p.isSecondaryUseActive() ? InteractionResult.FAIL : InteractionResult.PASS; var i = p.getItemInHand(hand).getItem(); return i instanceof net.minecraft.world.item.BlockItem || i instanceof net.minecraft.world.item.BucketItem || i instanceof net.minecraft.world.item.EndCrystalItem || i instanceof net.minecraft.world.item.FlintAndSteelItem || i instanceof net.minecraft.world.item.FireChargeItem ? InteractionResult.FAIL : InteractionResult.PASS; });
 		Quests.onPlayerSecond(p -> { var g = p.getAttribute(Attributes.GRAVITY); int r = of(p.level()); if (g == null) return; if (r < 0 || Ruins.get(r).gravity() == 1) g.removeModifier(Potz.id("realm")); else g.addOrUpdateTransientModifier(new AttributeModifier(Potz.id("realm"), Ruins.get(r).gravity() - 1, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL)); });
 	}
 
@@ -86,15 +89,19 @@ public final class Realms {
 	static Vec3 entry(int r) { return new Vec3(.5, floor(r), -16.5); }
 	static Vec3 heart(int r) { return new Vec3(.5, floor(r), .5); }
 
-	/** Garantiza que haya un jefe esperando. Si quedó uno de un intento fallido, vuelve con toda la vida. */
+	/** Garantiza que haya un jefe esperando. Si quedó uno de un intento fallido, vuelve con toda la vida (lo decide él mismo: ver PotzBoss.seen). */
 	public static void awaken(ServerLevel realm, int r, int newcomers) {
 		Vec3 c = heart(r); realm.getChunkAt(BlockPos.containing(c));
-		Fx.later(realm, 60, () -> {
-			List<PotzBoss> old = realm.getEntitiesOfClass(PotzBoss.class, AABB.ofSize(c, 160, 160, 160), PotzBoss::isAlive); if (!old.isEmpty()) return;
-			PotzBoss b = (PotzBoss) Content.MOBS.get(Spec.BOSSES.get(r)).create(realm, EntitySpawnReason.TRIGGERED); if (b == null) return;
-			Fx.repeat(realm, null, 12, 3, i -> { Fx.ring(realm, ParticleTypes.END_ROD, c.add(0, i * .4, 0), 5 - i * .4, i * .3); }); Powers.bolt(realm, c); Fx.sound(realm, c, SoundEvents.WITHER_SPAWN, 3, .7f);
-			b.snapTo(c.x, c.y, c.z, 180, 0); b.setHome(c); realm.addFreshEntity(b); realm.setAttached(STATE, ALIVE);
-		});
+		Fx.later(realm, 60, () -> rise(realm, r, c, 0));
+	}
+	/** Las criaturas guardadas se cargan aparte de los bloques: sin esperarlas saldría un segundo jefe. */
+	private static boolean loaded(ServerLevel l) { for (int x = -3; x < 3; x++) for (int z = -3; z < 3; z++) if (!l.areEntitiesLoaded(net.minecraft.world.level.ChunkPos.pack(x, z))) return false; return true; }
+	private static void rise(ServerLevel realm, int r, Vec3 c, int tries) {
+		if (tries < 15 && !loaded(realm)) { Fx.later(realm, 20, () -> rise(realm, r, c, tries + 1)); return; }
+		List<PotzBoss> old = realm.getEntitiesOfClass(PotzBoss.class, AABB.ofSize(c, 160, 160, 160), PotzBoss::isAlive); if (!old.isEmpty()) return;
+		PotzBoss b = (PotzBoss) Content.MOBS.get(Spec.BOSSES.get(r)).create(realm, EntitySpawnReason.TRIGGERED); if (b == null) return;
+		Fx.repeat(realm, null, 12, 3, i -> { Fx.ring(realm, ParticleTypes.END_ROD, c.add(0, i * .4, 0), 5 - i * .4, i * .3); }); Powers.bolt(realm, c); Fx.sound(realm, c, SoundEvents.WITHER_SPAWN, 3, .7f);
+		b.snapTo(c.x, c.y, c.z, 180, 0); b.setHome(c); realm.addFreshEntity(b); realm.setAttached(STATE, ALIVE);
 	}
 
 	static void leave(ServerPlayer p, boolean quiet) {
@@ -114,7 +121,7 @@ public final class Realms {
 	static void conquered(ServerLevel l, PotzBoss b) {
 		int r = of(l), at = b.spec.index(); if (at < Ruins.COUNT && r != at) return;
 		if (r >= 0) l.setAttached(STATE, CLEARED); BlockPos pos = r >= 0 ? new BlockPos(0, floor(r), 0) : BlockPos.containing(b.arena()); int n = Math.min(4, Math.max(1, l.getPlayers(p -> p.position().distanceTo(b.arena()) < 80).size()));
-		for (int i = 0; i < n; i++) { BlockPos q = pos.offset(i * 2 - n + 1, 0, 0); l.setBlockAndUpdate(q, Blocks.AIR.defaultBlockState()); l.setBlockAndUpdate(q, Blocks.CHEST.defaultBlockState().setValue(ChestBlock.FACING, Direction.NORTH)); RandomizableContainer.setBlockEntityLootTable(l, l.getRandom(), q, ResourceKey.create(Registries.LOOT_TABLE, Potz.id("chests/realm_" + b.spec.id()))); }
+		for (int i = 0; i < n; i++) { BlockPos at0 = pos.offset(i * 2 - n + 1, 0, 0), q = l.getBlockState(at0).is(Content.ALTAR) ? at0.above() : at0; l.setBlockAndUpdate(q, Blocks.AIR.defaultBlockState()); l.setBlockAndUpdate(q, Blocks.CHEST.defaultBlockState().setValue(ChestBlock.FACING, Direction.NORTH)); RandomizableContainer.setBlockEntityLootTable(l, l.getRandom(), q, ResourceKey.create(Registries.LOOT_TABLE, Potz.id("chests/realm_" + b.spec.id()))); }
 		Vec3 c = Vec3.atCenterOf(pos); Fx.sound(l, c, SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, 2, .8f); Fx.repeat(l, null, 30, 3, i -> { Fx.ring(l, ParticleTypes.TOTEM_OF_UNDYING, c.add(0, i * .3, 0), 3 + i * .2, i * .2); Fx.burst(l, ParticleTypes.END_ROD, c.add(0, i * .5, 0), 6, .3, .05); });
 		for (ServerPlayer p : l.getPlayers(p -> p.position().distanceTo(c) < 80)) title(p, Component.translatable("entity.potz." + b.spec.id()), Component.translatable(r >= 0 ? "potz.realm.cleared" : "potz.myth.cleared"), 10, 90, 30);
 	}

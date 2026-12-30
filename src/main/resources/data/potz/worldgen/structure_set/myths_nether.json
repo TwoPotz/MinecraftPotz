@@ -12,7 +12,7 @@
     "salt": 90210177,
     "exclusion_zone": {
       "other_set": "potz:ruins_nether",
-      "chunk_count": 7
+      "chunk_count": 5
     }
   }
 }

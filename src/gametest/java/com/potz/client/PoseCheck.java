@@ -13,7 +13,7 @@ import org.joml.Vector3f;
 /** Pasa a cada criatura de tierra por todas las posturas y mide cuánto se hunde bajo el suelo (en píxeles de modelo). */
 public final class PoseCheck {
 	private PoseCheck() { }
-	private static final String[] ACTS = {"idle", "walk", "run", "fight", "strike", "slam", "cast", "spin", "dash", "roar", "guard", "hurt", "wake", "die"};
+	private static final String[] ACTS = {"idle", "walk", "run", "fight", "strike", "slam", "cast", "spin", "dash", "roar", "guard", "hurt", "spent", "wake", "die"};
 
 	public static void run(ClientGameTestContext c) {
 		c.runOnClient(mc -> {
@@ -32,7 +32,7 @@ public final class PoseCheck {
 		switch (a) {
 			case "walk" -> { g.walk = .6f; g.fwd = .1f; } case "run" -> { g.walk = 1; g.fwd = .25f; } case "fight" -> g.combat = 1; case "strike" -> { g.combat = 1; g.strikes = i % 6; g.strike = i % 16 / 16f; }
 			case "slam" -> cast(g, Powers.SLAM); case "cast" -> { cast(g, Powers.CAST); g.castT = 4 + i / 7 * 4; } case "spin" -> cast(g, Powers.SPIN); case "dash" -> cast(g, Powers.DASH); case "roar" -> cast(g, Powers.ROAR);
-			case "guard" -> { g.guard = 1; g.combat = 1; } case "hurt" -> g.hurt = 1; case "wake" -> s.birth = i / 48f; case "die" -> g.dying = (i + 1) / 48f; default -> { }
+			case "guard" -> { g.guard = 1; g.combat = 1; } case "hurt" -> g.hurt = 1; case "spent" -> g.stun = 1; case "wake" -> s.birth = i / 48f; case "die" -> g.dying = (i + 1) / 48f; default -> { }
 		}
 		return s;
 	}

@@ -128,9 +128,9 @@ public class PotzModel extends EntityModel<PotzState> {
 	public void setupAnim(PotzState s) {
 		super.setupAnim(s); Rig g = s.rig; if (g == null) return; this.lift = 0; this.dead = g.dying > 0; float d = g.dying, live = 1 - sm(d * 5);
 		this.move(g, live); if (g.strike < 1 && d == 0) this.strike(g); if (g.cast != 0 && d == 0) this.cast(g); if (g.shift > 0 && d == 0) this.act(Powers.ROAR, (1 - g.shift) * 48, 22, Math.min(1, g.shift * 6), g, Rig.SKY);
-		float block = Math.max(g.guard, g.cast == Powers.GUARD ? sm(g.castT / 5) * g.castW : 0) * live; if (block > .01f) this.guard(block);
+		float block = Math.max(g.guard, g.cast == Powers.GUARD ? sm(g.castT / 5) * g.castW : 0) * live; if (block > .01f) this.guard(block, g);
 		if (g.hurt > .01f) { float h = g.hurt * Mth.lerp(this.traits.weight, 1, .35f); this.bend(-.22f * h); rot(this.spine, 0, .25f * h * g.hurtSide, .12f * h * g.hurtSide); this.nod(-.3f * h); this.head.zRot += .25f * h * g.hurtSide; this.arms(-.35f * h, 0, .3f * h, .3f * h); this.gape(.4f * h); }
-		if (g.stun > .01f) { float u = g.stun; this.nod(.45f * u); this.head.zRot += sin(g.t * .25f) * .2f * u; rot(this.spine, .12f * u, 0, sin(g.t * .2f) * .08f * u); this.arms(.1f * u, 0, 0, 0); this.wings(-.4f * u, .3f * u); }
+		if (g.stun > .01f && d == 0) this.slump(g.stun, g);
 		if (s.birth > 0) this.wake(sm(s.birth * 1.25f));
 		this.limits(); this.plant(); if (d > 0) this.die(d); else if (!this.traits.air) this.clear();
 	}
@@ -273,7 +273,8 @@ public class PotzModel extends EntityModel<PotzState> {
 
 	/** @param c ticks desde el inicio; @param wind tick del impacto; @param on mezcla de salida. */
 	private void act(int cast, float c, float wind, float on, Rig g, int gesture) {
-		Traits k = this.traits; Plan f = k.plan; float ant = sm(c / (wind * .72f)), hit = sm((c - wind + 2.2f) / 3), rec = sm((c - wind - 4) / 8), p = ant * (1 - hit) * on, q = hit * (1 - rec) * on, tense = sin(c * 2.1f) * p * c / wind; // tiembla más cuanto más cargado
+		Traits k = this.traits; Plan f = k.plan; if (cast == Powers.ROAR && wind > 30) { cast = Powers.CAST; gesture = Rig.CHANNEL; } // un rugido tan largo es un canto
+		float ant = sm(c / Math.min(wind * .72f, 20)), hit = sm((c - wind + 2.2f) / 3), rec = sm((c - wind - 4) / 8), p = ant * (1 - hit) * on, q = hit * (1 - rec) * on, tense = sin(c * 2.1f) * p * c / wind; // tiembla más cuanto más cargado
 		boolean human = this.arm[0] != NONE, legged = this.thigh[0] != NONE && !k.air; float w = k.weight; this.head.zRot += tense * .03f; this.spine.zRot += tense * .015f;
 		switch (cast) {
 			case Powers.SLAM -> {
@@ -338,10 +339,24 @@ public class PotzModel extends EntityModel<PotzState> {
 	}
 
 	/** Guardia: dura lo que dura el bloqueo, no lo que dura el gesto. */
-	private void guard(float u) {
-		Traits k = this.traits; if (k.beast) { this.nod(.5f * u); if (k.plan == Plan.SPIDER) { this.lift -= 1.5f * u; for (int i = 0; i < this.legs.length; i++) { int s = i % 2 == 0 ? 1 : -1; rot(this.legs[i], 0, -s * .12f * u, s * .42f * u); this.legb[i].zRot -= s * .25f * u; } this.head.z += 2 * u; } this.wings(-.2f * u, .7f * u); return; }
+	private void guard(float u, Rig g) {
+		Traits k = this.traits; float sway = sin(g.t * .09f) * u; this.spine.yRot += .06f * sway; this.arms(.05f * sway, 0, 0, .06f * sway); this.nod(.03f * sway); if (k.beast) { this.nod(.5f * u); if (k.plan == Plan.SPIDER) { this.lift -= 1.5f * u; for (int i = 0; i < this.legs.length; i++) { int s = i % 2 == 0 ? 1 : -1; rot(this.legs[i], 0, -s * .12f * u, s * .42f * u); this.legb[i].zRot -= s * .25f * u; } this.head.z += 2 * u; } this.wings(-.2f * u, .7f * u); return; }
 		if (k.shield) { this.arm(1, -.55f * u, .5f * u, .05f * u, .35f * u); this.arm(0, .3f * u, 0, .15f * u, .5f * u); this.spine.yRot += .2f * u; this.turn(-.2f * u); } else { this.arm(0, -1.15f * u, .6f * u, 0, .8f * u); this.arm(1, -1.25f * u, .65f * u, 0, .7f * u); this.weapon.zRot += k.armed ? .9f * u : 0; }
 		this.bend(.16f * u); this.nod(.14f * u); if (this.thigh[0] != NONE && !k.air) this.crouch(.6f * u); this.wings(-.15f * u, .8f * u);
+	}
+
+	/** Aturdido o agotado: se desploma sobre sí mismo, jadea y se tambalea; es el momento de pegarle. */
+	private void slump(float u, Rig g) {
+		Traits k = this.traits; float pant = sin(g.t * .3f) * u, reel = sin(g.t * .13f) * u; boolean legs = this.thigh[0] != NONE && !k.air; if (this.pole != NONE) legs = false;
+		this.gape(.5f * u + .15f * pant); this.head.zRot += reel * .2f; size(this.body, 1 + .02f * pant, 1, 1 + .035f * pant); this.wings(-.5f * u, .3f * u); this.tail(-.2f * u); this.cape.xRot += .15f * u; if (k.air) this.lift -= 3 * u - pant;
+		switch (k.plan) {
+			case QUAD, MIMIC -> { this.spine.xRot += .16f * u + .02f * pant; this.nod(.5f * u + .05f * pant); rot(this.spine, 0, 0, reel * .05f); if (!k.air) for (int i = 0; i < 2 && i < this.legs.length; i++) { this.legs[i].xRot -= (.55f + i * .2f) * u; this.legs[i].zRot += (i == 0 ? 1 : -1) * .18f * u; } if (this.waist != NONE) { this.waist.xRot += .35f * u; this.arms(-.3f * u, 0, .1f * u, 0); } }
+			case SPIDER -> { this.bend(.35f * u); this.nod(.3f * u); for (int i = 0; i < this.legs.length; i++) { int z = i % 2 == 0 ? 1 : -1; rot(this.legs[i], 0, 0, z * (.38f + .03f * pant) * u); } this.arms(.25f * u, 0, .15f * u, 0); }
+			case SERPENT -> { if (this.necks.length > 1) { this.necks[this.necks.length - 1].xRot += .55f * u; this.necks[0].xRot += .3f * u; this.head.xRot -= .2f * u; } else this.head.xRot += .25f * u; rot(this.head, 0, reel * .25f, 0); }
+			case WORM, PLANT -> { this.bend(.9f * u + .05f * pant); for (ModelPart n : this.chain) n.zRot += reel * .06f; }
+			case JELLY, CORE -> { float z = 1 - .08f * u + .03f * pant; size(this.root, z, z, z); this.root.xRot += .3f * u; this.root.zRot += reel * .2f; }
+			default -> { float lean = (.62f + .04f * pant) * u * (legs ? 1 : .75f); this.bend(lean); rot(this.spine, 0, 0, reel * .07f); this.nod(.4f * u); this.arm(0, -lean * .95f + .06f * pant, .05f * u, .03f * u, 0); this.arm(1, -lean * .8f - .06f * pant, .05f * u, .03f * u, .1f * u); if (legs) { this.crouch(.85f * u); this.thigh[1].xRot -= .15f * u; } }
+		}
 	}
 
 	/** Un jefe recién llegado: encogido y a oscuras, se yergue. */
