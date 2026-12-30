@@ -69,6 +69,16 @@ def clockwork_mill():
     # cuerpo conico del molino
     for y in range(0, 47): r = 17 - y * .12; b.cyl(c, c, r, g + y, g + y, S if y < 14 else 'white_terracotta' if y % 12 else 'dark_oak_planks'); b.cyl(c, c, r - 2, g + y, g + y, AIR)
     b.cone(c, c, 15, g + 47, 18, CU, .9); [b.box(c + dx, g + 18, c + dz, c + dx, g + 22, c + dz, 'yellow_stained_glass') for dx, dz in ((15, 0), (-15, 0), (0, 15))]
+    # toda la finca es un engranaje, con piezas del reloj asomando de la tierra
+    R0, A0 = polar_(b, c, c); b.set((R0 > 38.5) & (R0 <= 42.4) & ((R0 <= 40.4) | (np.sin(A0 * 30) > 0)) & (b.Y >= g - 3) & (b.Y <= g - 1) & (np.abs(b.X - c) > 4), CU); b.set((np.abs(R0 - 36.6) < .7) & (b.Y == g - 1) & (np.abs(b.X - c) > 4), 'polished_andesite')
+    def cog_(x, y, z, r, ax, m, th=1):
+        u, v, w = ((b.X - x, b.Y - y, b.Z - z) if ax == 'z' else (b.Z - z, b.Y - y, b.X - x)); q = np.hypot(u, v); a = np.arctan2(v, u); b.set((q <= r + 1.7 * (np.sin(a * int(r * 1.5)) > 0)) & (np.abs(w) <= th) & ((q > r * .72) | (q < r * .24) | (np.abs(np.sin(a * 3)) < .24)) & (b.Y >= g - 2), m)
+    for x, z, r, ax, m in ((c - 28, c + 4, 13, 'x', CU), (c + 27, c + 10, 11, 'z', 'gold_block'), (c + 24, c - 18, 7, 'x', 'waxed_oxidized_cut_copper'), (c - 20, c + 26, 9, 'z', 'waxed_oxidized_cut_copper'), (c - 24, c - 20, 6, 'z', 'gold_block')): cog_(x, g + r * .35, z, r, ax, m)
+    # esfera del reloj sobre la puerta, corredor de tejas y chimeneas de vapor
+    hz0 = c - 17; rr0 = np.hypot(b.X - c, b.Y - g - 22); face = (b.Z >= hz0 - 2) & (b.Z <= hz0 + 2); b.set(face & (rr0 <= 8.3), 'gold_block'); b.set(face & (rr0 <= 7) & (b.Z <= hz0 - 1), 'white_concrete'); b.set((b.Z == hz0 - 2) & (rr0 <= 6.6) & (rr0 > 4.9) & (np.abs(np.sin(np.arctan2(b.Y - g - 22, b.X - c) * 6)) < .2), 'black_concrete'); b.box(c, g + 22, hz0 - 2, c, g + 26, hz0 - 2, 'black_concrete'); line(b, (c, g + 22, hz0 - 2), (c + 3, g + 20, hz0 - 2), .3, 'red_concrete')
+    b.cyl(c, c, 19, g + 14, g + 14, W, 14); b.set((np.abs(R0 - 19) < .8) & (b.Y == g + 15), 'dark_oak_fence'); ringof(b, c, c, 17.5, 14, lambda i, x, z: line(b, (x, g + 13, z), pol(c, c, 15, i * TAU / 14)[0:1] + (g + 9,) + pol(c, c, 15, i * TAU / 14)[1:], .4, 'dark_oak_wood'))
+    for s, h in ((-1, 30), (1, 24)): b.cyl(c + s * 19, c + 8, 2, g, g + h, CU); b.cyl(c + s * 19, c + 8, 3, g + h, g + h + 1, 'waxed_oxidized_cut_copper', 1); curve(b, lambda u: (c + s * (19 - 7 * u), g + 6 + 3 * sin(u * 3), c + 8 - 2 * u), 14, 1.2, CU, 'empty'); [ball(b, c + s * (19 + k * 1.2), g + h + 4 + k * 5, c + 8 + k * 2, 1.6 + k * .5, 'white_wool', 'empty') for k in range(4)]
+    b.cyl(c, c, 14.2, g, g + 13, AIR) if 0 else None
     # aspas gigantes en la fachada
     hy, hz = g + 42, c - 17; line(b, (c, hy, c - 6), (c, hy, hz - 3), 2, 'dark_oak_wood'); ball(b, c, hy, hz - 3, 3.4, 'gold_block')
     for i in range(4):
@@ -125,6 +135,20 @@ def amber_palace():
         b.set(hexm(x, z, r) & (b.Y >= g - 2) & (b.Y <= g + h), HO); b.set(hexm(x, z, r - 2) & (b.Y >= g) & (b.Y <= g + h - 1), AIR); b.set(hexm(x, z, r) & ~hexm(x, z, r - 1.4) & (b.Y >= g + 4) & (b.Y <= g + h - 3) & ((b.Y - g) % 9 > 1) & ((np.abs(b.X - x) % 6 > 1) | (np.abs(b.X - x) > r - 2)), GL)
         for k in range(int(r)): b.set(hexm(x, z, r + 1 - k) & (b.Y == g + h + k // 2 * 1 + k % 2) & (b.Y > g + h - 1), HO if k % 3 else 'gold_block')
         for i in range(8): X, Z = pol(x, z, r * .6, i * .785 + r); b.box(X, g + h - 3 - i * 3 % 7, Z, X, g + h - 1, Z, 'honey_block')
+    # celdas de panal en relieve, larvas a contraluz y goterones de miel
+    def comb(x, z, r, h, k0):
+        dx, dz = b.X - x, b.Z - z; T = np.arctan2(dz, dx); f = np.round((T - pi / 6 * 3) / (pi / 3)) * (pi / 3) + pi / 6 * 3; s = -np.sin(f) * dx + np.cos(f) * dz; v = b.Y - g - 3.; best = [np.full(b.a.shape, 99.), np.full(b.a.shape, 99.)]; idx = np.zeros(b.a.shape, np.int32); m = hexm(x, z, r) & ~hexm(x, z, r - 1.6) & (b.Y >= g) & (b.Y <= g + h - 1)
+        S_ = np.broadcast_to(s, b.a.shape)[m] if s.shape != b.a.shape else s[m]; V_ = np.broadcast_to(v, b.a.shape)[m]; P_ = [(i * 7 + (j % 2) * 3.5, j * 6) for i in range(-3, 4) for j in range(0, 10)]; D_ = np.stack([np.hypot(S_ - p, V_ - q) for p, q in P_]); n = D_.argmin(0); o = np.sort(D_, 0); e = o[1] - o[0]; F_ = np.broadcast_to(np.round((T - pi / 2) / (pi / 3)), b.a.shape)[m].astype(int); key = (n * 7 + F_ * 5 + k0) % 9
+        ids = {q: b.id(q) for q in ('honeycomb_block', 'orange_stained_glass', 'yellow_stained_glass', 'brown_stained_glass', 'shroomlight', 'gold_block')}; out = np.where(e < 1.7, ids['honeycomb_block'], np.where(key < 4, ids['orange_stained_glass'], np.where(key < 7, ids['yellow_stained_glass'], ids['brown_stained_glass']))); out = np.where((key == 8) & (o[0] < 1.5), ids['shroomlight'], out); out = np.where((key == 2) & (o[0] < 1.2), ids['gold_block'], out); b.a[m] = out
+    for i, (x, z, r, h) in enumerate(((c, c, 22, 48), (c - 31, c - 6, 11, 26), (c + 31, c - 6, 11, 30), (c - 24, c + 26, 13, 34), (c + 24, c + 26, 13, 22), (c, c + 34, 9, 18))):
+        comb(x, z, r, h, i); ringof(b, x, z, r, max(8, int(r * 1.1)), lambda k, X, Z: (b.box(X, g + h - 4 - (k * 5 + i) % 11, Z, X, g + h + 1, Z, 'honey_block'), b.put(X, g + h - 5 - (k * 5 + i) % 11, Z, 'ochre_froglight') if k % 3 == 0 else None), .2)
+    # la emperatriz posada sobre su torre: alas de cristal, antenas y ojos
+    for s in (-1, 1):
+        for y0, tx, ty, tz, w in ((g + 58, 45, 21, 8, 9.5), (g + 56, 38, -3, 26, 7)):
+            L = math.hypot(tx - 7, ty); ux, uy = (tx - 7) / L, ty / L; px, py = np.abs(b.X - c) - 7, b.Y - y0; t = (px * ux + py * uy) / L; q = np.abs(-px * uy + py * ux); W_ = w * np.sin(np.clip(t, 0, 1) * pi) ** .55 * (.55 + .6 * np.clip(t, 0, 1)); z_ = c + 4 + tz * np.clip(t, 0, 1); near = ((b.X - c) * s > 0) & (t >= 0) & (t <= 1) & (np.abs(b.Z - z_) < .8); b.set(near & (q <= W_), 'white_stained_glass', 'empty'); b.set(near & ((q > W_ - 1) & (q <= W_) | (q < .6) | (np.abs((t * 5 + q * .12) % 1 - .5) < .07)) & (q <= W_), 'orange_terracotta')
+        curve(b, lambda u: (c + s * (3 + 9 * u), g + 62 + 13 * sin(u * 2), c - 10 - 8 * u), 24, .7, 'black_concrete'); ball(b, c + s * 12, g + 74, c - 18, 1.6, 'gold_block') if 0 else None; b.ell(c + s * 5, g + 61, c - 13, 3, 4.4, 3, 'black_concrete'); b.put(c + s * 6, g + 63, c - 16, 'shroomlight')
+        [curve(b, lambda u: (c + s * (12 + 9 * sin(u * 2.2)), g + 54 - 22 * u, c - 12 + k * 11), 26, lambda u: 1.7 - .9 * u, 'black_concrete') for k in range(3)]
+    b.ell(c, g + 57, c, 10, 7, 11, [('orange_terracotta', 3), ('brown_wool', 2)]); b.ell(c, g + 60, c - 10, 6.4, 6, 5, 'black_terracotta'); b.set((((b.X - c) / 9.) ** 2 + ((b.Y - g - 55) / 7.) ** 2 + ((b.Z - c - 15) / 13.) ** 2 <= 1), 'gold_block'); b.set((((b.X - c) / 9.2) ** 2 + ((b.Y - g - 55) / 7.2) ** 2 + ((b.Z - c - 15) / 13.2) ** 2 <= 1) & (b.Z % 5 < 2), 'black_concrete')
     b.arch(c, 3, g, 6, c - 24, c - 16, AIR)
     for x, z in ((c - 22, c - 4), (c + 22, c - 4)): b.box(min(x - 4, x + 4), g, z - 2, max(x - 4, x + 4), g + 5, z + 2, AIR); b.box(x - 4, g - 1, z - 3, x + 4, g - 1, z + 3, HO)
     line(b, (c - 12, g, c + 13), (c - 20, g, c + 20), 0, AIR); [b.box(x - 2, g, z - 2, x + 2, g + 4, z + 2, AIR) for k in range(12) for s in (-1, 1) for x, z in ((round(c + s * (9 + k * 1.1)), round(c + 12 + k)),)]; b.box(c - 2, g, c + 17, c + 2, g + 5, c + 28, AIR); b.box(c - 26, g - 1, c + 8, c + 26, g - 1, c + 30, HO, 'empty')
@@ -142,6 +166,22 @@ def puppet_theater():
     for x, m in ((27, 1), (55, -1)):
         b.set((((b.X - x) / 7.) ** 2 + ((b.Y - g - 20) / 8.) ** 2 <= 1) & (b.Z >= 6) & (b.Z <= 7), 'white_concrete'); b.set((np.abs(np.abs(b.X - x) - 3) <= 1) & (np.abs(b.Y - g - 22) <= 1) & (b.Z == 6), 'black_concrete'); b.set((np.abs(b.X - x) <= 4) & (np.abs(b.Y - g - 16 - m * (np.abs(b.X - x) ** 2) * .22 + m * 1) <= .8) & (b.Z == 6), 'red_concrete')
     for x in (18, 64): b.box(x - 2, g, 8, x + 2, g + 40, 14, BR); b.cone(x, 11, 5, g + 40, 12, 'gold_block')
+    # costados: pilastras, carteles de funciones pasadas y cornisa dorada
+    for s in (-1, 1):
+        xw = c + s * 33; o = lambda d: (min(xw, xw + s * d), max(xw, xw + s * d))
+        for k, z in enumerate(range(16, 98, 11)):
+            x0, x1 = o(2); b.box(x0, g, z - 1, x1, g + 33, z + 1, 'dark_oak_wood'); b.box(x0 - (s < 0), g + 30, z - 2, x1 + (s > 0), g + 32, z + 2, 'gold_block'); b.box(x0, g, z - 2, x1, g + 2, z + 2, 'polished_granite')
+            if z > 90: continue
+            m = ('blue_terracotta', 'yellow_terracotta', 'purple_terracotta', 'cyan_terracotta')[k % 4]; x0, x1 = o(1); b.box(x0, g + 8, z + 3, x1, g + 24, z + 8, 'gold_block'); xo = xw + s; b.box(xo, g + 9, z + 4, xo, g + 23, z + 7, m); b.box(xo, g + 18, z + 5, xo, g + 20, z + 6, 'white_concrete'); b.put(xo, g + 19, z + 5, 'black_concrete'); b.box(xo, g + 12, z + 5, xo, g + 17, z + 6, 'red_concrete' if k % 2 else 'black_concrete'); [b.box(xo, g + 21, zz_, xo, g + 24, zz_, 'white_concrete') for zz_ in (z + 4, z + 7)]
+        x0, x1 = o(2); b.box(x0, g + 33, 12, x1, g + 34, 98, 'gold_block')
+    for z in range(16, 98, 6): b.cone(c, z, 1.4, g + 67, 5, 'gold_block')
+    # la marioneta colosal que cuelga sobre la marquesina, atada a las manos del tejado
+    py = g + 50; b.ell(c, py - 13, 9, 7, 9, 3, 'purple_wool'); b.set((np.abs(b.X - c) <= 7) & (b.Y >= py - 22) & (b.Y <= py - 4) & (b.Z >= 5) & (b.Z <= 13) & ((b.X - c + b.Y) % 6 < 3), 'yellow_wool', 'solid'); ball(b, c, py, 9, 6, 'birch_planks')
+    [ball(b, c + s * 2.4, py + 1.4, 4, 1.2, 'black_concrete') for s in (-1, 1)]; b.box(c - 3, py - 3, 3, c + 3, py - 3, 4, 'red_concrete'); [b.put(c + s * 3, py - 2, 4, 'red_concrete') for s in (-1, 1)]; ball(b, c, py - .6, 3, .9, 'red_wool')
+    for s in (-1, 1):
+        curve(b, lambda u: (c + s * (3 + 10 * u), py + 4 + 9 * sin(u * 2.4), 9), 24, lambda u: 2.8 - 1.4 * u, 'purple_wool' if s < 0 else 'yellow_wool'); ball(b, c + s * 13, py + 8, 9, 1.5, 'gold_block'); e = (c + s * 17, py - 1, 7); line(b, (c + s * 6, py - 7, 9), e, 1.7, 'yellow_wool' if s < 0 else 'purple_wool'); ball(b, *e, 2, 'birch_planks'); line(b, e, (c + s * 21, g + 62, 53), .3, 'red_wool', 'empty')
+        k_ = (c + s * 5, py - 27, 5); line(b, (c + s * 4, py - 21, 9), k_, 1.8, 'yellow_wool' if s > 0 else 'purple_wool'); ball(b, k_[0], k_[1] - 1, k_[2] - 1, 1.6, 'black_concrete')
+    [ball(b, c, py - 9 - k * 4, 6, .9, 'red_wool') for k in range(3)]
     # patio de butacas
     for z in range(24, 58, 4):
         for x in list(range(14, c - 4, 1)) + list(range(c + 5, 69, 1)): b.put(x, g, z, 'crimson_stairs[facing=south]' if x % 7 else AIR); 
@@ -157,6 +197,16 @@ def puppet_theater():
         x0 = c + s * 21; b.ell(x0, g + 62, 60, 11, 6, 8, 'white_concrete'); b.box(x0 - 8, g + 66, 54, x0 + 8, g + 76, 68, [('black_wool', 1)]); b.box(x0 - 9, g + 66, 53, x0 + 9, g + 67, 69, 'white_wool')
         for k in range(4): xx = x0 - 8 + k * 5; curve(b, lambda u: (xx, g + 60 - 9 * u, 55 - 4 * sin(u * 2.6)), 20, 1.6, 'white_concrete'); line(b, (xx, g + 50, 53), (c + (xx - c) * .4, g + 34, 60 + k), .4, 'red_wool')
         curve(b, lambda u: (x0 - s * 11 - s * 4 * u, g + 61 - 6 * u, 60), 14, 1.6, 'white_concrete')
+    # el publico: los que perdieron, sentados, y los que cuelgan de la tramoya
+    for z in range(24, 58, 4):
+        for x in list(range(15, c - 5)) + list(range(c + 6, 68)):
+            if x % 7 and (x * 5 + z * 3) % 11 < 3: b.put(x, g + 1, z, ['white_terracotta', 'birch_planks', 'bone_block'][(x + z) % 3]); b.put(x, g + 2, z, 'carved_pumpkin[facing=south]' if (x + z) % 5 == 0 else ['white_concrete', 'birch_planks'][x % 2])
+    [b.box(9, g + 33, z, 73, g + 33, z + 1, 'dark_oak_wood') for z in range(20, 60, 8)]
+    for i in range(12):
+        x, z, h = 17 + i * 23 % 50, 20 + i % 5 * 8, 9 + i * 5 % 8; y = g + 33 - h; m = ['red_wool', 'blue_wool', 'yellow_wool', 'green_wool'][i % 4]; [b.box(x + d, y, z, x + d, g + 32, z, 'white_stained_glass_pane') for d in (-2, 2)]; b.box(x - 1, y - 4, z, x + 1, y - 1, z, m); b.box(x - 1, y, z, x + 1, y + 1, z, 'birch_planks'); [b.box(x + d, y - 2, z, x + d, y, z, m) for d in (-2, 2)]; [b.box(x + d, y - 7, z, x + d, y - 5, z, 'black_wool') for d in (-1, 1)]
+    ringof(b, c, 40, 9, 12, lambda i, x, z: (b.box(x, g + 25, z, x, g + 26, z, 'shroomlight'), line(b, (x, g + 27, z), (c, g + 31, 40), .4, 'gold_block'))); line(b, (c, g + 31, 40), (c, g + 40, 40), .5, 'gold_block')
+    for k, (z, m) in enumerate(((70, 'blue_terracotta'), (78, 'purple_terracotta'), (86, 'black_terracotta'))):
+        for x in range(9, 74): h = 6 + max(0, abs(x - c) - 17 + k * 3) * 1.6 + (x % 5 == 0) * 2; abs(x - c) > 18 - k * 3 and x not in (17, 18, 19, 63, 64, 65) and b.box(x, g + 4, z, x, int(g + 4 + min(26, h)), z, m)
     # decorado: bosque de carton y luna
     for x in range(16, 68, 8): b.cone(x, 94, 4, g + 4, 14 + x % 5, 'green_terracotta'); 
     b.set((((b.X - c) ** 2 + (b.Y - g - 24) ** 2) <= 60) & (b.Z == 95), 'ochre_froglight'); [b.put(x, g + 3, 63, 'shroomlight') for x in range(13, 70, 4)]
@@ -191,12 +241,24 @@ def worm_maw():
     b = begin('worm_maw', 85, 82, 111, 10); g = 10; c = 42; SK = [('smooth_sandstone', 3), ('sandstone', 3), ('packed_mud', 1), ('terracotta', 1)]; FL = [('red_terracotta', 3), ('nether_wart_block', 2), ('crimson_nylium', 1)]
     b.set(((b.X - c) ** 2 / 40. ** 2 + (b.Z - 55) ** 2 / 54. ** 2 <= 1) & (b.Y < g) & (b.Y >= g - 4), [('sand', 5), ('sandstone', 2)]); b.clear(3, 0, 81, 109)
     f = lambda u: (c + 13 * sin(u * 3.2) * (1 if u > .15 else u / .15), g + 13 + 10 * sin(max(0, u - .3) * 2.6), 14 + 74 * u); rr = lambda u: 17 - 3 * u - (1.6 if int(u * 26) % 2 else 0)
-    curve(b, f, 150, rr, SK); curve(b, f, 150, lambda u: rr(u) - 3, FL); 
+    curve(b, f, 150, rr, SK)
+    for i in range(17): x, y, z = f((i + .3) / 17); [line(b, (x + sin(a) * 12, y + cos(a) * 12, z), (x + sin(a) * (20 + 3 * (a == 0)), y + cos(a) * (20 + 3 * (a == 0)), z + 5), lambda u=0: 1, 'bone_block') if 0 else curve(b, lambda u: (x + sin(a) * (13 + 8 * u), y + cos(a) * (13 + 8 * u), z + 5 * u * u), 14, lambda u: 1.9 - 1.7 * u, [('bone_block', 4), ('red_terracotta', 1)]) for a in (-.75, 0, .75)]
+    # lomos que rompen la duna y la caravana que no llego
+    for (x0, z0, r, w) in ((15, 74, 11, 5), (12, 46, 8, 4), (70, 48, 9, 4.4)):
+        for i in range(60): u = i / 59; ball(b, x0 + 3 * sin(u * 3), g - 3 + r * 1.5 * sin(u * pi), z0 + (u - .5) * r * 2.6, w - 1.2 * ((u * 9) % 1 > .72), [('brown_terracotta', 3), ('packed_mud', 2)] if (u * 9) % 1 > .72 else [('smooth_sandstone', 3), ('sandstone', 2)])
+    for i in range(16): a = i * 2.4; x, z = c + cos(a) * (24 + i % 4 * 3), 56 + sin(a) * (32 + i % 5 * 4); b.set((((b.X - x) / 7.) ** 2 + ((b.Z - z) / 4.) ** 2 + ((b.Y - g + 1) / 3.6) ** 2 <= 1) & (b.Y >= g), 'sand', 'empty')
+    b.box(66, g, 20, 72, g + 2, 26, 'spruce_planks'); b.box(67, g + 1, 21, 71, g + 2, 25, AIR); [torus(b, x, g + 2, z, 2.6, .5, 'dark_oak_wood', 'x') for x in (65, 73) for z in (21, 26)]; [curve(b, lambda u: (69 + 4 * cos(u * pi), g + 2 + 6 * sin(u * pi), z), 20, .6, 'white_wool' if z % 4 else 'dark_oak_wood') for z in (20, 22, 25)]
+    curve(b, f, 150, lambda u: rr(u) - 3, FL); 
     # cabeza erguida con las cuatro mandibulas
     for i in range(4):
         a = pi / 4 + i * pi / 2; curve(b, lambda u: (c + cos(a) * (13 + 13 * sin(u * 2.3)), g + 13 + sin(a) * (13 + 13 * sin(u * 2.3)), 16 - 14 * u), 40, lambda u: 6 - 4.6 * u, SK, 'empty' if 0 else None)
         for k in range(4): u = .25 + k * .2; r = 13 + 13 * sin(u * 2.3) - 4; line(b, (c + cos(a) * r, g + 13 + sin(a) * r, 16 - 14 * u), (c + cos(a) * (r - 6), g + 13 + sin(a) * (r - 6), 13 - 14 * u), .8, 'bone_block')
     curve(b, f, 170, lambda u: rr(u) - 5, AIR)
+    # corona de colmillos en la garganta, tres filas que se cierran
+    for k in range(3): [curve(b, lambda u: (c + cos(a) * (13.5 - k * .6 - 5.2 * u), g + 13 + sin(a) * (13.5 - k * .6 - 5.2 * u), 13 + k * 5 - 2.4 * u), 10, lambda u: 1.4 - 1.2 * u, 'bone_block') for a in np.arange(k * .2, TAU, TAU / 14) if sin(a) > -.55]
+    # anillos del gusano: cada celda de piel toma el color del segmento mas cercano
+    ps = np.array([f(i / 239) for i in range(240)]); q = np.argwhere(np.isin(b.a, [b.id(n) for n, _ in SK]) & (b.Y >= g) & (np.abs(b.X - c) < 34)); near = np.concatenate([((h[:, None, :] - ps[None]) ** 2).sum(2).argmin(1) for h in np.array_split(q, max(1, len(q) // 4000))]); ph = (near / 239. * 15) % 1; low = q[:, 1] < ps[near][:, 1] - 7; d = np.sqrt(((q - ps[near]) ** 2).sum(1)); pick = lambda ms: np.array([b.id(m) for m in ms])[b.rng.integers(len(ms), size=len(q))]
+    col_ = np.where(ph > .74, pick(['brown_terracotta', 'packed_mud', 'brown_terracotta']), np.where(ph > .6, pick(['terracotta', 'orange_terracotta', 'packed_mud']), np.where(low, pick(['white_terracotta', 'smooth_sandstone']), pick(['smooth_sandstone', 'smooth_sandstone', 'sandstone', 'cut_sandstone'])))); ok = d < 19; b.a[tuple(q[ok].T)] = col_[ok]
     # suelo transitable de lengua dentro del cuerpo
     m = b.a == b.id(AIR); b.box(c - 7, 0, 0, c + 7, g - 1, 16, [('sand', 1), ('sandstone', 1)]); b.box(c - 5, g, 0, c + 5, g + 14, 20, AIR); b.box(c - 5, g - 1, 0, c + 5, g - 1, 24, 'red_terracotta')
     pts = [f(i / 60) for i in range(61)]
@@ -234,8 +296,18 @@ def star_dome():
 def glass_pyramid():
     b = begin('glass_pyramid', 97, 78, 97, 24); g = 24; c = 48; GL = [('light_blue_stained_glass', 3), ('glass', 5), ('white_stained_glass', 2)]; F = [('smooth_quartz', 3), ('calcite', 1)]
     b.box(3, g - 4, 3, 93, g - 1, 93, F); b.clear(1, 0, 95, 95)
-    for i in range(45): r = 44 - i; y = g + i; b.box(c - r, y, c - r, c + r, y, c + r, GL if (i % 11) else 'iron_block'); b.box(c - r + 1, y, c - r + 1, c + r - 1, y, c + r - 1, AIR); [b.put(c + sx * r, y, c + sz * r, 'iron_block') for sx in (-1, 1) for sz in (-1, 1)]
-    b.cone(c, c, 3, g + 45, 12, 'sea_lantern', 1); b.box(c - 5, g, 2, c + 5, g + 9, 14, 'iron_block'); b.box(c - 4, g, 2, c + 4, g + 8, 14, AIR)
+    # facetas triangulares con degradado del azul al blanco; la cuspide se ha desprendido
+    SH = ['blue_stained_glass', 'light_blue_stained_glass', 'cyan_stained_glass', 'light_blue_stained_glass', 'white_stained_glass', 'glass']
+    for i in range(25):
+        r = 44 - i; y = g + i; L = SH[min(5, i // 5)]; N = SH[min(5, i // 5 + 1)]; f = (i % 5) / 5.; b.box(c - r, y, c - r, c + r, y, c + r, [(L, 1.02 - f), (N, .02 + f)]); b.box(c - r + 1, y, c - r + 1, c + r - 1, y, c + r - 1, AIR)
+        for q in range(-r, r + 1):
+            if (q + i) % 12 == 0 or (q - i) % 12 == 0 or abs(q) == r or i == 0: [b.put(x, y, z, 'iron_block' if (q + i) % 24 else 'white_concrete') for x, z in ((c + q, c - r), (c + q, c + r), (c - r, c + q), (c + r, c + q))]
+            elif (q + i) // 12 % 3 == 0 and (q - i) // 12 % 2 == 0: [b.put(x, y, z, 'white_stained_glass') for x, z in ((c + q, c - r), (c - r, c + q))]
+    b.box(c - 20, g + 25, c - 20, c + 20, g + 25, c + 20, 'smooth_quartz'); b.box(c - 18, g + 25, c - 18, c + 18, g + 25, c + 18, AIR)
+    # el diamante: la cuspide y su reflejo flotan en el hueco con un haz de luz
+    Q = np.maximum(np.abs(b.X - c), np.abs(b.Z - c)); Yd = np.abs(b.Y - g - 36.); dm = 16 - Q - Yd; b.set((dm >= 0) & (dm < 1), [('white_stained_glass', 2), ('glass', 1)]); b.set((dm >= 0) & (dm < 1) & (b.Y < g + 36), [('blue_stained_glass', 2), ('light_blue_stained_glass', 2)]); b.set((dm >= 0) & (dm < 1) & (np.abs(np.abs(b.X - c) - np.abs(b.Z - c)) < 1) | (dm >= 0) & (Yd < 1) & (dm < 1), 'iron_block'); b.set((dm >= 1) & (dm < 2) & (Yd % 6 < 1), 'white_concrete'); b.set((6 - Q - Yd) >= 0, 'sea_lantern'); b.box(c, g + 4, c, c, g + 20, c, 'end_rod[facing=up]')
+    for i in range(18): a = i * 2.4; x, z = c + cos(a) * (18 + i % 4 * 5), c + sin(a) * (18 + i % 4 * 5); y = g + 32 + i * 7 % 18; k = 1.4 + i % 3; b.set((np.abs(b.X - x) / k + np.abs(b.Y - y) / (k * 2.1) + np.abs(b.Z - z) / k <= 1), SH[i % 5], 'empty')
+    b.box(c - 5, g, 2, c + 5, g + 9, 14, 'iron_block'); b.box(c - 4, g, 2, c + 4, g + 8, 14, AIR)
     # galerias de espejos: pared interior escalonada
     for r in (32, 22):
         for q in range(-r, r + 1):
@@ -243,6 +315,9 @@ def glass_pyramid():
                 if (q + r) % 8 in (3, 4, 5): continue
                 b.box(x, g, z, x, g + (9 if r == 32 else 17), z, 'tinted_glass' if (q + r) % 8 in (0,) else 'light_blue_stained_glass'); b.put(x, g + (10 if r == 32 else 18), z, 'iron_block')
     b.box(3, g - 1, 3, 93, g - 1, 93, F); [b.box(c - 44 + k, g - 1, c - 44 + k, c + 44 - k, g - 1, c + 44 - k, m) for k, m in ((12, 'light_gray_concrete'), (13, F), (22, 'light_gray_concrete'), (23, F))]
+    # galeria: cada estatua blanca tiene enfrente, tras el cristal, su doble negra
+    def twin(x, z, m, y=g, h=1): b.box(x - 1, y, z - 1, x + 1, y, z + 1, 'smooth_quartz'); [b.box(x + d, y + 1, z, x + d, y + 4 * h, z, m) for d in (-1, 1)]; b.box(x - 1, y + 4 * h + 1, z, x + 1, y + 7 * h, z, m); b.box(x - 2, y + 7 * h, z, x + 2, y + 7 * h, z, m); [b.box(x + d, y + 4 * h, z, x + d, y + 7 * h, z, m) for d in (-2, 2)]; b.put(x, y + 7 * h + 1, z, m); b.put(x, y + 7 * h + 2, z, 'sea_lantern'); b.box(x + 3, y + 3, z, x + 3, y + 9 * h, z, 'iron_block')
+    for d in (-24, -12, 12, 24): [twin(c + d, c + e * 27, 'smooth_quartz' if e < 0 else 'black_concrete') for e in (-1, 1)]; [twin(c + e * 36, c + d, 'smooth_quartz' if e < 0 else 'black_concrete') for e in (-1, 1)]
     # camara invertida: la misma piramide hacia abajo
     for i in range(22): r = 31 - i; b.box(c - r - 1, g - 2 - i, c - r - 1, c + r + 1, g - 2 - i, c + r + 1, F); b.box(c - r, g - 2 - i, c - r, c + r, g - 2 - i, c + r, GL)
     for i in range(1, 22): r = 28 if i < 21 else 28; b.box(c - 20, g - 1 - i, c - 20, c + 20, g - 1 - i, c + 20, AIR) if i > 2 else None
@@ -260,6 +335,20 @@ def frozen_library():
     for i in range(32):
         a = i * pi / 31; x = c - cos(a) * 31; y = g + 30 + sin(a) * 20; b.box(round(x), round(y) - 1, 16, round(x), round(y), 102, 'packed_ice' if i % 4 else 'blue_ice')
     m = ((b.X - c) / 31.) ** 2 + ((b.Y - g - 30) / 20.) ** 2 <= 1; b.set(m & (b.Y >= g + 30) & ((b.Z == 16) | (b.Z == 102)), S); b.set((((b.X - c) / 29.6) ** 2 + ((b.Y - g - 30) / 18.6) ** 2 <= 1) & (b.Y >= g + 29) & (b.Z > 16) & (b.Z < 102), AIR); b.set((((b.X - c) / 14.) ** 2 + ((b.Y - g - 30) / 14.) ** 2 <= 1) & ((b.Z == 16) | (b.Z == 102)), 'light_blue_stained_glass')
+    # contrafuertes: pilas de libros colosales, ventanales y carambanos
+    BKC = ('blue_terracotta', 'red_terracotta', 'green_terracotta', 'purple_terracotta', 'brown_terracotta')
+    for s in (-1, 1):
+        for i, z in enumerate(range(20, 102, 10)):
+            y = g; k = 0
+            while y < g + 20 + i * 7 % 9: t = 2 + (i + k * 3) % 3; d = (k * 5 + i) % 3; x0, x1 = sorted((c + s * 31, c + s * (35 + d % 2))); z0, z1 = z - 1 - d // 2, z + 3 + d % 2; m = BKC[(i * 2 + k) % 5]; b.box(x0, y, z0, x1, y + t, z1, m); xo = c + s * (35 + d % 2); b.box(xo, y + 1, z0, xo, y + t - 1, z1, 'white_concrete'); b.box(x0, y + 1, z0, x1, y + t - 1, z0, 'white_concrete') if k % 2 else None; y += t + 1; k += 1
+            b.box(min(c + s * 31, c + s * 35), y, z - 1, max(c + s * 31, c + s * 35), y, z + 3, 'snow_block')
+            for w in range(z + 5, min(z + 9, 101)): b.box(c + s * 31, g + 6, w, c + s * 31, g + 22 + (w in (z + 6, z + 7)) * 2, w, 'light_blue_stained_glass'); b.put(c + s * 30, g + 5, w, 'sea_lantern')
+    # el tejado es un libro abierto boca abajo: lomo dorado, tapas y cantos de pagina
+    D3 = np.abs(b.X - c); ry = g + 62 - D3 * .62 - 5 * np.sin(np.clip(D3 / 37., 0, 1) * pi); zc = (b.Z >= 11) & (b.Z <= 106); b.set(zc & (D3 <= 37) & (b.Y >= ry) & (b.Y < ry + 2.2), 'blue_terracotta'); b.set((b.Z >= 13) & (b.Z <= 104) & (D3 <= 35) & (b.Y < ry) & (b.Y >= ry - 3.4), [('white_concrete', 4), ('light_gray_concrete', 1)]); b.set((b.Z >= 13) & (b.Z <= 104) & (D3 <= 35) & (np.abs(b.Y - ry + 2) < .5), 'light_gray_concrete')
+    b.set(zc & (b.Y >= ry + 1) & (b.Y < ry + 2.2) & ((np.abs(D3 - 32) < 1) | (np.abs(b.Z - 16) < 1) & (D3 < 33) & (D3 > 5) | (np.abs(b.Z - 101) < 1) & (D3 < 33) & (D3 > 5)), 'gold_block', 'solid'); b.set((((D3 / 4.5) ** 2 + ((b.Y - g - 62) / 3.) ** 2) <= 1) & zc, 'blue_concrete'); [b.set((((D3 / 5.4) ** 2 + ((b.Y - g - 62) / 4.) ** 2) <= 1) & (b.Z >= z) & (b.Z <= z + 2), 'gold_block') for z in (13, 36, 58, 80, 102)]
+    for s in (-1, 1): r = np.hypot(b.X - c - s * 18, b.Z - 59); b.set((b.Y >= ry + 1) & (b.Y < ry + 2.2) & ((np.abs(r - 11) < 1) | (np.abs(r - 7) < .7) | (r < 3) | (r < 11) & (np.abs(np.sin(np.arctan2(b.Z - 59, b.X - c - s * 18) * 3)) < .12)), 'gold_block', 'solid')
+    [b.box(c + s * (36 - i % 2), int(g + 36 - 3 - (i * 5 % 7)), z, c + s * (36 - i % 2), g + 38, z, 'packed_ice', 'empty') for s in (-1, 1) for i, z in enumerate(range(13, 105, 3))]; b.box(c - 2, g + 26, 7, c + 2, g + 62, 7, 'red_wool'); [b.box(c - 2 + k, g + 25 - k, 7, c + 2 - k, g + 25 - k, 7, 'red_wool') for k in range(3)] if 0 else [b.box(c + d, g + 23 + abs(d), 7, c + d, g + 26, 7, 'red_wool') for d in (-2, -1, 1, 2)]
+    snow = (b.Y >= ry + 2.2) & (b.Y < ry + 3.2) & zc & (D3 <= 37) & (np.sin(b.X * .31 + np.sin(b.Z * .5)) + np.sin(b.Z * .23 + b.X * .1) + .8 * np.sin(b.X * .9 + b.Z * .7) - .035 * (37 - D3) > .75); b.set(snow, 'snow_block', 'empty')
     # portico: dos libros abiertos como puerta
     for s in (-1, 1):
         x0 = c + s * 6; b.box(min(x0, x0 + s * 18), g, 9, max(x0, x0 + s * 18), g + 26, 15, 'blue_terracotta'); b.box(min(x0, x0 + s * 17), g + 1, 8, max(x0, x0 + s * 17), g + 25, 13, 'white_concrete'); [b.box(min(x0 + s * 2, x0 + s * 15), y, 8, max(x0 + s * 2, x0 + s * 15), y, 8, 'light_gray_concrete') for y in range(g + 5, g + 24, 3)]
@@ -269,6 +358,10 @@ def frozen_library():
         for s in (-1, 1): x0, x1 = sorted((c + s * 8, c + s * 26)); b.box(x0, g, z, x1, g + 21, z + 2, BK); b.box(x0, g + 7, z, x1, g + 7, z + 2, 'spruce_planks'); b.box(x0, g + 14, z, x1, g + 14, z + 2, 'spruce_planks'); b.box(x0, g + 22, z, x1, g + 22, z + 2, 'snow_block'); b.box(c + s * 8, g, z, c + s * 8, g + 24, z + 2, 'dark_oak_log'); b.put(c + s * 7, g + 9, z + 1, 'soul_wall_torch[facing=' + ('west' if s < 0 else 'east') + ']') if 0 else None
         b.put(c, g + 26, z, 'soul_lantern[hanging=true]') if 0 else line(b, (c, g + 28, z), (c, g + 48, z), .4, 'iron_chain', 'empty'); ball(b, c, g + 27, z, 2, 'sea_lantern')
     for i in range(40): x, y, z = c - 24 + i * 11 % 49, g + 25 + i * 5 % 14, 22 + i * 17 % 74; b.box(x, y, z, x + 1, y, z + 1, 'white_wool', 'empty')
+    # libros en vuelo bajo la boveda y el tintero volcado del que huyo la tinta
+    for i in range(16):
+        x, y, z = c - 22 + i * 17 % 45, g + 26 + i * 7 % 12, 24 + i * 29 % 62; m = BKC[i % 5]; [b.box(min(x, x + s * 3), y + 1, z, max(x, x + s * 3), y + 1, z + 3, 'white_concrete', 'empty') or b.box(min(x + s * 3, x + s * 4), y + 2, z, max(x + s * 3, x + s * 4), y + 2, z + 3, 'white_concrete', 'empty') or b.box(min(x, x + s * 4), y + (0), z, max(x, x + s * 4), y, z + 3, m, 'empty') for s in (-1, 1)]
+    ink = (np.abs(b.X - c - 3.5 * np.sin(b.Z * .16)) < 1.6 + 1.1 * np.sin(b.Z * .5)) & (b.Z >= 20) & (b.Z <= 80) & (b.Y == g - 1); b.set(ink, 'black_concrete'); b.cyl(c + 17, 79, 5, g, g + 8, 'light_blue_stained_glass', 4); b.cyl(c + 17, 79, 4, g, g + 5, 'black_concrete'); b.cyl(c + 17, 79, 6, g + 9, g + 9, 'gold_block', 3); curve(b, lambda u: (c + 17 + 9 * u, g + 6 + 20 * u, 79 + 2 * u), 40, lambda u: .5 + 2.6 * sin(u * 2.8) * (u > .25), 'white_wool', 'empty')
     # sala de lectura helada
     b.set((b.Y == g - 1) & (((b.X - c) ** 2 + (b.Z - 87) ** 2) <= 169), 'blue_ice'); b.cyl(c, 87, 13, g - 1, g - 1, 'gold_block', 12); [b.box(x, g, 100, x + 3, g + 25, 101, BK) for x in range(10, 66, 5)]; b.ell(c, g + 30, 88, 8, 8, 8, 'ice'); ball(b, c, g + 30, 88, 4, 'sea_lantern'); [b.cone(x, 97, 3, g, 10 + x % 6, 'packed_ice') for x in (12, 20, 56, 64)]
     stage(b, c, 88, g, 'packed_ice'); sp(b, (12, g, 37), (64, g, 37), (12, g, 61), (64, g, 61), (18, g, 80), (58, g, 80)); ch(b, (10, g, 29, 'e'), (66, g, 53, 'w'), (c - 4, g, 98, 'n'), (c + 4, g, 98, 'n')); b.start = (c, g, 3); return b
@@ -302,8 +395,18 @@ def jade_head():
         b.box(min(c + s * 33, c + s * 38), g + 18, 44, max(c + s * 33, c + s * 38), g + 44, 62, J); b.cyl(c + s * 37, 53, 4, g + 6, g + 17, G_)
     b.cone(c, zf, 8, g + 26, 26, J, .7); b.box(c - 16, g + 4, zf - 5, c + 16, g + 22, zf + 6, D_); b.box(c - 13, g, zf - 8, c + 13, g + 18, zf + 10, AIR); b.box(c - 13, g - 1, 10, c + 13, g - 1, zf + 12, 'red_terracotta')
     for i in range(7): x = c - 12 + i * 4; b.box(x - 1, g + 13, zf - 5, x + 1, g + 18, zf - 3, 'bone_block') if x != c else b.box(x - 1, g + 14, zf - 5, x + 1, g + 18, zf - 3, G_); (b.box(x - 1, g, zf - 5, x + 1, g + 2, zf - 3, 'bone_block') if abs(x - c) > 6 else None)
+    # abanico colosal de plumas, zigurat sobre la frente y selva que lo reclama
+    for i in range(15):
+        a = pi * (.06 + i * .0629); Lf = 29 + 4 * sin(i * pi / 14); m1, m2 = (('red_terracotta', 'gold_block'), ('cyan_terracotta', 'emerald_block'), ('yellow_terracotta', 'red_terracotta'))[i % 3]
+        t = ((b.X - c) * cos(a) + (b.Y - g - 54) * sin(a)) / Lf; w = np.abs(-(b.X - c) * sin(a) + (b.Y - g - 54) * cos(a)); zz_ = 27 + i % 2; m = (t > .2) & (t <= 1) & (np.abs(b.Z - zz_) < 1) & (b.Y > g + 52); W_ = 3.6 * np.sin(np.clip((t - .1) / .95, 0, 1) * pi) ** .5; b.set(m & (w <= W_), m1); b.set(m & (w <= W_ * .5) & (t > .74), m2); b.set(m & (w < .6) & (t < .9), 'dark_prismarine')
+    [b.box(c - r_, g + 66 + k * 3, 54 - r_, c + r_, g + 68 + k * 3, 54 + r_ + 4, J) or b.box(c - r_, g + 68 + k * 3, 54 - r_, c + r_, g + 68 + k * 3, 54 + r_ + 4, D_) for k, r_ in enumerate((19, 14, 9))]; b.box(c - 5, g + 75, 50, c + 5, g + 81, 62, J); b.box(c - 3, g + 75, 48, c + 3, g + 79, 60, AIR); b.box(c - 6, g + 82, 49, c + 6, g + 83, 63, G_); b.put(c, g + 77, 58, 'verdant_froglight')
+    for x, z, h in ((c - 22, 44, 10), (c + 20, 74, 12), (c - 20, 74, 13), (c + 22, 48, 9)): tree(b, x, g + 63, z, h, 'jungle_wood', [('jungle_leaves', 3), ('azalea_leaves', 1)], 4, 5, 2)
+    skin = (q <= 1.35) & (q > 1); [b.box(x, y1 - L, z, x, y1, z, [('jungle_leaves', 2), ('moss_block', 1)], 'empty') for k in range(60) for a in (k * .1047,) if sin(a) > -.78 for x, z, L, y1 in ((round(c + cos(a) * 34.5), round(58 + sin(a) * 35.5), 6 + k * 17 % 27, g + 61),)]
+    [b.set((np.abs((b.X - c) - s0 * (b.Y - g - 30) * .5 - o0 - 2 * np.sin(b.Y * .5)) < .8) & (b.Z < 58) & (q <= 1) & (q > .8) & (b.Y > g + 8) & (b.Y < y9), m, 'solid') for s0, o0, y9, m in ((1, -22, g + 58, 'moss_block'), (-1.2, 19, g + 44, 'black_concrete'))]
+    # mascara de jade pulido y banda frontal con glifos
+    [b.box(c - 24 + k * 8, g + 53, zf - 3, c - 19 + k * 8, g + 58, zf + 6, G_) or b.box(c - 23 + k * 8, g + 54, zf - 4, c - 20 + k * 8, g + 57, zf + 6, 'emerald_block' if k % 2 else 'red_terracotta') for k in range(6)]
     # tocado
-    b.box(c - 34, g + 62, 28, c + 34, g + 68, 88, G_); b.box(c - 31, g + 62, 31, c + 31, g + 68, 85, AIR); b.box(c - 34, g + 64, 27, c + 34, g + 65, 89, D_); [b.box(x, g + 68, 28, x + 3, g + 76 + int(10 * cos((x - c) / 24.)), 31, ('red_terracotta', 'cyan_terracotta', 'yellow_terracotta')[(x // 6) % 3]) for x in range(c - 32, c + 32, 6)]
+    b.set((q > .9) & (q <= 1.22) & (b.Y >= g + 50) & (b.Y <= g + 52) & (b.Z > 30), G_); b.set((q > 1) & (q <= 1.14) & (b.Y == g + 51) & (b.Z > 30) & ((b.X + b.Z) % 6 < 3), 'emerald_block')
     # interior: craneo-templo con cascada de lianas
     b.box(c - 26, g - 1, 32, c + 26, g - 1, 84, [('mossy_stone_bricks', 3), ('moss_block', 1)]); pillars(b, (c - 16, c + 16), range(40, 80, 9), g, g + 26, 'prismarine', J, 'lantern')
     for i in range(26): x, z = c - 22 + i * 7 % 45, 36 + i * 13 % 46; b.box(x, g + 34 + i % 7, z, x, g + 52, z, 'azalea_leaves', 'empty')
