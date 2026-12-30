@@ -192,7 +192,7 @@ class Model:
                         if col is None: continue
                         img.putpixel((u + fx + x, v + fy + y), col + (255,))
                         if g: glow.putpixel((u + fx + x, v + fy + y), col + (255,))
-                for side, fn in [('front', c['face'])] * bool(c['face']) + list(c['paint'].items()):
+                for side, fn in [('front', c['face'])] * bool(c['face']) + list((c.get('paint') or {}).items()):
                     fx, fy, fw, fh = rects[side]
                     def px(x, y, col, g=False):
                         if 0 <= x < fw and 0 <= y < fh:
