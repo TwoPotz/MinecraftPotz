@@ -13,7 +13,8 @@ def ramp(base, accent=None):
             mix(mul(b, 1.18), (255, 240, 200), .08), mix(mul(b, 1.35), (255, 250, 225), .2)]
 
 class Mat:
-    def __init__(self, base, style='skin', accent=None, glow=False):
+    def __init__(self, base, style='skin', accent=None, glow=False, pal=None):
+        self.pal = [ramp(c) for c in pal] if pal else None
         self.r = ramp(base); self.style = style
         self.a = ramp(accent) if accent else self.r
         self.acc = hexc(accent) if accent else self.r[4]
@@ -114,6 +115,36 @@ def paint_face(mat, rng, face, w, h):
             elif s == 'membrane':
                 t += (1.2 if x % 5 == 0 else -.2) - .3
                 if h > 6 and y > h - 2 - (x * 3 % 5): c = 'none'
+            elif s == 'plate':  # placa con ribete, remaches y brillo diagonal
+                side = face not in ('top', 'bottom')
+                t = base + .1 + (n(x, y) - .5) * .8 - (y / max(1, h - 1) - .5) * (1.5 if side else 0)
+                if w >= 5 and h >= 5:
+                    if edge: c = mat.a[3 if y == 0 or x == 0 else 1 if y == h - 1 else 2]
+                    elif x == 1 or y == 1: t -= 1.2
+                    elif (x + y) % max(7, w) in (1, 2): t += .9
+                    if (x, y) in ((2, 2), (w - 3, 2), (2, h - 3), (w - 3, h - 3)) and w > 7 and h > 7: c = mat.a[4]
+                elif y == 0: t += 1
+                elif y == h - 1: t -= 1
+            elif s == 'feather':  # hileras de plumas, puntas del acento
+                row, k = divmod(y + (x // 3 % 2) * 2, 5); q = x % 3
+                t += {0: .9, 1: .4, 2: 0, 3: -.3, 4: -1.3}[k] + (.5 if q == 1 else -.4)
+                if y > h * .62 and k < 4: c = mat.a[max(0, min(4, int(round(t))))]
+                if h > 6 and face not in ('top', 'bottom') and y > h - 2 - (x * 5 % 4): c = 'none'
+            elif s == 'flame':  # llama: base = punta, acento = corazon
+                if face in ('top', 'bottom'): c = mat.a[2] if face == 'bottom' else 'none'
+                else:
+                    f = y / max(1, h - 1); q = min(1, max(0, f * 1.35 - .25 + (n(x, y) - .5) * .7)); c = mix(mat.r[2], mat.a[3], q)
+                    if h > 3 and y < n(x, 1) * h * .6 - .4: c = 'none'
+                g = True
+            elif s == 'fade':  # degradado vertical de la base al acento
+                q = min(1, max(0, (y / max(1, h - 1) - .35) * 1.6 + (n(x, y) - .5) * .5)) if face not in ('top', 'bottom') else (1 if face == 'bottom' else 0)
+                if edge: t -= .4
+                ti = max(0, min(4, int(round(t)))); c = mix(mat.r[ti], mat.a[ti], q)
+            elif s == 'glass':  # vidriera emplomada
+                if crack is None: crack = [(rng.uniform(0, w), rng.uniform(0, h), rng.choice(mat.pal)) for _ in range(max(2, w * h // 11))]
+                ds = sorted((math.hypot(x + .5 - a, y + .5 - b), i) for i, (a, b, _) in enumerate(crack))
+                if edge and w > 3 and h > 3 or ds[1][0] - ds[0][0] < .55: c = mat.r[1]
+                else: c = crack[ds[0][1]][2][3 if n(x, y) > .5 else 2 if n(x, y) > .3 else 4]; g = True
             else:
                 if edge: t -= .35
             if c is None:
@@ -131,9 +162,9 @@ class Model:
     def part(self, name, pivot=(0, 0, 0), rot=(0, 0, 0), parent=None):
         self.parts[name] = dict(name=name, parent=parent, pivot=list(pivot), rot=list(rot), cubes=[]); self.order.append(name)
         return self
-    def box(self, part, o, s, mat, inflate=0, face=None):
-        """face: funcion(px, w, h) que pinta la cara frontal; px(x,y,color,glow)"""
-        self.parts[part]['cubes'].append(dict(o=o, s=s, mat=mat, inflate=inflate, face=face)); return self
+    def box(self, part, o, s, mat, inflate=0, face=None, paint=None):
+        """paint: {'top'|'back'|...: funcion} para pintar otras caras. face: funcion(px, w, h) que pinta la cara frontal; px(x,y,color,glow)"""
+        self.parts[part]['cubes'].append(dict(o=o, s=s, mat=mat, inflate=inflate, face=face, paint=dict(paint or {}))); return self
     def pack(self):
         cubes = [c for p in self.order for c in self.parts[p]['cubes']]
         cubes.sort(key=lambda c: (-(c['s'][1] + c['s'][2]), -(c['s'][0] + c['s'][2])))
@@ -161,14 +192,14 @@ class Model:
                         if col is None: continue
                         img.putpixel((u + fx + x, v + fy + y), col + (255,))
                         if g: glow.putpixel((u + fx + x, v + fy + y), col + (255,))
-                if c['face']:
-                    fx, fy, fw, fh = rects['front']
+                for side, fn in [('front', c['face'])] * bool(c['face']) + list(c['paint'].items()):
+                    fx, fy, fw, fh = rects[side]
                     def px(x, y, col, g=False):
                         if 0 <= x < fw and 0 <= y < fh:
                             if isinstance(col, str): col = hexc(col)
                             q = (u + fx + x, v + fy + y); img.putpixel(q, col + (255,))
                             glow.putpixel(q, col + (255,) if g else (0, 0, 0, 0))
-                    c['face'](px, fw, fh)
+                    fn(px, fw, fh)
         return img, glow
     def json(self):
         return dict(texture=list(self.tex), parts=[dict(name=p, parent=self.parts[p]['parent'], pivot=self.parts[p]['pivot'],

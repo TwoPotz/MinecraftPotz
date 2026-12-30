@@ -18,7 +18,7 @@ public record Spec(String id, int tier, double hp, double dmg, double ruin, doub
 	public static final List<String> BOSSES = Ruins.ruins().stream().map(Ruins.Site::boss).toList();
 	/** Parte del daño que cada jefe llega a recibir según su rango: MAX_HEALTH no pasa de 1024. */
 	private static final double[] TAKEN = {1, .95, .9, .8, .72, .65, .58, .5, .44, .34};
-	private static final float[] SCALE = {2f, 1.9f, 2f, 2.1f, 2f, 2f, 3f, 2.4f, 2.1f, 2.7f};
+	private static final float[] SCALE = {2f, 1.9f, 2f, 2.1f, 2f, 2f, 2.6f, 2.4f, 2.1f, 2.3f};
 	static double taken(Spec s) { Ruins.Site r = Ruins.byBoss(s.id); return r.index() == Ruins.ARCHITECT ? .28 : r.myth() ? 1 - .05 * r.rank() : TAKEN[r.rank()]; }
 
 	static void mob(String id, int tier, double hp, double dmg, double ruin, double speed, double armor, double w, double h, String voice, String flags, Powers.Act hit, Powers.Power... p) {
