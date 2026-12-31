@@ -91,7 +91,7 @@ public final class Quests {
 	public static boolean ready(Progress p, Quest q) { return !p.claimed().contains(q.id()) && unlocked(p, q) && done(p, q); }
 
 	// ---------------------------------------------------------------- escritura
-	private static void set(ServerPlayer p, String key, int value) {
+	static void set(ServerPlayer p, String key, int value) {
 		Progress o = of(p); if (o.get(key) == value) return; Map<String, Integer> m = new HashMap<>(o.counters); m.put(key, value); p.setAttached(PROGRESS, new Progress(Map.copyOf(m), o.claimed)); tell(p);
 	}
 	public static void bump(ServerPlayer p, String key, int n) { set(p, key, count(p, key) + n); }
@@ -114,7 +114,10 @@ public final class Quests {
 
 	static void onPlayerSecond(Consumer<ServerPlayer> c) { EACH_SECOND.add(c); }
 
-	static void bossKilled(ServerPlayer p, String boss, int seconds) {
+	static void bossKilled(ServerPlayer p, String boss, int seconds) { bossKilled(p, boss, seconds, 0, false); }
+	/** {@code event}: jefe de asedio o de Torre; suma como presa, no como ruina vencida. */
+	static void bossKilled(ServerPlayer p, String boss, int seconds, int rank, boolean event) {
+		bump(p, "bosses:*", 1); if (event) { bump(p, "kill:*", 1); return; } if (rank > 0) bump(p, "heroic:" + boss, 1); if (rank > 1) bump(p, "mythic:" + boss, 1); if (rank > 0) bump(p, (rank == 1 ? "heroic" : "mythic") + ":*", 1);
 		bump(p, "kill:" + boss, 1); bump(p, "kill:*", 1); int best = count(p, "time:" + boss), s = Math.max(1, seconds); if (best == 0 || s < best) set(p, "time:" + boss, s);
 	}
 
@@ -126,10 +129,11 @@ public final class Quests {
 		PayloadTypeRegistry.serverboundPlay().register(Claim.TYPE, Claim.CODEC); ServerPlayNetworking.registerGlobalReceiver(Claim.TYPE, (c, ctx) -> claim(ctx.player(), c.id()));
 		ServerPlayerEvents.JOIN.register(p -> { if (count(p, "joined") == 0) { set(p, "joined", 1); p.addItem(new ItemStack(Content.item("quest_book"))); } });
 		ServerLivingEntityEvents.AFTER_DEATH.register((e, src) -> {
-			if (!(e instanceof PotzMob m) || e instanceof PotzBoss || !(src.getEntity() instanceof ServerPlayer p)) return;
-			bump(p, "kill:" + m.spec.id(), 1); bump(p, "kill:*", 1); var w = BuiltInRegistries.ITEM.getKey(p.getMainHandItem().getItem()); if (w.getNamespace().equals(Potz.ID)) bump(p, "kill_with:" + w, 1);
+			if (!(e instanceof PotzMob m) || e instanceof PotzBoss || e instanceof Companion || e instanceof Townsfolk) return; ServerPlayer p = src.getEntity() instanceof ServerPlayer q ? q : src.getEntity() instanceof Companion c ? c.owner() : null; if (p == null) return; if (p != src.getEntity()) bump(p, "pet_kill:*", 1);
+		
+			bump(p, "kill:" + m.spec.id(), 1); bump(p, "kill:*", 1); if (p != src.getEntity()) return; var w = BuiltInRegistries.ITEM.getKey(p.getMainHandItem().getItem()); if (w.getNamespace().equals(Potz.ID)) bump(p, "kill_with:" + w, 1);
 		});
-		PlayerBlockBreakEvents.AFTER.register((l, p, pos, s, be) -> { if (s.is(Blocks.SPAWNER) && p instanceof ServerPlayer sp && l instanceof ServerLevel sl) { int d = dungeonAt(sl, pos); if (d >= 0) bump(sp, "spawner:" + Ruins.get(d).id(), 1); } });
+		PlayerBlockBreakEvents.AFTER.register((l, p, pos, s, be) -> { if (s.is(Blocks.SPAWNER) && p instanceof ServerPlayer sp && l instanceof ServerLevel sl) { int d = dungeonAt(sl, pos); if (d >= 0) { bump(sp, "spawner:" + Ruins.get(d).id(), 1); bump(sp, "spawner:*", 1); } } });
 		Set<Identifier> wanted = new HashSet<>(); for (Quest q : ALL.values()) if (q.type().equals("item")) wanted.add(Identifier.parse(q.target()));
 		ServerTickEvents.END_SERVER_TICK.register(server -> { for (ServerPlayer p : server.getPlayerList().getPlayers()) if ((p.tickCount + p.getId()) % 20 == 0 && p.isAlive()) {
 			Map<Identifier, Integer> have = new HashMap<>(); var inv = p.getInventory(); for (int i = 0; i < inv.getContainerSize(); i++) { ItemStack s = inv.getItem(i); if (s.isEmpty()) continue; Identifier id = BuiltInRegistries.ITEM.getKey(s.getItem()); if (wanted.contains(id)) have.merge(id, s.getCount(), Integer::sum); }

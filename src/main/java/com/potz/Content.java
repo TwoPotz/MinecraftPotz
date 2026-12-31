@@ -56,13 +56,17 @@ public final class Content {
 	public static Iterable<Item> items() { return ITEMS.values(); }
 	private static TagKey<Item> itemTag(String n) { return TagKey.create(Registries.ITEM, Potz.id(n)); }
 
-	private static Item add(String id, Function<Item.Properties, Item> make, Item.Properties p) {
+	private static final Map<String, Block> BLOCKS = new LinkedHashMap<>();
+	public static Block block(String id) { return BLOCKS.get(id); }
+	private static Block block(String id, Function<BlockBehaviour.Properties, Block> make, BlockBehaviour.Properties p, Item.Properties i) { Block b = Registry.register(BuiltInRegistries.BLOCK, Potz.id(id), make.apply(p.setId(ResourceKey.create(Registries.BLOCK, Potz.id(id))))); BLOCKS.put(id, b); if (i != null) add(id, q -> new BlockItem(b, q), i.useBlockDescriptionPrefix()); return b; }
+	static Item add(String id, Function<Item.Properties, Item> make, Item.Properties p) {
 		Item i = Registry.register(BuiltInRegistries.ITEM, Potz.id(id), make.apply(p.setId(ResourceKey.create(Registries.ITEM, Potz.id(id))))); ITEMS.put(id, i); return i;
 	}
 	private static ItemLore lore(Component... c) { return new ItemLore(List.of(c)); }
 	private static Component gray(String key) { return Component.translatable(key).withStyle(s -> s.withColor(ChatFormatting.GRAY).withItalic(false)); }
 
 	static void register() {
+		Gear.register(); Pets.components(); Trophy.components();
 		ALTAR = Registry.register(BuiltInRegistries.BLOCK, Potz.id("dungeon_altar"), new Altar(BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, Potz.id("dungeon_altar"))).strength(-1, 3600000).lightLevel(s -> s.getValue(Altar.CHARGED) ? 12 : 3).sound(SoundType.LODESTONE).noLootTable()));
 		add("quest_book", QuestBook::new, new Item.Properties().stacksTo(1).rarity(Rarity.UNCOMMON)); add("dungeon_compass", RuinCompass::new, new Item.Properties().stacksTo(1).rarity(Rarity.UNCOMMON)); add("vital_elixir", Elixir::new, new Item.Properties().stacksTo(16).rarity(Rarity.UNCOMMON)); add("altar_core", Item::new, new Item.Properties().stacksTo(16).rarity(Rarity.RARE).fireResistant());
 		add("horde_horn", HordeHorn::new, new Item.Properties().stacksTo(16).rarity(Rarity.RARE));
@@ -91,17 +95,38 @@ public final class Content {
 		for (Bolt.Kind k : Bolt.Kind.values()) add("bolt_" + k.name().toLowerCase(java.util.Locale.ROOT), Item::new, new Item.Properties());
 		for (String b : Spec.BOSSES) add("sigil_" + b, Item::new, new Item.Properties().rarity(Rarity.EPIC).fireResistant().component(DataComponents.ENCHANTMENT_GLINT_OVERRIDE, true));
 		for (Spec s : Spec.ALL.values()) mob(s);
+		systems();
 		ResourceKey<EntityType<?>> bolt = ResourceKey.create(Registries.ENTITY_TYPE, Potz.id("bolt"));
 		BOLT = Registry.register(BuiltInRegistries.ENTITY_TYPE, bolt, EntityType.Builder.<Bolt>of(Bolt::new, MobCategory.MISC).sized(.5f, .5f).clientTrackingRange(6).updateInterval(2).build(bolt));
+		for (var e : ITEMS.entrySet()) if (e.getValue() instanceof PotzWeapon || e.getValue().components().has(DataComponents.EQUIPPABLE)) Gear.TIER.putIfAbsent(e.getValue(), rarity(e.getKey()));
 		List<Item> shown = new ArrayList<>(ITEMS.values()); shown.removeIf(i -> BuiltInRegistries.ITEM.getKey(i).getPath().startsWith("bolt_"));
-		Registry.register(BuiltInRegistries.CREATIVE_MODE_TAB, Potz.id("main"), FabricCreativeModeTab.builder().title(Component.translatable("itemGroup.potz")).icon(() -> new ItemStack(item("devourer_edge"))).displayItems((c, out) -> shown.forEach(out::accept)).build());
+		Registry.register(BuiltInRegistries.CREATIVE_MODE_TAB, Potz.id("main"), FabricCreativeModeTab.builder().title(Component.translatable("itemGroup.potz")).icon(() -> new ItemStack(item("devourer_edge"))).displayItems((c, out) -> { shown.forEach(out::accept); for (Ruins.Site s : Ruins.ALL) out.accept(Trophy.of(s.boss())); out.accept(Trophy.of(Origin.ID)); }).build());
 	}
+
+	private static final Map<String, Integer> LEVELS = new java.util.HashMap<>();
+	private static int rarity(String id) { Integer t = LEVELS.get(id); if (t != null) return t; int n = -1, len = 0; for (int i = 0; i < 5; i++) if (id.startsWith(TIERS[i] + "_") && TIERS[i].length() > len) { n = i; len = TIERS[i].length(); } for (var e : ESSENCES.entrySet()) if (id.startsWith(e.getKey() + "_") && e.getKey().length() > len) { n = e.getValue(); len = e.getKey().length(); } return Math.max(0, n); }
+
+	/** Joyas, reliquias, mascotas y bloques de los sistemas nuevos. */
+	private static void systems() {
+		for (Systems.Trinket t : Systems.TRINKETS.values()) { List<Component> l = new ArrayList<>(); l.add(gray("potz.slot." + t.slot())); if (t.special() != null) l.add(Component.translatable("special.potz." + t.special()).withStyle(s -> s.withColor(ChatFormatting.AQUA).withItalic(false))); l.add(Component.translatable("item.potz." + t.id() + ".lore").withStyle(s -> s.withColor(ChatFormatting.DARK_PURPLE).withItalic(true)));
+			Item i = add(t.id(), p -> new Trinkets.Jewel(p, t), new Item.Properties().stacksTo(1).fireResistant().rarity(t.slot().equals("relic") ? Rarity.EPIC : RARITY[t.tier()]).component(DataComponents.LORE, new ItemLore(l))); extra(i, t.tier()); }
+		for (String p : Systems.PETS.keySet()) extra(add("whistle_" + p, q -> new Pets.Whistle(q, p), new Item.Properties().stacksTo(1).fireResistant().rarity(Rarity.EPIC).component(DataComponents.LORE, lore(gray("item.potz.whistle_" + p + ".lore"), gray("potz.pet.use"), gray("potz.pet.use2")))), Math.min(4, Spec.find("pet_" + p).tier() + 1));
+		extra(add("pet_saddle", p -> new Pets.Tack(p, Pets.SADDLE, 0, "saddle"), new Item.Properties().stacksTo(1).rarity(Rarity.UNCOMMON).component(DataComponents.LORE, lore(gray("item.potz.pet_saddle.lore")))), 1);
+		for (int i = 0; i < 5; i++) { int t = i; extra(add("pet_armor_" + TIERS[i], p -> new Pets.Tack(p, Pets.ARMOR, t, "armor"), new Item.Properties().stacksTo(1).rarity(RARITY[i]).component(DataComponents.LORE, lore(gray("potz.pet.armor")))), i); }
+		for (String k : new String[] {"fang", "heart", "swift"}) extra(add("pet_collar_" + k, p -> new Pets.Tack(p, Pets.COLLAR, 2, k), new Item.Properties().stacksTo(1).rarity(Rarity.RARE).component(DataComponents.LORE, lore(gray("item.potz.pet_collar_" + k + ".lore")))), 2);
+		for (String k : new String[] {"hunter_mark", "ascension_core", "star_fragment"}) add(k, Item::new, new Item.Properties().fireResistant().rarity(k.equals("ascension_core") ? Rarity.EPIC : Rarity.UNCOMMON).component(DataComponents.LORE, lore(gray("item.potz." + k + ".lore"))));
+		add("tower_key", Tower.Key::new, new Item.Properties().stacksTo(16).rarity(Rarity.RARE).component(DataComponents.LORE, lore(gray("item.potz.tower_key.lore")))); add("origin_key", Origin.Key::new, new Item.Properties().stacksTo(1).fireResistant().rarity(Rarity.EPIC).component(DataComponents.LORE, lore(gray("item.potz.origin_key.lore"))));
+		block("ruin_forge", Hub.Forge::new, BlockBehaviour.Properties.of().strength(3, 1200).lightLevel(s -> 9).sound(SoundType.NETHERITE_BLOCK), new Item.Properties().rarity(Rarity.RARE)); block("siege_banner", Siege.Banner::new, BlockBehaviour.Properties.of().strength(1.5f, 1200).noOcclusion().sound(SoundType.WOOD), new Item.Properties().stacksTo(16).rarity(Rarity.RARE).component(DataComponents.LORE, lore(gray("item.potz.siege_banner.lore"), gray("item.potz.siege_banner.lore2"))));
+		Trophy.entity(block("trophy", Trophy::new, BlockBehaviour.Properties.of().strength(1.5f, 1200).noOcclusion().sound(SoundType.POLISHED_DEEPSLATE), new Item.Properties().stacksTo(16).rarity(Rarity.EPIC))); block("tower_gate", Tower.Gate::new, BlockBehaviour.Properties.of().strength(-1, 3600000).lightLevel(s -> 14).noLootTable().sound(SoundType.AMETHYST), null); Pets.types(); Townsfolk.types();
+	}
+	private static void extra(Item i, int tier) { Gear.EXTRA.add(i); Gear.TIER.put(i, tier); }
 
 	private static com.google.gson.JsonObject arsenal() {
 		try (var in = new java.io.InputStreamReader(Content.class.getResourceAsStream("/potz/arsenal.json"), java.nio.charset.StandardCharsets.UTF_8)) { return com.google.gson.JsonParser.parseReader(in).getAsJsonObject(); } catch (Exception e) { throw new IllegalStateException("arsenal.json", e); }
 	}
 
 	private static void weapon(String id, int tier, float dmg, float speed, float cooldown) {
+		LEVELS.put(id, tier);
 		Item.Properties p = new Item.Properties().sword(TOOLS[tier], dmg, speed).rarity(id.equals("devourer_edge") || id.equals("architect_quill") ? Rarity.EPIC : RARITY[tier]).component(DataComponents.LORE, lore(Component.translatable("potz.ability").append(Component.translatable("item.potz." + id + ".ability")).withStyle(s -> s.withColor(ChatFormatting.AQUA).withItalic(false))));
 		add(id, q -> new PotzWeapon(q, id, (int) (cooldown * 20)), tier > 2 ? p.fireResistant() : p);
 	}

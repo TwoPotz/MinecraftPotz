@@ -29,8 +29,8 @@ public final class SetBonus {
 	}
 	public static boolean has(LivingEntity e, String tier) { return tier.equals(of(e)); }
 	/** Multiplicador de las habilidades de armas. */
-	static double magic(Player p) { String s = of(p); return Trims.magic(p) * ("stardust".equals(s) ? 1.35 : "crimson".equals(s) && p.getHealth() < p.getMaxHealth() * .4 ? 1.3 : 1); }
-	private static boolean again; private static final java.util.Map<Player, Long> PULSE = new java.util.WeakHashMap<>();
+	static double magic(Player p) { String s = of(p); return Trims.magic(p) * (1 + Stats.of(p, "magic") / 100) * ("stardust".equals(s) ? 1.35 : "crimson".equals(s) && p.getHealth() < p.getMaxHealth() * .4 ? 1.3 : 1); }
+	static boolean again; private static final java.util.Map<Player, Long> PULSE = new java.util.WeakHashMap<>();
 
 	private static void mod(Player p, Holder<Attribute> a, String id, double v, AttributeModifier.Operation op, boolean on) {
 		var i = p.getAttribute(a); if (i == null) return; if (on) { if (!i.hasModifier(Potz.id(id))) i.addTransientModifier(new AttributeModifier(Potz.id(id), v, op)); } else i.removeModifier(Potz.id(id));

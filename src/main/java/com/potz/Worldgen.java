@@ -45,6 +45,7 @@ public final class Worldgen {
 	private Worldgen() { }
 
 	static void register() {
+		Camp.register();
 		DUNGEON = Registry.register(BuiltInRegistries.STRUCTURE_TYPE, Potz.id("dungeon"), () -> Dungeon.CODEC);
 		PIECE = Registry.register(BuiltInRegistries.STRUCTURE_PIECE, Potz.id("dungeon"), (StructurePieceType.ContextlessType) Piece::new);
 		Registry.register(BuiltInRegistries.FEATURE_TYPE, Potz.id("realm"), RealmFeature.CODEC);
@@ -60,6 +61,7 @@ public final class Worldgen {
 			Ruins.Site site = Ruins.get(this.index); Build.Meta b = Build.meta(site.id());
 			// alrededor del punto de aparición no hay ruinas: ahí se levanta la primera casa
 			if (site.dim() == 0 && Math.max(Math.abs(c.chunkPos().x()), Math.abs(c.chunkPos().z())) < HOME) return Optional.empty();
+			if (Config.get().ruin_density < 1 && new java.util.Random(c.seed() ^ c.chunkPos().pack() * 0x9E3779B97F4A7C15L).nextDouble() > Config.get().ruin_density) return Optional.empty();
 			// descarta pronto los biomas ajenos: medir el terreno es lo caro
 			if (!c.couldStructureExistInColumn(c.chunkPos().getMiddleBlockX(), c.chunkPos().getMiddleBlockZ(), site.nether() ? NETHER_FLOOR : 50, site.nether() ? NETHER_FLOOR : 150)) return Optional.empty();
 			Rotation rot = Rotation.getRandom(c.random()); boolean turn = rot == Rotation.CLOCKWISE_90 || rot == Rotation.COUNTERCLOCKWISE_90; int w = turn ? b.d() : b.w(), d = turn ? b.w() : b.d();

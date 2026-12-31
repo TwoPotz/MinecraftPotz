@@ -48,7 +48,7 @@ public final class Horde {
 	/** De noche, cada jugador expuesto corre un 2% de riesgo cada 10 s: más o menos una horda cada noche y media. Las tres primeras noches son tranquilas. */
 	private static void roll(ServerPlayer p) {
 		ServerLevel l = p.level(); if (l.dimension() != Level.OVERWORLD || !l.isDarkOutside() || l.getOverworldClockTime() < 60000 || p.isCreative() || p.isSpectator() || !l.canSeeSky(p.blockPosition()) || l.getRandom().nextInt(50) != 0) return;
-		start(p, -1);
+		if (l.getRandom().nextDouble() < Config.get().horde_frequency) start(p, -1);
 	}
 
 	/** Dificultad alcanzada por el jugador: crece con los jefes vencidos. */
@@ -84,17 +84,21 @@ public final class Horde {
 		this.idle = 0; Fx.sound(this.level, this.prey.position(), SoundEvents.RAID_HORN.value(), 5, .9f); return false;
 	}
 
-	private Vec3 spot() {
-		for (int k = 0; k < 24; k++) { double a = this.level.getRandom().nextDouble() * 6.283, r = 12 + this.level.getRandom().nextDouble() * 12; BlockPos.MutableBlockPos q = BlockPos.containing(this.prey.getX() + Math.cos(a) * r, this.prey.getY() + 6, this.prey.getZ() + Math.sin(a) * r).mutable();
-			for (int y = 0; y < 14; y++, q.move(0, -1, 0)) if (this.level.isLoaded(q) && this.level.getBlockState(q.below()).isFaceSturdy(this.level, q.below(), net.minecraft.core.Direction.UP) && this.level.getBlockState(q).getCollisionShape(this.level, q).isEmpty() && this.level.getBlockState(q.above()).getCollisionShape(this.level, q.above()).isEmpty() && !this.level.getBlockState(q.below()).is(Blocks.CHEST)) return Vec3.atBottomCenterOf(q); }
+	private Vec3 spot() { return spot(this.level, this.prey.position(), 12, 24); }
+	/** Suelo firme y despejado a esa distancia, o null. */
+	static Vec3 spot(ServerLevel l, Vec3 c, double min, double max) {
+		for (int k = 0; k < 24; k++) { double a = l.getRandom().nextDouble() * 6.283, r = min + l.getRandom().nextDouble() * (max - min); BlockPos.MutableBlockPos q = BlockPos.containing(c.x + Math.cos(a) * r, c.y + 6, c.z + Math.sin(a) * r).mutable();
+			for (int y = 0; y < 14; y++, q.move(0, -1, 0)) if (l.isLoaded(q) && l.getBlockState(q.below()).isFaceSturdy(l, q.below(), net.minecraft.core.Direction.UP) && l.getBlockState(q).getCollisionShape(l, q).isEmpty() && l.getBlockState(q.above()).getCollisionShape(l, q.above()).isEmpty() && !l.getBlockState(q.below()).is(Blocks.CHEST)) return Vec3.atBottomCenterOf(q); }
 		return null;
 	}
 
-	private void spawn(String id, boolean captain) {
-		var type = Content.MOBS.get(id); Vec3 q = this.spot(); if (q == null) return; PotzMob m = (PotzMob) type.create(this.level, EntitySpawnReason.EVENT); if (m == null) return; m.snapTo(q.x, q.y, q.z, this.level.getRandom().nextFloat() * 360, 0); if (!this.level.noCollision(m)) return;
+	private void spawn(String id, boolean captain) { Vec3 q = this.spot(); PotzMob m = q == null ? null : make(this.level, id, q, captain); if (m != null) { m.setTarget(this.prey); this.alive.add(m); } }
+	/** Criatura de oleada, ya en el mundo; null si no cabe. */
+	static PotzMob make(ServerLevel l, String id, Vec3 q, boolean captain) {
+		PotzMob m = (PotzMob) Content.MOBS.get(id).create(l, EntitySpawnReason.EVENT); if (m == null) return null; m.snapTo(q.x, q.y, q.z, l.getRandom().nextFloat() * 360, 0); if (!l.noCollision(m)) return null;
 		m.horde = true; m.getAttribute(Attributes.FOLLOW_RANGE).addPermanentModifier(new AttributeModifier(Potz.id("horde"), 40, AttributeModifier.Operation.ADD_VALUE));
 		if (captain) { m.getAttribute(Attributes.MAX_HEALTH).addPermanentModifier(new AttributeModifier(Potz.id("captain"), 1, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL)); m.getAttribute(Attributes.ATTACK_DAMAGE).addPermanentModifier(new AttributeModifier(Potz.id("captain"), .25, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL)); m.getAttribute(Attributes.SCALE).addPermanentModifier(new AttributeModifier(Potz.id("captain"), .35, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL)); m.setHealth(m.getMaxHealth()); m.setCustomName(Component.translatable("potz.horde.captain", m.getType().getDescription())); m.setCustomNameVisible(true); }
-		this.level.addFreshEntity(m); m.setTarget(this.prey); this.alive.add(m); Fx.burst(this.level, ParticleTypes.LARGE_SMOKE, q.add(0, 1, 0), 16, .4, .03);
+		l.addFreshEntity(m); Fx.burst(l, ParticleTypes.LARGE_SMOKE, q.add(0, 1, 0), 16, .4, .03); return m;
 	}
 
 	private boolean end(boolean won) {

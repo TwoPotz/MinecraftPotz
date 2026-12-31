@@ -37,7 +37,7 @@ public class Altar extends Block {
 
 	@Override
 	protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
-		if (player instanceof ServerPlayer p) { if (Realms.of(level) >= 0) Realms.leave(p, false); else Realms.open((ServerLevel) level, pos, state, p); }
+		if (player instanceof ServerPlayer p) { if (Realms.of(level) >= 0) Realms.leave(p, false); else Menus.altar(p, (ServerLevel) level, pos, state.getValue(REALM)); }
 		return InteractionResult.SUCCESS;
 	}
 

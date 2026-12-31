@@ -50,12 +50,12 @@ final class Strike {
 	}
 
 	/** A quién busca un conjuro que elige solo: monstruos, quien ataque a un jugador y lo señalado o ya golpeado. */
-	static boolean wants(Player p, LivingEntity t) { return t instanceof Enemy || chosen(p, t) || t instanceof Mob m && m.getTarget() instanceof Player; }
+	static boolean wants(Player p, LivingEntity t) { return !(t instanceof Townsfolk) && !(t instanceof Companion) && (t instanceof Enemy || chosen(p, t) || t instanceof Mob m && m.getTarget() instanceof Player); }
 	private static boolean chosen(Player p, LivingEntity t) { return p.getLastHurtMob() == t || now != null && now.by == p && (now.aimed == t || now.struck.contains(t)); }
 
 	/** Regla de objetivos de los jugadores. Los efectos pasivos (fuera de un conjuro) nunca tocan a un inocente. */
 	static boolean may(Player p, LivingEntity t) {
-		if (t instanceof ArmorStand || t == p.getVehicle() || t.hasPassenger(p) || t instanceof TamableAnimal pet && pet.isOwnedBy(p)) return false;
+		if (t instanceof Townsfolk || t instanceof Companion || t == p.getVehicle() || t.hasPassenger(p) || t instanceof TamableAnimal pet && pet.isOwnedBy(p)) return false;
 		if (t instanceof Player q) return now != null && !q.isCreative() && !q.isSpectator() && p.canHarmPlayer(q) && chosen(p, t);
 		boolean kept = t instanceof AbstractVillager || t instanceof IronGolem || t instanceof TamableAnimal a && a.isTame() || t instanceof AbstractHorse h && h.isTamed() || !(t instanceof Enemy) && (t.hasCustomName() || t instanceof Mob m && m.isLeashed());
 		if (kept) return now != null && chosen(p, t);

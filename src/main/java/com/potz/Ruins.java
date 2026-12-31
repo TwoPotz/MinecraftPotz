@@ -25,8 +25,8 @@ public final class Ruins {
 
 	private Ruins() { }
 
-	public static Site get(int i) { return ALL.get(i); }
-	public static Site byBoss(String boss) { return BY_BOSS.get(boss); }
+	public static Site get(int i) { return i == Origin.INDEX ? Origin.SITE : ALL.get(i); }
+	public static Site byBoss(String boss) { return Origin.ID.equals(boss) ? Origin.SITE : BY_BOSS.get(boss); }
 	public static List<Site> ruins() { return ALL.subList(0, COUNT); }
 	public static List<Site> myths() { return ALL.subList(COUNT, ALL.size()); }
 

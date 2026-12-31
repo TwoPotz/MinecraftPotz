@@ -69,20 +69,23 @@ public final class Realms {
 	}
 
 	// ---------------------------------------------------------------- cruzar el velo
-	static void open(ServerLevel from, BlockPos pos, BlockState state, ServerPlayer who) {
-		int r = state.getValue(Altar.REALM); if (r >= Ruins.COUNT) { Myths.challenge(from, pos, state, who); return; } ServerLevel realm = level(from.getServer(), r); if (realm == null) return;
+	static void open(ServerLevel from, BlockPos pos, BlockState state, ServerPlayer who) { open(from, pos, state, who, 0); }
+	static void open(ServerLevel from, BlockPos pos, BlockState state, ServerPlayer who, int rank) {
+		int r = state.getValue(Altar.REALM); if (r >= Ruins.COUNT) { Myths.challenge(from, pos, state, who, rank); return; } ServerLevel realm = level(from.getServer(), r); if (realm == null) return;
 		if (!who.isCreative()) { int left = missing(who, r); if (left > 0) { who.sendOverlayMessage(Component.translatable(r == Ruins.ARCHITECT ? "potz.altar.locked_architect" : "potz.altar.locked", left)); return; } }
-		boolean fighting = realm.getAttachedOrElse(STATE, SEALED) == ALIVE;
+		boolean fighting = realm.getAttachedOrElse(STATE, SEALED) == ALIVE, empty = realm.players().isEmpty();
 		if (!fighting && !state.getValue(Altar.CHARGED)) { who.sendOverlayMessage(Component.translatable("potz.altar.uncharged")); return; }
 		who.sendOverlayMessage(Component.translatable(fighting ? "potz.altar.busy" : "potz.altar.open"));
 		if (!fighting) { from.setBlockAndUpdate(pos, state.setValue(Altar.CHARGED, false)); realm.setAttached(STATE, ALIVE); }
 		Vec3 c = Vec3.atCenterOf(pos); Fx.sound(from, c, SoundEvents.END_PORTAL_SPAWN, 1.5f, .7f);
 		Fx.repeat(from, null, 20, 2, i -> { for (int a = 0; a < 5; a++) { double q = i * .35 + a * 1.2566, rr = 6 - i * .28; from.sendParticles(ParticleTypes.REVERSE_PORTAL, c.x + Math.cos(q) * rr, c.y + i * .12, c.z + Math.sin(q) * rr, 4, .05, .05, .05, .01); } });
-		Fx.later(from, 40, () -> { List<ServerPlayer> party = from.getPlayers(p -> p.isAlive() && !p.isSpectator() && p.position().distanceTo(c) < 12); int n = 0; for (ServerPlayer p : party) enter(p, realm, r, n++); if (!party.isEmpty()) awaken(realm, r, party.size()); });
+		Fx.later(from, 40, () -> { List<ServerPlayer> party = from.getPlayers(p -> p.isAlive() && !p.isSpectator() && p.position().distanceTo(c) < 12); int n = 0; for (ServerPlayer p : party) enter(p, realm, r, n++); if (!party.isEmpty()) awaken(realm, r, party.size(), rank, empty); });
 	}
 
+	/** Apunta a dónde volver al salir de un reino, de la Torre o del Trono. */
+	static void remember(ServerPlayer p) { if (of(p.level()) < 0 && !Tower.in(p.level())) p.setAttached(RETURN, new Return(p.level().dimension().identifier().toString(), p.position())); }
 	public static void enter(ServerPlayer p, ServerLevel realm, int r, int slot) {
-		if (of(p.level()) < 0) p.setAttached(RETURN, new Return(p.level().dimension().identifier().toString(), p.position()));
+		remember(p);
 		p.stopRiding(); p.teleport(new TeleportTransition(realm, entry(r).add((slot + 1) / 2 * (slot % 2 == 0 ? 1.2 : -1.2), 0, 0), Vec3.ZERO, 0, 0, TeleportTransition.PLAY_PORTAL_SOUND)); p.resetFallDistance(); Fx.effect(p, MobEffects.RESISTANCE, 60, 4);
 		Quests.bump(p, "realm:" + r, 1); title(p, Component.translatable("realm.potz." + r), Component.translatable("entity.potz." + Spec.BOSSES.get(r)), 15, 70, 25);
 	}
@@ -92,18 +95,20 @@ public final class Realms {
 	static Vec3 heart(int r) { return new Vec3(.5, floor(r), .5); }
 
 	/** Garantiza que haya un jefe esperando. Si quedó uno de un intento fallido, vuelve con toda la vida (lo decide él mismo: ver PotzBoss.seen). */
-	public static void awaken(ServerLevel realm, int r, int newcomers) {
+	public static void awaken(ServerLevel realm, int r, int newcomers) { awaken(realm, r, newcomers, 0, false); }
+	/** {@code swap}: no había nadie peleando, así que un jefe de otra dificultad se cambia por el pedido. */
+	static void awaken(ServerLevel realm, int r, int newcomers, int rank, boolean swap) {
 		Vec3 c = heart(r); realm.getChunkAt(BlockPos.containing(c));
-		Fx.later(realm, 60, () -> rise(realm, r, c, 0));
+		Fx.later(realm, 60, () -> rise(realm, r, c, 0, rank, swap));
 	}
 	/** Las criaturas guardadas se cargan aparte de los bloques: sin esperarlas saldría un segundo jefe. */
 	private static boolean loaded(ServerLevel l) { for (int x = -3; x < 3; x++) for (int z = -3; z < 3; z++) if (!l.areEntitiesLoaded(net.minecraft.world.level.ChunkPos.pack(x, z))) return false; return true; }
-	private static void rise(ServerLevel realm, int r, Vec3 c, int tries) {
-		if (tries < 15 && !loaded(realm)) { Fx.later(realm, 20, () -> rise(realm, r, c, tries + 1)); return; }
-		List<PotzBoss> old = realm.getEntitiesOfClass(PotzBoss.class, AABB.ofSize(c, 160, 160, 160), PotzBoss::isAlive); if (!old.isEmpty()) return;
+	private static void rise(ServerLevel realm, int r, Vec3 c, int tries, int rank, boolean swap) {
+		if (tries < 15 && !loaded(realm)) { Fx.later(realm, 20, () -> rise(realm, r, c, tries + 1, rank, swap)); return; }
+		List<PotzBoss> old = realm.getEntitiesOfClass(PotzBoss.class, AABB.ofSize(c, 160, 160, 160), PotzBoss::isAlive); if (swap && old.removeIf(b -> { if (b.rank == rank) return false; b.discard(); return true; }) && old.isEmpty()) Potz.LOG.debug("cambio de dificultad en el reino {}", r); if (!old.isEmpty()) return;
 		PotzBoss b = (PotzBoss) Content.MOBS.get(Spec.BOSSES.get(r)).create(realm, EntitySpawnReason.TRIGGERED); if (b == null) return;
 		Fx.repeat(realm, null, 12, 3, i -> { Fx.ring(realm, ParticleTypes.END_ROD, c.add(0, i * .4, 0), 5 - i * .4, i * .3); }); Powers.bolt(realm, c); Fx.sound(realm, c, SoundEvents.WITHER_SPAWN, 3, .7f);
-		b.snapTo(c.x, c.y, c.z, 180, 0); b.setHome(c); realm.addFreshEntity(b); realm.setAttached(STATE, ALIVE);
+		b.snapTo(c.x, c.y, c.z, 180, 0); b.setHome(c); b.rank(rank); realm.addFreshEntity(b); realm.setAttached(STATE, ALIVE);
 	}
 
 	static void leave(ServerPlayer p, boolean quiet) {
@@ -122,7 +127,7 @@ public final class Realms {
 	/** El jefe cayó en su reino: cofre único, altar abierto y silencio. */
 	static void conquered(ServerLevel l, PotzBoss b) {
 		int r = of(l), at = b.spec.index(); if (at < Ruins.COUNT && r != at) return;
-		if (r >= 0) l.setAttached(STATE, CLEARED); BlockPos pos = r >= 0 ? new BlockPos(0, floor(r), 0) : BlockPos.containing(b.arena()); int n = Math.min(4, Math.max(1, l.getPlayers(p -> p.position().distanceTo(b.arena()) < 80).size()));
+		if (r >= 0) l.setAttached(STATE, CLEARED); BlockPos pos = r >= 0 ? new BlockPos(0, floor(r), 0) : BlockPos.containing(b.arena()); int n = Math.min(4, Math.max(1, l.getPlayers(p -> p.position().distanceTo(b.arena()) < 80).size())) + b.rank; // más dificultad, más cofres
 		for (int i = 0; i < n; i++) { BlockPos at0 = pos.offset(i * 2 - n + 1, 0, 0), q = l.getBlockState(at0).is(Content.ALTAR) ? at0.above() : at0; l.setBlockAndUpdate(q, Blocks.AIR.defaultBlockState()); l.setBlockAndUpdate(q, Blocks.CHEST.defaultBlockState().setValue(ChestBlock.FACING, Direction.NORTH)); RandomizableContainer.setBlockEntityLootTable(l, l.getRandom(), q, ResourceKey.create(Registries.LOOT_TABLE, Potz.id("chests/realm_" + b.spec.id()))); }
 		Vec3 c = Vec3.atCenterOf(pos); Fx.sound(l, c, SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, 2, .8f); Fx.repeat(l, null, 30, 3, i -> { Fx.ring(l, ParticleTypes.TOTEM_OF_UNDYING, c.add(0, i * .3, 0), 3 + i * .2, i * .2); Fx.burst(l, ParticleTypes.END_ROD, c.add(0, i * .5, 0), 6, .3, .05); });
 		for (ServerPlayer p : l.getPlayers(p -> p.position().distanceTo(c) < 80)) title(p, Component.translatable("entity.potz." + b.spec.id()), Component.translatable(r >= 0 ? "potz.realm.cleared" : "potz.myth.cleared"), 10, 90, 30);

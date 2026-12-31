@@ -67,7 +67,9 @@ public final class Fx {
 	public static boolean hostileTo(LivingEntity owner, Entity e) {
 		if (!(e instanceof LivingEntity t) || t == owner || !t.isAlive() || t.level() != owner.level() || t instanceof ArmorStand || t.isAlliedTo(owner)) return false;
 		if (owner instanceof Player o) return Strike.may(o, t);
-		if (t instanceof Player p) return !p.isCreative() && !p.isSpectator();
+		if (t instanceof Townsfolk) return false; if (owner instanceof Companion c) return c.getTarget() == t || t instanceof net.minecraft.world.entity.monster.Enemy && !(t instanceof Companion);
+		if (t instanceof Player p) return !p.isCreative() && !p.isSpectator() && !Revive.down(p);
+		if (t instanceof Companion) return true;
 		return t instanceof AbstractVillager || t instanceof IronGolem || t instanceof TamableAnimal p && p.isTame() || owner instanceof PotzMob m && m.getTarget() == t;
 	}
 

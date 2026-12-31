@@ -30,6 +30,24 @@ public class PotzBoss extends PotzMob {
 		if (r == hi) return g > 150 && b < 150 ? BossEvent.BossBarColor.YELLOW : b > 110 ? BossEvent.BossBarColor.PINK : BossEvent.BossBarColor.RED; if (g == hi) return BossEvent.BossBarColor.GREEN; return r > 130 ? BossEvent.BossBarColor.PURPLE : BossEvent.BossBarColor.BLUE;
 	}
 	private final ServerBossEvent bar = new ServerBossEvent(UUID.randomUUID(), Component.empty(), BossEvent.BossBarColor.PURPLE, BossEvent.BossBarOverlay.NOTCHED_6);
+	/** 0 normal, 1 heroico, 2 mítico. */
+	public int rank;
+	/** Convocado fuera de su reino (asedio, Torre): no abre cofres ni cuenta como ruina conquistada. */
+	public boolean event;
+	/** Refuerzo de los pisos altos de la Torre: 0.5 es la mitad más de vida y de daño. */
+	double over;
+	/** Rasgo mítico: tormenta, escarcha, sangre o hierro. */
+	private int trait;
+	private static final String[] TRAITS = {"storm", "frost", "blood", "iron"};
+	double might() { return new double[] {1, 1.3, 1.65}[this.rank] * (1 + this.over); }
+	/** Se elige antes de que entre al mundo. */
+	void rank(int n) { this.rank = Math.clamp(n, 0, 2); this.trait = this.random.nextInt(TRAITS.length); if (this.rank == 2 && this.trait == 3) this.limit = 170; this.bar.setName(this.label()); if (this.rank > 0) this.xpReward *= 1 + this.rank; }
+	private net.minecraft.network.chat.MutableComponent label() { var n = this.getType().getDescription().copy(); if (this.rank > 0) n.append(" · ").append(Component.translatable("potz.rank." + (this.rank == 1 ? "heroic" : "mythic")).withStyle(this.rank == 1 ? net.minecraft.ChatFormatting.AQUA : net.minecraft.ChatFormatting.LIGHT_PURPLE)); if (this.rank == 2) n.append(" · ").append(Component.translatable("potz.trait." + TRAITS[this.trait])); return n; }
+	private void mythic(ServerLevel level, List<ServerPlayer> near) {
+		if (this.rank < 2 || near.isEmpty() || this.staggered > 0) return;
+		if (this.trait == 0 && this.age % 160 == 80) for (ServerPlayer p : near) Fx.zone(level, this, Fx.ground(level, p.position().add(0, 1, 0)), 3, 30, 0x80d8ff, this.dmg(.45), this.ruin(.5), t -> Vfx.bolt(level, t.position().add(0, 12, 0), t.position(), .3, 0x80d8ff, 12));
+		if (this.trait == 1 && this.age % 20 == 0) for (ServerPlayer p : near) if (p.distanceTo(this) < 7 + this.getBbWidth()) p.setTicksFrozen(Math.min(300, p.getTicksFrozen() + 45));
+	}
 	private int phase, shield, age;
 	/** Al cambiar de fase abre con la mecánica nueva. */
 	private boolean opener;
@@ -64,7 +82,7 @@ public class PotzBoss extends PotzMob {
 		List<ServerPlayer> near = this.fighters(level); this.balance(level); this.greet(near);
 		long now = level.getGameTime(); if (this.seen >= 0 && now - this.seen > 100 && (this.age > 0 || this.getHealth() < this.getMaxHealth())) { this.setHealth(this.getMaxHealth()); this.phase = 0; this.age = 0; this.removeEffect(MobEffects.SPEED); this.poise = 0; this.limit = 100; this.spent = false; this.finale = 0; this.met.clear(); }
 		if (!near.isEmpty()) {
-			this.seen = now; this.age++; if (this.staggered <= 0) Realms.hazard(this, level, near, this.age);
+			this.seen = now; this.age++; if (this.staggered <= 0) Realms.hazard(this, level, near, this.age); this.mythic(level, near);
 			if (this.getTarget() == null || !this.getTarget().isAlive() || this.age % 200 == 0) this.setTarget(near.get(this.random.nextInt(near.size())));
 			if (this.getTarget() instanceof ServerPlayer t && t.level() != level) this.setTarget(null);
 		}
@@ -97,17 +115,17 @@ public class PotzBoss extends PotzMob {
 		if (this.staggered > 0) { this.staggered--; if (this.spec.is("fly")) this.setDeltaMovement(0, this.onGround() ? 0 : -.16, 0); if (this.staggered == 0) { this.pause(24); Fx.sound(level, this.position(), SoundEvents.RAVAGER_ROAR, 1.6f, .7f); } } // quien vuela baja planeando
 		else if (this.busy && this.idle()) { this.busy = false; if (this.opening > 0) { this.exposed = this.opening; this.opening = 0; Vfx.aura(level, this, this.getBbWidth() * .7 + .2, this.getBbHeight(), 0xffd040, 0xfff4c0, this.exposed); Fx.sound(level, this.position(), SoundEvents.AMETHYST_BLOCK_CHIME, 1.6f, .6f); } }
 		else if (this.exposed > 0) { this.exposed--; this.getNavigation().stop(); if (this.spec.is("fly")) this.setDeltaMovement(this.getDeltaMovement().scale(.75)); }
-		int n = this.staggered > 0 ? 6 : Math.min(5, (int) (this.poise / this.limit * 6)); if (n == this.pips) return; this.pips = n; var name = this.getType().getDescription().copy();
+		int n = this.staggered > 0 ? 6 : Math.min(5, (int) (this.poise / this.limit * 6)); if (n == this.pips) return; this.pips = n; var name = this.label();
 		if (n == 6) name.append("  ").append(Component.translatable("potz.boss.broken").withStyle(net.minecraft.ChatFormatting.GOLD)); else if (n > 0) name.append("  ").append(Component.literal("◆".repeat(n)).withStyle(net.minecraft.ChatFormatting.GOLD)).append(Component.literal("◇".repeat(5 - n)).withStyle(net.minecraft.ChatFormatting.DARK_GRAY)); this.bar.setName(name);
 	}
 	/** Tras un mazazo o un giro largo queda vendido un momento. */
 	private static int recovery(Powers.Power p) { return p.style() == Powers.SLAM ? 28 : p.style() == Powers.SPIN && p.windup() >= 18 ? 34 : 0; }
-	@Override int breather(Powers.Power p) { return 34 - 5 * this.phase + recovery(p) + (p.windup() >= 34 ? 14 : 0); }
+	@Override int breather(Powers.Power p) { return (int) ((34 - 5 * this.phase + recovery(p) + (p.windup() >= 34 ? 14 : 0)) * new double[] {1, .85, .7}[this.rank]); }
 	@Override boolean stale(Powers.Power p) { return p == this.last; }
 	@Override public void use(ServerLevel level, Powers.Power p, LivingEntity target) { super.use(level, p, target); this.last = p; this.busy = true; this.exposed = 0; this.opening = recovery(p); this.pause(this.breather(p)); }
 	/** Vendido no muerde. */
 	@Override public boolean isWithinMeleeAttackRange(LivingEntity t) { return this.exposed <= 0 && super.isWithinMeleeAttackRange(t); }
-	@Override public boolean doHurtTarget(ServerLevel level, net.minecraft.world.entity.Entity t) { return this.exposed <= 0 && super.doHurtTarget(level, t); }
+	@Override public boolean doHurtTarget(ServerLevel level, net.minecraft.world.entity.Entity t) { boolean ok = this.exposed <= 0 && super.doHurtTarget(level, t); if (ok && this.rank == 2 && this.trait == 2) this.heal(this.getMaxHealth() * .008f); return ok; }
 
 	/** Último recurso: una sola vez, avisado con dos segundos, y después queda agotado un buen rato. */
 	private void lastStand(ServerLevel level, float f) {
@@ -145,11 +163,11 @@ public class PotzBoss extends PotzMob {
 	public boolean hurtServer(ServerLevel level, DamageSource source, float damage) {
 		if (source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) return super.hurtServer(level, source, damage);
 		if (this.shield > 0 || source.getEntity() == null || source.getEntity().distanceTo(this) > 40) return false;
-		double team = 1 + .5 * Math.max(0, this.fighters(level).size() - 1), k = Spec.taken(this.spec) / team * Arcana.slayer(source);
+		double team = 1 + Config.get().team_penalty * Math.max(0, this.fighters(level).size() - 1), k = Spec.taken(this.spec) * new double[] {1, .6, .4}[this.rank] / (1 + this.over) / Config.get().boss_health / team * Arcana.slayer(source);
 		float was = this.getHealth(); boolean full = !(source.getEntity() instanceof ServerPlayer p) || p.getAttackStrengthScale(.5f) > .9f;
 		if (!super.hurtServer(level, source, (float) (Math.min(damage, HIT_CAP) * k * (this.staggered > 0 ? FRAIL : 1)))) return false;
 		// cada golpe pesa por lo que duele: los cargados y las habilidades rompen bastante más que el picoteo o las ráfagas
-		if (source.getEntity() instanceof ServerPlayer) this.poise(level, ((this.calm < 5 ? .4 : full ? 3 : 1) / team + Math.max(0, was - this.getHealth()) / this.getMaxHealth() * 450) * (full ? 1.25 : 1)); return true;
+		if (source.getEntity() instanceof ServerPlayer || source.getEntity() instanceof Companion) this.poise(level, ((this.calm < 5 ? .4 : full ? 3 : 1) / team + Math.max(0, was - this.getHealth()) / this.getMaxHealth() * 450) * (full ? 1.25 : 1)); return true;
 	}
 
 	@Override
@@ -157,9 +175,9 @@ public class PotzBoss extends PotzMob {
 		super.die(source);
 		if (this.level() instanceof ServerLevel level) {
 			this.bar.removeAllPlayers(); this.fall(level); int s = this.fightSeconds(); List<ServerPlayer> team = level.getPlayers(p -> !p.isSpectator() && p.position().distanceTo(this.arena()) < 80);
-			for (ServerPlayer p : team) { this.record(p, s); Quests.bossKilled(p, this.spec.id(), s); }
+			for (ServerPlayer p : team) { this.record(p, s); Quests.bossKilled(p, this.spec.id(), s, this.rank, this.event && !this.spec.id().equals(Origin.ID)); if (!this.event) Spoils.boss(p, this); }
 			for (PotzMob m : level.getEntitiesOfClass(PotzMob.class, this.getBoundingBox().inflate(60), m -> m.minion)) m.kill(level);
-			Realms.conquered(level, this);
+			if (!this.event) Realms.conquered(level, this); else if (this.spec.id().equals(Origin.ID)) Origin.fallen(level, this, team);
 		}
 	}
 
@@ -173,9 +191,12 @@ public class PotzBoss extends PotzMob {
 	@Override public void stopSeenByPlayer(ServerPlayer p) { super.stopSeenByPlayer(p); this.bar.removePlayer(p); }
 	@Override public void remove(RemovalReason why) { this.bar.removeAllPlayers(); super.remove(why); }
 	@Override public boolean removeWhenFarAway(double d) { return false; }
+	/** Los jefes de un asedio o de la Torre no sobreviven a la descarga: su combate tampoco. */
+	@Override public boolean shouldBeSaved() { return !this.event && super.shouldBeSaved(); }
+	@Override protected boolean shouldDropLoot(ServerLevel level) { return !this.event && super.shouldDropLoot(level); }
 	@Override public boolean canUsePortal(boolean ignorePassenger) { return false; }
 	@Override protected boolean canRide(net.minecraft.world.entity.Entity e) { return false; }
-	@Override protected void addAdditionalSaveData(ValueOutput out) { super.addAdditionalSaveData(out); out.putInt("PotzPhase", this.phase); out.putInt("PotzAge", this.age); out.putBoolean("PotzSpent", this.spent); out.putLong("PotzSeen", this.seen); if (this.home != null) out.store("PotzHome", Vec3.CODEC, this.home); }
-	@Override protected void readAdditionalSaveData(ValueInput in) { super.readAdditionalSaveData(in); this.phase = in.getIntOr("PotzPhase", 0); this.age = in.getIntOr("PotzAge", 0); this.spent = in.getBooleanOr("PotzSpent", false); this.seen = in.getLongOr("PotzSeen", -1); this.home = in.read("PotzHome", Vec3.CODEC).orElse(null); }
+	@Override protected void addAdditionalSaveData(ValueOutput out) { super.addAdditionalSaveData(out); out.putInt("PotzRank", this.rank); out.putInt("PotzTrait", this.trait); out.putBoolean("PotzEvent", this.event); out.putDouble("PotzOver", this.over); out.putInt("PotzPhase", this.phase); out.putInt("PotzAge", this.age); out.putBoolean("PotzSpent", this.spent); out.putLong("PotzSeen", this.seen); if (this.home != null) out.store("PotzHome", Vec3.CODEC, this.home); }
+	@Override protected void readAdditionalSaveData(ValueInput in) { super.readAdditionalSaveData(in); this.rank = Math.clamp(in.getIntOr("PotzRank", 0), 0, 2); this.trait = Math.floorMod(in.getIntOr("PotzTrait", 0), TRAITS.length); this.event = in.getBooleanOr("PotzEvent", false); this.over = in.getDoubleOr("PotzOver", 0); if (this.rank > 0) this.bar.setName(this.label()); this.phase = in.getIntOr("PotzPhase", 0); this.age = in.getIntOr("PotzAge", 0); this.spent = in.getBooleanOr("PotzSpent", false); this.seen = in.getLongOr("PotzSeen", -1); this.home = in.read("PotzHome", Vec3.CODEC).orElse(null); }
 	static BlockPos under(PotzBoss b) { return BlockPos.containing(b.arena()); }
 }

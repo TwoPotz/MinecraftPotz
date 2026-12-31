@@ -15,9 +15,9 @@ public class Potz implements ModInitializer {
 
 	@Override
 	public void onInitialize() {
-		Vfx.register(); Crater.register(); Content.register(); Worldgen.register(); Realms.register(); Quests.register(); SetBonus.register(); Trims.register(); Arcana.register(); Horde.register(); Spawns.register(); Watch.register();
+		Config.load(); Vfx.register(); Crater.register(); Content.register(); Worldgen.register(); Realms.register(); Quests.register(); SetBonus.register(); Trims.register(); Arcana.register(); Horde.register(); Stats.register(); Trinkets.register(); Contracts.register(); Revive.register(); Tower.register(); Siege.register(); Pets.register(); Omen.register(); Hub.register(); Spawns.register(); Watch.register();
 		ServerTickEvents.END_SERVER_TICK.register(s -> Fx.tick());
-		ServerLifecycleEvents.SERVER_STOPPED.register(s -> { Fx.clear(); Horde.clear(); });
+		ServerLifecycleEvents.SERVER_STOPPED.register(s -> { Fx.clear(); Horde.clear(); Siege.clear(); Tower.clear(); Pets.clear(); Omen.clear(); Revive.clear(); });
 		LOG.info("{} criaturas, {} misiones, {} ruinas y {} mitos listos", Content.MOBS.size(), Quests.ALL.size(), Ruins.ruins().size(), Ruins.myths().size());
 	}
 }

@@ -19,14 +19,14 @@ import net.minecraft.world.phys.Vec3;
 /** Los 20 guardianes griegos. Despiertan en su propio santuario, sin cruzar ningún velo. */
 final class Myths {
 	/** Ofrenda en el altar de un mito: aparece su guardián allí mismo. */
-	static void challenge(ServerLevel l, BlockPos pos, BlockState state, ServerPlayer who) {
+	static void challenge(ServerLevel l, BlockPos pos, BlockState state, ServerPlayer who, int rank) {
 		Ruins.Site s = Ruins.get(state.getValue(Altar.REALM)); Vec3 c = Vec3.atBottomCenterOf(pos).add(0, 0, 0);
 		if (!l.getEntitiesOfClass(PotzBoss.class, AABB.ofSize(c, 120, 80, 120), b -> b.isAlive() && b.spec.id().equals(s.boss())).isEmpty()) return;
 		if (!state.getValue(Altar.CHARGED)) { who.sendOverlayMessage(Component.translatable("potz.altar.uncharged")); return; }
 		l.setBlockAndUpdate(pos, state.setValue(Altar.CHARGED, false)); Vec3 at = stage(l, pos); Fx.sound(l, c, SoundEvents.RAID_HORN.value(), 6, .7f);
 		for (ServerPlayer p : l.getPlayers(p -> p.position().distanceTo(c) < 48)) Realms.title(p, Component.translatable("entity.potz." + s.boss()), Component.translatable("dungeon.potz." + s.index()), 10, 60, 20);
 		Fx.repeat(l, null, 14, 3, i -> { Fx.ring(l, Fx.dust(s.color(), 2.2f), at.add(0, i * .25, 0), 4 - i * .25, i * .3); Fx.burst(l, ParticleTypes.ENCHANT, at.add(0, 1, 0), 12, 1.5, .4); });
-		Fx.later(l, 45, () -> { PotzBoss b = (PotzBoss) Content.MOBS.get(s.boss()).create(l, EntitySpawnReason.TRIGGERED); if (b == null) return; bolt(l, at); b.snapTo(at.x, at.y, at.z, 180, 0); b.setHome(at); l.addFreshEntity(b); b.setTarget(who); });
+		Fx.later(l, 45, () -> { PotzBoss b = (PotzBoss) Content.MOBS.get(s.boss()).create(l, EntitySpawnReason.TRIGGERED); if (b == null) return; bolt(l, at); b.snapTo(at.x, at.y, at.z, 180, 0); b.setHome(at); b.rank(rank); l.addFreshEntity(b); b.setTarget(who); });
 	}
 	/** Centro de la sala: el altar está a 7 bloques al norte del centro en su plano; se busca el lado despejado. */
 	private static Vec3 stage(ServerLevel l, BlockPos pos) {

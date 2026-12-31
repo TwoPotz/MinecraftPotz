@@ -8,6 +8,12 @@ import java.util.Map;
 public record Spec(String id, int tier, double hp, double dmg, double ruin, double speed, double armor, float w, float h, float scale, String voice, String flags, Powers.Act hit, List<Powers.Power> powers) {
 	public static final Map<String, Spec> ALL = new LinkedHashMap<>();
 
+	/** Mascotas y gente del campamento: tienen ficha y modelo, pero no son criaturas del bestiario. */
+	public static final Map<String, Spec> EXTRA = new LinkedHashMap<>();
+	public static Spec find(String id) { Spec s = ALL.get(id); return s != null ? s : EXTRA.get(id); }
+	/** Nombre del modelo y la textura: una mascota comparte los de su especie. */
+	public String look() { return this.id.startsWith("pet_") ? this.id.substring(4) : this.id; }
+
 	public boolean is(String flag) { return (" " + this.flags + " ").contains(" " + flag + " "); }
 	public boolean boss() { return is("boss"); }
 	/** Lugar del jefe: 0-49 ruina, 50-69 mito; -1 si no es jefe. */
@@ -19,7 +25,7 @@ public record Spec(String id, int tier, double hp, double dmg, double ruin, doub
 	/** Parte del daño que cada jefe llega a recibir según su rango: MAX_HEALTH no pasa de 1024. */
 	private static final double[] TAKEN = {1, .95, .9, .8, .72, .65, .58, .5, .44, .34};
 	private static final float[] SCALE = {2f, 1.9f, 2f, 2.1f, 2f, 2f, 2.6f, 2.4f, 2.1f, 2.3f};
-	static double taken(Spec s) { Ruins.Site r = Ruins.byBoss(s.id); return r.index() == Ruins.ARCHITECT ? .28 : r.myth() ? 1 - .05 * r.rank() : TAKEN[r.rank()]; }
+	static double taken(Spec s) { Ruins.Site r = Ruins.byBoss(s.id); return r.index() == Origin.INDEX ? .2 : r.index() == Ruins.ARCHITECT ? .28 : r.myth() ? 1 - .05 * r.rank() : TAKEN[r.rank()]; }
 
 	static void mob(String id, int tier, double hp, double dmg, double ruin, double speed, double armor, double w, double h, String voice, String flags, Powers.Act hit, Powers.Power... p) {
 		float scale = 1; for (String f : flags.split(" ")) if (f.matches("x[0-9.]+")) scale = Float.parseFloat(f.substring(1));
@@ -36,5 +42,5 @@ public record Spec(String id, int tier, double hp, double dmg, double ruin, doub
 		ALL.put(id, new Spec(id, r.tier(), Math.min(1024, m ? 300 + 60 * k : 400 + 70 * k), m ? 12 + 1.4 * k : 14 + 1.55 * k, m ? 5 + .9 * k : 6 + k, speed, 6, (float) w, (float) h, (float) scale, voice, "boss " + flags, hit, List.of(p)));
 	}
 
-	static { Bestiary.register(); Creatures.register(); Lords.register(); Myths.register(); }
+	static { Bestiary.register(); Creatures.register(); Lords.register(); Myths.register(); Origin.spec(); Allies.register(); }
 }

@@ -65,11 +65,11 @@ public class PotzMob extends Monster {
 	/** Detenida por magia. Los jefes solo un instante y con descanso entre paradas. */
 	public void stun(int ticks) { if (this.cast() == Powers.BURIED) return; if (this.spec.boss()) { if (this.stunRest > 0) return; ticks = Math.min(ticks, 24); this.stunRest = 200; } this.stunned = Math.max(this.stunned, ticks); }
 	private final int[] cooldowns;
-	private Vec3 roam;
+	Vec3 roam;
 
 	public PotzMob(EntityType<? extends PotzMob> type, Level level) {
 		super(type, level);
-		this.spec = Spec.ALL.get(BuiltInRegistries.ENTITY_TYPE.getKey(type).getPath());
+		this.spec = Spec.find(BuiltInRegistries.ENTITY_TYPE.getKey(type).getPath());
 		this.cooldowns = new int[this.spec.powers().size()];
 		for (int i = 0; i < this.cooldowns.length; i++) this.cooldowns[i] = 20 + this.random.nextInt(60);
 		this.xpReward = this.spec.boss() ? 400 + 160 * this.spec.rank() : 6 + this.spec.tier() * 6 + (int) (this.spec.hp() / 12);
@@ -87,8 +87,9 @@ public class PotzMob extends Monster {
 	}
 
 	public static boolean canSpawn(EntityType<? extends PotzMob> type, ServerLevelAccessor level, EntitySpawnReason why, BlockPos pos, RandomSource random) {
+		if (Config.get().creature_frequency < 1 && !EntitySpawnReason.isSpawner(why) && random.nextDouble() > Config.get().creature_frequency) return false;
 		if (EntitySpawnReason.isSpawner(why)) return level.getBlockState(pos).getCollisionShape(level, pos).isEmpty();
-		Spec s = Spec.ALL.get(BuiltInRegistries.ENTITY_TYPE.getKey(type).getPath());
+		Spec s = Spec.find(BuiltInRegistries.ENTITY_TYPE.getKey(type).getPath());
 		if (level.getLevel().dimension() != Level.OVERWORLD) return checkAnyLightMonsterSpawnRules(type, level, why, pos, random);
 		if (level.getLevel().getNearestPlayer(pos.getX(), pos.getY(), pos.getZ(), 128, false) instanceof net.minecraft.server.level.ServerPlayer p && !Horde.ready(p, s.tier() == 1 && s.dmg() + s.ruin() < 18 ? 0 : s.tier())) return false;
 		if (s.is("day") && random.nextInt(6) == 0 && level.canSeeSky(pos)) return checkAnyLightMonsterSpawnRules(type, level, why, pos, random);
@@ -107,7 +108,7 @@ public class PotzMob extends Monster {
 	@Override
 	protected void registerGoals() {
 		// registerGoals corre dentro del constructor de Mob, antes de que spec exista: se leen los rasgos por el tipo.
-		Spec s = Spec.ALL.get(BuiltInRegistries.ENTITY_TYPE.getKey(this.getType()).getPath());
+		Spec s = Spec.find(BuiltInRegistries.ENTITY_TYPE.getKey(this.getType()).getPath());
 		if (!s.is("swim")) this.goalSelector.addGoal(0, new FloatGoal(this));
 		if (s.is("rooted")) this.goalSelector.addGoal(3, new RootedGoal());
 		else if (!s.is("fly")) {
@@ -118,11 +119,11 @@ public class PotzMob extends Monster {
 		this.goalSelector.addGoal(8, new LookAtPlayerGoal(this, Player.class, 12));
 		this.goalSelector.addGoal(9, new RandomLookAroundGoal(this));
 		this.targetSelector.addGoal(1, new HurtByTargetGoal(this, PotzMob.class).setAlertOthers());
-		this.targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Player.class, !s.boss()));
+		this.targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Player.class, 10, !s.boss(), false, (t, l) -> !(t instanceof Player p) || !Revive.down(p)));
 	}
 
 	@Override protected PathNavigation createNavigation(Level level) {
-		return Spec.ALL.get(BuiltInRegistries.ENTITY_TYPE.getKey(this.getType()).getPath()).is("climb") ? new WallClimberNavigation(this, level) : super.createNavigation(level);
+		return Spec.find(BuiltInRegistries.ENTITY_TYPE.getKey(this.getType()).getPath()).is("climb") ? new WallClimberNavigation(this, level) : super.createNavigation(level);
 	}
 	@Override public boolean onClimbable() { return this.spec != null && this.spec.is("climb") && this.horizontalCollision && this.getTarget() != null || super.onClimbable(); }
 
@@ -153,7 +154,7 @@ public class PotzMob extends Monster {
 
 	private void trailParticles() {
 		if (this.random.nextInt(this.spec.boss() ? 2 : 5) != 0 || this.isInvisible()) return;
-		var p = TRAIL.containsKey(this.spec.id()) ? TRAIL.get(this.spec.id()) : this.spec.is("frost") ? ParticleTypes.SNOWFLAKE : this.spec.id().startsWith("soul") || this.spec.id().equals("archlich") ? ParticleTypes.SOUL_FIRE_FLAME : this.spec.id().startsWith("void") ? ParticleTypes.REVERSE_PORTAL
+		var p = TRAIL.containsKey(this.spec.look()) ? TRAIL.get(this.spec.look()) : this.spec.is("frost") ? ParticleTypes.SNOWFLAKE : this.spec.id().startsWith("soul") || this.spec.id().equals("archlich") ? ParticleTypes.SOUL_FIRE_FLAME : this.spec.id().startsWith("void") ? ParticleTypes.REVERSE_PORTAL
 			: this.spec.is("fire") ? ParticleTypes.SMALL_FLAME : this.spec.id().startsWith("storm") ? ParticleTypes.ELECTRIC_SPARK : this.spec.id().startsWith("crystal") ? ParticleTypes.END_ROD : null;
 		if (p != null) this.level().addParticle(p, this.getRandomX(.7), this.getRandomY(), this.getRandomZ(.7), 0, .02, 0);
 	}
@@ -244,7 +245,7 @@ public class PotzMob extends Monster {
 	public boolean hurtServer(ServerLevel level, DamageSource source, float damage) {
 		boolean absolute = source.is(DamageTypeTags.BYPASSES_INVULNERABILITY);
 		if (!absolute) {
-			if (source.getEntity() instanceof PotzMob || this.cast() == Powers.BURIED) return false;
+			if (source.getEntity() instanceof PotzMob o && (!(o instanceof Companion) || this instanceof Companion) || this.cast() == Powers.BURIED) return false;
 			Entity by = source.getDirectEntity();
 			boolean front = by != null && Fx.flat(by.position().subtract(this.position())).dot(Fx.flat(Vec3.directionFromRotation(0, this.yBodyRot))) > .1;
 			if (front && (this.cast() == Powers.GUARD || this.guard > 0)) { damage *= .15f; this.parried = true; this.playSound(SoundEvents.SHIELD_BLOCK.value(), 1, 1); }
@@ -292,7 +293,7 @@ public class PotzMob extends Monster {
 			this.getLookControl().setLookAt(target, 12, 12); this.face(this.yHeadRot, 9); int beat = (this.tickCount + this.getId() * 13) % 100; // cada cual a su compás
 			if (this.horizontalCollision && this.random.nextInt(10) == 0) this.strafe = -this.strafe; double a = Math.atan2(this.getZ() - target.getZ(), this.getX() - target.getX()) + .45 * this.strafe;
 			boolean kite = this.spec.is("kite"); double r = kite ? 7 + this.getBbWidth() : 0, h = kite ? 3.5 : .3;
-			if (!kite) { if (beat < 45 && !this.spec.id().equals("soul_reaper")) { r = 4 + this.getBbWidth(); h = 3 + this.getBbHeight() * .4; } else speed *= 1.25; // ronda en círculo y luego se lanza en picado
+			if (!kite) { if (beat < 45 && !this.spec.look().equals("soul_reaper")) { r = 4 + this.getBbWidth(); h = 3 + this.getBbHeight() * .4; } else speed *= 1.25; // ronda en círculo y luego se lanza en picado
 				 if (this.isWithinMeleeAttackRange(target) && this.tickCount % 18 == 0 && this.castLeft == 0) { this.swing(net.minecraft.world.InteractionHand.MAIN_HAND, net.minecraft.world.item.component.SwingAnimation.DEFAULT); this.doHurtTarget((ServerLevel) this.level(), target); } }
 			if (this.tickCount % 10 == 0) this.blind = !this.hasLineOfSight(target); if (this.horizontalCollision || this.blind) h += 3;
 			goal = target.position().add(Math.cos(a) * r, h, Math.sin(a) * r); if (this.horizontalCollision) this.setDeltaMovement(this.getDeltaMovement().add(0, .08, 0));
@@ -309,7 +310,7 @@ public class PotzMob extends Monster {
 	@Override public boolean canFreeze() { return !this.spec.is("frost") && super.canFreeze(); }
 	@Override public boolean canBreatheUnderwater() { return this.spec.is("swim") || super.canBreatheUnderwater(); }
 	@Override public boolean isSensitiveToWater() { return false; }
-	@Override protected int getBaseExperienceReward(ServerLevel level) { return this.minion ? 0 : super.getBaseExperienceReward(level); }
+	@Override protected int getBaseExperienceReward(ServerLevel level) { return this.minion ? 0 : (int) Math.round(super.getBaseExperienceReward(level) * Config.get().experience); }
 	@Override protected boolean shouldDropLoot(ServerLevel level) { return !this.minion && super.shouldDropLoot(level); }
 
 	private SoundEvent voice(String kind) { SoundEvent s = BuiltInRegistries.SOUND_EVENT.getValue(Identifier.withDefaultNamespace("entity." + this.spec.voice() + "." + kind)); return s == null ? SoundEvents.HOSTILE_HURT : s; }
