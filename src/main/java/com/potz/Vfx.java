@@ -9,6 +9,7 @@ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.phys.Vec3;
 
@@ -17,7 +18,7 @@ import net.minecraft.world.phys.Vec3;
  * {@code a} es el color principal y {@code b} el del núcleo; {@code v} la variante y {@code e} la entidad a la que sigue (o -1).
  */
 public record Vfx(Kind kind, double x, double y, double z, Vec3 d, float r, float s, int a, int b, int life, int e, int v, int[] data) implements CustomPacketPayload {
-	public enum Kind { RING, LINE, SIGIL, ZONE, SLASH, SHOCK, PILLAR, BEAM, BOLT, PUFF, BLAST, METEOR, HOLE, TORNADO, SPIKES, CRESCENT, WALL, GHOST, DEBRIS, AURA, CHAIN, DOME, CHARGE, ORBIT, CRACK, NUMBER, SHAKE, POSE }
+	public enum Kind { RING, LINE, SIGIL, ZONE, SLASH, SHOCK, PILLAR, BEAM, BOLT, PUFF, BLAST, METEOR, HOLE, TORNADO, SPIKES, CRESCENT, WALL, GHOST, DEBRIS, AURA, CHAIN, DOME, CHARGE, ORBIT, CRACK, NUMBER, SHAKE, POSE, BROKEN }
 	/** Celdas del atlas que sirven de partícula. */
 	public static final int DOT = 11, SMOKE = 5, FIRE = 6, FLARE = 1, SHARD = 9, PETAL = 14, CHAINS = 10, FOAM = 13, WISPS = 7;
 	/** Sellos del atlas, en orden. */
@@ -55,6 +56,14 @@ public record Vfx(Kind kind, double x, double y, double z, Vec3 d, float r, floa
 	static void sigil(ServerLevel l, Vec3 c, Vec3 n, double r, int which, int a, int b, int life, Entity by) { send(l, Kind.SIGIL, c, n, r, 0, a, b, life, by == null ? -1 : by.getId(), which, NONE); }
 	static void sigil(ServerLevel l, Vec3 c, double r, int which, int a, int b, int life) { sigil(l, c, UP, r, which, a, b, life, null); }
 	static void zone(ServerLevel l, Vec3 c, double r, int a, int life, Entity by) { send(l, Kind.ZONE, c, UP, r, 0, a, a, life, by == null ? -1 : by.getId(), 0, NONE); }
+	/** Aviso en cono: {@code half} es la mitad del ángulo, en radianes. */
+	static void cone(ServerLevel l, Vec3 c, Vec3 dir, double r, double half, int a, int life, Entity by) { send(l, Kind.ZONE, c, dir, r, half, a, a, life, by == null ? -1 : by.getId(), 1, NONE); }
+	/** Aviso en dona: dentro de {@code in} se está a salvo. */
+	static void donut(ServerLevel l, Vec3 c, double in, double out, int a, int life, Entity by) { send(l, Kind.ZONE, c, UP, out, in, a, a, life, by == null ? -1 : by.getId(), 2, NONE); }
+	/** Aviso en franja sobre el suelo, de {@code p} a {@code q}, con medio ancho {@code w}. */
+	static void lane(ServerLevel l, Vec3 p, Vec3 q, double w, int a, int life, Entity by) { send(l, Kind.LINE, p, q.subtract(p), w, 0, a, a, life, by == null ? -1 : by.getId(), 2, NONE); }
+	/** Postura rota: esquirlas al partirse y estrellas girando sobre la cabeza durante unos 4 segundos. */
+	static void broken(ServerLevel l, LivingEntity on, int color) { send(l, Kind.BROKEN, on.position(), UP, Math.clamp(on.getBbWidth() * .6, .4, 2.4), on.getBbHeight(), color, Fx.light(color), 80, on.getId(), 0, NONE); }
 	/** Tajo en abanico: {@code roll} inclina el plano y {@code spread} es el ángulo total. */
 	static void slash(ServerLevel l, Vec3 c, Vec3 dir, double r, double roll, double spread, int a, int b, int life) { send(l, Kind.SLASH, c, dir, r, spread, a, b, life, -1, 0, Float.floatToIntBits((float) roll)); }
 	static void shock(ServerLevel l, Vec3 c, double r, double h, int a, int b, int life) { send(l, Kind.SHOCK, c, UP, r, h, a, b, life, -1, 0, NONE); }

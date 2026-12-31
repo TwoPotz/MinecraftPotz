@@ -10,6 +10,9 @@ import com.mojang.renderpearl.api.pipeline.DepthStencilState;
 import com.mojang.renderpearl.api.pipeline.RenderPipeline;
 import com.potz.Bolt;
 import com.potz.Potz;
+import com.potz.PotzMob;
+import com.potz.Powers;
+import com.potz.Ruins;
 import com.potz.Vfx;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
@@ -61,9 +64,15 @@ public final class VfxClient {
 	private static final Map<Bolt, ArrayDeque<Vec3>> TRAILS = new HashMap<>();
 	private static final Map<Integer, Live> POSES = new HashMap<>();
 	private static final Buf add = new Buf(), mix = new Buf();
-	private static int clock; private static float now, partial, trauma, traumaLeft;
+	private static int clock; private static float now, partial, goal, amp, ampOld;
+	/** Celdas propias de avisos y postura rota. */
+	private static final int FILL = 43, STAR = 44; private static final float SHAKE_MAX = 1.35f; private static final int LEAVE = 5, AURAS = 4;
+	/** Opacidad global del efecto en curso (salida suave), detalle según distancia y carga, y si solo se dibuja la base opaca. */
+	private static float dim = 1, lod = 1; private static boolean inkOnly;
+	/** Arco que recorren coronas y paredes: el círculo entero salvo en los avisos en cono. */
+	private static float arc0, arc = Mth.TWO_PI;
 
-	private static final class Live { final Vfx f; final int born; final int seed; ItemStackRenderState[] items; Entity on; Live(Vfx f, int born) { this.f = f; this.born = born; this.seed = Mth.floor(f.x() * 31 + f.z() * 17 + f.y() * 7) + born * 13 + f.kind().ordinal(); } }
+	private static final class Live { final Vfx f; final int born; final int seed; int end = -1; ItemStackRenderState[] items; Entity on; Live(Vfx f, int born) { this.f = f; this.born = born; this.seed = Mth.floor(f.x() * 31 + f.z() * 17 + f.y() * 7) + born * 13 + f.kind().ordinal(); } }
 
 	private static RenderPipeline pipe(String id, BlendFunction blend, RenderPipeline.Snippet base) {
 		var b = RenderPipeline.builder(base, RenderPipelines.EYES_SNIPPET).withLocation(Potz.id("pipeline/" + id)).withCull(false).withColorTargetState(new ColorTargetState(blend)).withDepthStencilState(new DepthStencilState(CompareOp.GREATER_THAN_OR_EQUAL, false));
@@ -91,12 +100,16 @@ public final class VfxClient {
 	public static int count() { return LIVE.size(); }
 	public static void accept(Vfx f) {
 		if (f.kind() == Vfx.Kind.POSE) { POSES.put(f.e(), new Live(f, clock)); return; }
-		if (f.kind() == Vfx.Kind.SHAKE) { var p = Minecraft.getInstance().player; if (p != null) { float k = f.s() * (1 - (float) Math.min(1, p.position().distanceTo(new Vec3(f.x(), f.y(), f.z())) / f.r())); if (k > trauma * traumaLeft) { trauma = k; traumaLeft = 1; } } return; }
-		if (LIVE.size() >= MAX) LIVE.removeFirst(); LIVE.add(new Live(f, clock));
+		if (f.kind() == Vfx.Kind.SHAKE) { var p = Minecraft.getInstance().player; if (p != null) { float q = 1 - (float) Math.min(1, p.position().distanceTo(new Vec3(f.x(), f.y(), f.z())) / f.r()), k = f.s() * .55f * q * q; goal = Math.min(SHAKE_MAX, Math.max(goal, k) + .2f * Math.min(goal, k)); } return; }
+		if (LIVE.size() >= MAX) { int i = 0; while (i < LIVE.size() && warns(LIVE.get(i).f)) i++; LIVE.remove(i < LIVE.size() ? i : 0); } LIVE.add(new Live(f, clock)); // un aviso nunca se sacrifica por un adorno
 	}
 
+	/** Avisos de golpe: se ven hasta el impacto y luego se apagan en unos ticks. */
+	private static boolean warns(Vfx f) { return f.kind() == Vfx.Kind.ZONE || f.kind() == Vfx.Kind.LINE && f.v() > 0; }
+	private static int leave(Vfx f) { return warns(f) ? LEAVE : f.kind() == Vfx.Kind.CHARGE ? 3 : 0; }
+
 	private static void tick() {
-		Minecraft mc = Minecraft.getInstance(); clock++; traumaLeft = Math.max(0, traumaLeft - .09f); LIVE.removeIf(e -> clock - e.born > e.f.life() || e.f.e() >= 0 && e.f.kind() != Vfx.Kind.GHOST && gone(mc, e)); POSES.values().removeIf(e -> clock - e.born > e.f.life());
+		Minecraft mc = Minecraft.getInstance(); clock++; ampOld = amp; amp += (goal - amp) * .6f; goal = goal < .01f ? 0 : goal * .78f; for (Live e : LIVE) if (e.end < 0 && e.f.e() >= 0 && e.f.kind() != Vfx.Kind.GHOST && gone(mc, e)) e.end = clock; LIVE.removeIf(e -> clock - e.born > e.f.life() + leave(e.f) || e.end >= 0 && clock - e.end >= LEAVE); POSES.values().removeIf(e -> clock - e.born > e.f.life());
 		if (mc.level == null) return; for (Entity e : mc.level.entitiesForRendering()) if (e instanceof Bolt b) TRAILS.computeIfAbsent(b, k -> new ArrayDeque<>());
 		for (Iterator<Map.Entry<Bolt, ArrayDeque<Vec3>>> i = TRAILS.entrySet().iterator(); i.hasNext(); ) {
 			var t = i.next(); Bolt b = t.getKey(); if (b.level() != mc.level) { i.remove(); continue; }
@@ -109,7 +122,7 @@ public final class VfxClient {
 	// ---------------------------------------------------------------- lienzo
 	private static final class Buf {
 		float[] v = new float[5 * 4096]; int[] c = new int[4096]; int n;
-		void put(double x, double y, double z, float u, float w, int argb) { if (this.n == this.c.length) { this.v = java.util.Arrays.copyOf(this.v, this.v.length * 2); this.c = java.util.Arrays.copyOf(this.c, this.c.length * 2); } int i = this.n * 5; this.v[i] = (float) x; this.v[i + 1] = (float) y; this.v[i + 2] = (float) z; this.v[i + 3] = u; this.v[i + 4] = w; this.c[this.n++] = argb; }
+		void put(double x, double y, double z, float u, float w, int argb) { if (dim < 1) argb = (int) ((argb >>> 24) * dim) << 24 | argb & 0xffffff; if (this.n == this.c.length) { this.v = java.util.Arrays.copyOf(this.v, this.v.length * 2); this.c = java.util.Arrays.copyOf(this.c, this.c.length * 2); } int i = this.n * 5; this.v[i] = (float) x; this.v[i + 1] = (float) y; this.v[i + 2] = (float) z; this.v[i + 3] = u; this.v[i + 4] = w; this.c[this.n++] = argb; }
 		void flush(PoseStack ps, OrderedSubmitNodeCollector out, RenderType t) {
 			if (this.n == 0) return; int n = this.n; float[] v = java.util.Arrays.copyOf(this.v, n * 5); int[] c = java.util.Arrays.copyOf(this.c, n); this.n = 0;
 			out.submitCustomGeometry(ps, t, (pose, b) -> { for (int i = 0; i < n; i++) b.addVertex(pose, v[i * 5], v[i * 5 + 1], v[i * 5 + 2]).setColor(c[i]).setUv(v[i * 5 + 3], v[i * 5 + 4]).setOverlay(OverlayTexture.NO_OVERLAY).setLight(FULL).setNormal(pose, 0, 1, 0); });
@@ -130,7 +143,7 @@ public final class VfxClient {
 	/** Azar fijo de cada chispa: el mismo fotograma siempre sale igual. */
 	private static float rnd(int seed, int i) { int h = seed * 374761393 + i * 668265263; h = (h ^ h >>> 13) * 1274126177; return ((h ^ h >>> 16) & 0xffff) / 65536f; }
 
-	private static void vert(double x, double y, double z, int cell, float u, float v, int rgb, float a) { float uu = u(cell, u), vv = w(cell, v); add.put(x, y, z, uu, vv, argb(rgb, a * GAIN)); if (under > 0) mix.put(x, y, z, uu, vv, argb(deep(rgb), a * under)); }
+	private static void vert(double x, double y, double z, int cell, float u, float v, int rgb, float a) { float uu = u(cell, u), vv = w(cell, v); if (inkOnly) { mix.put(x, y, z, uu, vv, argb(rgb, a)); return; } add.put(x, y, z, uu, vv, argb(rgb, a * GAIN)); if (under > 0) mix.put(x, y, z, uu, vv, argb(deep(rgb), a * under)); }
 	/** Cartel que mira a la cámara. */
 	private static void bill(int cell, double x, double y, double z, float size, float rot, int rgb, float a) { bill(cell, x, y, z, size, size, rot, rgb, a); }
 	private static void bill(int cell, double x, double y, double z, float sx, float sy, float rot, int rgb, float a) {
@@ -145,6 +158,18 @@ public final class VfxClient {
 		a *= near(x, y, z, size); if (a <= .004f) return; float c = Mth.cos(rot) * size, s = Mth.sin(rot) * size;
 		for (int i = 0; i < 4; i++) { float p = i == 0 || i == 3 ? -1 : 1, q = i < 2 ? -1 : 1, m = p * c - q * s, n = p * s + q * c; mix.put(x + right.x * m + up.x * n, y + right.y * m + up.y * n, z + right.z * m + up.z * n, u(5, (p + 1) / 2), w(5, (1 - q) / 2), argb(rgb, a)); }
 	}
+	/** Tono de aviso: el del jefe, pero nunca tan oscuro que no se lea. */
+	private static int vivid(int c) { float m = Math.max(1, Math.max(c >> 16 & 255, Math.max(c >> 8 & 255, c & 255))); if (m >= 215) return c; float k = 215 / m; int v = Math.min(255, (int) ((c >> 16 & 255) * k)) << 16 | Math.min(255, (int) ((c >> 8 & 255) * k)) << 8 | Math.min(255, (int) ((c & 255) * k)); return m < 40 ? 0xb8a0d8 : v; }
+	/** Latido suave que solo aparece en el último tramo y acaba encendido justo en el impacto. */
+	private static float blink(float left, float p) { return ss(.6f, .78f, p) * (.5f + .5f * Mth.cos(left * TAU / 6)); }
+	/** Banda plana de color liso (o de tinta, para el contorno oscuro que se lee sobre suelos claros). */
+	private static void band(double x, double y, double z, float r0, float r1, int cell, int rgb, float a, boolean dark) { inkOnly = dark; annulus(x, y, z, EX, EZ, r0, r1, cell, 0, 0, rgb, a); inkOnly = false; }
+	/** Tira plana en el suelo, entre dos fracciones del recorrido; {@code v0} y {@code v1} son los bordes de la textura. */
+	private static void strip(double x, double y, double z, Vec3 d, Vec3 side, float from, float to, float w0, float w1, int cell, float v0, float v1, int rgb, float a, boolean dark) {
+		if (a <= .004f || to <= from) return; inkOnly = dark; int n = Mth.clamp((int) (d.length() * (to - from) / 3), 1, 16);
+		for (int i = 0; i < n; i++) for (int k = 0; k < 4; k++) { float t = Mth.lerp((float) (k == 1 || k == 2 ? i + 1 : i) / n, from, to), w = k < 2 ? w0 : w1; vert(x + d.x * t + side.x * w, y + d.y * t, z + d.z * t + side.z * w, cell, .5f, k < 2 ? v0 : v1, rgb, a); }
+		inkOnly = false;
+	}
 	/** Plano definido por dos ejes. */
 	private static void plane(int cell, double x, double y, double z, Vec3 e1, Vec3 e2, float size, float rot, int rgb, float a) {
 		if (a <= .004f || size <= 0) return; float c = Mth.cos(rot) * size, s = Mth.sin(rot) * size;
@@ -155,14 +180,14 @@ public final class VfxClient {
 	/** Corona plana entre dos radios: v recorre el ancho. */
 	private static void annulus(double x, double y, double z, Vec3 e1, Vec3 e2, float r0, float r1, int cell, float reps, float rot, int rgb, float a) {
 		if (a <= .004f || r1 <= 0) return; r0 = Math.max(0, r0); int n = Mth.clamp((int) (r1 * 9), 28, 72);
-		for (int i = 0; i < n; i++) { float a0 = rot + TAU * i / n, a1 = rot + TAU * (i + 1) / n, u0 = reps * i / n, u1 = reps * (i + 1) / n; float s0 = saw(u0), s1 = saw(u1);
+		for (int i = 0; i < n; i++) { float a0 = rot + arc0 + arc * i / n, a1 = rot + arc0 + arc * (i + 1) / n, u0 = reps * i / n, u1 = reps * (i + 1) / n; float s0 = saw(u0), s1 = saw(u1);
 			spoke(x, y, z, e1, e2, a0, r0, cell, s0, 1, rgb, a); spoke(x, y, z, e1, e2, a0, r1, cell, s0, 0, rgb, a); spoke(x, y, z, e1, e2, a1, r1, cell, s1, 0, rgb, a); spoke(x, y, z, e1, e2, a1, r0, cell, s1, 1, rgb, a); }
 	}
 	private static void spoke(double x, double y, double z, Vec3 e1, Vec3 e2, float ang, float r, int cell, float u, float v, int rgb, float a) { double c = Mth.cos(ang) * r, s = Mth.sin(ang) * r; vert(x + e1.x * c + e2.x * s, y + e1.y * c + e2.y * s, z + e1.z * c + e2.z * s, cell, u, v, rgb, a); }
 	/** Pared circular (cilindro o cono). */
 	private static void tube(double x, double y, double z, float r0, float r1, float h, int cell, float reps, float rot, int rgb, float a) {
 		if (a <= .004f || h == 0) return; int n = Mth.clamp((int) (Math.max(r0, r1) * 9), 24, 72);
-		for (int i = 0; i < n; i++) { float a0 = rot + TAU * i / n, a1 = rot + TAU * (i + 1) / n, s0 = saw(reps * i / n), s1 = saw(reps * (i + 1) / n), c0 = Mth.cos(a0), z0 = Mth.sin(a0), c1 = Mth.cos(a1), z1 = Mth.sin(a1);
+		for (int i = 0; i < n; i++) { float a0 = rot + arc0 + arc * i / n, a1 = rot + arc0 + arc * (i + 1) / n, s0 = saw(reps * i / n), s1 = saw(reps * (i + 1) / n), c0 = Mth.cos(a0), z0 = Mth.sin(a0), c1 = Mth.cos(a1), z1 = Mth.sin(a1);
 			vert(x + c0 * r0, y, z + z0 * r0, cell, s0, 1, rgb, a); vert(x + c1 * r0, y, z + z1 * r0, cell, s1, 1, rgb, a); vert(x + c1 * r1, y + h, z + z1 * r1, cell, s1, 0, rgb, a); vert(x + c0 * r1, y + h, z + z0 * r1, cell, s0, 0, rgb, a); }
 	}
 	/** Cinta que mira a la cámara, a lo largo de unos puntos (relativos a la cámara). */
@@ -183,18 +208,45 @@ public final class VfxClient {
 	}
 	/** Chispas con gravedad, estiradas en la dirección en que vuelan. */
 	private static void sparks(double x, double y, double z, int n, float reach, float lift, float fall, float p, float size, int cell, int a, int b, int seed) {
-		float f = out(p); for (int i = 0; i < n; i++) { float q = rnd(seed, i * 5) * TAU, h = rnd(seed, i * 5 + 1), v = .35f + .65f * rnd(seed, i * 5 + 2), die = .55f + .45f * rnd(seed, i * 5 + 3); if (p > die) continue; float o = Mth.sqrt(1 - (h * 2 - 1) * (h * 2 - 1)) * v * reach, yy = ((h * 2 - 1) * reach + lift * reach) * v;
+		n = Math.max(3, (int) (n * lod)); float f = out(p); for (int i = 0; i < n; i++) { float q = rnd(seed, i * 5) * TAU, h = rnd(seed, i * 5 + 1), v = .35f + .65f * rnd(seed, i * 5 + 2), die = .55f + .45f * rnd(seed, i * 5 + 3); if (p > die) continue; float o = Mth.sqrt(1 - (h * 2 - 1) * (h * 2 - 1)) * v * reach, yy = ((h * 2 - 1) * reach + lift * reach) * v;
 			double px = x + Mth.cos(q) * o * f, py = y + yy * f - fall * p * p * reach, pz = z + Mth.sin(q) * o * f; float s = size * (1 - p / die) * (.5f + rnd(seed, i * 5 + 4)); int c = blend(b, a, p * 1.6f);
 			if (cell == Vfx.DOT) { double g = Math.max(0, p - .09f), k = out((float) g); double[] l = {x + Mth.cos(q) * o * k, y + yy * k - fall * g * g * reach, z + Mth.sin(q) * o * k, px, py, pz}; ribbon(l, 2, 0, s, 4, 0, 0, a, c, 0, 1); bill(Vfx.DOT, px, py, pz, s * 1.3f, 0, c, .9f); }
 			else bill(cell, px, py, pz, s * 2, q + p * 5 * (h - .5f) * 4, c, 1 - ss(die * .6f, die, p)); }
+	}
+
+	/** Brasas que se despegan del suelo, se mecen y se apagan poco a poco. */
+	private static void embers(double x, double y, double z, int n, float reach, float rise, float p, float size, int a, int b, int seed) {
+		n = Math.max(2, (int) (Math.min(18, n) * lod)); for (int i = 0; i < n; i++) { float k = Mth.clamp((p - .3f * rnd(seed, i + 300)) / .7f, 0, 1); if (k <= 0 || k >= 1) continue; float g = rnd(seed, i + 320) * TAU, o = reach * Mth.sqrt(rnd(seed, i + 340)) * (.6f + .4f * out(p)), sway = .16f * Mth.sin(k * 7 + i); bill(Vfx.DOT, x + Mth.cos(g) * o + sway, y + rise * out(k) * (.4f + .6f * rnd(seed, i + 360)), z + Mth.sin(g) * o + sway * .7f, size * (1.3f - .7f * k), 0, blend(b, a, k * 1.4f), Mth.sin(PI * Mth.sqrt(k))); }
+	}
+	/** Franja del suelo que barrerá un rayo o una embestida, con el ancho real. */
+	private static void lane(double x, double y, double z, Vec3 d, float r, int c, float t, float p, float left) {
+		Vec3 side = new Vec3(-d.z, 0, d.x); if (side.lengthSqr() < 1e-6) return; side = side.normalize(); int hi = blend(c, 0xffffff, .6f); float al = out(t / 4), hit = blink(left, p), w = Mth.clamp(r * .1f, .06f, .14f), edge = (float) (w * 2.5 / Math.max(1, d.length())); under = .8f;
+		strip(x, y, z, d, side, 0, 1, -r, r, FILL, .45f, .45f, 0x0a0810, .5f * al, true); strip(x, y + .006, z, d, side, 0, 1, -r, r, FILL, .5f, .5f, c, .4f * al, false); strip(x, y + .01, z, d, side, 0, p, -r, 0, FILL, .1f, .7f, c, (.6f + .35f * hit) * al, false); strip(x, y + .01, z, d, side, 0, p, 0, r, FILL, .7f, .1f, c, (.6f + .35f * hit) * al, false);
+		for (int i = -1; i < 2; i += 2) { strip(x, y + .008, z, d, side, 0, 1, i * (r - w * 1.4f), i * (r + w), FILL, 0, 0, 0x0a0810, .6f * al, true); under = 1; strip(x, y + .014, z, d, side, 0, 1, i * (r - w * .7f), i * (r + w * .2f), FILL, 0, 0, blend(c, hi, hit), al, false); }
+		under = 0; strip(x, y + .018, z, d, side, Math.max(0, p - edge), p, -r, r, FILL, 0, 0, hi, .7f * al, false);
 	}
 
 	// ---------------------------------------------------------------- dibujo
 	private static void render(LevelRenderContext ctx) {
 		Minecraft mc = Minecraft.getInstance(); if (mc.level == null) return; var cam = ctx.levelState().cameraRenderState; partial = cam.cameraEntityPartialTicks; now = clock + partial; add.n = mix.n = 0;
 		cam.orientation.transform(right.set(1, 0, 0)); cam.orientation.transform(up.set(0, 1, 0)); PoseStack ps = ctx.poseStack(); SubmitNodeCollector out = ctx.submitNodeCollector(); Vec3 eye = cam.pos;
-		for (Live e : LIVE) { float t = now - e.born, p = t / e.f.life(); if (p < 0 || p >= 1) continue; under = .5f; draw(mc, ps, out, e, t, p, eye); }
-		trails(eye); mix.flush(ps, out.order(1), MIX); add.flush(ps, out.order(2), ADD);
+		float busy = 1 - .5f * ss(90, 260, LIVE.size());
+		for (Live e : LIVE) {
+			float t = now - e.born, p = t / e.f.life(); int tail = leave(e.f); if (p < 0 || p >= 1 && tail == 0) continue; dim = e.end < 0 ? 1 : 1 - ss(0, LEAVE, now - e.end); if (p >= 1) { dim *= 1 - ss(0, tail, t - e.f.life()); t = e.f.life(); p = 1; } if (dim <= .01f) continue;
+			under = .5f; lod = busy * (1 - .6f * ss(28, 72, (float) eye.distanceTo(new Vec3(e.f.x(), e.f.y(), e.f.z())))); draw(mc, ps, out, e, t, p, eye);
+		}
+		dim = 1; lod = busy; auras(mc, eye); trails(eye); mix.flush(ps, out.order(1), MIX); add.flush(ps, out.order(2), ADD);
+	}
+
+	/** Aura discreta de los jefes: brasas y un cerco del color de su reino, un poco más viva en cada fase. */
+	private static void auras(Minecraft mc, Vec3 eye) {
+		int left = AURAS; for (Entity e : mc.level.entitiesForRendering()) {
+			if (!(e instanceof PotzMob m) || !m.spec.boss() || m.isDeadOrDying() || m.isInvisible() || m.cast() == Powers.BURIED) continue; double far = e.distanceToSqr(eye.x, eye.y, eye.z); if (far > 56 * 56) continue; if (left-- <= 0) return;
+			int ph = m.mood() & 3, c = vivid(Ruins.get(m.spec.index()).color()), seed = m.getId() * 31; Vec3 q = m.getPosition(partial); double x = q.x - eye.x, y = q.y - eye.y, z = q.z - eye.z; float w = m.getBbWidth() * .62f + .35f, h = m.getBbHeight(), age = m.tickCount + partial, al = (1 - ss(40, 56, (float) Math.sqrt(far))) * Math.min(1, age / 30) * (.42f + .2f * ph), beat = .85f + .15f * Mth.sin(age * .09f);
+			under = .25f; if (m.onGround()) { plane(0, x, y + .05, z, EX, EZ, w * 1.9f, 0, c, .5f * al * beat); plane(2, x, y + .06, z, EX, EZ, w * 1.25f * (.97f + .03f * Mth.sin(age * .09f)), 0, c, .55f * al); }
+			int n = 5 + ph * 4; for (int i = 0; i < n; i++) { float k = (age * (.011f + .006f * rnd(seed, i)) + rnd(seed, i + 40)) % 1, g = rnd(seed, i + 80) * TAU + age * .012f, o = w * (1.05f - .25f * k); bill(i % 4 == 0 ? 1 : Vfx.DOT, x + Mth.cos(g) * o, y + k * h * 1.05, z + Mth.sin(g) * o, (i % 4 == 0 ? .2f : .085f) * (1 + h * .08f), g, i % 3 == 0 ? blend(c, 0xffffff, .5f) : c, 1.5f * al * Mth.sin(k * PI)); }
+			for (int i = 0; i < ph; i++) { int s = 14; double[] l = new double[s * 3]; for (int j = 0; j < s; j++) { float v = (float) j / (s - 1), g = v * 2.6f + age * .035f + i * TAU / Math.max(1, ph); l[j * 3] = x + Mth.cos(g) * w * (1.1f - .3f * v); l[j * 3 + 1] = y + .1 + v * h * .75; l[j * 3 + 2] = z + Mth.sin(g) * w * (1.1f - .3f * v); } ribbon(l, s, .11f, .02f, 4, .3f, -age * .02f, c, c, .7f * al, 0); }
+		}
 	}
 
 	private static void trails(Vec3 eye) {
@@ -213,7 +265,11 @@ public final class VfxClient {
 			case RING -> { float w = .16f + s * .11f, g = 1 + p * .04f; annulus(x, y + .04, z, EX, EZ, r * g - w, r * g + w, 4, Math.max(4, Math.round(r * 3)) * 2, now * .02f, a, .9f * (1 - p)); }
 			case LINE -> {
 				int n = Mth.clamp((int) d.length(), 2, 40); double[] l = straight(x, y, z, d, n);
-				if (f.v() == 1) { float k = p * p; ribbon(l, n, r * (.35f + .5f * k), r * (.35f + .5f * k), 4, .5f, -now * .12f, a, a, .35f + .5f * k, .35f + .5f * k); if (p > .7f) ribbon(l, n, r * .22f, r * .22f, 4, 0, 0, 0xffffff, 0xffffff, (p - .7f) * 2.6f, (p - .7f) * 2.6f); }
+				if (f.v() == 2) { lane(x, y + .05, z, d, r, vivid(a), t, p, f.life() - t); }
+				else if (f.v() == 1) { // trazo entero tenue sobre tinta y, encima, la carga que avanza hasta el final justo al disparar
+					int c = vivid(a), hi = blend(c, 0xffffff, .6f); float al = out(t / 4), hit = blink(f.life() - t, p); inkOnly = true; ribbon(l, n, r * .75f, r * .75f, 4, 0, 0, 0x0a0810, 0x0a0810, .5f * al, .5f * al); inkOnly = false; ribbon(l, n, r * .5f, r * .5f, 4, .5f, -now * .08f, c, c, .4f * al, .4f * al);
+					if (p > .02f) { double[] g = straight(x, y, z, d.scale(p), n); under = .7f; ribbon(g, n, r * (.5f + .3f * hit), r * (.5f + .3f * hit), 4, .5f, -now * .12f, c, c, .85f * al, .85f * al); under = 0; ribbon(g, n, r * .16f, r * (.2f + .12f * hit), 4, 0, 0, hi, hi, .35f * al, .9f * al); bill(1, x + d.x * p, y + d.y * p, z + d.z * p, .35f + r * 1.1f, now * .12f, hi, .8f * al); }
+				}
 				else { ribbon(l, n, r * (1 - p * .7f), r * (1 - p * .7f), 4, .5f, -now * .3f, a, a, 1 - p, 1 - p); ribbon(l, n, r * .3f, r * .3f, 4, 0, 0, 0xffffff, 0xffffff, .8f * (1 - p), .8f * (1 - p)); }
 			}
 			case SIGIL -> {
@@ -223,10 +279,14 @@ public final class VfxClient {
 				if (Math.abs(n.y) > .9) tube(x, y + h, z, r * .97f * in, r * 1.04f * in, (.35f + r * .22f) * in, 7, Math.round(r * 4) * 2, turn, a, .55f * al);
 				for (int i = 0; i < 8 + r * 2; i++) { float u = (t * .035f + rnd(seed, i)) % 1, g = rnd(seed, i + 99) * TAU + turn, o = r * (.35f + .6f * rnd(seed, i + 50)) * in; double hh = u * (.6 + r * .55); bill(Vfx.DOT, x + (q[0].x * Mth.cos(g) + q[1].x * Mth.sin(g)) * o + n.x * hh, y + (q[0].y * Mth.cos(g) + q[1].y * Mth.sin(g)) * o + n.y * hh, z + (q[0].z * Mth.cos(g) + q[1].z * Mth.sin(g)) * o + n.z * hh, .09f * (1 - u), 0, b, al); }
 			}
-			case ZONE -> { // aviso de golpe: borde fijo (la zona real) y relleno que crece hasta tocarlo
-				float beat = .75f + .25f * Mth.sin(now * (.5f + p * 1.6f)), al = Math.min(1, t / 3); double h = .05; under = .75f;
-				plane(0, x, y + h, z, EX, EZ, r * 1.5f, 0, a, (.25f + .35f * p) * al); annulus(x, y + h + .01, z, EX, EZ, r - .2f, r + .14f, 4, Math.round(r * 3) * 2, 0, a, al); float g = r * p; annulus(x, y + h + .02, z, EX, EZ, Math.max(0, g - .1f - g * .35f), g, 7, Math.round(r * 2) * 2, now * .01f, a, .75f * al * beat);
-				tube(x, y + h, z, r, r, .5f + .9f * p, 7, Math.round(r * 4) * 2, now * .02f, a, (.35f + .4f * p) * al * beat); if (p > .8f) { under = 0; annulus(x, y + h + .03, z, EX, EZ, r - .12f, r + .06f, 4, 2, 0, 0xffffff, (p - .8f) * 5); }
+			case ZONE -> { // aviso de golpe: borde fijo (la zona real) y relleno que llega a él en el instante del impacto. v 1: cono; v 2: dona con el centro a salvo
+				int c = vivid(a), hi = blend(c, 0xffffff, .6f); float al = out(t / 4), hit = blink(f.life() - t, p), w = Mth.clamp(r * .035f, .08f, .17f), r0 = f.v() == 2 ? s : 0, g = Mth.lerp(p, r0, r); double h = .05; if (f.v() == 1) { arc0 = (float) Math.atan2(d.z, d.x) - s; arc = s * 2; } under = .8f;
+				band(x, y + h, z, r0, r, FILL, 0x0a0810, .34f * al, true); band(x, y + h + .004, z, r - w * 2.4f, r + w * 1.4f, FILL, 0x0a0810, .75f * al, true);
+				band(x, y + h + .008, z, r0, r, FILL, c, .2f * al, false); if (g > r0 + .05f) { band(x, y + h + .012, z, r0, g, FILL, c, (.5f + .35f * hit) * al, false); band(x, y + h + .016, z, Math.max(r0, g - w * 1.6f), g, FILL, hi, .75f * al, false); }
+				under = 1; band(x, y + h + .02, z, r - w, r + w * .5f, FILL, c, al, false); under = 0; band(x, y + h + .024, z, r - w * .4f, r + w * .4f, FILL, hi, (.55f + .45f * hit) * al, false); under = .4f;
+				tube(x, y + h, z, r, r, .35f + .55f * p + .25f * hit, 7, Math.round(r * 4) * 2, now * .012f, c, (.3f + .25f * p + .2f * hit) * al);
+				if (f.v() == 1) { for (int i = 0; i < 2; i++) { float q = arc0 + arc * i; Vec3 k = new Vec3(Mth.cos(q) * r, 0, Mth.sin(q) * r), sd = new Vec3(-Mth.sin(q), 0, Mth.cos(q)); strip(x, y + h + .018, z, k, sd, 0, 1, -w * 1.3f, w * 1.3f, FILL, 0, 0, 0x0a0810, .6f * al, true); under = 1; strip(x, y + h + .02, z, k, sd, 0, 1, -w * .6f, w * .6f, FILL, 0, 0, c, al, false); } arc0 = 0; arc = TAU; }
+				if (r0 > .5f) { band(x, y + h + .018, z, r0 - w * 1.4f, r0 + w * 1.4f, FILL, 0x0a0810, .7f * al, true); under = 1; band(x, y + h + .02, z, r0 - w * .7f, r0 + w * .5f, FILL, 0x60ff80, al, false); }
 			}
 			case SLASH -> {
 				float roll = Float.intBitsToFloat(f.data().length > 0 ? f.data()[0] : 0); Vec3 n = d.normalize(), side = basis(n)[0], top = basis(n)[1]; if (Math.abs(n.y) > .98) { side = EX; top = EZ; } Vec3 e2 = side.scale(Mth.cos(roll)).add(top.scale(Mth.sin(roll))), n3 = e2.cross(n); if (n3.y < 0) n3 = n3.scale(-1); x += n3.x * .3; y += n3.y * .3; z += n3.z * .3; n = n.scale(Mth.cos(.36f)).subtract(n3.scale(Mth.sin(.36f)));
@@ -239,6 +299,11 @@ public final class VfxClient {
 				float q = f.v() == 1 ? p : out(p), rr = r * q, al = f.v() == 1 ? 1 - ss(.85f, 1, p) : 1 - ss(.35f, 1, p), h = s * (f.v() == 1 ? 1 : 1.15f - q * .7f); under = .6f;
 				annulus(x, y + .07, z, EX, EZ, rr * (f.v() == 1 ? 1 : .55f) - (f.v() == 1 ? 1.4f : 0), rr, 7, Math.round(r * 2) * 2, seed, a, .7f * al); annulus(x, y + .09, z, EX, EZ, rr - .3f, rr + .2f, 4, Math.round(r * 2) * 2, 0, a, al); tube(x, y + .02, z, rr, rr * 1.03f + .15f, h, 7, Math.round(r * 3) * 2, seed + now * .01f, a, al);
 				under = 0; tube(x, y + .02, z, rr * .985f, rr + .1f, h * .55f, 7, Math.round(r * 3) * 2, seed * 2, b, .8f * al);
+				if (f.v() == 0 && r > 1.4f) { // destello breve, polvo que se queda atrás y brasas que suben despacio
+					plane(0, x, y + .1, z, EX, EZ, r * 1.5f, 0, blend(b, 0xffffff, .5f), .85f * (1 - ss(0, .3f, p))); int n = Mth.clamp((int) ((4 + r * 1.7f) * lod), 3, 16);
+					for (int i = 0; i < n; i++) { float g = TAU * (i + rnd(seed, i)) / n, o = r * (.62f + .3f * rnd(seed, i + 30)) * out(p * 1.15f); smoke(x + Mth.cos(g) * o, y + .25 + .7 * p * rnd(seed, i + 60), z + Mth.sin(g) * o, (.3f + r * .09f) * (.6f + .9f * out(p)), g + t * .015f, blend(deep(deep(a)), 0x8a7a68, .6f), .4f * ss(0, .12f, p) * (1 - ss(.3f, 1, p))); }
+					under = .4f; embers(x, y + .1, z, (int) (5 + r * 1.6f), r * .85f, .8f + r * .22f, p, .055f + r * .008f, a, b, seed);
+				}
 			}
 			case PILLAR -> {
 				float in = out(t / 4), thin = 1 - ss(.45f, 1, p), rr = r * (.25f + .75f * thin) * in, lite = Mth.clamp(r / 1.6f, .3f, 1); fade *= lite * inside(x, y, z, r, s); under = .45f;
@@ -259,11 +324,12 @@ public final class VfxClient {
 			}
 			case PUFF -> { float q = out(p); under = .3f; bill(0, x, y, z, r * (.5f + q * .7f), 0, a, .75f * (1 - p)); if (s > 5) bill(1, x, y, z, r * (.9f + q * .5f), seed, b, 1 - ss(0, .5f, p)); sparks(x, y, z, (int) s, r * 1.25f, .25f, f.v() == Vfx.PETAL ? .3f : .7f, p, .06f + r * .035f, f.v(), a, b, seed); }
 			case BLAST -> {
-				float q = out(p), hot = 1 - ss(0, .6f, p); under = .5f; int n = 12 + (int) (r * 3);
+				float q = out(p), hot = 1 - ss(0, .6f, p); under = .5f; int n = Math.max(7, (int) ((12 + r * 3) * lod));
 				for (int i = 0; i < n; i++) { float g = rnd(seed, i * 4) * TAU, h = rnd(seed, i * 4 + 1), v = .35f + .65f * rnd(seed, i * 4 + 2), o = r * .72f * v * q; double px = x + Mth.cos(g) * o * Mth.sqrt(1 - h * h * .8f), py = y + h * r * .75f * v * q + p * .6f, pz = z + Mth.sin(g) * o * Mth.sqrt(1 - h * h * .8f); float sz = r * (.28f + .3f * rnd(seed, i * 4 + 3)) * (.5f + q * .7f), rot = g + t * .05f * (h - .5f); smoke(px, py + p * .5, pz, sz * 1.15f, rot, blend(deep(deep(a)), 0x18161c, p * 1.3f), .75f * (1 - ss(.3f, 1, p)) * Math.min(1, t / 3)); bill(6, px, py, pz, sz * (1 - p * .45f), -rot, blend(b, a, p * 2.2f), hot); }
 				under = 0; bill(0, x, y + .3, z, r * 2.1f * (.6f + q * .4f), 0, a, hot * .7f); bill(0, x, y + .3, z, r * .8f, 0, 0xffffff, 1 - ss(0, .22f, p)); bill(1, x, y + .3, z, r * 2.6f * (.5f + q), seed, b, 1 - ss(0, .45f, p));
 				for (int i = 0; i < 9; i++) { float g = rnd(seed, i + 70) * TAU, h = rnd(seed, i + 80) * 1.2f - .1f; Vec3 k = new Vec3(Math.cos(g), h, Math.sin(g)).normalize().scale(r * (1 + .7 * q)); double[] l = {x, y + .2, z, x + k.x, y + .2 + k.y, z + k.z}; ribbon(l, 2, r * .22f * hot, 0, 4, 0, 0, b, a, .7f * hot, 0); }
 				sparks(x, y + .2, z, 16 + (int) (r * 3), r * 1.7f, .5f, 1, p, .07f + r * .03f, Vfx.DOT, a, b, seed + 5);
+				under = .4f; Vec3 face = new Vec3(right.x, right.y, right.z), top = new Vec3(up.x, up.y, up.z); float wr = r * (.35f + 1.1f * out(p * 1.2f)); annulus(x, y + .3, z, face, top, wr - r * .16f * hot, wr, FILL, 0, 0, b, .55f * hot * hot * near(x, y, z, wr)); embers(x, y + .1, z, 6 + (int) (r * 2), r * .8f, r * 1.1f, p, .05f + r * .012f, a, b, seed + 9);
 			}
 			case METEOR -> {
 				float q = p * p * .55f + p * .45f; double px = x + d.x * q, py = y + d.y * q, pz = z + d.z * q; Vec3 u = d.normalize(); int n = 14; double[] l = new double[n * 3]; double tail = Math.min(d.length() * q, r * 7); for (int i = 0; i < n; i++) { double k = tail * i / (n - 1); l[i * 3] = px - u.x * k; l[i * 3 + 1] = py - u.y * k; l[i * 3 + 2] = pz - u.z * k; } float in = Math.min(1, t / 4); under = .55f;
@@ -276,7 +342,7 @@ public final class VfxClient {
 				float in = out(t / 9) * (1 - ss(.9f, 1, p)), beat = 1 + .05f * Mth.sin(now * .9f), rr = r * in * beat; Vec3 tilt = new Vec3(.28, 1, .12).normalize(); Vec3[] q = basis(tilt); under = .5f;
 				for (int i = 0; i < 3; i++) plane(12, x, y, z, q[0], q[1], rr * (1.15f - i * .24f), -now * (.13f + i * .09f), i == 1 ? b : a, .95f * in); for (int i = 0; i < 26; i++) { float k = 1 - (t * .045f + rnd(seed, i)) % 1, g = rnd(seed, i + 30) * TAU + (1 - k) * 5, h = (rnd(seed, i + 60) - .5f) * 2; double o = rr * 1.5f * k + .2, ox = Math.cos(g) * o, oy = h * rr * k * .8, oz = Math.sin(g) * o, g2 = g - .28, o2 = o * 1.13; double[] l = {x + Math.cos(g2) * o2, y + oy * 1.13, z + Math.sin(g2) * o2, x + ox, y + oy, z + oz}; ribbon(l, 2, 0, .05f + r * .012f, 4, 0, 0, a, b, 0, in * (1 - k * .5f)); }
 				bill(0, x, y, z, rr * .95f, 0, a, .8f * in); float c = rr * .3f; for (int i = 0; i < 3; i++) { ink(0, x, y, z, c * 2.1f, 0x05020a, in); ink(Vfx.DOT, x, y, z, c * 2.6f, 0x000000, in); } under = 0; bill(2, x, y, z, c * 1.5f, now * .1f, b, in); bill(2, x, y, z, c * 1.62f, 0, 0xffffff, .6f * in);
-				if (p > .86f) bill(1, x, y, z, r * 2.5f * ss(.86f, 1, p), now, 0xffffff, 1);
+				if (p > .86f) bill(1, x, y, z, r * 2.5f * ss(.86f, .95f, p), now, 0xffffff, 1 - ss(.93f, 1, p));
 			}
 			case TORNADO -> {
 				float in = Math.min(1, t / 6) * fade; double px = x + d.x * p, pz = z + d.z * p, py = y + d.y * p; under = .5f; int n = 9;
@@ -319,6 +385,14 @@ public final class VfxClient {
 				float k = r * .27f * (t < 5 ? 1 + .9f * Mth.sin(t / 5 * PI) : 1) * (1 - ss(.75f, 1, p) * .5f), al = 1 - ss(.65f, 1, p), yy = out(p) * .9f; int dm = f.data()[0]; String txt = dm >= 100 || dm % 10 == 0 ? "" + Math.round(dm / 10f) : dm / 10 + "." + dm % 10; double step = k * 1.25, at = -(txt.length() - 1) * step / 2;
 				for (int i = 0; i < txt.length(); i++, at += step) { int cell = txt.charAt(i) == '.' ? 42 : 32 + txt.charAt(i) - '0'; double px = x + right.x * at + up.x * yy, py = y + right.y * at + up.y * yy, pz = z + right.z * at + up.z * yy; float o = k * .09f; for (int q = 0; q < 8; q++) { float g = q * PI / 4; ink(cell, px + (right.x * Mth.cos(g) + up.x * Mth.sin(g)) * o, py + (right.y * Mth.cos(g) + up.y * Mth.sin(g)) * o, pz + (right.z * Mth.cos(g) + up.z * Mth.sin(g)) * o, k, 0x140a10, al); } }
 				at = -(txt.length() - 1) * step / 2; for (int i = 0; i < txt.length(); i++, at += step) ink(txt.charAt(i) == '.' ? 42 : 32 + txt.charAt(i) - '0', x + right.x * at + up.x * yy, y + right.y * at + up.y * yy, z + right.z * at + up.z * yy, k, blend(0xffffff, blend(a, 0xffffff, .25f), t / 7), al);
+			}
+			case BROKEN -> { // postura rota: esquirlas que saltan y estrellas que giran sobre la cabeza
+				float in = back(t / 7), al = Math.min(1, t / 3) * (1 - ss(.78f, 1, p)), o = r * .8f + .3f, sz = .17f + r * .13f; int gold = blend(a, 0xffe27a, .55f), hi = blend(gold, 0xffffff, .55f); double hy = y + s + .4 + r * .15 + .06 * Mth.sin(now * .12f); under = .5f;
+				if (t < 16) { float q = t / 16; sparks(x, y + s * .7, z, 14, .9f + r * 1.5f, .45f, .9f, q, .1f + r * .06f, Vfx.SHARD, a, b, seed); under = .3f; bill(0, x, y + s * .7, z, r * 1.8f + .8f, 0, b, .8f * (1 - ss(0, .45f, q))); bill(2, x, y + s * .7, z, (r * 1.6f + .8f) * out(q), 0, hi, .9f * (1 - ss(.2f, 1, q))); under = .5f; }
+				Vec3 tilt = new Vec3(.16 * Mth.sin(now * .05f), 1, .16 * Mth.cos(now * .05f)).normalize(); Vec3[] q2 = basis(tilt); annulus(x, hy, z, q2[0], q2[1], o * in - .05f, o * in + .05f, 4, 8, now * .05f, gold, .45f * al);
+				for (int i = 0; i < 4; i++) { float g = now * .13f + i * PI / 2, flip = .35f + .65f * Math.abs(Mth.cos(now * .11f + i * 1.3f)); int m = 8; double[] l = new double[m * 3]; for (int j = 0; j < m; j++) { float g2 = g - j * .11f; l[j * 3] = x + (q2[0].x * Mth.cos(g2) + q2[1].x * Mth.sin(g2)) * o * in; l[j * 3 + 1] = hy + (q2[0].y * Mth.cos(g2) + q2[1].y * Mth.sin(g2)) * o * in; l[j * 3 + 2] = z + (q2[0].z * Mth.cos(g2) + q2[1].z * Mth.sin(g2)) * o * in; } ribbon(l, m, sz * .4f, 0, 4, 0, 0, gold, a, .6f * al, 0);
+					inkOnly = true; bill(STAR, l[0], l[1], l[2], sz * 1.3f * flip, sz * 1.3f, 0, 0x1a1008, .75f * al); inkOnly = false; under = 1; bill(STAR, l[0], l[1], l[2], sz * flip, sz, 0, gold, al); under = 0; bill(STAR, l[0], l[1], l[2], sz * .55f * flip, sz * .55f, 0, hi, .8f * al); under = .5f; }
+				for (int i = 0; i < 7; i++) { float g = -now * .07f + i * TAU / 7, k = .35f + .3f * rnd(seed, i + 11); bill(Vfx.SHARD, x + Mth.cos(g) * o * 1.35f * in, hy - .12 + .14 * Mth.sin(now * .1f + i * 2), z + Mth.sin(g) * o * 1.35f * in, sz * k, now * .09f + i, a, .8f * al); }
 			}
 			case SHAKE, POSE -> { }
 		}
@@ -366,9 +440,9 @@ public final class VfxClient {
 	private static double base(Live e, double y) { return BASE.computeIfAbsent(e, k -> y); }
 
 	// ---------------------------------------------------------------- cámara y posturas (los usan los mixins)
-	/** Sacudida actual en grados {giro, cabeceo}; respeta el ajuste de inclinación por daño. */
+	/** Sacudida actual en grados {giro, cabeceo}: sube en un par de ticks, se amortigua sola y nunca pasa de SHAKE_MAX; respeta el ajuste de inclinación por daño. */
 	public static float[] shake(float partial) {
-		if (traumaLeft <= 0) return null; float k = Math.max(0, traumaLeft - .09f * partial), m = trauma * k * k * Minecraft.getInstance().options.damageTiltStrength().get().floatValue(), t = clock + partial; return new float[] {(Mth.sin(t * 2.9f) + .6f * Mth.sin(t * 5.3f + 1)) * m, (Mth.sin(t * 3.7f + 2) + .6f * Mth.sin(t * 6.1f)) * m};
+		float k = Mth.lerp(partial, ampOld, amp); if (k < .004f) return null; float m = k * Minecraft.getInstance().options.damageTiltStrength().get().floatValue(), t = clock + partial; return new float[] {(.7f * Mth.sin(t * 1.7f) + .3f * Mth.sin(t * 2.9f + 1)) * m * .8f, (.7f * Mth.sin(t * 2.1f + 2) + .3f * Mth.sin(t * 3.3f)) * m};
 	}
 	/** Avance 0..1 de la postura de una entidad, o -1. */
 	private static float pose(int id) { Live e = POSES.get(id); if (e == null) return -1; float p = (clock + Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(false) - e.born) / e.f.life(); return p < 0 || p >= 1 ? -1 : p; }

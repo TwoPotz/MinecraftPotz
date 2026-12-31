@@ -171,6 +171,12 @@ def num(rows):
             if c == '1': d.rounded_rectangle([x0 + x * q - q * .12, y0 + y * q - q * .12, x0 + (x + 1) * q + q * .12, y0 + (y + 1) * q + q * .12], q * .28, fill=255)
     return np.asarray(im.resize((N, N), Image.LANCZOS)) / 255.0
 CELLS += [lambda r=r: num(r) for r in NUMS.split('|')]
+# 43: relleno de los avisos, liso y más denso hacia el borde exterior; 44: estrella de cinco puntas con contorno para la postura rota
+def ramp(): return .3 + .7 * (1 - V) ** 3
+def star():
+    im = Image.new('L', (N * 2, N * 2)); d = ImageDraw.Draw(im); P = [(N + math.sin(i * math.pi / 5) * N * (.88 if i % 2 == 0 else .4), N - math.cos(i * math.pi / 5) * N * (.88 if i % 2 == 0 else .4)) for i in range(10)]; d.polygon(P, fill=255)
+    a = np.asarray(im.resize((N, N), Image.LANCZOS)) / 255.0; b = np.asarray(im.filter(ImageFilter.GaussianBlur(N * .09)).resize((N, N), Image.LANCZOS)) / 255.0; return np.maximum(a, b * .55 * ss(1, .9, np.maximum(abs(X), abs(Y))))
+CELLS += [ramp, star]
 def atlas():
     im = np.full((N * ROWS, N * COLS, 4), 255, np.uint8); im[..., 3] = 0
     for i, f in enumerate(CELLS): y, x = divmod(i, COLS); a = np.nan_to_num(f()); im[y * N:(y + 1) * N, x * N:(x + 1) * N, 3] = (np.clip(a, 0, 1) * 255).round().astype(np.uint8)
