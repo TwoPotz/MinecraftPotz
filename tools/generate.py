@@ -209,6 +209,7 @@ def advancements():
 def text():
     Q, a, b = quests.build(REALM[:10]); es.update(a); en.update(b); J(R + '/potz/quests.json', Q); J(R + '/potz/ruins.json', ruins.table()); J(R + '/potz/arsenal.json', arsenal.table())
     for k, e, n in TEXT: es[k] = e; en[k] = n
+    import lore; lore.check(); [d.update({k: v[j] for k, *v in lore.TEXT}) for j, d in enumerate((es, en))]  # epítetos y consejos de jefes
     for w, e, n in ABIL: es[f'item.potz.{w}.ability'] = e; en[f'item.potz.{w}.ability'] = n
     for t, e, n in SETB: es[f'set.potz.{t}'] = e; en[f'set.potz.{t}'] = n
     for l in ('es_es', 'es_mx', 'es_ar', 'es_cl', 'es_uy', 'es_ve', 'es_ec'): J(A + f'lang/{l}.json', es)

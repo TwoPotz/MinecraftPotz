@@ -25,7 +25,8 @@ public class QuestScreen extends Screen {
 	private static double side;
 	private static int chapter = -1;
 	private static String picked;
-	private double scroll;
+	private double scroll, read;
+	private String reading;
 	private int px, py, pw, ph, left, mid;
 
 	public QuestScreen() { super(Component.translatable("potz.quest.title")); }
@@ -80,15 +81,27 @@ public class QuestScreen extends Screen {
 		g.disableScissor(); if (max > 0) { int bar = Math.max(12, lh * lh / (list.size() * 24)), by = lt + (int) ((lh - bar) * this.scroll / max); g.fill(lx + lw - 4, lt, lx + lw - 2, lt + lh, PANEL); g.fill(lx + lw - 4, by, lx + lw - 2, by + bar, accent); }
 		// detalle
 		Quest q = Quests.ALL.get(picked); int dx = lx + lw + 2, dw = this.px + this.pw - dx - 6, y = lt; g.fill(dx - 2, lt, dx + dw + 2, lt + lh, PANEL); dx += 3; dw -= 6;
-		for (var line : this.font.split(Component.translatable("quest.potz." + q.id()), dw)) { g.text(this.font, line, dx, y + 5, accent); y += 10; } y += 8;
-		for (var line : this.font.split(Component.translatable("quest.potz." + q.id() + ".desc"), dw)) { if (y > lt + lh - 74) break; g.text(this.font, line, dx, y, TEXT); y += 10; } y += 4;
-		if (!Quests.unlocked(p, q)) for (String r : q.requires()) if (!p.claimed().contains(r) && y < lt + lh - 66) for (var line : this.font.split(Component.translatable("potz.quest.requires", Component.translatable("quest.potz." + r)), dw)) { g.text(this.font, line, dx, y, 0xFFFF8080); y += 10; }
+		// el texto entero cabe siempre: si es más alto que el panel, se desplaza con la rueda
+		if (!q.id().equals(this.reading)) { this.reading = q.id(); this.read = 0; }
+		int view = lh - 64, high = this.page(null, p, q, dx, 0, dw, accent), over = Math.max(0, high - view); if (over > 0) { dw -= 4; over = Math.max(0, this.page(null, p, q, dx, 0, dw, accent) - view); } this.read = Mth.clamp(this.read, 0, over);
+		g.enableScissor(dx - 3, lt + 1, dx + dw + 6, lt + view); this.page(g, p, q, dx, y - (int) this.read, dw, accent); g.disableScissor();
+		if (over > 0) { dw += 4; int bar = Math.max(12, view * view / (view + over)), at = lt + (int) ((view - bar) * this.read / over); g.fill(dx + dw, lt + 1, dx + dw + 2, lt + view, INK); g.fill(dx + dw, at + 1, dx + dw + 2, at + bar, accent); }
 		int by = lt + lh - 18, ry = by - 40; g.fill(dx, ry - 3, dx + dw, ry - 2, LINE); g.text(this.font, Component.translatable("potz.quest.rewards"), dx, ry + 1, GOLD); Component xp = Component.translatable("potz.quest.xp", q.xp()); if (this.font.width(xp) + this.font.width(Component.translatable("potz.quest.rewards")) + 8 < dw) g.text(this.font, xp, dx + dw - this.font.width(xp), ry + 1, OK);
 		for (int i = 0; i < q.rewards().size(); i++) { ItemStack s = icon(q.rewards().get(i).item()); s.setCount(q.rewards().get(i).count()); int ix = dx + i * 24; g.fill(ix, ry + 13, ix + 20, ry + 33, INK); g.item(s, ix + 2, ry + 15); g.itemDecorations(this.font, s, ix + 2, ry + 15); if (in(mx, my, ix, ry + 13, 20, 20)) g.setTooltipForNextFrame(this.font, s, mx, my); }
 		if (Quests.ready(p, q)) this.button(g, dx, by, dw, 14, Component.translatable("potz.quest.claim"), mx, my);
 		else { g.fill(dx, by, dx + dw, by + 14, INK); float f = p.claimed().contains(q.id()) ? 1 : q.type().equals("boss_time") ? 0 : Mth.clamp((float) p.get(Quests.key(q)) / q.count(), 0, 1); g.fill(dx + 1, by + 1, dx + 1 + (int) ((dw - 2) * f), by + 13, 0xFF3F6B48); g.centeredText(this.font, this.status(p, q), dx + dw / 2, by + 3, TEXT); }
 	}
 
+	/** Escribe el detalle de una misión y devuelve dónde acaba; con g nulo solo mide. */
+	private int page(GuiGraphicsExtractor g, Progress p, Quest q, int x, int y, int w, int accent) {
+		y = this.block(g, Component.translatable("quest.potz." + q.id()), x, y + 5, w, accent); String boss = q.type().equals("kill") && q.id().startsWith("boss_") ? "boss.potz." + q.target() : null;
+		if (boss != null) y = this.block(g, Component.translatable(boss + ".epithet").withStyle(net.minecraft.ChatFormatting.ITALIC), x, y + 1, w, 0xFFC9BFDC);
+		y = this.block(g, Component.translatable("quest.potz." + q.id() + ".desc"), x, y + 4, w, TEXT);
+		if (boss != null) { y = this.block(g, Component.translatable("potz.quest.tip"), x, y + 4, w, GOLD); y = this.block(g, Component.translatable(boss + ".tip"), x, y, w, 0xFFBFE8C8); }
+		if (!Quests.unlocked(p, q)) { y += 4; for (String r : q.requires()) if (!p.claimed().contains(r)) y = this.block(g, Component.translatable("potz.quest.requires", Component.translatable("quest.potz." + r)), x, y, w, 0xFFFF8080); }
+		return y;
+	}
+	private int block(GuiGraphicsExtractor g, Component c, int x, int y, int w, int ink) { for (var line : this.font.split(c, w)) { if (g != null) g.text(this.font, line, x, y, ink); y += 10; } return y; }
 	private Component status(Progress p, Quest q) {
 		if (p.claimed().contains(q.id())) return Component.translatable("potz.quest.claimed"); int n = p.get(Quests.key(q)); if (!Quests.unlocked(p, q)) return Component.translatable("potz.quest.locked");
 		return Component.literal(q.type().equals("boss_time") ? (n == 0 ? "—" : n + " s") + " / " + q.count() + " s" : Math.min(n, q.count()) + " / " + q.count());
@@ -118,6 +131,6 @@ public class QuestScreen extends Screen {
 	}
 	private void send(String id) { ClientPlayNetworking.send(new Quests.Claim(id)); this.click(); }
 	private void click() { this.minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1)); }
-	@Override public boolean mouseScrolled(double x, double y, double dx, double dy) { if (x < this.px + this.left) side = Mth.clamp(side - dy * RH * 2, 0, this.sideMax()); else this.scroll -= dy * 24; return true; }
+	@Override public boolean mouseScrolled(double x, double y, double dx, double dy) { if (x < this.px + this.left) side = Mth.clamp(side - dy * RH * 2, 0, this.sideMax()); else if (x >= this.px + this.left + this.mid) this.read -= dy * 10; else this.scroll -= dy * 24; return true; }
 	@Override public boolean isPauseScreen() { return false; }
 }
