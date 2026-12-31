@@ -55,12 +55,9 @@ final class Arcana {
 	}
 
 	private Arcana() { }
-	private static java.lang.reflect.Method poise; private static boolean sought;
 	/** Daña la postura de un jefe; no hace nada con lo demás. */
-	static void poise(ServerLevel l, LivingEntity t, double amount) {
-		if (!(t instanceof PotzBoss)) return; if (!sought) { sought = true; try { poise = PotzBoss.class.getMethod("poise", ServerLevel.class, double.class); } catch (NoSuchMethodException e) { poise = null; } }
-		if (poise != null) try { poise.invoke(t, l, amount); } catch (ReflectiveOperationException e) { poise = null; }
-	}
+	static void poise(ServerLevel l, LivingEntity t, double amount) { if (t instanceof PotzBoss b) b.poise(l, amount); }
+
 	/** Al repetir un golpe el juego vuelve a aplicarle la dificultad: esto la descuenta antes. */
 	private static float unscaled(ServerLevel l, net.minecraft.world.damagesource.DamageSource src, float x) { return !src.scalesWithDifficulty() ? x : switch (l.getDifficulty()) { case EASY -> x > 2 ? (x - 1) * 2 : x; case HARD -> x / 1.5f; default -> x; }; }
 	/** Un golpe recibido mientras el arma está en guardia: la égida lo devuelve; el gong lo amortigua y lo guarda. */

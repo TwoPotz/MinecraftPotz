@@ -145,7 +145,7 @@ public class PotzBoss extends PotzMob {
 	public boolean hurtServer(ServerLevel level, DamageSource source, float damage) {
 		if (source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) return super.hurtServer(level, source, damage);
 		if (this.shield > 0 || source.getEntity() == null || source.getEntity().distanceTo(this) > 40) return false;
-		double team = 1 + .5 * Math.max(0, this.fighters(level).size() - 1), k = Spec.taken(this.spec) / team;
+		double team = 1 + .5 * Math.max(0, this.fighters(level).size() - 1), k = Spec.taken(this.spec) / team * Arcana.slayer(source);
 		float was = this.getHealth(); boolean full = !(source.getEntity() instanceof ServerPlayer p) || p.getAttackStrengthScale(.5f) > .9f;
 		if (!super.hurtServer(level, source, (float) (Math.min(damage, HIT_CAP) * k * (this.staggered > 0 ? FRAIL : 1)))) return false;
 		// cada golpe pesa por lo que duele: los cargados y las habilidades rompen bastante más que el picoteo o las ráfagas

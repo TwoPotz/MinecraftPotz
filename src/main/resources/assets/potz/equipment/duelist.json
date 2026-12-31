@@ -1,0 +1,14 @@
+{
+  "layers": {
+    "humanoid": [
+      {
+        "texture": "potz:duelist"
+      }
+    ],
+    "humanoid_leggings": [
+      {
+        "texture": "potz:duelist"
+      }
+    ]
+  }
+}

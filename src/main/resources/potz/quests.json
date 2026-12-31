@@ -13414,6 +13414,196 @@
     ]
   },
   {
+    "id": "gather_sentry",
+    "chapter": 51,
+    "type": "item",
+    "target": "potz:sentry_essence",
+    "count": 16,
+    "icon": "potz:sentry_essence",
+    "rewards": [
+      {
+        "item": "potz:infernal_ingot",
+        "count": 3
+      }
+    ],
+    "xp": 260,
+    "requires": []
+  },
+  {
+    "id": "set_sentry",
+    "chapter": 51,
+    "type": "wear",
+    "target": "sentry",
+    "count": 4,
+    "icon": "potz:sentry_chestplate",
+    "rewards": [
+      {
+        "item": "minecraft:golden_apple",
+        "count": 10
+      },
+      {
+        "item": "minecraft:diamond",
+        "count": 6
+      }
+    ],
+    "xp": 650,
+    "requires": [
+      "gather_sentry"
+    ]
+  },
+  {
+    "id": "gather_medic",
+    "chapter": 51,
+    "type": "item",
+    "target": "potz:medic_essence",
+    "count": 16,
+    "icon": "potz:medic_essence",
+    "rewards": [
+      {
+        "item": "potz:infernal_ingot",
+        "count": 3
+      }
+    ],
+    "xp": 260,
+    "requires": []
+  },
+  {
+    "id": "set_medic",
+    "chapter": 51,
+    "type": "wear",
+    "target": "medic",
+    "count": 4,
+    "icon": "potz:medic_chestplate",
+    "rewards": [
+      {
+        "item": "minecraft:golden_apple",
+        "count": 10
+      },
+      {
+        "item": "minecraft:diamond",
+        "count": 6
+      }
+    ],
+    "xp": 650,
+    "requires": [
+      "gather_medic"
+    ]
+  },
+  {
+    "id": "gather_duelist",
+    "chapter": 51,
+    "type": "item",
+    "target": "potz:duelist_essence",
+    "count": 16,
+    "icon": "potz:duelist_essence",
+    "rewards": [
+      {
+        "item": "potz:infernal_ingot",
+        "count": 3
+      }
+    ],
+    "xp": 260,
+    "requires": []
+  },
+  {
+    "id": "set_duelist",
+    "chapter": 51,
+    "type": "wear",
+    "target": "duelist",
+    "count": 4,
+    "icon": "potz:duelist_chestplate",
+    "rewards": [
+      {
+        "item": "minecraft:golden_apple",
+        "count": 10
+      },
+      {
+        "item": "minecraft:diamond",
+        "count": 6
+      }
+    ],
+    "xp": 650,
+    "requires": [
+      "gather_duelist"
+    ]
+  },
+  {
+    "id": "gather_bulwark",
+    "chapter": 51,
+    "type": "item",
+    "target": "potz:bulwark_essence",
+    "count": 16,
+    "icon": "potz:bulwark_essence",
+    "rewards": [
+      {
+        "item": "potz:void_ingot",
+        "count": 3
+      }
+    ],
+    "xp": 320,
+    "requires": []
+  },
+  {
+    "id": "set_bulwark",
+    "chapter": 51,
+    "type": "wear",
+    "target": "bulwark",
+    "count": 4,
+    "icon": "potz:bulwark_chestplate",
+    "rewards": [
+      {
+        "item": "minecraft:golden_apple",
+        "count": 12
+      },
+      {
+        "item": "minecraft:diamond",
+        "count": 7
+      }
+    ],
+    "xp": 800,
+    "requires": [
+      "gather_bulwark"
+    ]
+  },
+  {
+    "id": "gather_hunter",
+    "chapter": 51,
+    "type": "item",
+    "target": "potz:hunter_essence",
+    "count": 16,
+    "icon": "potz:hunter_essence",
+    "rewards": [
+      {
+        "item": "potz:void_ingot",
+        "count": 3
+      }
+    ],
+    "xp": 320,
+    "requires": []
+  },
+  {
+    "id": "set_hunter",
+    "chapter": 51,
+    "type": "wear",
+    "target": "hunter",
+    "count": 4,
+    "icon": "potz:hunter_chestplate",
+    "rewards": [
+      {
+        "item": "minecraft:golden_apple",
+        "count": 12
+      },
+      {
+        "item": "minecraft:diamond",
+        "count": 7
+      }
+    ],
+    "xp": 800,
+    "requires": [
+      "gather_hunter"
+    ]
+  },
+  {
     "id": "horn",
     "chapter": 51,
     "type": "item",

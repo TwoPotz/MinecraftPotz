@@ -17,6 +17,11 @@
     "potz:stardust_helmet",
     "potz:crimson_helmet",
     "potz:sun_helmet",
-    "potz:echo_helmet"
+    "potz:echo_helmet",
+    "potz:sentry_helmet",
+    "potz:medic_helmet",
+    "potz:duelist_helmet",
+    "potz:bulwark_helmet",
+    "potz:hunter_helmet"
   ]
 }

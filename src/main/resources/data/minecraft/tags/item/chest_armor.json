@@ -17,6 +17,11 @@
     "potz:stardust_chestplate",
     "potz:crimson_chestplate",
     "potz:sun_chestplate",
-    "potz:echo_chestplate"
+    "potz:echo_chestplate",
+    "potz:sentry_chestplate",
+    "potz:medic_chestplate",
+    "potz:duelist_chestplate",
+    "potz:bulwark_chestplate",
+    "potz:hunter_chestplate"
   ]
 }

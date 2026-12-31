@@ -12,6 +12,11 @@
     "potz:stardust_essence",
     "potz:crimson_essence",
     "potz:sun_essence",
-    "potz:echo_essence"
+    "potz:echo_essence",
+    "potz:sentry_essence",
+    "potz:medic_essence",
+    "potz:duelist_essence",
+    "potz:bulwark_essence",
+    "potz:hunter_essence"
   ]
 }

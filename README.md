@@ -1,6 +1,6 @@
 # Cincuenta Ruinas
 
-Mod de Fabric para **Minecraft 26.3**: 150 criaturas (70 jefes), 50 ruinas con 50 reinos, 20 santuarios griegos, 87 armas y varitas, 18 armaduras, 18 adornos y 640 misiones. Está pensado para que el netherite completo no baste.
+Mod de Fabric para **Minecraft 26.3**: 150 criaturas (70 jefes), 50 ruinas con 50 reinos, 20 santuarios griegos, 99 armas y varitas, 23 armaduras, 18 adornos y 662 misiones. Está pensado para que el netherite completo no baste.
 
 ## Instalación
 
@@ -106,6 +106,83 @@ Los jefes tienen fases, tope de daño por golpe y más vida por cada jugador en 
 | Umbral de la Esfinge | Esfinge | 6 | Tablilla de la Esfinge |
 | Santuario de Poseidón | Escila | 8 | Tridente de Poseidón |
 
+## Cómo vencer a cada jefe
+
+El mismo consejo aparece en la Crónica, en la misión de cada jefe.
+
+| Jefe | Epíteto | Consejo |
+|---|---|---|
+| Guardián de la Cripta | El que cerró la tumba por dentro | Cuando gira se forma un anillo de huesos: pégate a él, el centro es seguro. |
+| Reina Tejedora | Madre de ocho mil hijas | Limpia primero las crías y no pares: brota bajo tus pies al desenterrarse. |
+| Faraón Carmesí | El sol que nunca se pone | Al detener el tiempo deja una condena a tus pies: guarda fuerzas para salir en cuanto se reanude. |
+| Rey Glacial | Corona del último invierno | Tras alzar la guardia hiela todo a su alrededor menos el centro: acércate en vez de huir. |
+| Madre del Fango | La que traga aldeas | Si se detiene a sanar, golpéala sin descanso: con poco daño rompes la cura y queda aturdida. |
+| Señor de la Tormenta | Voz de todos los truenos | No te juntes con tus aliados: sus golpes saltan en cadena de uno a otro. |
+| Coloso de Obsidiana | La montaña que camina | Aguanta su cadena de anillos en la fase final: al acabar queda agotado y es tu momento. |
+| Señor de la Forja | Martillo del mundo viejo | Lleva resistencia al fuego y sal de sus surcos hacia un lado, nunca hacia atrás. |
+| Archilich | Mil almas en una garganta | Rompe la línea de visión con un pilar cuando te drene: sin verte no se cura. |
+| Devorador del Vacío | El hambre antes de la luz | En el Juicio solo hay un refugio: corre a la cúpula verde antes de que se cierre el anillo. |
+| Abad de las Polillas | Devoto de la última llama | En la fase final solo se respira dentro del círculo verde: síguelo aunque dejes de pegar. |
+| Almirante Ahogado | Capitán de lo que se hundió | Su ancla viaja en línea recta: apártate a un lado en cuanto veas la marca. |
+| Rey de las Esporas | El bosque que piensa | Se regenera sin parar salvo cuando arde: préndele fuego. |
+| La Relojera | La que da cuerda al mundo | Cuando brille el reloj a sus pies, no gastes golpes: volverá a la vida que tenía. |
+| Rey de la Cosecha | Siega todo lo que crece | Sus guadañas van y vuelven: no te relajes tras el primer pase. |
+| Emperatriz de la Miel | Dulce trono, largo aguijón | La miel del suelo te clava en el sitio: pelea siempre sobre piso limpio. |
+| El Titiritero | Todos los hilos llevan a su mano | Si te ata un hilo, quédate dentro del círculo: alejarte del nudo hiere y te arrastra. |
+| La Reina Anguila | Relámpago bajo el agua | Espera a que se apaguen sus orbes para acercarte y no te detengas bajo los rayos. |
+| Gusano de las Dunas | El desierto tiene dientes | Bajo la arena es invulnerable: corre, esquiva la marca y golpea cuando emerja. |
+| El Astrónomo Ciego | El que mira sin ojos | La estrella gigante tarda en caer: sal de su círculo sin perder tiempo en atacar. |
+| El Reflejo | Tu propia mano en tu contra | Devuelve flechas y proyectiles: pelea cuerpo a cuerpo. |
+| La Bibliotecaria | Silencio, o será eterno | Borra tus pociones y se cura con ellas: no las bebas todas al empezar. |
+| El Mamut Primigenio | Pisa y nace un valle | En la fase final embiste seis veces seguidas y queda exhausto: esquiva y luego castígalo. |
+| Ídolo de Jade | El dios que nadie recuerda | De frente su piedra frena parte del daño: atácalo por la espalda y no lo mires a los ojos. |
+| La Serpiente Emplumada | Cielo con escamas | Sus pasadas trazan una línea recta: crúzala hacia un lado, no corras por ella. |
+| General Oni | Mil filos y ninguna duda | Cuando brille en guardia no lo golpees: contesta. Espera a que baje el sable. |
+| El Rape Colosal | La única luz del abismo | Su luz tira mucho menos de quien no la ve: ponte tras un muro hasta que se apague. |
+| Matriarca de Coral | El arrecife es su cuerpo | Sus púas hieren a quien la toca: pelea con arco o varita, siempre a distancia. |
+| Dragón de Geoda | Corazón de cristal, alma de filo | Mira el suelo: siembra minas brillantes que solo estallan si las pisas. |
+| Verdugo sin Cabeza | Aún busca su última cabeza | Sus tajos pegan más cuanta menos vida te queda: cúrate pronto, no al final. |
+| Doctor de la Peste | La cura es peor | Préndele fuego para frenar su regeneración y no pelees dentro de sus charcos. |
+| Campeón Invicto | Nunca ha oído un abucheo | Su escudo cubre el frente: rodéalo tras cada embestida. |
+| La Ballena Celeste | La que sostiene las nubes | Cuando salte, sal del círculo: cada caída de la serie es más ancha que la anterior. |
+| Bailarina de Porcelana | Baila hasta romperte | Pégate a ella en los anillos y aléjate en el giro que los cierra: siempre sigue ese compás. |
+| Dragón Óseo | Murió y no hizo caso | Tras los pilares te encierra en una jaula: no toques el anillo y sal del centro en cuanto desaparezca. |
+| La Diva | Nadie sale antes del último acto | Rompe la línea de visión: sin verte no puede drenarte y su canto apenas tira. |
+| El Jardinero | Poda a los que crecen torcidos | Cambia de lugar contigo y ambos sitios estallan: muévete justo después del intercambio. |
+| Organista de Basalto | Música que derrite la piedra | Sus anillos se abren del centro hacia fuera: entra en el que acaba de estallar. |
+| El Conde | Anfitrión de la noche sin fin | Si se detiene a rehacerse, hazle mucho daño enseguida: lo interrumpes y queda aturdido. |
+| Tirano Dorado | Todo tiene precio, incluso tú | Aléjate cuando gire a tu lado: agarra a quien tenga cerca y lo lanza por los aires. |
+| El Maquinista | Próxima parada: ninguna | Embiste varias veces seguidas en línea recta: apártate de la vía, no retrocedas por ella. |
+| Titán del Umbral | Llave y cerradura del mundo | No gastes la carrera contra su tirón: guárdala para salir de su círculo cuando cese. |
+| Manta Nebular | Nada donde nacen los soles | Después de atraerte viene un golpe en círculo: corre hacia fuera en cuanto ceda el tirón. |
+| El Geómetra | Dos rectas que sí se cruzan | Devuelve los proyectiles y su tablero alterna casillas: pisa la que acaba de estallar. |
+| Reina sin Rostro | Olvidó su rostro y quiere el tuyo | Aparta la vista cuando avise la mirada y vigila tu mano: te cambia el arma empuñada. |
+| El Rey Negro | Mueve último y gana | Sus rayos van en cruz y luego en diagonal: quédate entre ambos y pasa tras el primero. |
+| El Corazón Eco | Late y el mundo se apaga | Salta las ondas de su latido: tras la serie final queda agotado y puedes castigarlo. |
+| El Cronófago | Se comió el día de mañana | Golpea donde estabas hace un instante: no te detengas ni vuelvas sobre tus pasos. |
+| El Sol Muerto | Brilla de pura rabia | Resistencia al fuego y paciencia: gira en el mismo sentido que sus rayos. |
+| El Arquitecto | Dibujó tu final hace siglos | Su Juicio deja un solo refugio verde: tenlo siempre como prioridad sobre atacar. |
+| Minotauro | Ningún hilo lleva de vuelta | Embiste tres veces seguidas: esquiva de lado y contesta después de la tercera. |
+| Medusa | No le sostengas la mirada | Cuando avise la mirada, dale la espalda: solo petrifica a quien la observa. |
+| Hidra de Lerna | Corta una y verás | Se regenera salvo cuando arde: préndele fuego y no dejes que se rehaga. |
+| Polifemo | Un solo ojo, demasiada puntería | Lanza rocas a quien huye y agarra a quien se pega: rodéalo a media distancia. |
+| Pitón | Respira bajo el oráculo | Golpea donde estabas hace un momento y luego se entierra: nunca te detengas. |
+| Caronte | Acepta monedas o almas | Su remo engancha en línea recta: hazte a un lado o acabarás en la barca. |
+| Ícaro Caído | Cayó y sigue ardiendo | Tras su serie de caídas queda agotado en el suelo: reserva ahí tus mejores golpes. |
+| Parténope | La última canción del mar | Su canto arrastra mucho menos a quien está fuera de su vista: cúbrete tras una columna. |
+| Pandora | Una rendija bastó | Nunca repite un orden: lee las marcas del suelo y guarda aire para la cúpula verde. |
+| Eco de Zeus | Lo que queda de un dios | Sepárate de tus aliados y, en su Juicio, corre a una de las dos cúpulas verdes. |
+| Cerbero | Tres cabezas, una sola salida | Muerde con una cabeza tras otra en línea recta: rodéalo en vez de retroceder. |
+| León de Nemea | Piel que ningún filo abre | De frente su piel frena casi todo el daño: golpéalo por la espalda. |
+| Talos | Bronce con sangre de fuego | Es lento y su frente aguanta: gira a su espalda y no pises su rastro ardiente. |
+| Aracne | Tejió mejor que una diosa | Si te ata a un nudo, no tires: quédate en el círculo hasta que el hilo se suelte. |
+| Sombra de Odiseo | Nadie, hijo de nadie | Hay copias, minas y una guardia que contesta: ataca solo cuando no esté brillando. |
+| Atlas | Cansado de cargar el cielo | Deja caer tres cielos seguidos y queda agotado: esquívalos y aprovecha. |
+| Quirón | Maestro de todos los héroes | No huyas en línea recta de sus flechas y, si se detiene a sanar, interrúmpelo a golpes. |
+| Quimera | Tres bestias y un solo enojo | Escupe fuego en tres surcos: colócate entre ellos y cuidado con el veneno que sigue. |
+| Esfinge | Responde o arrodíllate | En su acertijo corre al color de la respuesta correcta: es el único lugar seguro. |
+| Escila | Seis cuellos y un remolino | Tras el remolino golpea lo que tiene pegado: sal del borde en cuanto deje de tirar. |
+
 ## Armas y varitas
 
 Todas tienen habilidad con clic derecho. El primer golpe de cada habilidad hace, como mínimo, el daño del arma, y cuentan sus encantamientos. Hiere a monstruos y a lo que tengas apuntado; una mascota o un aldeano que pase cerca no recibe daño.
@@ -185,6 +262,12 @@ Con pico o a mano se rompe cualquier bloque, también en ruinas y reinos. En los
 | Globo de Atlas | 4 | Peso del Cielo: eleva a todos y los aplasta |
 | Báculo de la Quimera | 4 | Tres Naturalezas: fuego, veneno y embestida |
 | Tridente de Poseidón | 4 | Seis Bocas: remolino que devora y maremoto |
+| Pica del Centinela | 4 | Guardia: 3 s con un 40 % menos de daño; quien se te eche encima se ensarta. +60 % de daño a jefes |
+| Grilletes del Carcelero | 4 | Presidio: ata al suelo hasta a seis; los esbirros no se mueven en 5 s. +60 % de daño a jefes |
+| Kris del Rastreador | 4 | Marca: a los 3 s detona con parte del daño que la presa haya sufrido. +60 % de daño a jefes |
+| Estandarte de la Marea | 4 | Plantar Estandarte: 8 s en los que tu grupo se cura y sufre un 35 % menos de daño. +60 % de daño a jefes |
+| Arbalesta del Defecto | 4 | Punto Débil: un virote pesado; en la cabeza pega el doble y quiebra la postura. +60 % de daño a jefes |
+| Luna Segadora | 4 | Última Luna: cuanta menos vida le quede a la presa, más hondo corta. +60 % de daño a jefes |
 | Hoja del Vacío | 5 | Paso del Vacío: te teletransporta tras el objetivo y golpea |
 | Báculo del Colapso | 5 | Colapso: atrae y tritura a los enemigos |
 | Filo del Devorador | 5 | Horizonte de Sucesos: corte expansivo de 12 bloques que devora vida |
@@ -203,6 +286,12 @@ Con pico o a mano se rompe cualquier bloque, también en ruinas y reinos. En los
 | Lanza del Sol Muerto | 5 | Mediodía: rayo solar continuo de 28 bloques |
 | Pluma del Arquitecto | 5 | Plano Maestro: cuadrícula, columnas y jaula a la vez |
 | Rayo de Zeus | 5 | Fulgor: siete relámpagos en cadena |
+| Mazo Rompeguardias | 5 | Quebranto: un mazazo que destroza la postura de los jefes. +100 % de daño a jefes |
+| Hoja Égida | 5 | Contragolpe: si te golpean en el primer segundo, lo anulas todo, ruina incluida, y devuelves un tajo triple. +100 % de daño a jefes |
+| Vara del Bastión | 5 | Barrera: cúpula de 6 s que borra proyectiles y quita al grupo un 65 % de todo daño. +100 % de daño a jefes |
+| Orbe del Reloj de Arena | 5 | Arena Lenta: 6 s en los que proyectiles y enemigos cercanos van a cámara lenta. +100 % de daño a jefes |
+| Mangual del Mediodía | 5 | Tres Soles: dos vueltas abrasadoras y un mazazo que rompe la postura. +100 % de daño a jefes |
+| Gong Resonante | 5 | Resonancia: 3 s absorbiendo el 80 % de cada golpe, y luego los devuelve en una onda. +100 % de daño a jefes |
 
 ## Armaduras
 
@@ -226,6 +315,11 @@ Con pico o a mano se rompe cualquier bloque, también en ruinas y reinos. En los
 | Carmesí | 12% de robo de vida y +30% de daño con poca vida |
 | Solar | inmune al fuego y abrasas a quien se acerque |
 | Del eco | +6 corazones y al recibir daño liberas una onda sónica |
+| Del vigía | 40% menos daño de jefes. Las criaturas cercanas brillan, y sus ataques con aviso y proyectiles te hacen otro 40% menos |
+| Del sanador | 40% menos daño de jefes. Cerca de uno curas 1 corazón por segundo a tu grupo, 2 a los malheridos, y quitas veneno y marchitamiento |
+| Del duelista | 40% menos daño de jefes. Agáchate justo antes de un golpe para esquivarlo y ganar 8 s de velocidad y +50% de daño |
+| Del baluarte | 50% menos daño de jefes, +5 corazones y nada te empuja. Cada 60 s sobrevives a un golpe mortal |
+| Del cazajefes | 50% menos daño de jefes. Junto a uno pegas un 20% más, y otro 2% por segundo de pelea hasta el 60% |
 
 ## Adornos
 

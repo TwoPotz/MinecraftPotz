@@ -462,6 +462,131 @@
           }
         }
       }
+    },
+    "sentry": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:equipment": {
+              "head": {
+                "items": "potz:sentry_helmet"
+              },
+              "chest": {
+                "items": "potz:sentry_chestplate"
+              },
+              "legs": {
+                "items": "potz:sentry_leggings"
+              },
+              "feet": {
+                "items": "potz:sentry_boots"
+              }
+            }
+          }
+        }
+      }
+    },
+    "medic": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:equipment": {
+              "head": {
+                "items": "potz:medic_helmet"
+              },
+              "chest": {
+                "items": "potz:medic_chestplate"
+              },
+              "legs": {
+                "items": "potz:medic_leggings"
+              },
+              "feet": {
+                "items": "potz:medic_boots"
+              }
+            }
+          }
+        }
+      }
+    },
+    "duelist": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:equipment": {
+              "head": {
+                "items": "potz:duelist_helmet"
+              },
+              "chest": {
+                "items": "potz:duelist_chestplate"
+              },
+              "legs": {
+                "items": "potz:duelist_leggings"
+              },
+              "feet": {
+                "items": "potz:duelist_boots"
+              }
+            }
+          }
+        }
+      }
+    },
+    "bulwark": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:equipment": {
+              "head": {
+                "items": "potz:bulwark_helmet"
+              },
+              "chest": {
+                "items": "potz:bulwark_chestplate"
+              },
+              "legs": {
+                "items": "potz:bulwark_leggings"
+              },
+              "feet": {
+                "items": "potz:bulwark_boots"
+              }
+            }
+          }
+        }
+      }
+    },
+    "hunter": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:equipment": {
+              "head": {
+                "items": "potz:hunter_helmet"
+              },
+              "chest": {
+                "items": "potz:hunter_chestplate"
+              },
+              "legs": {
+                "items": "potz:hunter_leggings"
+              },
+              "feet": {
+                "items": "potz:hunter_boots"
+              }
+            }
+          }
+        }
+      }
     }
   },
   "requirements": [
@@ -483,7 +608,12 @@
       "stardust",
       "crimson",
       "sun",
-      "echo"
+      "echo",
+      "sentry",
+      "medic",
+      "duelist",
+      "bulwark",
+      "hunter"
     ]
   ]
 }

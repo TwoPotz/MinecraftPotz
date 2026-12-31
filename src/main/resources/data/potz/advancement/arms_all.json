@@ -882,6 +882,126 @@
           }
         ]
       }
+    },
+    "sentinel_pike": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "potz:sentinel_pike"
+          }
+        ]
+      }
+    },
+    "shackle_chains": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "potz:shackle_chains"
+          }
+        ]
+      }
+    },
+    "posture_maul": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "potz:posture_maul"
+          }
+        ]
+      }
+    },
+    "aegis_blade": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "potz:aegis_blade"
+          }
+        ]
+      }
+    },
+    "hunter_kris": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "potz:hunter_kris"
+          }
+        ]
+      }
+    },
+    "tide_standard": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "potz:tide_standard"
+          }
+        ]
+      }
+    },
+    "bastion_rod": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "potz:bastion_rod"
+          }
+        ]
+      }
+    },
+    "flaw_arbalest": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "potz:flaw_arbalest"
+          }
+        ]
+      }
+    },
+    "hourglass_orb": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "potz:hourglass_orb"
+          }
+        ]
+      }
+    },
+    "reaper_moon": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "potz:reaper_moon"
+          }
+        ]
+      }
+    },
+    "solar_flail": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "potz:solar_flail"
+          }
+        ]
+      }
+    },
+    "resonant_gong": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "potz:resonant_gong"
+          }
+        ]
+      }
     }
   },
   "requirements": [
@@ -1145,6 +1265,42 @@
     ],
     [
       "scylla_trident"
+    ],
+    [
+      "sentinel_pike"
+    ],
+    [
+      "shackle_chains"
+    ],
+    [
+      "posture_maul"
+    ],
+    [
+      "aegis_blade"
+    ],
+    [
+      "hunter_kris"
+    ],
+    [
+      "tide_standard"
+    ],
+    [
+      "bastion_rod"
+    ],
+    [
+      "flaw_arbalest"
+    ],
+    [
+      "hourglass_orb"
+    ],
+    [
+      "reaper_moon"
+    ],
+    [
+      "solar_flail"
+    ],
+    [
+      "resonant_gong"
     ]
   ],
   "rewards": {

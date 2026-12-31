@@ -51,6 +51,26 @@
     {
       "id": "echo",
       "tier": 4
+    },
+    {
+      "id": "sentry",
+      "tier": 3
+    },
+    {
+      "id": "medic",
+      "tier": 3
+    },
+    {
+      "id": "duelist",
+      "tier": 3
+    },
+    {
+      "id": "bulwark",
+      "tier": 4
+    },
+    {
+      "id": "hunter",
+      "tier": 4
     }
   ],
   "arms": [
@@ -637,6 +657,102 @@
       "speed": -2.5,
       "cooldown": 9.0,
       "src": "scylla"
+    },
+    {
+      "id": "sentinel_pike",
+      "tier": 3,
+      "dmg": 5.0,
+      "speed": -2.6,
+      "cooldown": 8.0,
+      "src": "forge_wax"
+    },
+    {
+      "id": "shackle_chains",
+      "tier": 3,
+      "dmg": 6.0,
+      "speed": -2.4,
+      "cooldown": 10.0,
+      "src": "forge_ink"
+    },
+    {
+      "id": "posture_maul",
+      "tier": 4,
+      "dmg": 11.0,
+      "speed": -3.2,
+      "cooldown": 9.0,
+      "src": "forge_gear"
+    },
+    {
+      "id": "aegis_blade",
+      "tier": 4,
+      "dmg": 7.0,
+      "speed": -2.4,
+      "cooldown": 7.0,
+      "src": "forge_bronze"
+    },
+    {
+      "id": "hunter_kris",
+      "tier": 3,
+      "dmg": 4.0,
+      "speed": -1.6,
+      "cooldown": 8.0,
+      "src": "forge_amber"
+    },
+    {
+      "id": "tide_standard",
+      "tier": 3,
+      "dmg": 10.5,
+      "speed": -3.0,
+      "cooldown": 20.0,
+      "src": "forge_coral"
+    },
+    {
+      "id": "bastion_rod",
+      "tier": 4,
+      "dmg": 12.5,
+      "speed": -3.0,
+      "cooldown": 20.0,
+      "src": "forge_jade"
+    },
+    {
+      "id": "flaw_arbalest",
+      "tier": 3,
+      "dmg": 10.5,
+      "speed": -3.0,
+      "cooldown": 6.0,
+      "src": "forge_porcelain"
+    },
+    {
+      "id": "hourglass_orb",
+      "tier": 4,
+      "dmg": 12.5,
+      "speed": -3.0,
+      "cooldown": 14.0,
+      "src": "forge_stardust"
+    },
+    {
+      "id": "reaper_moon",
+      "tier": 3,
+      "dmg": 8.0,
+      "speed": -2.8,
+      "cooldown": 8.0,
+      "src": "forge_crimson"
+    },
+    {
+      "id": "solar_flail",
+      "tier": 4,
+      "dmg": 10.0,
+      "speed": -2.9,
+      "cooldown": 10.0,
+      "src": "forge_sun"
+    },
+    {
+      "id": "resonant_gong",
+      "tier": 4,
+      "dmg": 8.0,
+      "speed": -2.8,
+      "cooldown": 14.0,
+      "src": "forge_echo"
     }
   ]
 }

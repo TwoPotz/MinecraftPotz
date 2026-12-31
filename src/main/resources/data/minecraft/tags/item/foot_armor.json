@@ -17,6 +17,11 @@
     "potz:stardust_boots",
     "potz:crimson_boots",
     "potz:sun_boots",
-    "potz:echo_boots"
+    "potz:echo_boots",
+    "potz:sentry_boots",
+    "potz:medic_boots",
+    "potz:duelist_boots",
+    "potz:bulwark_boots",
+    "potz:hunter_boots"
   ]
 }

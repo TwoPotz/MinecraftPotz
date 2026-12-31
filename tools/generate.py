@@ -9,7 +9,7 @@ def J(p, o): os.makedirs(os.path.dirname(p), exist_ok=True); open(p, 'w', encodi
 def P(p, im): os.makedirs(os.path.dirname(p), exist_ok=True); im.save(p)
 es, en = {}, {}
 RU, MY = ruins.RUINS, ruins.MYTHS; NEW = [(c[0], c[1], c[2], c[3], c[4]) for c in ruins.C]; LORD = [(r['boss'], r['bes'], r['ben'], r['ea'], r['eb']) for r in RU + MY]
-SITES = [d[0] for d in DUNGEONS] + [r['id'] for r in RU + MY]; ALLB = [b[0] for b in BOSSES] + [r['boss'] for r in RU + MY]; RANK = list(range(10)) + [r['rank'] for r in RU + MY]; ESSOF = {m: s[0] for s in arsenal.SETS for m in s[12].split()}; ARMOF = {a['src']: a['id'] for a in arsenal.ARMS}
+SITES = [d[0] for d in DUNGEONS] + [r['id'] for r in RU + MY]; ALLB = [b[0] for b in BOSSES] + [r['boss'] for r in RU + MY]; RANK = list(range(10)) + [r['rank'] for r in RU + MY]; ESSOF = {m: s[0] for s in arsenal.SETS if s not in arsenal.HUNT for m in s[12].split()}; ESSUP = {m: s[0] for s in arsenal.HUNT for m in s[12].split()}; ARMOF = {a['src']: a['id'] for a in arsenal.ARMS}
 SPECS = {m[1]: m[3].split() for f in ('Bestiary', 'Creatures', 'Lords', 'Myths') for m in re.finditer(r'\b(?:mob|lord|boss)\("(\w+)",[^"]*"(\w+)", "([^"]*)"', open(R + '/../java/com/potz/' + f + '.java').read())}
 TNAMES = [t[0] for t in TIERS]; PIECES = [('helmet', 'Yelmo', 'Helmet'), ('chestplate', 'Pechera', 'Chestplate'), ('leggings', 'Grebas', 'Leggings'), ('boots', 'Botas', 'Boots')]
 ADJ = {('bone', 'chestplate'): 'Ósea', ('bone', 'leggings'): 'Óseas', ('bone', 'boots'): 'Óseas', ('infernal', 'leggings'): 'Infernales', ('infernal', 'boots'): 'Infernales', **{(k, p): v for k, v in (('stardust', 'Estelares'), ('sun', 'Solares'), ('crimson', 'Carmesíes')) for p in ('leggings', 'boots')}}
@@ -97,10 +97,11 @@ def loot():
         t = tier[m]; ps = [{'condition': k, 'rolls': 1, 'entries': [E(RAW[t][0], 0, 1 if m in ('broodling', 'plague_rat') or m in ESSOF else 2, 1, LOOK)]},
           {'condition': {'type': 'minecraft:all_of', 'terms': [k, {'type': 'minecraft:random_chance', 'chance': .05}]}, 'rolls': 1, 'entries': [E('vital_elixir', 1, None, 3), E('minecraft:golden_apple', 1, None, 2), E(TNAMES[t] + '_ingot', 1, None, 2)]}]
         if m in ESSOF: ps.append({'condition': k, 'rolls': 1, 'entries': [E(ESSOF[m] + '_essence', 0, 2, 1, LOOK)]})
+        if m in ESSUP: ps.append({'condition': k, 'rolls': 1, 'entries': [E(ESSUP[m] + '_essence', 0, 1, 1, LOOK)]})
         J(DT + f'loot_table/entities/{m}.json', {'type': 'minecraft:entity', 'pools': ps})
     for i, b in enumerate(ALLB):
         r = RANK[i]; t = quests.TIER[r]; near = [s for s in arsenal.SETS if abs(s[1] - t) <= 1]; own = sorted({ESSOF[m] for m in (RU + MY)[i - 10]['mobs'] if m in ESSOF}) if i > 9 else [s[0] for s in near if s[1] == t][:2]; own = own or [near[0][0]]
-        J(DT + f'loot_table/entities/{b}.json', {'type': 'minecraft:entity', 'pools': ([pool(1, E('sigil_' + b))] if i < 50 else []) + [pool(1, E(RAW[t][0], 8 + 2 * t, 14 + 2 * t)), pool(1, *[E(e + '_essence', 6 + t, 12 + t) for e in own])]})
+        J(DT + f'loot_table/entities/{b}.json', {'type': 'minecraft:entity', 'pools': ([pool(1, E('sigil_' + b))] if i < 50 else []) + [pool(1, E(RAW[t][0], 8 + 2 * t, 14 + 2 * t)), pool(1, *[E(e + '_essence', 6 + t, 12 + t) for e in own])] + ([pool(2, *[E(s[0] + '_essence', 6, 10) for s in arsenal.HUNT if s[1] <= (3 if r < 7 else 4)])] if r > 4 else [])})
         # cofre del jefe: solo tras vencerlo
         unique = i in (9, 49); J(DT + f'loot_table/chests/realm_{b}.json', {'type': 'minecraft:chest', 'pools': [pool(1, E(BOSS_WEAPON[i], 1, None, 1, *([] if unique else [ench(20 + 2 * r, 30 + 2 * r)]))), pool(1, E(TNAMES[t] + '_ingot', 5 + t, 9 + t)),
           pool((2, 3), *[E(f'{TNAMES[t]}_{p}', 1, None, 2, ench(18 + 2 * r, 28 + 2 * r)) for p, *_ in PIECES], *[E(f'{s[0]}_{p}', 1, None, 1, ench(18 + 2 * r, 28 + 2 * r)) for s in near for p, *_ in PIECES], E('minecraft:enchanted_golden_apple', 1, 1 + t // 2 + 1, 6)),
@@ -109,7 +110,7 @@ def loot():
         hi = [E('minecraft:golden_apple', 1, 2, 3), E('minecraft:diamond', 1, 2 + r // 2, 2 + r // 2), E('minecraft:enchanted_golden_apple', 1, None, 1 + r // 4), E('minecraft:netherite_scrap', 1, 1 + t, max(1, r - 3)), E('altar_core', 1, None, 1 + t // 2)]
         J(DT + f'loot_table/chests/{SITES[i]}.json', {'type': 'minecraft:chest', 'pools': [pool((3, 5), E('minecraft:iron_ingot', 3, 8 + r, 8), E('minecraft:gold_ingot', 3, 7 + r, 6), E('minecraft:emerald', 1, 4 + r, 5), E('minecraft:cooked_beef', 3, 8, 6), E('minecraft:arrow', 8, 24, 4), E('minecraft:experience_bottle', 2, 6 + r, 4), E('minecraft:ender_pearl', 1, 3, 2)),
           pool((1, 2 + r // 4), E(RAW[t][0], 2 + t, 6 + t, 6), E('vital_elixir', 1, 2 + r // 4, 4), E(TNAMES[t] + '_ingot', 1, 2 + t // 2, 2)), pool((1, 2), *[E(e + '_essence', 2, 5 + t) for e in own]), pool(1 + r // 4, *hi),
-          pool(1, *[E(f'{TNAMES[t]}_{p}', 1, None, 2, ench(5 + 2 * r, 15 + 2 * r)) for p, *_ in PIECES], *[E(f'{e}_{p}', 1, None, 1, ench(5 + 2 * r, 15 + 2 * r)) for e in own for p, *_ in PIECES], *[E(w[0], 1, None, 1, ench(5 + 2 * r, 15 + 2 * r)) for w in WEAPONS if w[2] == t and w[0] != 'devourer_edge'], *[E(ARMOF[s[0]], 1, None, 2) for s in near if s[1] <= t], chance=.18 + .02 * r), pool(1, E(TEMPLATES[i % 18]), chance=.15)]})
+          pool(1, *[E(f'{TNAMES[t]}_{p}', 1, None, 2, ench(5 + 2 * r, 15 + 2 * r)) for p, *_ in PIECES], *[E(f'{e}_{p}', 1, None, 1, ench(5 + 2 * r, 15 + 2 * r)) for e in own for p, *_ in PIECES], *[E(w[0], 1, None, 1, ench(5 + 2 * r, 15 + 2 * r)) for w in WEAPONS if w[2] == t and w[0] != 'devourer_edge'], *[E(ARMOF[s[0]], 1, None, 2) for s in near if s[1] <= t and s[0] in ARMOF], chance=.18 + .02 * r), pool(1, E(TEMPLATES[i % 18]), chance=.15)]})
 # ------------------------------------------------------------ recetas y etiquetas
 def recipes():
     def shaped(id, pat, key, n=1, cat='equipment'): J(DT + f'recipe/{id}.json', {'type': 'minecraft:crafting_shaped', 'category': cat, 'pattern': pat, 'key': {k: v if ':' in v else 'potz:' + v for k, v in key.items()}, 'result': {'id': 'potz:' + id, **({'count': n} if n > 1 else {})}})
@@ -127,7 +128,7 @@ def recipes():
     for (id, t, *_) in arsenal.SETS:
         key = {'X': id + '_essence', 'I': TNAMES[t] + '_ingot'}
         for k, p in (('helmet', ['XIX', 'X X']), ('chestplate', ['X X', 'XIX', 'XXX']), ('leggings', ['XIX', 'X X', 'X X']), ('boots', ['X X', 'X X'])): shaped(f'{id}_{k}', p, key if any('I' in q for q in p) else {'X': id + '_essence'})
-        shaped(ARMOF[id], [' XI', ' SX', 'S  '], {**key, 'S': 'minecraft:stick' if t < 3 else 'minecraft:blaze_rod'})
+        if id in ARMOF: shaped(ARMOF[id], [' XI', ' SX', 'S  '], {**key, 'S': 'minecraft:stick' if t < 3 else 'minecraft:blaze_rod'})
     for a in arsenal.ARMS: # matajefes: su esencia, tres lingotes infernales o del vacío y una esencia de nivel alto
         if a['src'].startswith('forge_'): e = a['src'][6:]; shaped(a['id'], ['XIX', 'IRI', ' S '], {'X': e + '_essence', 'I': TNAMES[a['tier']] + '_ingot', 'R': ('crimson' if a['tier'] == 3 else 'echo' if e == 'sun' else 'sun') + '_essence', 'S': 'minecraft:blaze_rod'})
     shaped('horde_horn', ['RGR', ' B '], {'R': '#potz:raw_materials', 'G': 'minecraft:gold_ingot', 'B': 'minecraft:bone_block'}, cat='misc')

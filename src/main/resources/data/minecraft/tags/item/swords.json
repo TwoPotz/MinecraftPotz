@@ -86,6 +86,18 @@
     "potz:chiron_bow",
     "potz:chimera_staff",
     "potz:sphinx_tablet",
-    "potz:scylla_trident"
+    "potz:scylla_trident",
+    "potz:sentinel_pike",
+    "potz:shackle_chains",
+    "potz:posture_maul",
+    "potz:aegis_blade",
+    "potz:hunter_kris",
+    "potz:tide_standard",
+    "potz:bastion_rod",
+    "potz:flaw_arbalest",
+    "potz:hourglass_orb",
+    "potz:reaper_moon",
+    "potz:solar_flail",
+    "potz:resonant_gong"
   ]
 }

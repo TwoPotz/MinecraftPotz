@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "XIX",
+    "IRI",
+    " S "
+  ],
+  "key": {
+    "X": "potz:jade_essence",
+    "I": "potz:void_ingot",
+    "R": "potz:sun_essence",
+    "S": "minecraft:blaze_rod"
+  },
+  "result": {
+    "id": "potz:bastion_rod"
+  }
+}

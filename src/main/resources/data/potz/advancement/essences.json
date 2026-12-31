@@ -142,6 +142,56 @@
           }
         ]
       }
+    },
+    "sentry_essence": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "potz:sentry_essence"
+          }
+        ]
+      }
+    },
+    "medic_essence": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "potz:medic_essence"
+          }
+        ]
+      }
+    },
+    "duelist_essence": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "potz:duelist_essence"
+          }
+        ]
+      }
+    },
+    "bulwark_essence": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "potz:bulwark_essence"
+          }
+        ]
+      }
+    },
+    "hunter_essence": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "potz:hunter_essence"
+          }
+        ]
+      }
     }
   },
   "requirements": [
@@ -183,6 +233,21 @@
     ],
     [
       "echo_essence"
+    ],
+    [
+      "sentry_essence"
+    ],
+    [
+      "medic_essence"
+    ],
+    [
+      "duelist_essence"
+    ],
+    [
+      "bulwark_essence"
+    ],
+    [
+      "hunter_essence"
     ]
   ],
   "rewards": {

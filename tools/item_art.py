@@ -154,14 +154,35 @@ def armor_item(name, kind, base, gem):
             k = dict(a=4, b=2, c=1, d=0, g=0)[ch] + (1 if ch == 'b' and r.random() < .4 else 0)
             img.putpixel((x + 1, y + 1), (G[3] if ch == 'g' else R[k]) + (255,))
     return outline(img)
+# dibujo propio de la capa de cuerpo: (parte, cara, x, y, color, gema, sombra) -> color, o None para dejar hueco. Partes: 0 yelmo, 16 torso, 40 brazo, 1 pierna
+def _sentry(p, f, x, y, c, G, D):
+    if p == 16 and f == 'front': return (20, 24, 32) if abs(x - 3.5) < 1 and 3 <= y <= 5 else G[4 if y == 4 else 3] if abs(x - 3.5) * .8 + abs(y - 4) < 2.9 else D[1] if y == 8 else c
+    if p == 16 and f == 'back': return D[1] if (x + y) % 5 == 0 else c
+    return G[3] if p == 40 and f != 'top' and y == 2 and x % 2 else D[1] if p == 1 and y == 9 else c
+def _medic(p, f, x, y, c, G, D):
+    if p == 16 and f in ('front', 'back'): return G[3 if y < 5 else 2] if (3 <= x <= 4 and 2 <= y <= 7) or (1 <= x <= 6 and 4 <= y <= 5) else G[1] if y == 10 else c
+    return G[2] if p == 40 and y in (4, 10) or p == 1 and y == 7 else D[2] if p == 40 and y == 3 else c
+def _duelist(p, f, x, y, c, G, D):
+    if p == 16 and f in ('front', 'back'): u = x if f == 'front' else 7 - x; return G[3 if u - y == -1 else 2] if -2 <= u - y <= 0 else G[1] if y == 9 else D[0] if u in (1, 6) and y % 3 == 1 else c
+    return G[2] if p == 40 and f != 'top' and y in (0, 1, 9) else None if p == 40 and y == 4 else D[0] if p == 1 and y % 3 == 0 else c
+def _bulwark(p, f, x, y, c, G, D):
+    if p == 16 and f in ('front', 'back'): return G[4] if 3 <= x <= 4 and 4 <= y <= 6 else G[2] if abs(x - 3.5) < 2.6 and 3 <= y <= 7 and (x in (1, 6) or y in (3, 7)) else D[0] if y in (2, 8) else c
+    return D[0] if p == 40 and f != 'top' and y % 3 == 2 else G[3] if p == 40 and f == 'top' and x in (1, 2) else D[0] if p == 1 and y == 8 else c
+def _hunter(p, f, x, y, c, G, D):
+    if p == 16 and f == 'front': return (232, 224, 200) if y in (2, 3) and x % 2 == 0 or y == 2 else (110, 74, 44) if x - y in (-3, -4) or y == 9 else c
+    if p == 16 and f == 'back': return (110, 74, 44) if y < 8 and (x * 3 + y * 5) % 7 < 4 else (78, 52, 32) if y < 8 else c
+    return (110, 74, 44) if p == 40 and f != 'top' and y < 3 and (x + y) % 3 else G[3] if p == 40 and f in ('front', 'right') and x + y in (10, 12) else (78, 52, 32) if p == 1 and y in (7, 10) else c
+STYLE = dict(sentry=_sentry, medic=_medic, duelist=_duelist, bulwark=_bulwark, hunter=_hunter)
 def armor_layer(name, base, gem, legs):
     """Capa 64x32 con el UV clasico del bipedo."""
-    img = Image.new('RGBA', (64, 32), (0, 0, 0, 0)); r = rngof(name); mat = Mat(base, 'metal', gem); G = ramp(gem)
+    img = Image.new('RGBA', (64, 32), (0, 0, 0, 0)); r = rngof(name); mat = Mat(base, 'metal', gem); G = ramp(gem); st = STYLE.get(name)
     def cube(u, v, w, h, d, keep, deco=None):
         for face, (fx, fy, fw, fh) in dict(top=(d, 0, w, d), bottom=(d + w, 0, w, d), right=(0, d, d, h), front=(d, d, w, h), left=(d + w, d, d, h), back=(2 * d + w, d, w, h)).items():
             for (x, y), (c, g) in paint_face(mat, r, face, fw, fh).items():
                 if not keep(face, x, y): continue
-                if deco and deco(face, x, y): c = G[3]
+                if st and (not legs or v and u): c = st({(0, 0): 0, (0, 16): 1}.get((u, v), u), face, x, y, c, G, ramp(base))
+                elif deco and deco(face, x, y): c = G[3]
+                if not c: continue
                 img.putpixel((u + fx + x, v + fy + y), c + (255,))
     if legs:
         cube(16, 16, 8, 12, 4, lambda f, x, y: f not in ('top', 'bottom') and y > 6, lambda f, x, y: f == 'front' and y == 8 and x in (3, 4))
