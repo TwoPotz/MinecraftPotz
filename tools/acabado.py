@@ -11,7 +11,7 @@ T = dict(
  drowned_bloom=('roca', ('moss_block', 'mossy_cobblestone'), 'pink_concrete', L_, 'pink_terracotta', 'pearlescent_froglight', 'arco'),
  hurricane_eye=('pilar', ('quartz_bricks', 'calcite'), 'waxed_oxidized_copper', SL, 'waxed_oxidized_cut_copper', 'sea_lantern', 'columna'),
  titan_palm=('cristal', ('obsidian', 'polished_blackstone'), 'crying_obsidian', SL, 'crying_obsidian', 'pearlescent_froglight', 'monolito'),
- star_forge=('caja', ('polished_blackstone_bricks', 'polished_basalt[axis=y]'), 'chiseled_polished_blackstone', L_, 'magma_block', 'shroomlight', 'columna'),
+ star_forge=('caja', ('polished_blackstone_bricks', 'polished_basalt[axis=y]'), 'chiseled_polished_blackstone', L_, 'red_nether_bricks', 'shroomlight', 'columna'),
  shattered_choir=('cristal', ('blue_stained_glass', 'magenta_stained_glass'), 'bone_block', ER, 'bone_block', 'pearlescent_froglight', 'arco'),
  devourer_eye=('costilla', ('black_concrete', 'obsidian'), 'purple_concrete', ER, 'crying_obsidian', 'pearlescent_froglight', 'aguja'),
  moth_moon=('roca', ('calcite', 'white_terracotta'), 'bone_block', ER, 'orange_terracotta', 'ochre_froglight', 'aguja'),
@@ -41,7 +41,7 @@ T = dict(
  dragon_sky=('muro', ('deepslate_bricks', 'cracked_deepslate_bricks'), 'bone_block', SL, 'bone_block', 'ochre_froglight', 'columna'),
  curtain_call=('cristal', ('nether_wart_block', 'black_terracotta'), 'red_concrete', L_, 'black_terracotta', 'shroomlight', 'arco'),
  upside_garden=('seta', ('warped_wart_block', 'warped_nylium'), 'warped_stem[axis=y]', SL, 'orange_terracotta', 'shroomlight', 'aguja'),
- volcano_choir=('basalto', ('basalt[axis=y]', 'polished_basalt[axis=y]'), 'magma_block', L_, 'magma_block', 'shroomlight', 'aguja'),
+ volcano_choir=('basalto', ('basalt[axis=y]', 'polished_basalt[axis=y]'), 'shroomlight', L_, 'orange_terracotta', 'shroomlight', 'aguja'),
  blood_moon=('lapida', ('polished_blackstone_bricks', 'red_nether_bricks'), 'chiseled_polished_blackstone', L_, 'red_nether_bricks', 'shroomlight', 'aguja'),
  sea_of_gold=('muro', ('polished_blackstone_bricks', 'cracked_polished_blackstone_bricks'), 'chiseled_polished_blackstone', L_, 'polished_blackstone', 'ochre_froglight', 'columna'),
  endless_rail=('caja', ('dark_oak_planks', 'polished_deepslate'), 'iron_bars', L_, 'red_terracotta', 'ochre_froglight', 'columna'),
@@ -52,7 +52,7 @@ T = dict(
  checkmate=('pilar', ('smooth_quartz', 'polished_blackstone'), 'chiseled_quartz_block', L_, 'polished_blackstone', 'sea_lantern', 'columna'),
  heartbeat=('costilla', ('deepslate', 'cobbled_deepslate'), 'sculk', SL, 'cyan_terracotta', 'verdant_froglight', 'aguja'),
  last_second=('cubos', ('white_concrete', 'light_gray_concrete'), 'red_concrete', ER, 'red_concrete', 'ochre_froglight', 'monolito'),
- corona=('basalto', ('polished_blackstone', 'blackstone'), 'magma_block', L_, 'magma_block', 'shroomlight', 'aguja'),
+ corona=('basalto', ('polished_blackstone', 'blackstone'), 'shroomlight', L_, 'orange_concrete', 'shroomlight', 'aguja'),
  blueprint=('cubos', ('blue_concrete', 'light_blue_concrete'), 'white_concrete', ER, 'white_concrete', 'sea_lantern', 'monolito'))
 # version gastada de cada material del suelo: el mosaico se sigue leyendo
 WORN = dict(stone_bricks='cracked_stone_bricks', cut_sandstone='sandstone', smooth_sandstone='sandstone', packed_ice='blue_ice', smooth_quartz='calcite', calcite='diorite', polished_blackstone='blackstone', polished_blackstone_bricks='cracked_polished_blackstone_bricks', obsidian='blackstone', polished_deepslate='cobbled_deepslate', deepslate_bricks='cracked_deepslate_bricks', deepslate='cobbled_deepslate', prismarine_bricks='prismarine', dark_prismarine='prismarine_bricks', spruce_planks='stripped_spruce_wood', dark_oak_planks='dark_oak_wood', warped_planks='warped_hyphae', snow_block='packed_ice', coarse_dirt='rooted_dirt', hay_block='packed_mud', moss_block='mossy_cobblestone', sand='sandstone', red_nether_bricks='nether_bricks', nether_wart_block='red_terracotta', red_mushroom_block='red_terracotta', sculk='deepslate', bone_block='calcite', purpur_block='purple_terracotta', iron_block='light_gray_concrete', white_wool='white_concrete', red_wool='red_concrete', lapis_block='blue_terracotta',
