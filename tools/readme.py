@@ -44,6 +44,11 @@ Los jefes tienen fases, tope de daño por golpe y más vida por cada jugador en 
 ## Los 20 santuarios griegos
 
 ''' + table(['Santuario', 'Guardián', 'Peligro (1-10)', 'Arma'], [(N(f'dungeon.potz.{i}'), N('entity.potz.' + BOSS[i]), RANK[i] + 1, N('item.potz.' + next(a['id'] for a in arsenal.ARMS if a['src'] == BOSS[i]))) for i in range(50, 70)]) + '''
+## Cómo vencer a cada jefe
+
+El mismo consejo aparece en la Crónica, en la misión de cada jefe.
+
+''' + table(['Jefe', 'Epíteto', 'Consejo'], [(N('entity.potz.' + b), N(f'boss.potz.{b}.epithet'), N(f'boss.potz.{b}.tip')) for b in BOSS]) + '''
 ## Armas y varitas
 
 Todas tienen habilidad con clic derecho. El primer golpe de cada habilidad hace, como mínimo, el daño del arma, y cuentan sus encantamientos. Hiere a monstruos y a lo que tengas apuntado; una mascota o un aldeano que pase cerca no recibe daño.
