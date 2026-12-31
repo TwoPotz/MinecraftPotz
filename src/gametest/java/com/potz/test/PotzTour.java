@@ -48,10 +48,28 @@ public class PotzTour implements FabricClientGameTest {
 			w.getServer().runCommand("gamemode creative @a"); w.getServer().runCommand("difficulty hard"); w.getServer().runCommand("time set 16000"); c.waitTicks(500);
 			w.getServer().runOnServer(s -> { int[] n = {0, 0}; java.util.Map<String, Integer> k = new java.util.TreeMap<>(); for (var e : s.overworld().getAllEntities()) { if (e instanceof PotzMob m) { n[0]++; k.merge(m.spec.id(), 1, Integer::sum); } else if (e instanceof net.minecraft.world.entity.monster.Enemy) n[1]++; } Potz.LOG.info("RECORRIDO noche: propias={} vanilla={} {}", n[0], n[1], k); if (n[0] < 8) this.bad.add("aparecen pocas: " + n[0]); });
 		}
+		if (on("romper")) try (TestSingleplayerContext w = c.worldBuilder().create()) { c.waitTicks(20); this.romper(c, w); }
 		Potz.LOG.info("RECORRIDO fallos: {}", this.bad); if (!this.bad.isEmpty()) throw new AssertionError(String.join("; ", this.bad));
 	}
 
 	private void look(TestSingleplayerContext w, Vec3 eye, Vec3 at) { w.getServer().runOnServer(s -> { ServerPlayer p = me(s); Vec3 d = at.subtract(eye.add(0, 1.62, 0)); p.getAbilities().flying = true; p.onUpdateAbilities(); p.teleportTo(p.level(), eye.x, eye.y, eye.z, java.util.Set.of(), (float) Math.toDegrees(Math.atan2(-d.x, d.z)), (float) -Math.toDegrees(Math.atan2(d.y, d.horizontalDistance())), true); }); }
+
+	/** En los reinos se pica todo menos el altar y el suelo de llegada y del jefe; en una ruina del mundo, todo. */
+	private void romper(ClientGameTestContext c, TestSingleplayerContext w) {
+		for (String q : new String[] {"gamerule block_drops false", "gamerule spawn_mobs false", "gamemode survival @a", "effect give @a resistance infinite 5 true"}) w.getServer().runCommand(q); int[] n = {0, 0};
+		for (int r : range("POTZ_N", 50)) { w.getServer().runOnServer(s -> {
+			ServerLevel l = Realms.level(s, r); ServerPlayer p = me(s); int g = Realms.floor(r); String name = Realms.NAMES.get(r); p.teleportTo(l, .5, g, -16.5, java.util.Set.of(), 0, 0, true); int was = this.bad.size();
+			for (int x = -20; x <= 20; x++) for (int z = -20; z <= 20; z++) for (int y = g - 3; y <= g + 3; y++) {
+				if ((x + z * 3 + y * 5 & 15) != 0 && !(y == g - 1 && x == 0 && (z == 0 || z == -17))) continue; BlockPos q = new BlockPos(x, y, z); var b = l.getBlockState(q); if (b.isAir() || !b.getFluidState().isEmpty()) continue;
+				boolean fixed = b.getDestroySpeed(l, q) < 0 || y < g && (Math.abs(x) <= 5 && Math.abs(z) <= 5 || Math.abs(x) <= 6 && Math.abs(z + 17) <= 3); p.gameMode.destroyBlock(q); boolean gone = l.getBlockState(q) != b; if (!b.is(net.minecraft.world.level.block.Blocks.BEDROCK) && b.getDestroySpeed(l, q) < 0) continue;
+				n[fixed ? 1 : 0]++; if (gone == fixed && this.bad.size() < was + 3) this.bad.add(name + " " + q + " " + b.getBlock() + (fixed ? " se rompe" : " no se rompe"));
+			}
+			for (int z : new int[] {0, -17}) if (!l.getBlockState(new BlockPos(0, g - 1, z)).getCollisionShape(l, new BlockPos(0, g - 1, z)).isEmpty() == false) this.bad.add(name + " sin suelo en z=" + z);
+		}); c.waitTicks(1); }
+		w.getServer().runOnServer(s -> { ServerPlayer p = me(s); p.teleportTo(s.overworld(), 200, -50, 200, java.util.Set.of(), 0, 0, true); }); w.getServer().runCommand("forceload add 130 130 270 270"); c.waitTicks(40); w.getServer().runCommand("place structure potz:amber_palace 200 -60 200"); c.waitTicks(5);
+		int[] d = {0, 0}; w.getServer().runOnServer(s -> { ServerLevel l = s.overworld(); ServerPlayer p = me(s); for (BlockPos q : BlockPos.betweenClosed(150, -58, 150, 250, -45, 250)) { var b = l.getBlockState(q); if (b.isAir() || !b.getFluidState().isEmpty() || b.getDestroySpeed(l, q) < 0 || (q.getX() + q.getZ() * 3 & 7) != 0) continue; d[0]++; p.gameMode.destroyBlock(q.immutable()); if (l.getBlockState(q) == b) d[1]++; } });
+		Potz.LOG.info("RECORRIDO romper: reinos {} rotos y {} fijos; ruina {} probados, {} no se rompen", n[0], n[1], d[0], d[1]); if (d[0] < 200 || d[1] > 0) this.bad.add("ruina: " + d[0] + "/" + d[1]);
+	}
 
 	private void retratos(ClientGameTestContext c, TestSingleplayerContext w) {
 		w.getServer().runCommand("time set 6000"); w.getServer().runCommand("gamemode spectator @a"); List<String> ids = new ArrayList<>(Spec.ALL.keySet());

@@ -2374,6 +2374,7 @@
   "potz.altar.uncharged": "The altar is cold. Offer it an Altar Core.",
   "potz.altar.open": "The veil tears open…",
   "potz.altar.busy": "The boss still lives in its realm. You join the fight.",
+  "potz.realm.sealed": "This ground holds the realm together: it cannot be broken.",
   "potz.realm.fall": "The realm throws you back. The fall costs you life.",
   "potz.realm.exit": "You return to the other side of the altar.",
   "potz.realm.cleared": "Realm conquered. Touch the altar to return.",

@@ -112,6 +112,8 @@ Todas tienen habilidad con clic derecho. El primer golpe de cada habilidad hace,
 
 Las habilidades pesadas (martillos, meteoros, explosiones) abren cráteres en terreno natural. Nunca rompen cofres, construcciones ni mazmorras. Se apaga con `/gamerule potz:ability_craters false`.
 
+Con pico o a mano se rompe cualquier bloque, también en ruinas y reinos. En los reinos solo resisten el altar de salida y el suelo de la entrada y del centro, y sigue sin poderse construir.
+
 | Arma | Nivel | Habilidad |
 |---|---|---|
 | Espada Ósea | 1 | Tajo Vampírico: golpea en cono y cura parte del daño |

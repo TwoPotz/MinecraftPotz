@@ -2374,6 +2374,7 @@
   "potz.altar.uncharged": "El altar está frío. Ofrécele un Núcleo de Altar.",
   "potz.altar.open": "El velo se rasga…",
   "potz.altar.busy": "El jefe sigue vivo en su reino. Entras al combate.",
+  "potz.realm.sealed": "Este suelo sostiene el reino: no se puede romper.",
   "potz.realm.fall": "El reino te devuelve. La caída te cuesta vida.",
   "potz.realm.exit": "Vuelves al otro lado del altar.",
   "potz.realm.cleared": "Reino conquistado. Toca el altar para volver.",

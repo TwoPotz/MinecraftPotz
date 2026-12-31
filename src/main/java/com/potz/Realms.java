@@ -55,7 +55,7 @@ public final class Realms {
 
 	static void register() {
 		ServerTickEvents.END_LEVEL_TICK.register(l -> { int r = of(l); if (r >= 0) tick(l, r); });
-		PlayerBlockBreakEvents.BEFORE.register((l, p, pos, s, be) -> p.isCreative() || of(l) < 0 || s.is(Blocks.COBWEB));
+		PlayerBlockBreakEvents.BEFORE.register((l, p, pos, s, be) -> { int r; if (p.isCreative() || (r = of(l)) < 0 || !sealed(r, pos)) return true; if (p instanceof ServerPlayer sp) sp.sendOverlayMessage(Component.translatable("potz.realm.sealed")); return false; });
 		// Nadie se encierra a construir en mitad del combate.
 		UseBlockCallback.EVENT.register((p, l, hand, hit) -> { if (of(l) < 0 || p.isCreative()) return InteractionResult.PASS; BlockState s = l.getBlockState(hit.getBlockPos()); if (s.is(Content.ALTAR) || s.getBlock() instanceof ChestBlock) return p.isSecondaryUseActive() ? InteractionResult.FAIL : InteractionResult.PASS; var i = p.getItemInHand(hand).getItem(); return i instanceof net.minecraft.world.item.BlockItem || i instanceof net.minecraft.world.item.BucketItem || i instanceof net.minecraft.world.item.EndCrystalItem || i instanceof net.minecraft.world.item.FlintAndSteelItem || i instanceof net.minecraft.world.item.FireChargeItem ? InteractionResult.FAIL : InteractionResult.PASS; });
 		Quests.onPlayerSecond(p -> { var g = p.getAttribute(Attributes.GRAVITY); int r = of(p.level()); if (g == null) return; if (r < 0 || Ruins.get(r).gravity() == 1) g.removeModifier(Potz.id("realm")); else g.addOrUpdateTransientModifier(new AttributeModifier(Potz.id("realm"), Ruins.get(r).gravity() - 1, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL)); });
@@ -86,6 +86,8 @@ public final class Realms {
 		p.stopRiding(); p.teleport(new TeleportTransition(realm, entry(r).add((slot + 1) / 2 * (slot % 2 == 0 ? 1.2 : -1.2), 0, 0), Vec3.ZERO, 0, 0, TeleportTransition.PLAY_PORTAL_SOUND)); p.resetFallDistance(); Fx.effect(p, MobEffects.RESISTANCE, 60, 4);
 		Quests.bump(p, "realm:" + r, 1); title(p, Component.translatable("realm.potz." + r), Component.translatable("entity.potz." + Spec.BOSSES.get(r)), 15, 70, 25);
 	}
+	/** Lo único que no se pica: el suelo donde se llega y se reaparece, y el del centro, donde vuelve el jefe. Sin ellos se caería al vacío en bucle. */
+	static boolean sealed(int r, BlockPos q) { int x = Math.abs(q.getX()); return q.getY() < floor(r) && (x <= 5 && Math.abs(q.getZ()) <= 5 || x <= 6 && Math.abs(q.getZ() + 17) <= 3); }
 	static Vec3 entry(int r) { return new Vec3(.5, floor(r), -16.5); }
 	static Vec3 heart(int r) { return new Vec3(.5, floor(r), .5); }
 
