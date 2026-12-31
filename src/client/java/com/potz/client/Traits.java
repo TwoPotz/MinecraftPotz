@@ -19,9 +19,11 @@ final class Traits {
 	final Plan plan; final End end; final boolean air, shamble, knight, skittish, grace, armed, shield, bow, insect, mage, beast, folded, rooted, boss, pound;
 	/** weight: 0 ligero, 1 coloso. flap: radianes por tick. */
 	final float weight, size, flap, stride, leg, reach;
+	/** Carácter propio de cada jefe, de 0 a 1: reparte ritmos y gestos para que dos cuerpos iguales no se muevan igual. */
+	final float seed;
 
 	Traits(Spec s, Skeleton k) {
-		String id = s.id(); boolean legs = k.has("right_leg"); Skeleton.Node body = k.get("body");
+		this.seed = (s.id().hashCode() * 0x9E3779B1 >>> 16 & 1023) / 1023f; String id = s.id(); boolean legs = k.has("right_leg"); Skeleton.Node body = k.get("body");
 		this.plan = k.has("leg4") ? Plan.SPIDER : s.is("mimic") ? Plan.MIMIC : k.has("leg0") ? Plan.QUAD : legs ? Plan.BIPED : k.has("seg0") || k.has("coil0") && !k.has("right_arm") ? Plan.SERPENT : k.has("n0") ? s.is("rooted") ? Plan.PLANT : Plan.WORM
 			: id.contains("idol") ? Plan.IDOL : body != null && body.y() > 20 && (k.has("right_arm") || id.startsWith("chess")) ? Plan.CHESS : k.has("right_arm") && body != null && !k.has("abdomen") ? Plan.FLOATER : k.has("wing_r") ? Plan.FLYER : k.has("tent4") && body != null ? Plan.JELLY : Plan.CORE;
 		this.air = s.is("fly"); this.boss = s.boss(); this.size = s.h() * s.scale(); this.shamble = SHAMBLE.contains(id); this.knight = KNIGHT.contains(id); this.skittish = SKITTISH.contains(id) || s.is("burst") && this.size < 1.5f; this.grace = GRACE.contains(id); this.rooted = s.is("rooted");
