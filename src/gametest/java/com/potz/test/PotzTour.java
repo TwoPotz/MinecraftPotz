@@ -48,6 +48,7 @@ public class PotzTour implements FabricClientGameTest {
 			w.getServer().runCommand("gamemode creative @a"); w.getServer().runCommand("difficulty hard"); w.getServer().runCommand("time set 16000"); c.waitTicks(500);
 			w.getServer().runOnServer(s -> { int[] n = {0, 0}; java.util.Map<String, Integer> k = new java.util.TreeMap<>(); for (var e : s.overworld().getAllEntities()) { if (e instanceof PotzMob m) { n[0]++; k.merge(m.spec.id(), 1, Integer::sum); } else if (e instanceof net.minecraft.world.entity.monster.Enemy) n[1]++; } Potz.LOG.info("RECORRIDO noche: propias={} vanilla={} {}", n[0], n[1], k); if (n[0] < 8) this.bad.add("aparecen pocas: " + n[0]); });
 		}
+		if (on("placas")) try (TestSingleplayerContext w = c.worldBuilder().create()) { c.waitTicks(20); this.placas(c, w); }
 		if (on("reparto")) try (TestSingleplayerContext w = c.worldBuilder().setUseConsistentSettings(false).adjustSettings(q -> q.setSeed("diezruinas")).create()) { w.getServer().runOnServer(s -> { this.reparto(s.overworld(), 64); this.reparto(s.getLevel(net.minecraft.world.level.Level.NETHER), 48); }); }
 		if (on("romper")) try (TestSingleplayerContext w = c.worldBuilder().create()) { c.waitTicks(20); this.romper(c, w); }
 		Potz.LOG.info("RECORRIDO fallos: {}", this.bad); if (!this.bad.isEmpty()) throw new AssertionError(String.join("; ", this.bad));
@@ -56,6 +57,15 @@ public class PotzTour implements FabricClientGameTest {
 	private void look(TestSingleplayerContext w, Vec3 eye, Vec3 at) { w.getServer().runOnServer(s -> { ServerPlayer p = me(s); Vec3 d = at.subtract(eye.add(0, 1.62, 0)); p.getAbilities().flying = true; p.onUpdateAbilities(); p.teleportTo(p.level(), eye.x, eye.y, eye.z, java.util.Set.of(), (float) Math.toDegrees(Math.atan2(-d.x, d.z)), (float) -Math.toDegrees(Math.atan2(d.y, d.horizontalDistance())), true); }); }
 
 	/** En los reinos se pica todo menos el altar y el suelo de llegada y del jefe; en una ruina del mundo, todo. */
+	/** Placa de logro y barra de jefe, con el HUD a la vista. */
+	private void placas(ClientGameTestContext c, TestSingleplayerContext w) {
+		 c.runOnClient(mc -> { mc.gui.hud.toggle(); mc.getWindow().setGuiScale(3); mc.options.guiScale().set(3); }); c.waitTicks(60); w.getServer().runCommand("execute at @a run summon potz:minotaur ~ ~ ~6 {NoAI:1b}"); c.waitTicks(30); c.takeScreenshot("placa_0");
+			w.getServer().runCommand("gamemode survival @a"); w.getServer().runCommand("item replace entity @a armor.head with potz:void_helmet"); w.getServer().runCommand("item replace entity @a armor.chest with potz:void_chestplate"); w.getServer().runCommand("item replace entity @a armor.legs with potz:void_leggings"); w.getServer().runCommand("item replace entity @a armor.feet with potz:void_boots");
+			w.getServer().runCommand("advancement grant @a only potz:bosses_last"); w.getServer().runCommand("advancement grant @a only minecraft:story/root");
+			for (int i = 0; i < 12; i++) { c.waitTicks(i < 4 ? 8 : 40); c.takeScreenshot("placa_" + (i + 1)); }
+			w.getServer().runOnServer(s -> { for (String id : List.of("dressed_void", "dressed", "root")) { var a = s.getAdvancements().get(Potz.id(id)); Potz.LOG.info("RECORRIDO logro {} {}", id, a == null ? "NO EXISTE" : me(s).getAdvancements().getOrStartProgress(a).isDone()); } int n = 0; for (var a : s.getAdvancements().getAllAdvancements()) if (a.id().getNamespace().equals("potz")) n++; Potz.LOG.info("RECORRIDO logros cargados {}", n); });
+	}
+
 	/** Cuenta las ruinas y mitos que salen de verdad a menos de {@code r} chunks del origen y mide lo cerca que están. */
 	private void reparto(ServerLevel l, int r) {
 		var gs = l.getChunkSource().getGeneratorState(); List<BlockPos> at = new ArrayList<>(); List<String> who = new ArrayList<>();
