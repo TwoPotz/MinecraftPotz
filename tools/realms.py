@@ -1,7 +1,7 @@
 """Los 10 reinos: la sala de jefe es otra dimension. Arena centrada; b.g = primer nivel libre sobre el suelo."""
 import math, sys, os
 from voxkit import *
-import dungeons as D
+import dungeons as D, acabado
 SZ = 151; C = 75
 def flip_state(n):
     if 'stairs[' in n: return n[:-1] + ',half=top]'
@@ -44,7 +44,7 @@ def finish(b, lights, n):
     b.cyl(C, C, 22, b.g, b.g + 11, AIR); b.box(C - 3, b.g, C - 23, C + 3, b.g + 6, C - 14, AIR)
     b.put(C, b.g - 1, C - 21, 'crying_obsidian'); b.altar(C, b.g, C - 21, n)
     for i in range(12): a = i * math.pi / 6 + .26; b.put(round(C + math.cos(a) * 15), b.g - 1, round(C + math.sin(a) * 15), lights)
-    b.start = (C, b.g, C - 17); return b
+    b.start = (C, b.g, C - 17); return acabado.polish(b)
 
 def inverted_graveyard():
     b = new('inverted_graveyard', 150, 40, 1); g = 40; E = [('podzol', 3), ('coarse_dirt', 2), ('moss_block', 1), ('mossy_cobblestone', 1)]; S = [('stone_bricks', 3), ('mossy_stone_bricks', 3), ('cracked_stone_bricks', 1)]
