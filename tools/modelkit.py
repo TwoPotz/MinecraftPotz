@@ -245,3 +245,19 @@ def preview(model, img, W=220, H=260, yaw=28, pitch=14, bg=(58, 62, 74)):
         col = tex[tj, ti]; m &= (z < zb[ly:hy + 1, lx:hx + 1]) & (col[..., 3] > 100)
         zb[ly:hy + 1, lx:hx + 1][m] = z[m]; out[ly:hy + 1, lx:hx + 1][m] = np.clip(col[..., :3][m] * l, 0, 255)
     return Image.fromarray(out)
+
+def desolapa(m, paso=.12):
+    """Hincha un pelo las cajas que comparten plano con otra de la misma pieza: evita el parpadeo de caras."""
+    for p in m.parts.values():
+        hechas = []
+        for c in p['cubes']:
+            for _ in range(6):
+                f = c['inflate']; a = [v - f for v in c['o']]; b = [v + s + f for v, s in zip(c['o'], c['s'])]; choca = False
+                for x, y in hechas:
+                    for k in range(3):
+                        u, w = (k + 1) % 3, (k + 2) % 3
+                        if (abs(a[k] - x[k]) < .05 or abs(b[k] - y[k]) < .05) and min(b[u], y[u]) - max(a[u], x[u]) > .3 and min(b[w], y[w]) - max(a[w], x[w]) > .3: choca = True
+                if not choca: break
+                c['inflate'] = round(f + paso, 3)
+            f = c['inflate']; hechas.append(([v - f for v in c['o']], [v + s + f for v, s in zip(c['o'], c['s'])]))
+    return m

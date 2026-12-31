@@ -173,6 +173,18 @@ def dune_worm():
     for i, (w, r) in enumerate(((22, -14), (20, 4), (18, 14), (17, 18))): m.part(f'n{i}', (0, 0 if i == 0 else -hs[i - 1] + 1, 0), (r, 0, 0), prev).box(f'n{i}', (-w / 2, -hs[i], -w / 2), (w, hs[i], w), A if i % 2 == 0 else B).box(f'n{i}', (-w / 2 - 1, -hs[i], -w / 2 - 1), (w + 2, 3, w + 2), A).box(f'n{i}', (-1.5, -hs[i] + 1, w / 2), (3, 3, 5), BONE); prev = f'n{i}'
     m.part('head', (0, -12, -2)).box('head', (-9, -9, -9), (18, 18, 10), B).box('head', (-8, -8, -10), (16, 16, 1), R, face=lambda px, w, h: [px(x, y, 'f0e0c0' if (x + y) % 2 else '300808', False) for x in range(w) for y in range(h) if (int(((x - 7.5) ** 2 + (y - 7.5) ** 2) ** .5)) in (7, 5)] + [px(x, y, 'ff7040', True) for x in range(6, 10) for y in range(6, 10)])
     for a, (x, y, rx, ry) in enumerate(((0, -9, 40, 0), (0, 9, -40, 0), (-9, 0, 0, 40), (9, 0, 0, -40))): m.part(f'fang{a}', (x, y, -9), (rx, ry, 0), 'head').box(f'fang{a}', (-5, -2 if a < 2 else -5, -11), (10, 4, 11) if a < 2 else (4, 10, 11), A).box(f'fang{a}', (-3, -1, -15), (2, 2, 5), BONE).box(f'fang{a}', (1, -1, -15), (2, 2, 5), BONE)
+    g = 'ff8030'; GL, P, H = G(g), M('d8b068', 'plate', 'fff0b0'), M('4a3020', 'crackstone', g)
+    for i, (w, h) in enumerate(((22, 9), (20, 11), (18, 11), (17, 10))):  # grietas de brasa, lomo acorazado y puas laterales
+        k = f'n{i}'; m.box(k, (-w / 2, 3 - h, -w / 2), (w, 1, w), GL, .2).box(k, (-5, 4.5 - h, w / 2 - 1), (10, h - 5, 3), H)
+        for t in (-1, 1): curl(m, f'zp{i}{"r" if t < 0 else "l"}', k, (t * (w / 2 - .5), 1.5 - h, 2), (-24, 0, t * 64), [A, BONE, BONE], [(4, 5), (3, 5), (1, 4)], (0, 0, -t * 22))
+        curl(m, f'zd{i}', k, (0, 2 - h, w / 2 + 1), (-58, 0, 0), [H, BONE, BONE], [(5, 5), (3, 6), (2, 5)], (18, 0, 0))
+    for i in range(8):  # corona de cuernos y barbas en torno a la boca
+        a = i * math.pi / 4 + .39; x, y, r = math.cos(a), math.sin(a), math.degrees(a) + 90
+        k = curl(m, f'zc{i}', 'head', (round(8.5 * x, 1), round(8.5 * y, 1), -3), (0, 0, r), [A, BONE, BONE], [(4, 6), (3, 5), (1, 5)], (26, 0, 0))
+    for i in range(6): a = i * math.pi / 3; m.part(f'tent{i}', (round(5.5 * math.cos(a), 1), round(5.5 * math.sin(a), 1), -10), (-66, 0, round(-24 * math.cos(a))), 'head').box(f'tent{i}', (-.5, 0, -.5), (1, 6, 1), M('d04028')).box(f'tent{i}', (-1, 6, -1), (2, 2, 2), GL)
+    for x in (-7.5, 7.5): m.box('head', (x - 1.5, -10.4, -6), (3, 3, 3), GL)
+    m.box('head', (-3, -3, -10.8), (6, 6, 1), GL)
+    m.part('lanza', (5, -8, 6), (-34, 0, 30), 'n2').box('lanza', (-.5, -20, -.5), (1, 20, 1), WOOD).box('lanza', (-1.5, -21, -1), (3, 2, 2), AU); m.part('banner0', (0, -18, 0), (0, 0, 0), 'lanza').box('banner0', (.6, 0, 0), (8, 11, 1), M('a02838', 'tatter', 'f0c050'))
     return m
 def astronomer():
     N, V, g = M('1c2256', 'fade', '6a3ca8'), M('12143a', 'void', 'c0c8ff'), 'fff0a0'; ST = G('fff4c0'); SK = {'w': ('ffffff', True), 'y': ('ffe890', True)}
@@ -229,6 +241,18 @@ def jade_idol():
     m.box('head', (-14, -31, -13), (28, 6, 26), GOLD).box('head', (-9, -38, -8), (18, 7, 12), J).box('head', (-3, -45, -6), (6, 7, 5), G('50ff90')).box('head', (-15, -16, -4), (3, 10, 6), GOLD).box('head', (12, -16, -4), (3, 10, 6), GOLD).box('head', (-2, -20, -13), (4, 10, 2), GOLD)
     for i, x in enumerate((-13, -9, 6, 10)): m.box('head', (x, -40, -4), (3, 9, 1), M(('e04030', '30b0c0', '30b0c0', 'e04030')[i], 'fur'))
     for a, s in (('right_arm', -1), ('left_arm', 1)): m.part(a, (s * 19, 6, -4)).box(a, (-4, -4, -4), (8, 14, 8), J).box(a, (-5, 7, -5), (10, 7, 10), GOLD)
+    g = '80ffa0'; GL, P = G(g), M('e0b030', 'plate', 'fff4b0'); FE = [M('e03828', 'feather', 'ffc040'), M('20a8b8', 'feather', 'c0fff0'), M('38c070', 'feather', 'f0ffb0')]
+    aureole(m, 'head', (0, -22, 13), 20, P, 16, (4, 2), GL, 5, 0); [m.box(f'aura{i}', (-1.5, -19.5, -.6), (3, 3, 1), GL if i % 4 == 1 else J) for i in range(1, 16, 2)]
+    for i in range(11):  # penacho de quetzal detras de la corona
+        r = -75 + i * 15; k = f'plume{i}'; h = 21 - abs(i - 5); m.part(k, (round(r * .13, 1), -35, 7 + i % 2 * 1.3), (-8, 0, r), 'head').box(k, (-2, -h, 0), (4, h, 1), FE[i % 3]).box(k, (-1, -h - 2, -.2), (2, 3, 1), P)
+    m.box('head', (-11, -24, -13), (9, 3, 3), P).box('head', (2, -24, -13), (9, 3, 3), P).box('head', (-9, -14.5, -12), (5, 2, 2), J).box('head', (4, -14.5, -12), (5, 2, 2), J)  # cejas y pomulos
+    for x in (-7, 5): m.box('head', (x, -8.5, -12.6), (2, 7, 2), TH)
+    m.box('head', (-3, -34.5, -13.8), (6, 6, 2), P).box('head', (-2, -33.5, -14.4), (4, 4, 1), GL)
+    for t in (-1, 1): m.part(f'ear{0 if t < 0 else 1}', (t * 15.5, -7, -1), (0, 0, 0), 'head').box(f'ear{0 if t < 0 else 1}', (-1.5, 0, -1.5), (3, 6, 3), P).box(f'ear{0 if t < 0 else 1}', (-1, 6, -1), (2, 4, 2), GL)
+    for a, t in (('right_arm', -1), ('left_arm', 1)):
+        m.box(a, (-6, -8, -6), (12, 5, 12), P).box(a, (-4, -11, -4), (8, 3, 8), J).box(a, (-1.5, -14, -1.5), (3, 4, 3), GL).box(a, (-3, 0, -4.8), (6, 6, 1), M('1c5a3c', 'stone'), face=art(['.gggg.', 'g....g', 'g.gg.g', 'g.g..g', 'g.gggg', '......'], {'g': (g, True)})); [m.box(a, (x, 10, -8), (2, 4, 4), J) for x in (-4.5, -1, 2.5)]
+    m.part('orbit', (0, 4, 0))
+    for i in range(6): a = i * 1.047; k = f'shard{i}'; m.part(k, (round(29 * math.cos(a), 1), i % 2 * 9 - 6, round(29 * math.sin(a), 1)), (0, 90 - math.degrees(a), 0), 'orbit').box(k, (-3, -4, -1), (6, 8, 2), J, face=art(['.gggg.', '.g..g.', '.g.gg.', '.g....', '.ggggg', '......', '.g.g.g', '......'], {'g': (g, True)})).box(k, (-3.5, -5, -1.5), (7, 1, 3), P)
     return m
 def plumed_serpent():
     S, B, g = M('10907c', 'scale'), M('f0d890', 'scale'), 'ffe040'; R, Y, T = M('e03828', 'feather', 'ffc040'), M('f0b828', 'feather', 'fff4b0'), M('20b088', 'feather', 'c0ffe0'); C = [R, Y, T]; GL = G(g)
@@ -259,6 +283,17 @@ def lantern_angler():
     m.part('tent0', (0, -12, -6), (35, 0, 0), 'head').box('tent0', (-1, -14, -1), (2, 14, 2), S); m.part('tent1', (0, -13, 0), (70, 0, 0), 'tent0').box('tent1', (-.5, -12, -.5), (1, 12, 1), S).box('tent1', (-3, -17, -3), (6, 6, 6), G('70ffff'))
     m.part('tail0', (0, 12, 25)).box('tail0', (-1, -9, 0), (2, 18, 10), M('30606a', 'membrane'))
     for w, s in (('wing_r', -1), ('wing_l', 1)): m.part(w, (s * 10, 4, 4), (0, s * -30, 0), 'body').box(w, (-10 if s < 0 else 0, -3, 0), (10, 8, 1), M('30606a', 'membrane'))
+    g = '70ffff'; GL, FN, B, D = G(g), M('2c6a78', 'membrane', '80f0f0'), M('4a7c84', 'scale'), M('0c1c26', 'chitin', '2a5a6a'); dots = lambda n: (lambda px, w, h: [px((i * 5 + 2) % w, 5 + i * 7 % max(3, h - 8), g, True) for i in range(n)] + [px(x, h - 5 + (x // 3) % 2, '3ab0c0', True) for x in range(1, w - 1) if x % 3])
+    for p, i, n in (('body', 0, 6), ('body', 1, 4), ('head', 0, 4)): m.parts[p]['cubes'][i]['paint'].update(left=dots(n), right=dots(n))
+    m.box('body', (-8, 9, -1), (16, 3, 15), B).box('head', (-12.5, -13, -14.5), (25, 3, 9), D).box('head', (-11, -9.6, -15.4), (7, 2, 3), D).box('head', (4, -9.6, -15.4), (7, 2, 3), D)
+    m.box('head', (-10, -8, -14.4), (4, 3, 1), G('d8ffff')).box('head', (6, -8, -14.4), (4, 3, 1), G('d8ffff')).box('head', (-8.5, -8, -14.8), (1, 3, 1), DARK).box('head', (7.5, -8, -14.8), (1, 3, 1), DARK)
+    for i, (z, h) in enumerate(((0, 13), (4, 16), (8, 14), (12, 11), (16, 8))): m.part(f'fin{i}', (0, -9 if z < 14 else -6, z), (-24 - i * 5, 0, 0), 'body').box(f'fin{i}', (-.5, -h, 0), (1, h, 5), FN).box(f'fin{i}', (-1, -h - 2, -1), (2, h + 2, 1), D).box(f'fin{i}', (-1, -h - 4, -1), (2, 2, 2), GL)
+    for i, (x, z, l) in enumerate(((-12.6, -13, 9), (12.6, -13, 9), (-12.6, -8, 7), (12.6, -8, 7), (-12.6, -4, 5), (12.6, -4, 5))): m.part(f'tent{i + 2}', (x, -3, z), (-10, 0, -x), 'head').box(f'tent{i + 2}', (-.5, 0, -.5), (1, l, 1), D).box(f'tent{i + 2}', (-1, l, -1), (2, 2, 2), GL)
+    for i, x in enumerate((-7, 7)): k = curl(m, f'zl{i}', 'head', (x, -12, -5), (24, 0, x * 4), S, [(2, 6), (1, 6), (1, 5)], (26, 0, 0)); m.box(k, (-1.5, -8, -1.5), (3, 3, 3), GL)
+    m.box('tent1', (-3.5, -18, -3.5), (7, 1, 7), AU).box('tent1', (-3.5, -11, -3.5), (7, 1, 7), AU).box('tent1', (-1, -20, -1), (2, 2, 2), AU); [m.box('tent1', (x, -17, z), (1, 6, 1), AU) for x in (-3.5, 2.5) for z in (-3.5, 2.5)]  # jaula del farol
+    for t in (-1, 1): m.part(f'tfin{0 if t < 0 else 1}', (0, 0, 7), (t * 34, 0, 0), 'tail0').box(f'tfin{0 if t < 0 else 1}', (-.5, -4, 0), (1, 8, 11), FN)
+    for q, t in (('wing_r', -1), ('wing_l', 1)): X = lambda o, w: o if t > 0 else -o - w; m.box(q, (X(0, 13), -4, -.5), (13, 2, 2), D).box(q, (X(8, 7), -2, .1), (7, 11, 1), FN)
+    m.part('arpon', (-6, -9, 8), (-30, 0, -34), 'body').box('arpon', (-.5, -16, -.5), (1, 17, 1), WOOD).box('arpon', (-1.5, -17, -1.5), (3, 3, 3), M('8a5a34', 'metal')); m.part('banner0', (0, -14, 0), (0, 0, 0), 'arpon').box('banner0', (.6, 0, 0), (6, 8, 1), M('6a5a48', 'tatter'))
     return m
 def coral_matriarch():
     P, T = M('e05a7a', 'moss', 'ffb0c0'), M('50e0d0', 'crystal'); m = Model('coral_matriarch'); m.part('head', (0, -4, 0)).box('head', (-4, -8, -4), (8, 8, 8), M('f0c0c8'), face=eyes('50ffe8', size=2, tall=2, y=.35, mouth='a03050')); m.part('body', (0, -4, 0)).box('body', (-4, 0, -3), (8, 11, 6), M('f0c0c8')).box('body', (-5, 1, -4), (10, 4, 8), P)
@@ -266,7 +301,19 @@ def coral_matriarch():
     gown(m, P, T, 7, 4, 10, 4)
     for i in range(5): a = i * 1.257; m.part(f'tent{i}', (round(9 * math.cos(a), 1), 18, round(9 * math.sin(a), 1)), (math.sin(a) * 60, 0, -math.cos(a) * 60)).box(f'tent{i}', (-1.5, 0, -1.5), (3, 10, 3), M('c04a90')).box(f'tent{i}', (-1, 10, -1), (2, 6, 2), G('50f0e0'))
     for a, s in (('right_arm', -1), ('left_arm', 1)): m.part(a, (s * 5.5, -2, 0)).box(a, (-1.5, -2, -1.5), (3, 12, 3), M('f0c0c8')).box(a, (-2.5, 4, -2.5), (5, 5, 5), P)
-    return weapon(m, 'spear', P, T, y=10, L=16)
+    weapon(m, 'spear', P, T, y=10, L=16)
+    g = '50ffe8'; GL, R, FN, PE = G(g), M('a02c58', 'moss', 'ff80a0'), M('ff8098', 'membrane', '70f0e0'), M('fff0f4', 'crystal'); HA = [M('c03c78', 'fade', '50e0d0'), M('8a2c70', 'fade', '50e0d0')]
+    for i in range(9): r = -96 + i * 24; m.part(f'crest{i}', (0, 1, 3.4 + i % 2 * .6), (-14, 0, r), 'body').box(f'crest{i}', (-3, -19 + abs(i - 4), 0), (6, 17 - abs(i - 4), 1), FN if i % 2 else R).box(f'crest{i}', (-.5, -20 + abs(i - 4), -.4), (1, 19 - abs(i - 4), 1), P).box(f'crest{i}', (-1, -22 + abs(i - 4), -.6), (2, 2, 2), GL)  # gorguera de abanicos
+    for i, x in enumerate((-4, -2, 0, 2, 4)): m.part(f'hr{i}x0', (x, -6, 4), (12, 0, -x * 3), 'head').box(f'hr{i}x0', (-1, 0, -.5), (2, 10, 2), HA[i % 2]); m.part(f'hr{i}x1', (0, 9, 0), (-6, 0, 0), f'hr{i}x0').box(f'hr{i}x1', (-1, 0, -.4), (2, 9, 1), HA[i % 2])
+    m.box('head', (-5, -9, -5), (10, 2, 9), AU).box('head', (-1, -13, -5.4), (2, 5, 2), GL).box('head', (-5, -7, -4.4), (1, 7, 6), R).box('head', (4, -7, -4.4), (1, 7, 6), R)
+    m.box('body', (-5.5, 5, -3.5), (11, 2, 7), AU).box('body', (-1.5, 2, -5), (3, 3, 1), GL)
+    for a, t in (('right_arm', -1), ('left_arm', 1)):
+        m.box(a, (-3 + t, -4, -3.5), (6, 4, 7), R); [m.part(f'zh{t}{i}', (t * (1 + i * 1.2), -3, i * 2 - 2), (0, 0, t * (12 + i * 24)), a).box(f'zh{t}{i}', (-1, -8 + i, -1), (2, 8 - i, 2), P).box(f'zh{t}{i}', (-1, -10 + i, -1), (2, 2, 2), G('ff80b0')) for i in range(3)]
+        m.box(a, (-2, 9, -2), (4, 1, 4), AU)
+    for i in range(12): a = i * .524; m.box('skirt', (round(8 * math.cos(a) - 1, 1), 4.4 + i % 3 * 3.7, round(8 * math.sin(a) - 1, 1)), (2, 2, 2), (PE, GL)[i % 2], .1 * (i % 3))
+    m.box('weapon', (-.5, -5, -22), (1, 10, 2), AU); [m.box('weapon', (-.5, y, -28), (1, 1, 6), GL) for y in (-5, 4)]; m.part('orbit', (0, 2, 0))  # tridente y perlas
+    for i in range(6): a = i * 1.047; m.part(f'shard{i}', (round(17 * math.cos(a), 1), i % 3 * 7 - 9, round(17 * math.sin(a), 1)), (0, 0, 0), 'orbit').box(f'shard{i}', (-1.5, -1.5, -1.5), (3, 3, 3), PE if i % 2 else GL)
+    return m
 def geode_dragon():
     S, D, C, V = M('54446c', 'crackstone', 'e090ff'), M('3c3054', 'stone', 'c070f0'), G('f0a0ff'), M('a868dc', 'crystal'); g = 'ffd0ff'
     m = beast('geode_dragon', 8, (17, 14, 15), (13, 12, 13), S, D, 6, C); m.box('body', (-6, -7, -15.6), (12, 9, 1), D, face=art(['...vvvvvv...', '.vvgggggggv.', 'vggwwggwwggv', 'vgwwwwwwwwgv', 'vggwwggwwggv', '.vggggggggv.', '...vvvvvv...'], {'v': '8a40c0', 'g': ('f0a0ff', True), 'w': ('ffffff', True)}))
@@ -284,6 +331,9 @@ def headless_executioner():
     m.part('head', (0, m.hand, -1), (24, 0, 0), 'left_forearm').box('head', (-4, 2, -4), (8, 9, 8), SK, face=art(['rrrrrrrr', 'rrrrrrrr', 'kkk..kkk', 'kggkkggk', '.kk..kk.', '...dd...', '.kkkkkk.', 'kwkwwkwk', '.kkkkkk.'], {'r': '3a201c', 'k': '1a0808', 'g': (g, True), 'w': 'f0e0d0', 'd': '805040'})).box('head', (-4.5, 1, -4.5), (9, 4, 9), B).box('head', (-2, -2, -2), (4, 3, 4), M('2a1814', 'fur')); m.part('jaw', (0, 11, 0), parent='head').box('jaw', (-3.5, 0, -4), (7, 4, 6), M('2a1814', 'tatter'))
     m.part('weapon', (0, m.hand - 1, 0), (-38, 0, 0), 'right_forearm').box('weapon', (-1, -1, -28), (2, 2, 44), WD).box('weapon', (-1.5, -3, -24), (3, 6, 10), K); [m.box('weapon', (-1, y, z), (2, 3, w), BL) for y, z, w in ((3, -25, 11), (6, -27, 14), (9, -28, 17), (12, -28, 18))]; m.box('weapon', (-.5, 15, -28), (1, 2, 18), G(g)).box('weapon', (-1, -7, -22), (2, 4, 6), BL).box('weapon', (-1, -10, -20), (2, 3, 2), BL)
     return m
+import functools as _ft, modelkit as _mk
+def _pulido(f): return _ft.wraps(f)(lambda: _mk.desolapa(f()))
+for _n in 'moth_abbot drowned_admiral spore_king clockmaker harvest_king honey_empress puppeteer eel_queen dune_worm astronomer mirror_twin frozen_librarian ancient_mammoth jade_idol plumed_serpent oni_general lantern_angler coral_matriarch geode_dragon headless_executioner'.split(): globals()[_n] = _pulido(globals()[_n])
 def plague_doctor():
     K, D, g = M('20281e', 'cloth', '90e040'), M('141a16', 'tatter', '90e040'), 'a0ff50'; BN, BR, GL = M('dcd0b0', 'bone'), M('8a6a30', 'plate', 'e0c070'), G(g); BT = lambda c: G(c)
     m = robed('plague_doctor', 8, (10, 13, 8), K, K, M('30241c', 'cloth'), [(10, 6, 9, K), (13, 10, 12, D)], 15, 12, BR, 6); m.box('body', (-7, -15, -5), (14, 6, 10), K).box('body', (-5.5, -2, -4.6), (11, 2, 9), BR); [m.box('body', (x, -7, -5), (2, 5, 2), BT(c)) for x, c in ((-4.5, 'a0ff50'), (-1.5, 'ff60c0'), (1.5, 'ffb030'))]; m.box('body', (-5, -9, -4.5), (10, 1, 1), BR)
