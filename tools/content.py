@@ -62,3 +62,6 @@ for i, (a, b) in enumerate(RIDDLES): TEXT += [(f'potz.riddle.{i}', a[0], b[0])] 
 
 TEXT += [('potz.trim.armor_applies', 'Armadura', 'Armor'), ('potz.trim.weapon_applies', 'Espadas, hachas y armas de las ruinas', 'Swords, axes and ruin weapons'), ('potz.trim.ingredients', 'Lingotes, cristales, lingotes de ruina y esencias', 'Ingots, crystals, ruin ingots and essences'),
  ('potz.trim.armor_slot', 'Coloca una pieza de armadura', 'Place a piece of armor'), ('potz.trim.weapon_slot', 'Coloca un arma', 'Place a weapon'), ('potz.trim.material_slot', 'Coloca un material: los de ruina potencian el efecto', 'Place a material: ruin materials strengthen the effect')]
+
+TEXT += [('potz.boss.poise', '¡Postura rota! %s está aturdido: golpea ahora', 'Stance broken! %s is stunned: strike now'), ('potz.boss.broken', '¡Aturdido!', 'Stunned!'), ('potz.boss.last', 'Último recurso', 'Last resort'), ('potz.boss.last.hint', '%s lo apuesta todo a un golpe', '%s stakes everything on one blow'),
+ ('potz.boss.record', '¡Nuevo récord! Tu mejor marca era de %s s', 'New record! Your best time was %s s'), ('potz.boss.best', 'Tu mejor marca sigue en %s s', 'Your best time still stands at %s s')]

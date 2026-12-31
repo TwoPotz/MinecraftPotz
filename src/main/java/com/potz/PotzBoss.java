@@ -36,6 +36,16 @@ public class PotzBoss extends PotzMob {
 	/** Último momento con alguien enfrente. Se guarda: si todos caen o huyen, el reino se descarga y nadie contaría el tiempo. */
 	private long seen = -1;
 	private Vec3 home;
+	/** Postura: se llena a golpes hasta `limit` y entonces se rompe. Cada rotura cuesta un poco más que la anterior. */
+	private static final int BROKEN = 80;
+	private static final double FRAIL = 1.35;
+	private double poise, limit = 100;
+	private int staggered, exposed, poiseRest, calm, pips = -1, finale, opening;
+	/** Último recurso ya gastado. */
+	private boolean spent, busy;
+	private Powers.Power last;
+	/** Ticks que lleva cada jugador en el combate: a los pocos segundos se le presenta el jefe. */
+	private final java.util.Map<UUID, Integer> met = new java.util.HashMap<>();
 
 	public PotzBoss(EntityType<? extends PotzBoss> type, Level level) {
 		super(type, level); this.setPersistenceRequired(); this.bar.setColor(color(Ruins.get(this.spec.index()).color())); this.bar.setDarkenScreen(true); this.bar.setPlayBossMusic(true); this.bar.setName(this.getType().getDescription());
@@ -51,18 +61,68 @@ public class PotzBoss extends PotzMob {
 		if (this.home == null) this.home = this.position();
 		if (this.shield > 0) { this.shield--; return; }
 		super.customServerAiStep(level);
-		List<ServerPlayer> near = this.fighters(level);
-		long now = level.getGameTime(); if (this.seen >= 0 && now - this.seen > 100 && (this.age > 0 || this.getHealth() < this.getMaxHealth())) { this.setHealth(this.getMaxHealth()); this.phase = 0; this.age = 0; this.removeEffect(MobEffects.SPEED); }
+		List<ServerPlayer> near = this.fighters(level); this.balance(level); this.greet(near);
+		long now = level.getGameTime(); if (this.seen >= 0 && now - this.seen > 100 && (this.age > 0 || this.getHealth() < this.getMaxHealth())) { this.setHealth(this.getMaxHealth()); this.phase = 0; this.age = 0; this.removeEffect(MobEffects.SPEED); this.poise = 0; this.limit = 100; this.spent = false; this.finale = 0; this.met.clear(); }
 		if (!near.isEmpty()) {
-			this.seen = now; this.age++; Realms.hazard(this, level, near, this.age);
+			this.seen = now; this.age++; if (this.staggered <= 0) Realms.hazard(this, level, near, this.age);
 			if (this.getTarget() == null || !this.getTarget().isAlive() || this.age % 200 == 0) this.setTarget(near.get(this.random.nextInt(near.size())));
 			if (this.getTarget() instanceof ServerPlayer t && t.level() != level) this.setTarget(null);
 		}
 		float f = this.getHealth() / this.getMaxHealth(); this.bar.setProgress(f);
 		int next = f < .33f ? 2 : f < .66f ? 1 : 0;
-		if (next > this.phase) { this.phase = next; this.shield = 50; this.opener = true; this.announce(level); }
+		if (next > this.phase && this.staggered <= 0) { this.phase = next; this.shield = 50; this.opener = true; this.announce(level); }
 		if (this.opener && this.shield <= 0 && this.idle() && this.getTarget() instanceof LivingEntity t && t.level() == level) { this.opener = false; for (Powers.Power p : this.spec.powers()) if (p.phase() == this.phase) { this.use(level, p, t); break; } }
+		this.lastStand(level, f);
 		if (this.home != null && (this.position().distanceTo(this.home) > 34 || this.getY() < this.home.y - 6)) { this.teleportTo(this.home.x, this.home.y, this.home.z); this.setDeltaMovement(Vec3.ZERO); Fx.sound(level, this.home, SoundEvents.ENDERMAN_TELEPORT, 2, .5f); }
+	}
+
+	// ---------------------------------------------------------------- postura
+	/** Suma rotura de postura: 100 la rompe entera la primera vez. La llaman los golpes y las armas que quiebran la guardia. */
+	public void poise(ServerLevel level, double amount) {
+		if (amount <= 0 || this.shield > 0 || this.poiseRest > 0 || !this.isAlive() || this.cast() == Powers.BURIED) return;
+		double was = this.poise / this.limit; this.poise += amount * (this.exposed > 0 ? 1.6 : 1); this.calm = 0; double now = this.poise / this.limit;
+		if (now >= 1) { this.shatter(level); return; }
+		if (was < .7 && now >= .7) { Vfx.crack(level, this.floor(), 1.5 + this.getBbWidth(), 0xffd040, 0xfff4c0, 40); Fx.burst(level, ParticleTypes.CRIT, this.getBoundingBox().getCenter(), 18, this.getBbWidth() * .4, .2); Fx.sound(level, this.position(), SoundEvents.ANVIL_LAND, .8f, .6f); } // ya se tambalea
+	}
+	private void shatter(ServerLevel level) {
+		this.poise = 0; this.limit = Math.min(200, this.limit + 20); this.staggered = BROKEN; this.poiseRest = BROKEN + 140; this.exposed = this.opening = 0; this.busy = false; this.stagger(BROKEN);
+		Vec3 o = this.floor(), q = this.getBoundingBox().getCenter(); double w = this.getBbWidth(); int a = 0xffd040, b = 0xfff4c0;
+		Vfx.blast(level, q, 1.6 + w, a, b); Vfx.shock(level, o, 7 + w, 1.6, a, b, 18); Vfx.crack(level, o, 3 + w, a, b, BROKEN); Vfx.aura(level, this, w * .7 + .3, this.getBbHeight(), a, b, BROKEN); Vfx.sigil(level, this.position().add(0, this.getBbHeight() + .5, 0), new Vec3(0, 1, 0), .7 + w * .4, Vfx.SUN, a, b, BROKEN, this); Vfx.shake(level, o, 1.8, 24);
+		Fx.sound(level, q, SoundEvents.SHIELD_BREAK.value(), 2.5f, .6f); Fx.sound(level, q, SoundEvents.RAVAGER_STUNNED, 2.5f, .7f);
+		for (ServerPlayer p : this.fighters(level)) p.sendOverlayMessage(Component.translatable("potz.boss.poise", this.getDisplayName()).withStyle(net.minecraft.ChatFormatting.GOLD));
+	}
+	/** Cuentas de cada tick: aturdimiento, ventana de castigo y postura que se recupera si lo dejan tranquilo. */
+	private void balance(ServerLevel level) {
+		if (this.poiseRest > 0) this.poiseRest--; if (++this.calm > 100) this.poise = Math.max(0, this.poise - .4);
+		if (this.staggered > 0) { this.staggered--; if (this.spec.is("fly")) this.setDeltaMovement(0, this.onGround() ? 0 : -.16, 0); if (this.staggered == 0) { this.pause(24); Fx.sound(level, this.position(), SoundEvents.RAVAGER_ROAR, 1.6f, .7f); } } // quien vuela baja planeando
+		else if (this.busy && this.idle()) { this.busy = false; if (this.opening > 0) { this.exposed = this.opening; this.opening = 0; Vfx.aura(level, this, this.getBbWidth() * .7 + .2, this.getBbHeight(), 0xffd040, 0xfff4c0, this.exposed); Fx.sound(level, this.position(), SoundEvents.AMETHYST_BLOCK_CHIME, 1.6f, .6f); } }
+		else if (this.exposed > 0) { this.exposed--; this.getNavigation().stop(); if (this.spec.is("fly")) this.setDeltaMovement(this.getDeltaMovement().scale(.75)); }
+		int n = this.staggered > 0 ? 6 : Math.min(5, (int) (this.poise / this.limit * 6)); if (n == this.pips) return; this.pips = n; var name = this.getType().getDescription().copy();
+		if (n == 6) name.append("  ").append(Component.translatable("potz.boss.broken").withStyle(net.minecraft.ChatFormatting.GOLD)); else if (n > 0) name.append("  ").append(Component.literal("◆".repeat(n)).withStyle(net.minecraft.ChatFormatting.GOLD)).append(Component.literal("◇".repeat(5 - n)).withStyle(net.minecraft.ChatFormatting.DARK_GRAY)); this.bar.setName(name);
+	}
+	/** Tras un mazazo o un giro largo queda vendido un momento. */
+	private static int recovery(Powers.Power p) { return p.style() == Powers.SLAM ? 28 : p.style() == Powers.SPIN && p.windup() >= 18 ? 34 : 0; }
+	@Override int breather(Powers.Power p) { return 34 - 5 * this.phase + recovery(p) + (p.windup() >= 34 ? 14 : 0); }
+	@Override boolean stale(Powers.Power p) { return p == this.last; }
+	@Override public void use(ServerLevel level, Powers.Power p, LivingEntity target) { super.use(level, p, target); this.last = p; this.busy = true; this.exposed = 0; this.opening = recovery(p); this.pause(this.breather(p)); }
+	/** Vendido no muerde. */
+	@Override public boolean isWithinMeleeAttackRange(LivingEntity t) { return this.exposed <= 0 && super.isWithinMeleeAttackRange(t); }
+	@Override public boolean doHurtTarget(ServerLevel level, net.minecraft.world.entity.Entity t) { return this.exposed <= 0 && super.doHurtTarget(level, t); }
+
+	/** Último recurso: una sola vez, avisado con dos segundos, y después queda agotado un buen rato. */
+	private void lastStand(ServerLevel level, float f) {
+		if (this.phase < 2 || this.opener || this.shield > 0 || !this.idle() || !(this.getTarget() instanceof LivingEntity t) || t.level() != level) return;
+		if (!this.spent && f < .12f) {
+			this.spent = true; this.finale = 40; this.exposed = 0; int c = Ruins.get(this.spec.index()).color(), b = Fx.light(c); Vec3 o = this.floor(); double w = this.getBbWidth(); Vfx.sigil(level, o, new Vec3(0, 1, 0), 5 + w, this.crest(), c, b, 44, this); Vfx.charge(level, this.getBoundingBox().getCenter(), 1 + w * .5, c, 0xffffff, 40, this); Vfx.pillar(level, o, 1 + w * .5, 26, c, b, 40); Fx.sound(level, o, SoundEvents.WARDEN_ROAR, 2.5f, .8f);
+			for (ServerPlayer p : this.fighters(level)) Realms.title(p, Component.translatable("potz.boss.last").withStyle(z -> z.withColor(b)), Component.translatable("potz.boss.last.hint", this.getDisplayName()), 5, 45, 15);
+		}
+		if (this.finale <= 0) return; this.pause(10); this.getNavigation().stop(); if (--this.finale > 0) return;
+		Powers.Power end = null; for (Powers.Power p : this.spec.powers()) if (end == null || p.phase() >= end.phase()) end = p; if (end != null) { this.use(level, end, t); this.opening = 70; this.pause(90); }
+	}
+
+	/** Presentación: nombre y epíteto, cuando el rótulo del reino ya se ha ido. */
+	private void greet(List<ServerPlayer> near) {
+		for (ServerPlayer p : near) if (this.met.merge(p.getUUID(), 1, Integer::sum) == 120) { int c = Fx.light(Ruins.get(this.spec.index()).color()); Realms.title(p, this.getType().getDescription().copy().withStyle(z -> z.withColor(c)), Component.translatableWithFallback("boss.potz." + this.spec.id() + ".epithet", "").withStyle(net.minecraft.ChatFormatting.ITALIC), 12, 50, 18); }
 	}
 
 	private void announce(ServerLevel level) {
@@ -85,8 +145,11 @@ public class PotzBoss extends PotzMob {
 	public boolean hurtServer(ServerLevel level, DamageSource source, float damage) {
 		if (source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) return super.hurtServer(level, source, damage);
 		if (this.shield > 0 || source.getEntity() == null || source.getEntity().distanceTo(this) > 40) return false;
-		double k = Spec.taken(this.spec) / (1 + .5 * Math.max(0, this.fighters(level).size() - 1));
-		return super.hurtServer(level, source, (float) (Math.min(damage, HIT_CAP) * k));
+		double team = 1 + .5 * Math.max(0, this.fighters(level).size() - 1), k = Spec.taken(this.spec) / team;
+		float was = this.getHealth(); boolean full = !(source.getEntity() instanceof ServerPlayer p) || p.getAttackStrengthScale(.5f) > .9f;
+		if (!super.hurtServer(level, source, (float) (Math.min(damage, HIT_CAP) * k * (this.staggered > 0 ? FRAIL : 1)))) return false;
+		// cada golpe pesa por lo que duele: los cargados y las habilidades rompen bastante más que el picoteo o las ráfagas
+		if (source.getEntity() instanceof ServerPlayer) this.poise(level, ((this.calm < 5 ? .4 : full ? 3 : 1) / team + Math.max(0, was - this.getHealth()) / this.getMaxHealth() * 450) * (full ? 1.25 : 1)); return true;
 	}
 
 	@Override
@@ -94,10 +157,16 @@ public class PotzBoss extends PotzMob {
 		super.die(source);
 		if (this.level() instanceof ServerLevel level) {
 			this.bar.removeAllPlayers(); this.fall(level); int s = this.fightSeconds(); List<ServerPlayer> team = level.getPlayers(p -> !p.isSpectator() && p.position().distanceTo(this.arena()) < 80);
-			for (ServerPlayer p : team) { p.sendSystemMessage(Component.translatable("potz.boss.defeated", this.getDisplayName(), s)); Quests.bossKilled(p, this.spec.id(), s); }
+			for (ServerPlayer p : team) { this.record(p, s); Quests.bossKilled(p, this.spec.id(), s); }
 			for (PotzMob m : level.getEntitiesOfClass(PotzMob.class, this.getBoundingBox().inflate(60), m -> m.minion)) m.kill(level);
 			Realms.conquered(level, this);
 		}
+	}
+
+	/** Tiempo del combate y, si ya lo había vencido, cómo queda frente a su récord. */
+	private void record(ServerPlayer p, int s) {
+		p.sendSystemMessage(Component.translatable("potz.boss.defeated", this.getDisplayName(), s)); int best = Quests.count(p, "time:" + this.spec.id()); if (best <= 0) return;
+		p.sendSystemMessage(s < best ? Component.translatable("potz.boss.record", best).withStyle(net.minecraft.ChatFormatting.GOLD) : Component.translatable("potz.boss.best", best).withStyle(net.minecraft.ChatFormatting.GRAY));
 	}
 
 	@Override public void startSeenByPlayer(ServerPlayer p) { super.startSeenByPlayer(p); this.bar.addPlayer(p); }
@@ -106,7 +175,7 @@ public class PotzBoss extends PotzMob {
 	@Override public boolean removeWhenFarAway(double d) { return false; }
 	@Override public boolean canUsePortal(boolean ignorePassenger) { return false; }
 	@Override protected boolean canRide(net.minecraft.world.entity.Entity e) { return false; }
-	@Override protected void addAdditionalSaveData(ValueOutput out) { super.addAdditionalSaveData(out); out.putInt("PotzPhase", this.phase); out.putInt("PotzAge", this.age); out.putLong("PotzSeen", this.seen); if (this.home != null) out.store("PotzHome", Vec3.CODEC, this.home); }
-	@Override protected void readAdditionalSaveData(ValueInput in) { super.readAdditionalSaveData(in); this.phase = in.getIntOr("PotzPhase", 0); this.age = in.getIntOr("PotzAge", 0); this.seen = in.getLongOr("PotzSeen", -1); this.home = in.read("PotzHome", Vec3.CODEC).orElse(null); }
+	@Override protected void addAdditionalSaveData(ValueOutput out) { super.addAdditionalSaveData(out); out.putInt("PotzPhase", this.phase); out.putInt("PotzAge", this.age); out.putBoolean("PotzSpent", this.spent); out.putLong("PotzSeen", this.seen); if (this.home != null) out.store("PotzHome", Vec3.CODEC, this.home); }
+	@Override protected void readAdditionalSaveData(ValueInput in) { super.readAdditionalSaveData(in); this.phase = in.getIntOr("PotzPhase", 0); this.age = in.getIntOr("PotzAge", 0); this.spent = in.getBooleanOr("PotzSpent", false); this.seen = in.getLongOr("PotzSeen", -1); this.home = in.read("PotzHome", Vec3.CODEC).orElse(null); }
 	static BlockPos under(PotzBoss b) { return BlockPos.containing(b.arena()); }
 }
