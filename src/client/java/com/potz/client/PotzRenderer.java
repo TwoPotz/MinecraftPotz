@@ -15,6 +15,7 @@ import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
 
 public class PotzRenderer extends MobRenderer<PotzMob, PotzState, PotzModel> {
 	private final Identifier texture;
@@ -30,13 +31,14 @@ public class PotzRenderer extends MobRenderer<PotzMob, PotzState, PotzModel> {
 
 	/** El brillo late despacio; se enciende al conjurar y con cada fase, y se apaga al morir. */
 	private static float glow(PotzState s) {
-		Rig g = s.rig; float beat = .74f + .2f * Mth.sin(g.t * (.09f + .16f * g.rage)) + .14f * g.rage, hot = Math.max(g.castW * Math.min(1, g.castT / g.wind), Math.max(g.shift, g.hurt * .7f));
+		Rig g = s.rig; float beat = .74f + .2f * Mth.sin(g.glowP) + .14f * g.rage, hot = Math.max(g.castW * Math.min(1, g.castT / g.wind), Math.max(g.shift, g.hurt * .7f));
 		return Mth.clamp(Mth.lerp(hot, beat, 1) * (1 - g.asleep * .85f) * (1 - s.birth) * (g.dying > 0 ? (1 - g.dying) * (.55f + .45f * Mth.sin(g.dying * 46)) : 1), 0, 1);
 	}
 	/** Transparencia al deshacerse. */
 	private static float fade(PotzState s, Traits k) { float d = s.rig.dying; return d <= 0 ? 1 : k.end == Traits.End.DISSOLVE ? 1 - Mth.clamp((d - .25f) / .72f, 0, 1) : k.end == Traits.End.TUMBLE || k.end == Traits.End.BURST ? 1 - Mth.clamp((d - .7f) / .3f, 0, 1) : 1; }
 
 	@Override public Identifier getTextureLocation(PotzState s) { return this.texture; }
+	@Override public Vec3 getRenderOffset(PotzState s) { return super.getRenderOffset(s).add(0, s.rig == null ? 0 : s.rig.rise, 0); }
 	@Override public PotzState createRenderState() { return new PotzState(); }
 	@Override protected AABB getBoundingBoxForCulling(PotzMob e, float partial) { return e.getBoundingBox().inflate(e.getBbWidth() + 1); }
 	@Override protected int getModelTint(PotzState s) { return (int) (255 * fade(s, this.model.traits)) << 24 | 0xffffff; }
@@ -46,7 +48,7 @@ public class PotzRenderer extends MobRenderer<PotzMob, PotzState, PotzModel> {
 	@Override
 	public void extractRenderState(PotzMob e, PotzState s, float partial) {
 		Rig g = e.rig instanceof Rig r ? r : new Rig(this.model.traits); e.rig = s.rig = g; super.extractRenderState(e, s, partial);
-		g.update(e, partial, s.bodyRot, s.yRot, s.xRot, e.getSwingAnimation(partial), s.deathTime);
+		g.update(e, partial, s.bodyRot, s.yRot, s.xRot, e.getSwingAnimation(partial), s.deathTime); s.yRot = Mth.wrapDegrees(s.yRot + s.bodyRot - g.bodyYaw); s.bodyRot = g.bodyYaw;
 		// la caída lateral de siempre no: cada cuerpo muere a su manera (PotzModel)
 		if (s.deathTime > 0) { s.deathTime = 0; s.hasRedOverlay = e.hurtTime > 0 && g.dying < .3f; }
 		s.birth = this.model.traits.boss && !e.isNoAi() ? 1 - Mth.clamp((e.tickCount + partial) / 34, 0, 1) : 0;

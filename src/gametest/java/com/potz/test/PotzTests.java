@@ -200,4 +200,19 @@ public class PotzTests {
 		}); }
 		h.runAfterDelay(560, () -> { Potz.LOG.info("PRUEBA adornos:{}", out); l.getServer().getPlayerList().remove(p); h.assertTrue(bad.isEmpty(), String.join("; ", bad)); h.succeed(); });
 	}
+
+	/** Ninguna criatura persigue más rápido que un jugador andando (4,3 bloques/s, 5 volando) ni gira a tirones; las voladoras miran hacia donde atacan. */
+	@GameTest(maxTicks = 1900, padding = 20)
+	public void movimiento(GameTestHelper h) {
+		ServerLevel l = h.getLevel(); Vec3 o = h.absoluteVec(new Vec3(4, 60, 4)); List<Spec> all = new ArrayList<>(Spec.ALL.values()); all.removeIf(s -> s.is("rooted") || s.is("mimic")); int lanes = 10; List<String> bad = new ArrayList<>(); StringBuilder out = new StringBuilder();
+		for (int a = 0; a < lanes; a++) { BlockPos c = BlockPos.containing(o.add(a * 48, 0, 0)); for (int x = -5; x <= 5; x++) for (int z = -5; z <= 42; z++) { l.setChunkForced(c.getX() + x >> 4, c.getZ() + z >> 4, true); l.getChunk(c.offset(x, 0, z)); l.setBlock(c.offset(x, -1, z), Blocks.BEDROCK.defaultBlockState(), 2); } }
+		PotzMob[] m = new PotzMob[lanes]; LivingEntity[] t = new LivingEntity[lanes]; double[][] w = new double[lanes][2]; int[][] off = new int[lanes][2]; List<List<Double>> v = new ArrayList<>(); for (int a = 0; a < lanes; a++) v.add(new ArrayList<>()); int rounds = (all.size() + lanes - 1) / lanes, len = 105;
+		for (int k = 0; k < rounds * len; k++) { int round = k / len, q = k % len; h.runAfterDelay(20 + k, () -> { for (int a = 0; a < lanes && round * lanes + a < all.size(); a++) {
+			Spec s = all.get(round * lanes + a); Vec3 c = o.add(a * 48, 0, 0);
+			if (q == 0) { var x = net.minecraft.world.entity.EntityTypes.VILLAGER.create(l, EntitySpawnReason.COMMAND); x.snapTo(c.x, c.y, c.z + 26); x.setNoAi(true); x.getAttribute(Attributes.MAX_HEALTH).setBaseValue(1000); x.setHealth(1000); l.addFreshEntity(x); t[a] = x; m[a] = (PotzMob) Content.MOBS.get(s.id()).create(l, EntitySpawnReason.COMMAND); m[a].minion = true; m[a].snapTo(c.x, c.y, c.z, 0, 0); l.addFreshEntity(m[a]); w[a][0] = c.x; w[a][1] = c.z; off[a][0] = off[a][1] = 0; v.get(a).clear(); }
+			else if (q < 100) { m[a].setTarget(t[a]); double d = Math.hypot(m[a].getX() - w[a][0], m[a].getZ() - w[a][1]); w[a][0] = m[a].getX(); w[a][1] = m[a].getZ(); if (q > 15 && m[a].cast() == 0 && m[a].distanceTo(t[a]) > 5 && d > .01) { v.get(a).add(d * 20); if (s.is("fly")) { off[a][1]++; if (Math.abs(net.minecraft.util.Mth.wrapDegrees(m[a].getYRot() - m[a].getYHeadRot())) > 50) off[a][0]++; } } }
+			else if (q == 100) { var z = v.get(a); z.sort(null); double med = z.isEmpty() ? 0 : z.get(z.size() / 2), top = z.isEmpty() ? 0 : z.get(z.size() * 9 / 10); out.append(String.format("%n%-20s %s med=%.1f p90=%.1f n=%d", s.id(), s.is("fly") ? "vuela" : "anda ", med, top, z.size())); if (med > (s.is("fly") ? 5 : 4.3)) bad.add(String.format("%s %.1f b/s", s.id(), med)); if (off[a][0] * 5 > off[a][1]) bad.add(s.id() + " vuela de lado " + off[a][0] + "/" + off[a][1]); m[a].discard(); t[a].discard(); }
+		} }); }
+		h.runAfterDelay(30 + rounds * len, () -> { for (var k : l.getForceLoadedChunks().toLongArray()) l.setChunkForced(net.minecraft.world.level.ChunkPos.getX(k), net.minecraft.world.level.ChunkPos.getZ(k), false); Potz.LOG.info("PRUEBA movimiento: {} fallos {}{}", bad.size(), bad, out); h.assertTrue(bad.isEmpty(), "movimiento: " + bad.size()); h.succeed(); });
+	}
 }

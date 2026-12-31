@@ -61,9 +61,10 @@ public class PotzTour implements FabricClientGameTest {
 			ServerLevel l = Realms.level(s, r); ServerPlayer p = me(s); int g = Realms.floor(r); String name = Realms.NAMES.get(r); p.teleportTo(l, .5, g, -16.5, java.util.Set.of(), 0, 0, true); int was = this.bad.size();
 			for (int x = -20; x <= 20; x++) for (int z = -20; z <= 20; z++) for (int y = g - 3; y <= g + 3; y++) {
 				if ((x + z * 3 + y * 5 & 15) != 0 && !(y == g - 1 && x == 0 && (z == 0 || z == -17))) continue; BlockPos q = new BlockPos(x, y, z); var b = l.getBlockState(q); if (b.isAir() || !b.getFluidState().isEmpty()) continue;
-				boolean fixed = b.getDestroySpeed(l, q) < 0 || y < g && (Math.abs(x) <= 5 && Math.abs(z) <= 5 || Math.abs(x) <= 6 && Math.abs(z + 17) <= 3); p.gameMode.destroyBlock(q); boolean gone = l.getBlockState(q) != b; if (!b.is(net.minecraft.world.level.block.Blocks.BEDROCK) && b.getDestroySpeed(l, q) < 0) continue;
+				boolean fixed = b.getDestroySpeed(l, q) < 0 || !b.hasBlockEntity() && y < g && (Math.abs(x) <= 5 && Math.abs(z) <= 5 || Math.abs(x) <= 6 && Math.abs(z + 17) <= 3); p.gameMode.destroyBlock(q); boolean gone = l.getBlockState(q) != b; if (!b.is(net.minecraft.world.level.block.Blocks.BEDROCK) && b.getDestroySpeed(l, q) < 0) continue;
 				n[fixed ? 1 : 0]++; if (gone == fixed && this.bad.size() < was + 3) this.bad.add(name + " " + q + " " + b.getBlock() + (fixed ? " se rompe" : " no se rompe"));
 			}
+			BlockPos box = new BlockPos(3, g - 1, 3); l.setBlock(box, net.minecraft.world.level.block.Blocks.BARREL.defaultBlockState(), 2); p.gameMode.destroyBlock(box); if (!l.getBlockState(box).isAir()) this.bad.add(name + ": un barril en el suelo protegido no se rompe"); // vale para mochilas de otros mods
 			for (int z : new int[] {0, -17}) if (!l.getBlockState(new BlockPos(0, g - 1, z)).getCollisionShape(l, new BlockPos(0, g - 1, z)).isEmpty() == false) this.bad.add(name + " sin suelo en z=" + z);
 		}); c.waitTicks(1); }
 		w.getServer().runOnServer(s -> { ServerPlayer p = me(s); p.teleportTo(s.overworld(), 200, -50, 200, java.util.Set.of(), 0, 0, true); }); w.getServer().runCommand("forceload add 130 130 270 270"); c.waitTicks(40); w.getServer().runCommand("place structure potz:amber_palace 200 -60 200"); c.waitTicks(5);

@@ -10,16 +10,15 @@ final class Traits {
 	/** Formas de morir. */
 	enum End { FALL, CRUMBLE, DISSOLVE, TUMBLE, CURL, WILT, BURST, BUCKLE }
 
-	private static final Set<String> JERKY = Set.of("marionette", "tin_soldier", "clockmaker", "scarecrow", "porcelain_doll", "chronophage", "architect_drone", "talos", "gate_sentry"),
-		SHAMBLE = Set.of("crypt_stalker", "grave_brute", "drowned_sailor", "ink_ghoul", "warped_stalker", "deep_diver", "drowned_admiral", "myconid", "petrified", "headless_executioner"),
+	private static final Set<String> SHAMBLE = Set.of("crypt_stalker", "grave_brute", "drowned_sailor", "ink_ghoul", "warped_stalker", "deep_diver", "drowned_admiral", "myconid", "petrified", "headless_executioner"),
 		KNIGHT = Set.of("glass_knight", "frost_knight", "hell_knight", "hoplite", "spartoi", "ronin", "gladiator", "gladiator_champion", "odysseus_shade", "crypt_warden", "glacial_king", "oni_general", "bone_reaver", "mirror_twin", "tin_soldier", "chess_pawn", "gate_sentry", "gate_titan", "talos"),
 		SKITTISH = Set.of("pumpkin_imp", "plague_rat", "broodling", "jester", "satyr", "plumed_raptor", "faceless", "empusa", "storm_harpy"),
 		GRACE = Set.of("porcelain_dancer", "crimson_diva", "dryad", "faceless_queen", "vampire_count", "pandora", "empusa", "mirror_twin", "odysseus_shade"),
 		HARD = Set.of("storm_golem", "obsidian_colossus", "jade_guardian", "jade_idol", "basalt_giant", "talos", "petrified", "gargoyle", "porcelain_doll", "porcelain_dancer", "glass_knight", "chess_pawn", "chess_knight", "black_king", "scarecrow", "tin_soldier", "spartoi", "gilded_brute", "marionette", "crystal_sentinel", "architect_drone", "bone_reaver", "gate_titan");
 
 	final Plan plan; final End end; final boolean air, shamble, knight, skittish, grace, armed, shield, bow, insect, mage, beast, folded, rooted, boss, pound;
-	/** weight: 0 ligero, 1 coloso. jerk: ticks por paso de los autómatas (0 = fluido). flap: radianes por tick. */
-	final float weight, size, jerk, flap, stride, leg, reach;
+	/** weight: 0 ligero, 1 coloso. flap: radianes por tick. */
+	final float weight, size, flap, stride, leg, reach;
 
 	Traits(Spec s, Skeleton k) {
 		String id = s.id(); boolean legs = k.has("right_leg"); Skeleton.Node body = k.get("body");
@@ -29,8 +28,8 @@ final class Traits {
 		// el torso ancho pesa más que el uniforme de un humanoide alto
 		float broad = body != null && body.solid() ? (body.hi[0] - body.lo[0]) / 20 : .5f; this.weight = this.skittish || this.grace ? .05f : Mth.clamp((this.size - 1.4f) / 6 + (broad - .5f) * .8f, 0, 1);
 		this.armed = k.has("weapon") && k.get("weapon").up != null && k.get("weapon").up.name.startsWith("right"); this.shield = k.has("shield"); this.bow = k.has("weapon") && !this.armed && (id.equals("centaur") || id.equals("chiron") || id.equals("medusa")); this.mage = s.is("kite") && !this.bow;
-		this.insect = id.contains("wasp") || id.contains("honey"); this.beast = !k.has("right_arm"); this.folded = k.has("wing_r") && !this.air; this.jerk = JERKY.contains(id) ? this.weight > .5f ? 4 : 2.5f : 0; this.pound = this.plan == Plan.BIPED && !this.armed && this.weight > .4f;
-		this.flap = this.insect ? 1.9f : id.contains("moth") ? .62f : id.contains("bat") ? .8f : Mth.clamp(.62f / Mth.sqrt(Math.max(.6f, s.w() * s.scale())), .1f, .7f);
+		this.insect = id.contains("wasp") || id.contains("honey"); this.beast = !k.has("right_arm"); this.folded = k.has("wing_r") && !this.air; this.pound = this.plan == Plan.BIPED && !this.armed && this.weight > .4f;
+		this.flap = this.insect ? 1.4f : id.contains("moth") ? .48f : id.contains("bat") ? .62f : Mth.clamp(.5f / Mth.sqrt(Math.max(.6f, s.w() * s.scale())), .1f, .55f);
 		Skeleton.Node l = k.get(legs ? "right_leg" : "leg0"); this.leg = l == null ? 12 : Math.max(4, Math.min(24, 24 - l.y())); float px = s.scale() / 16;
 		this.reach = this.plan == Plan.QUAD ? Mth.lerp(this.weight, .75f, .42f) : this.plan == Plan.BIPED ? Mth.lerp(this.weight, .82f, .55f) : .5f;
 		this.stride = px * switch (this.plan) { case BIPED, QUAD, MIMIC -> 4 * this.leg * Mth.sin(this.reach); case SPIDER -> 26; case SERPENT -> 40; case CHESS, IDOL -> 34; default -> 60; };

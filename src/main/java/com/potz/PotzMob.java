@@ -78,8 +78,11 @@ public class PotzMob extends Monster {
 		if (this.spec.is("swim")) this.setPathfindingMalus(PathType.WATER, 0);
 	}
 
+	/** En tierra la velocidad real crece con el cuadrado del atributo: se comprime para que nadie persiga más rápido que un jugador andando. */
+	static double pace(Spec s) { return Math.min(s.speed(), .19 + .2 * s.speed()); }
+
 	public static AttributeSupplier.Builder attributes(Spec s) {
-		return Monster.createMonsterAttributes().add(Attributes.MAX_HEALTH, s.hp()).add(Attributes.ATTACK_DAMAGE, s.dmg()).add(Attributes.MOVEMENT_SPEED, s.speed()).add(Attributes.ARMOR, s.armor())
+		return Monster.createMonsterAttributes().add(Attributes.MAX_HEALTH, s.hp()).add(Attributes.ATTACK_DAMAGE, s.dmg()).add(Attributes.MOVEMENT_SPEED, pace(s)).add(Attributes.ARMOR, s.armor())
 			.add(Attributes.KNOCKBACK_RESISTANCE, s.boss() || s.is("rooted") ? 1 : s.hp() > 100 ? .8 : s.hp() > 40 ? .3 : 0).add(Attributes.FOLLOW_RANGE, s.boss() ? 64 : 32).add(Attributes.STEP_HEIGHT, s.boss() ? 2 : 1.1).add(Attributes.SCALE, s.scale()).add(Attributes.SAFE_FALL_DISTANCE, 24);
 	}
 
@@ -109,7 +112,7 @@ public class PotzMob extends Monster {
 		if (s.is("rooted")) this.goalSelector.addGoal(3, new RootedGoal());
 		else if (!s.is("fly")) {
 			if (s.is("pack")) this.goalSelector.addGoal(2, new FlankGoal());
-			this.goalSelector.addGoal(3, s.is("kite") ? new KiteGoal() : new MeleeAttackGoal(this, 1.15, true));
+			this.goalSelector.addGoal(3, s.is("kite") ? new KiteGoal() : new MeleeAttackGoal(this, 1.05, true));
 			this.goalSelector.addGoal(7, new WaterAvoidingRandomStrollGoal(this, .8));
 		}
 		this.goalSelector.addGoal(8, new LookAtPlayerGoal(this, Player.class, 12));
@@ -171,14 +174,14 @@ public class PotzMob extends Monster {
 		} else if (this.rest > 0) this.rest--;
 		else if (target != null && target.isAlive()) this.pickPower(level, target);
 		if (this.spec.is("fly")) this.fly(target);
-		else if (this.spec.is("swim") && this.isInWater() && target != null) { Vec3 d = target.getBoundingBox().getCenter().subtract(this.getBoundingBox().getCenter()).normalize(), v = this.getDeltaMovement().scale(.9).add(d.scale(.06)); this.setDeltaMovement(this.horizontalCollision ? v.with(net.minecraft.core.Direction.Axis.Y, .3) : v); } // contra la orilla, sube
+		else if (this.spec.is("swim") && this.isInWater() && target != null) { Vec3 d = target.getBoundingBox().getCenter().subtract(this.getBoundingBox().getCenter()).normalize(), v = this.getDeltaMovement().scale(.9).add(d.scale(.04)); this.setDeltaMovement(this.horizontalCollision ? v.with(net.minecraft.core.Direction.Axis.Y, .3) : v); } // contra la orilla, sube
 		else if (target != null && this.tickCount % 40 == 0) this.unstick(target);
 	}
 
 	/** Dos segundos empujando contra un tronco o un escalón: salta por encima. */
 	private void unstick(LivingEntity target) {
 		Vec3 was = this.mark; this.mark = this.position(); if (was == null || this.castLeft > 0 || !this.onGround() || this.spec.is("rooted") || this.spec.is("kite") || this.distanceTo(target) < 3 + this.getBbWidth() || was.distanceTo(this.mark) > .8) return;
-		Vec3 d = Fx.flat(target.position().subtract(this.mark)).yRot((this.random.nextFloat() - .5f) * 1.6f); this.setDeltaMovement(d.x * .45, .68, d.z * .45); this.needsSync = true;
+		Vec3 d = Fx.flat(target.position().subtract(this.mark)).yRot((this.random.nextFloat() - .5f) * 1.6f); this.setDeltaMovement(d.x * .3, .5, d.z * .3); this.needsSync = true;
 	}
 
 	/** Estatuas (quietas mientras alguien las mira) y mímicos (quietos hasta que te acercas). */
@@ -271,12 +274,14 @@ public class PotzMob extends Monster {
 	private static final ProjectileDeflection MIRROR = (q, by, random, power) -> { q.setDeltaMovement(q.getDeltaMovement().scale(-1)); q.needsSync = true; if (by != null) by.playSound(SoundEvents.AMETHYST_BLOCK_RESONATE, 1, 1.6f); };
 	@Override public ProjectileDeflection deflection(Projectile q) { return this.spec.is("reflect") && q.getOwner() != this ? MIRROR : super.deflection(q); }
 
+	/** Gira el cuerpo poco a poco. Sin esto el cliente dibuja a las voladoras avanzando de lado. */
+	private void face(float yaw, float max) { this.setYRot(net.minecraft.util.Mth.approachDegrees(this.getYRot(), yaw, max)); this.yBodyRot = this.getYRot(); }
 	/** Vuelo simple: rodea al objetivo a cierta altura; sin objetivo, deambula cerca del suelo. */
 	private void fly(LivingEntity target) {
 		if (this.castLeft > 0 && (this.cast() == Powers.DASH || this.cast() == Powers.SLAM)) return;
 		Vec3 goal; double speed = this.getAttributeValue(Attributes.MOVEMENT_SPEED);
 		if (target != null) {
-			this.getLookControl().setLookAt(target, 30, 30); this.yBodyRot = this.yHeadRot; int beat = (this.tickCount + this.getId() * 13) % 100; // cada cual a su compás
+			this.getLookControl().setLookAt(target, 12, 12); this.face(this.yHeadRot, 9); int beat = (this.tickCount + this.getId() * 13) % 100; // cada cual a su compás
 			if (this.horizontalCollision && this.random.nextInt(10) == 0) this.strafe = -this.strafe; double a = Math.atan2(this.getZ() - target.getZ(), this.getX() - target.getX()) + .45 * this.strafe;
 			boolean kite = this.spec.is("kite"); double r = kite ? 7 + this.getBbWidth() : 0, h = kite ? 3.5 : .3;
 			if (!kite) { if (beat < 45 && !this.spec.id().equals("soul_reaper")) { r = 4 + this.getBbWidth(); h = 3 + this.getBbHeight() * .4; } else speed *= 1.25; // ronda en círculo y luego se lanza en picado
@@ -285,11 +290,11 @@ public class PotzMob extends Monster {
 			goal = target.position().add(Math.cos(a) * r, h, Math.sin(a) * r); if (this.horizontalCollision) this.setDeltaMovement(this.getDeltaMovement().add(0, .08, 0));
 		} else {
 			if (this.roam == null || this.random.nextInt(100) == 0 || this.distanceToSqr(this.roam) < 2) { Vec3 g = Fx.ground((ServerLevel) this.level(), this.position().add(this.random.nextInt(17) - 8, 2, this.random.nextInt(17) - 8)); this.roam = g.add(0, 1.5 + this.random.nextInt(3), 0); }
-			goal = this.roam; speed *= .5; Vec3 v = this.getDeltaMovement(); if (v.horizontalDistanceSqr() > .002) this.setYRot((float) (Math.atan2(v.z, v.x) * 57.2958) - 90); this.yBodyRot = this.getYRot();
+			goal = this.roam; speed *= .5; Vec3 v = this.getDeltaMovement(); if (v.horizontalDistanceSqr() > .002) this.face((float) (Math.atan2(v.z, v.x) * 57.2958) - 90, 5);
 		}
 		Vec3 d = goal.subtract(this.position()); double len = d.length();
-		Vec3 want = len < .4 ? Vec3.ZERO : d.scale(Math.min(speed * 1.15, len * .25) / len);
-		this.setDeltaMovement(this.getDeltaMovement().scale(.8).add(want.scale(.28))); this.needsSync = true;
+		Vec3 want = len < .4 ? Vec3.ZERO : d.scale(Math.min(speed * .8, len * .15) / len);
+		this.setDeltaMovement(this.getDeltaMovement().scale(.88).add(want.scale(.17))); this.needsSync = true;
 	}
 
 	@Override public boolean causeFallDamage(double distance, float modifier, DamageSource source) { return false; }
@@ -323,9 +328,9 @@ public class PotzMob extends Monster {
 			LivingEntity t = getTarget(); if (t == null) return; double d = distanceTo(t); getLookControl().setLookAt(t, 30, 30);
 			if (castLeft > 0 || tickCount % 10 != 0) return;
 			tired = d < 6 ? tired + 1 : Math.max(0, tired - 1);
-			if (d > 14 || !hasLineOfSight(t)) getNavigation().moveTo(t, 1.1);
+			if (d > 14 || !hasLineOfSight(t)) getNavigation().moveTo(t, 1);
 			else if (d < 6 && tired > 6) { getNavigation().moveTo(t, 1); if (tired > 12) tired = 0; } // no huye sin fin: tras tres segundos planta cara
-			else { if (random.nextInt(8) == 0) strafe = -strafe; Vec3 away = Fx.flat(position().subtract(t.position())); for (int i = 0; i < 2; i++) { Vec3 g = position().add(away.yRot((d < 6 ? .5f : 1.5f) * strafe).scale(5)); if (getNavigation().moveTo(g.x, g.y, g.z, d < 6 ? 1.3 : .9)) break; strafe = -strafe; } } // pared o barranco: prueba el otro lado
+			else { if (random.nextInt(16) == 0) strafe = -strafe; Vec3 away = Fx.flat(position().subtract(t.position())); for (int i = 0; i < 2; i++) { Vec3 g = position().add(away.yRot((d < 6 ? .5f : 1.5f) * strafe).scale(5)); if (getNavigation().moveTo(g.x, g.y, g.z, d < 6 ? 1.1 : .9)) break; strafe = -strafe; } } // pared o barranco: prueba el otro lado
 			if (d < 2.4 + getBbWidth() / 2 && tickCount % 20 == 0) { swing(net.minecraft.world.InteractionHand.MAIN_HAND, net.minecraft.world.item.component.SwingAnimation.DEFAULT); doHurtTarget((ServerLevel) level(), t); }
 		}
 	}
@@ -336,7 +341,7 @@ public class PotzMob extends Monster {
 		FlankGoal() { this.setFlags(EnumSet.of(Goal.Flag.MOVE)); }
 		@Override public boolean canUse() { LivingEntity t = getTarget(); return t != null && t.isAlive() && castLeft <= 0 && tickCount % 20 < 2 && random.nextInt(3) == 0 && distanceTo(t) > 5 && distanceTo(t) < 16 && packed() > 1; }
 		@Override public boolean canContinueToUse() { LivingEntity t = getTarget(); return t != null && t.isAlive() && --this.left > 0 && castLeft <= 0 && distanceTo(t) > 4 && !getNavigation().isDone(); }
-		@Override public void start() { LivingEntity t = getTarget(); this.left = 30; Vec3 g = t.position().add(Fx.flat(position().subtract(t.position())).yRot((getId() & 1) == 0 ? 1.5f : -1.5f).scale(3.5)); getNavigation().moveTo(g.x, g.y, g.z, 1.25); }
+		@Override public void start() { LivingEntity t = getTarget(); this.left = 30; Vec3 g = t.position().add(Fx.flat(position().subtract(t.position())).yRot((getId() & 1) == 0 ? 1.5f : -1.5f).scale(3.5)); getNavigation().moveTo(g.x, g.y, g.z, 1.1); }
 	}
 
 	static Heightmap.Types heightmap() { return Heightmap.Types.MOTION_BLOCKING_NO_LEAVES; }

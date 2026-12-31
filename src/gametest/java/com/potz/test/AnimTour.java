@@ -33,7 +33,7 @@ public class AnimTour implements FabricClientGameTest {
 		c.runOnClient(mc -> { mc.options.renderDistance().set(5); mc.options.enableVsync().set(false); mc.options.framerateLimit().set(260); if (!mc.gui.hud.isHidden()) mc.gui.hud.toggle(); });
 		if (on.contains("check")) com.potz.client.PoseCheck.run(c);
 		try (TestSingleplayerContext w = c.worldBuilder().create()) {
-			c.waitTicks(20); w.getServer().runCommand("time set 6000"); w.getServer().runCommand("gamemode spectator @a"); w.getServer().runCommand("gamerule spawn_mobs false"); int n = 0;
+			c.waitTicks(20); w.getServer().runCommand("time set 6000"); w.getServer().runCommand("gamemode spectator @a"); w.getServer().runCommand("gamerule spawn_mobs false"); int n = 0; if (on.contains("check")) com.potz.client.PoseCheck.run(c);
 			for (String scene : plan.split(";")) { String[] q = scene.trim().split(":"); this.scene(c, w, n++, q[0], q[1].split(",")); }
 		}
 	}
