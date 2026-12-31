@@ -109,7 +109,7 @@ def loot():
         hi = [E('minecraft:golden_apple', 1, 2, 3), E('minecraft:diamond', 1, 2 + r // 2, 2 + r // 2), E('minecraft:enchanted_golden_apple', 1, None, 1 + r // 4), E('minecraft:netherite_scrap', 1, 1 + t, max(1, r - 3)), E('altar_core', 1, None, 1 + t // 2)]
         J(DT + f'loot_table/chests/{SITES[i]}.json', {'type': 'minecraft:chest', 'pools': [pool((3, 5), E('minecraft:iron_ingot', 3, 8 + r, 8), E('minecraft:gold_ingot', 3, 7 + r, 6), E('minecraft:emerald', 1, 4 + r, 5), E('minecraft:cooked_beef', 3, 8, 6), E('minecraft:arrow', 8, 24, 4), E('minecraft:experience_bottle', 2, 6 + r, 4), E('minecraft:ender_pearl', 1, 3, 2)),
           pool((1, 2 + r // 4), E(RAW[t][0], 2 + t, 6 + t, 6), E('vital_elixir', 1, 2 + r // 4, 4), E(TNAMES[t] + '_ingot', 1, 2 + t // 2, 2)), pool((1, 2), *[E(e + '_essence', 2, 5 + t) for e in own]), pool(1 + r // 4, *hi),
-          pool(1, *[E(f'{TNAMES[t]}_{p}', 1, None, 2, ench(5 + 2 * r, 15 + 2 * r)) for p, *_ in PIECES], *[E(f'{e}_{p}', 1, None, 1, ench(5 + 2 * r, 15 + 2 * r)) for e in own for p, *_ in PIECES], *[E(w[0], 1, None, 1, ench(5 + 2 * r, 15 + 2 * r)) for w in WEAPONS if w[2] == t and w[0] != 'devourer_edge'], *[E(ARMOF[s[0]], 1, None, 2) for s in near if s[1] <= t], chance=.18 + .02 * r), pool(1, E(TEMPLATES[i % 18]), chance=.15)]})
+          pool(1, *[E(f'{TNAMES[t]}_{p}', 1, None, 2, ench(5 + 2 * r, 15 + 2 * r)) for p, *_ in PIECES], *[E(f'{e}_{p}', 1, None, 1, ench(5 + 2 * r, 15 + 2 * r)) for e in own for p, *_ in PIECES], *[E(w[0], 1, None, 1, ench(5 + 2 * r, 15 + 2 * r)) for w in WEAPONS if w[2] == t and w[0] != 'devourer_edge'], *[E(ARMOF[s[0]], 1, None, 2) for s in near if s[1] <= t and s[0] in ARMOF], chance=.18 + .02 * r), pool(1, E(TEMPLATES[i % 18]), chance=.15)]})
 # ------------------------------------------------------------ recetas y etiquetas
 def recipes():
     def shaped(id, pat, key, n=1, cat='equipment'): J(DT + f'recipe/{id}.json', {'type': 'minecraft:crafting_shaped', 'category': cat, 'pattern': pat, 'key': {k: v if ':' in v else 'potz:' + v for k, v in key.items()}, 'result': {'id': 'potz:' + id, **({'count': n} if n > 1 else {})}})
@@ -127,7 +127,7 @@ def recipes():
     for (id, t, *_) in arsenal.SETS:
         key = {'X': id + '_essence', 'I': TNAMES[t] + '_ingot'}
         for k, p in (('helmet', ['XIX', 'X X']), ('chestplate', ['X X', 'XIX', 'XXX']), ('leggings', ['XIX', 'X X', 'X X']), ('boots', ['X X', 'X X'])): shaped(f'{id}_{k}', p, key if any('I' in q for q in p) else {'X': id + '_essence'})
-        shaped(ARMOF[id], [' XI', ' SX', 'S  '], {**key, 'S': 'minecraft:stick' if t < 3 else 'minecraft:blaze_rod'})
+        if id in ARMOF: shaped(ARMOF[id], [' XI', ' SX', 'S  '], {**key, 'S': 'minecraft:stick' if t < 3 else 'minecraft:blaze_rod'})
     shaped('horde_horn', ['RGR', ' B '], {'R': '#potz:raw_materials', 'G': 'minecraft:gold_ingot', 'B': 'minecraft:bone_block'}, cat='misc')
     shaped('altar_core', ['OMO', 'MEM', 'OMO'], {'O': 'minecraft:obsidian', 'M': '#potz:raw_materials', 'E': 'minecraft:ender_pearl'}, cat='misc'); shapeless('vital_elixir', ['minecraft:glass_bottle', 'minecraft:glass_bottle', 'minecraft:golden_carrot', '#potz:raw_materials', 'minecraft:sweet_berries'], 2); shapeless('quest_book', ['minecraft:book', 'minecraft:lapis_lazuli']); shapeless('dungeon_compass', ['minecraft:compass', 'minecraft:amethyst_shard', 'minecraft:gold_ingot'])
     for k in TEMPLATES:
