@@ -21,6 +21,11 @@ final class Rig {
 	/** Lo que se giró cada punta para no hundirse, y cuánto se acerca este fotograma a la corrección nueva: recalcularla suelta hacía saltar tentáculos y faldas de un lado al otro. */
 	float[] fix; float ease = 1;
 
+	/** Jefes: tronco que sigue tarde a la cabeza, telas y colas con muelle amortiguado, calma entre golpes y llegada a la arena (1 encogido, 0 en pie). */
+	float trunk, trailT, trailF, calm, poiseP, arrive; private float velT, velF;
+	/** El gesto anterior se desvanece mientras empieza el siguiente. */
+	int was, wasGesture; float wasT, wasW, wasWind;
+
 	Rig(Traits k) { this.k = k; }
 
 	private static float near(float a, float b, float k) { return a + (b - a) * k; }
@@ -44,22 +49,31 @@ final class Rig {
 		// el pie avanza lo que avanza el cuerpo: nada de patinar
 		float run = 6.283f * Math.max(v, Math.abs(this.turn) * .05f) / (this.k.stride * Math.max(this.walk, .35f)); this.clock += dt * Math.min(run, .8f) * (this.fwd < -.02f ? -1 : 1); this.step = this.clock;
 		this.target += dt * (1 + .45f * this.rage) * (mimic && still ? .3f : 1); this.t = this.target;
+		if (this.k.boss) this.follow(e, now, dt, k1, fresh);
 		// ---- alas: planea si va deprisa sin subir
 		float gliding = this.k.air && !this.k.insect && v > .16f && this.vert < .06f ? .5f + .5f * Mth.sin(this.target * .045f) : 0; this.glide = near(this.glide, gliding, k1); this.wingClock += dt * this.k.flap * (1 + .5f * this.rage + Math.max(0, this.vert) * 2 + (c == Powers.DASH ? .5f : 0)); this.wing = this.wingClock;
 		// ---- mirada con inercia: los nerviosos dan respingos
 		if (fresh) { this.look = yaw; this.nod = pitch; } this.look = near(this.look, yaw, kw); this.nod = near(this.nod, pitch, kw); int beat = Mth.floor(this.target / 13); this.dart = near(this.dart, this.k.skittish && (beat * 7919 + e.getId() * 31 & 3) == 0 ? ((beat * 104729 & 1) == 0 ? .3f : -.3f) : 0, 1 - (float) Math.exp(-dt * .35f));
 		// ---- habilidad: al acabar se sigue la inercia mientras se desvanece
 		if (c != 0) {
-			if (c != this.cast || this.castW < 1) { this.cast = c; Powers.Power p = e.casting(); this.wind = p == null || p.style() != c ? 14 : Math.max(3, p.windup()); this.gesture = p == null ? THROW : gesture(p, e.spec.powers().indexOf(p)); }
+			if (c != this.cast || this.castW < 1) { if (this.k.boss && this.cast != 0) { this.was = this.cast; this.wasGesture = this.gesture; this.wasT = this.castT; this.wasW = this.castW; this.wasWind = this.wind; } this.cast = c; Powers.Power p = e.casting(); this.wind = p == null || p.style() != c ? 14 : Math.max(3, p.windup()); this.gesture = p == null ? THROW : gesture(p, e.spec.powers().indexOf(p)); }
 			this.castT = e.castTicks + partial; this.castW = 1;
-		} else if (this.cast != 0) { this.castT += dt; this.castW -= dt / (this.cast == Powers.DASH ? 12 : 9); if (this.castW <= 0) { this.castW = 0; this.cast = 0; } }
+		} else if (this.cast != 0) { this.castT += dt; this.castW -= dt / (this.k.boss ? 15 : this.cast == Powers.DASH ? 12 : 9); if (this.castW <= 0) { this.castW = 0; this.cast = 0; } }
 		// ---- golpe cuerpo a cuerpo: reloj propio, más largo cuanto más pesa
 		if (swing > 0 && !this.swung) { this.strikes++; this.strike = 0; } this.swung = swing > 0; if (this.strike < 1) this.strike = Math.min(1, this.strike + dt / Mth.lerp(this.k.weight, 10, 17));
 		if (e.isAggressive() || c != 0 || swing > 0) this.wake = 60; else this.wake = Math.max(0, this.wake - dt); this.combat = near(this.combat, this.wake > 0 ? 1 : 0, k1);
-		this.asleep = near(this.asleep, still && mimic ? 1 : 0, fresh ? 1 : k3); this.stun = near(this.stun, still && !mimic && !statue ? 1 : 0, k3); this.guard = near(this.guard, (mood & 8) != 0 ? 1 : 0, 1 - (float) Math.exp(-dt * .45f));
+		this.asleep = near(this.asleep, still && mimic ? 1 : 0, fresh ? 1 : k3); this.stun = near(this.stun, still && !mimic && !statue ? 1 : 0, k3); this.guard = near(this.guard, (mood & 8) != 0 ? 1 : 0, 1 - (float) Math.exp(-dt * (this.k.boss ? .26f : .45f)));
 		if (e.hurtTime > 0 && this.hurt <= .05f) this.hurtSide = (e.tickCount & 1) == 0 ? 1 : -1; this.hurt = e.hurtTime > 0 && deathTime == 0 ? Mth.sin(Math.max(0, e.hurtTime - partial) / 10 * Mth.PI * .9f) : near(this.hurt, 0, k3);
 		this.tailP += dt * (.08f + .05f * this.rage + .05f * this.combat); this.bellP += dt * (.13f + .12f * this.walk); this.veinP += dt * (.035f + .03f * this.rage); this.hangP += dt * (1 + .3f * this.rage); this.glowP += dt * (.09f + .16f * this.rage);
 		this.spin += dt * (.05f + .2f * this.castW + .07f * this.rage + .15f * this.shift); this.dying = deathTime <= 0 ? 0 : Math.min(1, deathTime / (e.spec.boss() ? PotzMob.BOSS_DEATH : 20));
+	}
+
+	private void follow(PotzMob e, float now, float dt, float k1, boolean fresh) {
+		if (fresh) { this.trunk = this.look; this.trailT = this.trailF = this.velT = this.velF = 0; } this.trunk = near(this.trunk, this.look, k1 * .8f);
+		float w = Mth.lerp(this.k.weight, .32f, .2f); for (float q = dt; q > 0; q -= .5f) { float h = Math.min(q, .5f); this.velT += ((this.turn - this.trailT) * w - this.velT) * w * h; this.trailT += this.velT * h; this.velF += ((this.fwd - this.trailF) * w - this.velF) * w * h; this.trailF += this.velF * h; }
+		boolean busy = this.cast != 0 || this.strike < 1 || this.walk > .25f || this.stun > .1f || this.guard > .1f || this.shift > 0; this.calm = near(this.calm, busy ? 0 : 1, k1 * (busy ? 1.2f : .5f));
+		this.poiseP += dt * Mth.lerp(this.k.weight, .05f, .032f) * (.85f + .3f * this.k.seed) * (1 + .25f * this.rage); this.arrive = e.isNoAi() ? 0 : 1 - Mth.clamp(now / 50, 0, 1);
+		if (this.was != 0) { this.wasT += dt; this.wasW -= dt / 10; if (this.wasW <= 0) { this.wasW = 0; this.was = 0; } }
 	}
 
 	/** Lanzar, clamar al cielo, barrer, golpear el suelo, invocar o canalizar, según alcance, espera y duración. */
