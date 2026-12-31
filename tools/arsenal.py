@@ -89,11 +89,23 @@ atlas_globe|orb|3|80a0c8|8a8a98|80c0ff|4|-2.8|12|Globo de Atlas|Globe of Atlas|P
 chiron_bow|bow|1|6a9048|7a5030|90ff80|2|-2|4|Arco de Quirón|Bow of Chiron|Lección: nueve flechas en abanico|Lesson: nine arrows in a fan|chiron
 chimera_staff|skullstaff|3|d08040|6a3a20|60e040|2|-2.6|9|Báculo de la Quimera|Chimera Staff|Tres Naturalezas: fuego, veneno y embestida|Three Natures: fire, venom and charge|chimera
 sphinx_tablet|tome|2|d8c080|a07840|4060c0|1|-2.2|18|Tablilla de la Esfinge|Sphinx's Tablet|Acertijo: tres bendiciones al azar|Riddle: three random blessings|sphinx
-scylla_trident|trident|3|2a6a8a|d0b060|60ffd0|6|-2.5|9|Tridente de Poseidón|Poseidon's Trident|Seis Bocas: remolino que devora y maremoto|Six Mouths: a devouring whirlpool and a tidal wave|scylla""")
+scylla_trident|trident|3|2a6a8a|d0b060|60ffd0|6|-2.5|9|Tridente de Poseidón|Poseidon's Trident|Seis Bocas: remolino que devora y maremoto|Six Mouths: a devouring whirlpool and a tidal wave|scylla
+sentinel_pike|pike|0|c8ccd4|6a4a2c|ff9030|3|-2.7|8|Pica del Centinela|Sentinel's Pike|Guardia: durante 3 s, quien se te eche encima se ensarta solo|Guard: for 3 s, whoever rushes you is impaled|forge_wax
+shackle_chains|chains|1|5a5c70|20202c|7080ff|4|-2.4|10|Grilletes del Carcelero|Jailer's Shackles|Presidio: ata al suelo hasta a seis; los esbirros no se mueven en 5 s|Lockdown: chains up to six to the floor; minions cannot move for 5 s|forge_ink
+posture_maul|breaker|1|a08050|3a3a44|70e0d0|8|-3.2|9|Mazo Rompeguardias|Guardbreaker Maul|Quebranto: un mazazo que destroza la postura de los jefes|Sunder: a blow that shatters a boss's posture|forge_gear
+aegis_blade|aegis|1|c89040|802020|ffe0a0|4.5|-2.5|7|Hoja Égida|Aegis Blade|Contragolpe: si te golpean en el primer segundo, no sufres daño y lo devuelves triplicado|Riposte: get hit within the first second and you take nothing and strike back threefold|forge_bronze
+hunter_kris|kris|1|e0b040|4a2a10|ff5030|2.5|-1.6|8|Kris del Rastreador|Tracker's Kris|Marca: a los 3 s detona con parte del daño que la presa haya sufrido|Mark: after 3 s it detonates with a share of the damage the prey has taken|forge_amber
+tide_standard|banner|2|f07090|7a5a3a|60f0e0|1|-2.4|18|Estandarte de la Marea|Tide Standard|Plantar Estandarte: 8 s de curación para los tuyos y oleaje contra los demás|Plant Standard: 8 s of healing for your party and surf against the rest|forge_coral
+bastion_rod|bastion|2|2a9a62|c0a040|f0f0a0|1|-2.4|16|Vara del Bastión|Bastion Rod|Barrera: una cúpula de 6 s borra proyectiles, protege al grupo y rechaza enemigos|Barrier: a 6 s dome erases projectiles, shields the party and repels foes|forge_jade
+flaw_arbalest|arbalest|2|f0e8e6|4a5a80|4070d0|2|-2.4|6|Arbalesta del Defecto|Flaw Arbalest|Punto Débil: un virote pesado; en la cabeza pega el doble y quiebra la postura|Weak Point: a heavy bolt; headshots deal double and break posture|forge_porcelain
+hourglass_orb|hourglass|2|8090d8|283070|fff0a0|1|-2.4|14|Orbe del Reloj de Arena|Hourglass Orb|Arena Lenta: 6 s en los que proyectiles y enemigos cercanos van a cámara lenta|Slow Sand: for 6 s nearby projectiles and foes move in slow motion|forge_stardust
+reaper_moon|warscythe|3|b01838|2a1018|ffb0a0|6|-2.8|8|Luna Segadora|Reaper Moon|Última Luna: cuanta menos vida le quede a la presa, más hondo corta|Last Moon: the less life the prey has left, the deeper it cuts|forge_crimson
+solar_flail|flail|4|f0a020|6a2a10|fffbd0|8|-2.9|10|Mangual del Mediodía|Noonday Flail|Tres Soles: dos vueltas abrasadoras y un mazazo que rompe la postura|Three Suns: two scorching swings and a slam that breaks posture|forge_sun
+resonant_gong|gong|4|1a6070|203038|40ffff|5|-2.8|13|Gong Resonante|Resonant Gong|Resonancia: 3 s absorbiendo golpes, y luego los devuelve en una onda|Resonance: 3 s soaking up blows, then returns them in a wave|forge_echo""")
 KEYS = 'id kind tier blade hilt gem dmg speed cd es en aes aen src'.split()
 ARMS = [dict(zip(KEYS, a)) for a in ARMS]
 for a in ARMS: a['tier'] = int(a['tier'])
-SRC = {s[0] for s in SETS}
+SRC = {s[0] for s in SETS} | {'forge_' + s[0] for s in SETS}  # forge_x: segunda arma de cada esencia, pensada contra jefes, que se fabrica
 NEWBOLTS = [('star', 'ffe890', 'star'), ('feather', 'd8c8a0', 'shard'), ('blood', 'ff3050', 'shard'), ('honey', 'ffb020', 'orb'), ('ink', '2a2a50', 'orb'), ('note', 'ff90d0', 'note'), ('spore', 'e07070', 'orb'), ('sun', 'ffc030', 'sun'), ('rock', '8a8078', 'rock'), ('coin', 'ffd840', 'coin'), ('wind', 'd0f0f0', 'ring'), ('gear', 'c89040', 'gear')]
 # varitas, báculos, arcos y reliquias de conjuro: pegan despacio, pero su golpe base (el que usa la habilidad) está a la altura de su nivel
 FOCUS = {a['id'] for a in ARMS if float(a['dmg']) <= 2 and a['id'] != 'stinger'} | {'queen_scepter'}; FOCUS_DMG = [4.5, 6.5, 8.5, 10.5, 12.5]
