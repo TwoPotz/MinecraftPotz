@@ -1,7 +1,7 @@
 """Genera el libro de misiones (52 capitulos). Los contadores son globales: el progreso nunca se pierde."""
 from content import *
 from ruins import RUINS, MYTHS, C
-from arsenal import ARMS, SETS
+from arsenal import ARMS, SETS, HUNT
 LORE = {  # mob: (es, en)
  'crypt_stalker': ('Se funde con las sombras y salta por la espalda. No le des nunca la espalda.', 'It melts into shadow and leaps at your back. Never turn around.'),
  'bone_reaver': ('Su torbellino de guadaña abre heridas que sangran. Retrocede cuando levante el arma.', 'Its scythe whirl opens bleeding wounds. Back off when the weapon rises.'),
@@ -101,7 +101,7 @@ def build(realm=None):
     assert told == {c[0] for c in C}, {c[0] for c in C} - told
     for (sid, t, _, _, _, e1, n1, ae, an, bs, bn, _, ms) in SETS:
         w = arm.get(sid); who = ms.split(); M2 = {**{c[0]: (c[1], c[2]) for c in C}, **{m[0]: (m[1], m[2]) for m in MOBS}}
-        add(51, 'gather_' + sid, 'item', f'potz:{sid}_essence', 16, sid + '_essence', [(TIERS[t][0] + '_ingot', 3)], 80 + 60 * t, f'Esencia: {e1}', f'Essence: {n1}', 'Reúne 16. La sueltan: ' + ', '.join(M2[m][0] for m in who) + '.', 'Gather 16. Dropped by: ' + ', '.join(M2[m][1] for m in who) + '.', [])
+        add(51, 'gather_' + sid, 'item', f'potz:{sid}_essence', 16, sid + '_essence', [(TIERS[t][0] + '_ingot', 3)], 80 + 60 * t, f'Esencia: {e1}', f'Essence: {n1}', 'Reúne 16. La sueltan: ' + ', '.join(M2[m][0] for m in who) + ('.' if sid not in {s[0] for s in HUNT} else ' y los jefes poderosos.'), 'Gather 16. Dropped by: ' + ', '.join(M2[m][1] for m in who) + ('.' if sid not in {s[0] for s in HUNT} else ' and mighty bosses.'), [])
         if w: add(51, 'wield_' + w['id'], 'item', 'potz:' + w['id'], 1, w['id'], [(sid + '_essence', 4)], 100 + 60 * t, f"Conjurar: {w['es']}", f"Conjure: {w['en']}", f"{w['aes']}. Se fabrica con esencias.", f"{w['aen']}. Crafted from essences.", ['gather_' + sid])
         if w: add(51, 'master_' + w['id'], 'kill_with', 'potz:' + w['id'], 25, w['id'], [('minecraft:experience_bottle', 12), ('altar_core', 1)], 200 + 60 * t, f"Archimago: {w['es']}", f"Archmage: {w['en']}", 'Derrota a 25 criaturas de las ruinas con ella.', 'Defeat 25 ruin creatures with it.', ['wield_' + w['id']])
         add(51, 'set_' + sid, 'wear', sid, 4, sid + '_chestplate', [('minecraft:golden_apple', 4 + 2 * t), ('minecraft:diamond', 3 + t)], 200 + 150 * t, f'Set completo: Armadura {ae}', f'Full Set: {an} Armor', bs + '.', bn + '.', ['gather_' + sid])

@@ -9,7 +9,7 @@ def J(p, o): os.makedirs(os.path.dirname(p), exist_ok=True); open(p, 'w', encodi
 def P(p, im): os.makedirs(os.path.dirname(p), exist_ok=True); im.save(p)
 es, en = {}, {}
 RU, MY = ruins.RUINS, ruins.MYTHS; NEW = [(c[0], c[1], c[2], c[3], c[4]) for c in ruins.C]; LORD = [(r['boss'], r['bes'], r['ben'], r['ea'], r['eb']) for r in RU + MY]
-SITES = [d[0] for d in DUNGEONS] + [r['id'] for r in RU + MY]; ALLB = [b[0] for b in BOSSES] + [r['boss'] for r in RU + MY]; RANK = list(range(10)) + [r['rank'] for r in RU + MY]; ESSOF = {m: s[0] for s in arsenal.SETS for m in s[12].split()}; ARMOF = {a['src']: a['id'] for a in arsenal.ARMS}
+SITES = [d[0] for d in DUNGEONS] + [r['id'] for r in RU + MY]; ALLB = [b[0] for b in BOSSES] + [r['boss'] for r in RU + MY]; RANK = list(range(10)) + [r['rank'] for r in RU + MY]; ESSOF = {m: s[0] for s in arsenal.SETS if s not in arsenal.HUNT for m in s[12].split()}; ESSUP = {m: s[0] for s in arsenal.HUNT for m in s[12].split()}; ARMOF = {a['src']: a['id'] for a in arsenal.ARMS}
 SPECS = {m[1]: m[3].split() for f in ('Bestiary', 'Creatures', 'Lords', 'Myths') for m in re.finditer(r'\b(?:mob|lord|boss)\("(\w+)",[^"]*"(\w+)", "([^"]*)"', open(R + '/../java/com/potz/' + f + '.java').read())}
 TNAMES = [t[0] for t in TIERS]; PIECES = [('helmet', 'Yelmo', 'Helmet'), ('chestplate', 'Pechera', 'Chestplate'), ('leggings', 'Grebas', 'Leggings'), ('boots', 'Botas', 'Boots')]
 ADJ = {('bone', 'chestplate'): 'Ósea', ('bone', 'leggings'): 'Óseas', ('bone', 'boots'): 'Óseas', ('infernal', 'leggings'): 'Infernales', ('infernal', 'boots'): 'Infernales', **{(k, p): v for k, v in (('stardust', 'Estelares'), ('sun', 'Solares'), ('crimson', 'Carmesíes')) for p in ('leggings', 'boots')}}
@@ -97,10 +97,11 @@ def loot():
         t = tier[m]; ps = [{'condition': k, 'rolls': 1, 'entries': [E(RAW[t][0], 0, 1 if m in ('broodling', 'plague_rat') or m in ESSOF else 2, 1, LOOK)]},
           {'condition': {'type': 'minecraft:all_of', 'terms': [k, {'type': 'minecraft:random_chance', 'chance': .05}]}, 'rolls': 1, 'entries': [E('vital_elixir', 1, None, 3), E('minecraft:golden_apple', 1, None, 2), E(TNAMES[t] + '_ingot', 1, None, 2)]}]
         if m in ESSOF: ps.append({'condition': k, 'rolls': 1, 'entries': [E(ESSOF[m] + '_essence', 0, 2, 1, LOOK)]})
+        if m in ESSUP: ps.append({'condition': k, 'rolls': 1, 'entries': [E(ESSUP[m] + '_essence', 0, 1, 1, LOOK)]})
         J(DT + f'loot_table/entities/{m}.json', {'type': 'minecraft:entity', 'pools': ps})
     for i, b in enumerate(ALLB):
         r = RANK[i]; t = quests.TIER[r]; near = [s for s in arsenal.SETS if abs(s[1] - t) <= 1]; own = sorted({ESSOF[m] for m in (RU + MY)[i - 10]['mobs'] if m in ESSOF}) if i > 9 else [s[0] for s in near if s[1] == t][:2]; own = own or [near[0][0]]
-        J(DT + f'loot_table/entities/{b}.json', {'type': 'minecraft:entity', 'pools': ([pool(1, E('sigil_' + b))] if i < 50 else []) + [pool(1, E(RAW[t][0], 8 + 2 * t, 14 + 2 * t)), pool(1, *[E(e + '_essence', 6 + t, 12 + t) for e in own])]})
+        J(DT + f'loot_table/entities/{b}.json', {'type': 'minecraft:entity', 'pools': ([pool(1, E('sigil_' + b))] if i < 50 else []) + [pool(1, E(RAW[t][0], 8 + 2 * t, 14 + 2 * t)), pool(1, *[E(e + '_essence', 6 + t, 12 + t) for e in own])] + ([pool(2, *[E(s[0] + '_essence', 6, 10) for s in arsenal.HUNT if s[1] <= (3 if r < 7 else 4)])] if r > 4 else [])})
         # cofre del jefe: solo tras vencerlo
         unique = i in (9, 49); J(DT + f'loot_table/chests/realm_{b}.json', {'type': 'minecraft:chest', 'pools': [pool(1, E(BOSS_WEAPON[i], 1, None, 1, *([] if unique else [ench(20 + 2 * r, 30 + 2 * r)]))), pool(1, E(TNAMES[t] + '_ingot', 5 + t, 9 + t)),
           pool((2, 3), *[E(f'{TNAMES[t]}_{p}', 1, None, 2, ench(18 + 2 * r, 28 + 2 * r)) for p, *_ in PIECES], *[E(f'{s[0]}_{p}', 1, None, 1, ench(18 + 2 * r, 28 + 2 * r)) for s in near for p, *_ in PIECES], E('minecraft:enchanted_golden_apple', 1, 1 + t // 2 + 1, 6)),
