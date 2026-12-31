@@ -106,7 +106,7 @@ public final class VfxClient {
 
 	/** Avisos de golpe: se ven hasta el impacto y luego se apagan en unos ticks. */
 	private static boolean warns(Vfx f) { return f.kind() == Vfx.Kind.ZONE || f.kind() == Vfx.Kind.LINE && f.v() > 0; }
-	private static int leave(Vfx f) { return warns(f) ? LEAVE : 0; }
+	private static int leave(Vfx f) { return warns(f) ? LEAVE : f.kind() == Vfx.Kind.CHARGE ? 3 : 0; }
 
 	private static void tick() {
 		Minecraft mc = Minecraft.getInstance(); clock++; ampOld = amp; amp += (goal - amp) * .6f; goal = goal < .01f ? 0 : goal * .78f; for (Live e : LIVE) if (e.end < 0 && e.f.e() >= 0 && e.f.kind() != Vfx.Kind.GHOST && gone(mc, e)) e.end = clock; LIVE.removeIf(e -> clock - e.born > e.f.life() + leave(e.f) || e.end >= 0 && clock - e.end >= LEAVE); POSES.values().removeIf(e -> clock - e.born > e.f.life());
@@ -342,7 +342,7 @@ public final class VfxClient {
 				float in = out(t / 9) * (1 - ss(.9f, 1, p)), beat = 1 + .05f * Mth.sin(now * .9f), rr = r * in * beat; Vec3 tilt = new Vec3(.28, 1, .12).normalize(); Vec3[] q = basis(tilt); under = .5f;
 				for (int i = 0; i < 3; i++) plane(12, x, y, z, q[0], q[1], rr * (1.15f - i * .24f), -now * (.13f + i * .09f), i == 1 ? b : a, .95f * in); for (int i = 0; i < 26; i++) { float k = 1 - (t * .045f + rnd(seed, i)) % 1, g = rnd(seed, i + 30) * TAU + (1 - k) * 5, h = (rnd(seed, i + 60) - .5f) * 2; double o = rr * 1.5f * k + .2, ox = Math.cos(g) * o, oy = h * rr * k * .8, oz = Math.sin(g) * o, g2 = g - .28, o2 = o * 1.13; double[] l = {x + Math.cos(g2) * o2, y + oy * 1.13, z + Math.sin(g2) * o2, x + ox, y + oy, z + oz}; ribbon(l, 2, 0, .05f + r * .012f, 4, 0, 0, a, b, 0, in * (1 - k * .5f)); }
 				bill(0, x, y, z, rr * .95f, 0, a, .8f * in); float c = rr * .3f; for (int i = 0; i < 3; i++) { ink(0, x, y, z, c * 2.1f, 0x05020a, in); ink(Vfx.DOT, x, y, z, c * 2.6f, 0x000000, in); } under = 0; bill(2, x, y, z, c * 1.5f, now * .1f, b, in); bill(2, x, y, z, c * 1.62f, 0, 0xffffff, .6f * in);
-				if (p > .86f) bill(1, x, y, z, r * 2.5f * ss(.86f, 1, p), now, 0xffffff, 1);
+				if (p > .86f) bill(1, x, y, z, r * 2.5f * ss(.86f, .95f, p), now, 0xffffff, 1 - ss(.93f, 1, p));
 			}
 			case TORNADO -> {
 				float in = Math.min(1, t / 6) * fade; double px = x + d.x * p, pz = z + d.z * p, py = y + d.y * p; under = .5f; int n = 9;
