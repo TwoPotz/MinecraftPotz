@@ -42,7 +42,8 @@ public record Vfx(Kind kind, double x, double y, double z, Vec3 d, float r, floa
 
 	static void register() { PayloadTypeRegistry.clientboundPlay().register(TYPE, CODEC); }
 
-	static void send(ServerLevel l, Kind k, Vec3 c, Vec3 d, double r, double s, int a, int b, int life, int e, int v, int... data) {
+	static void send(ServerLevel l, Kind k, Vec3 c, Vec3 d, double r, double s, int a, int b, int time, int e, int v, int... data) {
+		int life = Fx.slow(time);
 		Vfx f = null; double far = 80 + r;
 		for (ServerPlayer p : l.players()) if (p.distanceToSqr(c) < far * far && ServerPlayNetworking.canSend(p, TYPE)) { if (f == null) f = new Vfx(k, c.x, c.y, c.z, d, (float) r, (float) s, a, b, Math.max(1, life), e, v, data); ServerPlayNetworking.send(p, f); }
 	}

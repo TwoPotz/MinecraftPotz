@@ -41,9 +41,11 @@ public final class Revive {
 	public static int left(Player p) { return p.getAttachedOrElse(DOWN, 0); }
 	private static boolean friend(ServerPlayer p, ServerPlayer q) { return q != p && q.level() == p.level() && q.isAlive() && !q.isSpectator() && !down(q) && q.distanceTo(p) < 48; }
 
+	/** Con un tótem en la mano no hace falta: lo gasta el propio juego. */
+	static boolean totem(ServerPlayer p) { return p.getMainHandItem().has(net.minecraft.core.component.DataComponents.DEATH_PROTECTION) || p.getOffhandItem().has(net.minecraft.core.component.DataComponents.DEATH_PROTECTION); }
 	/** También lo usan las pruebas. */
 	static boolean fall(ServerPlayer p, DamageSource src) {
-		if (over || !Config.get().revive || src.is(DamageTypeTags.BYPASSES_INVULNERABILITY) || down(p)) return false; long now = p.level().getServer().overworld().getGameTime(); if (now < LAST.getOrDefault(p.getUUID(), -99999L) + REST && now >= LAST.getOrDefault(p.getUUID(), 0L)) return false;
+		if (over || totem(p) || !Config.get().revive || src.is(DamageTypeTags.BYPASSES_INVULNERABILITY) || down(p)) return false; long now = p.level().getServer().overworld().getGameTime(); if (now < LAST.getOrDefault(p.getUUID(), -99999L) + REST && now >= LAST.getOrDefault(p.getUUID(), 0L)) return false;
 		if (p.level().getPlayers(q -> friend(p, q)).isEmpty()) return false; p.setHealth(1); p.stopRiding(); p.stopUsingItem(); p.setAttached(DOWN, Config.get().revive_seconds * 20); CASES.put(p, new Case(src)); p.clearFire();
 		Fx.sound(p.level(), p.position(), SoundEvents.WITHER_HURT, 1, .6f); for (ServerPlayer q : p.level().getPlayers(q -> friend(p, q))) { q.sendSystemMessage(Component.translatable("potz.revive.friend", p.getDisplayName(), Config.get().revive_seconds).withStyle(ChatFormatting.RED)); } Realms.title(p, Component.translatable("potz.revive.title").withStyle(ChatFormatting.RED), Component.translatable("potz.revive.wait"), 5, 60, 10); return true;
 	}

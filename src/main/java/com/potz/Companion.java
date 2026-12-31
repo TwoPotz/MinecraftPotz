@@ -44,8 +44,9 @@ public final class Companion extends PotzMob {
 	private void label(ItemStack w, int n) { var own = w.get(net.minecraft.core.component.DataComponents.CUSTOM_NAME); this.setCustomName(net.minecraft.network.chat.Component.empty().append(own != null ? own : this.getType().getDescription()).append(n > 0 ? " +" + n : "")); }
 	private void put(net.minecraft.core.Holder<net.minecraft.world.entity.ai.attributes.Attribute> a, double v, AttributeModifier.Operation op) { var i = this.getAttribute(a); if (i != null) i.addOrUpdateTransientModifier(new AttributeModifier(Potz.id("pet"), v, op)); }
 
+	@Override public boolean canAttack(LivingEntity t) { return !(t instanceof Player) && !(t instanceof Companion) && super.canAttack(t); }
 	@Override protected void registerGoals() {
-		Spec s = Spec.find(net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(this.getType()).getPath()); this.goalSelector.addGoal(0, new FloatGoal(this)); if (!s.is("fly")) { this.goalSelector.addGoal(2, new MeleeAttackGoal(this, 1.15, true)); this.goalSelector.addGoal(5, new Follow()); }
+		Spec s = Spec.find(net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(this.getType()).getPath()); this.goalSelector.addGoal(0, new FloatGoal(this)); if (!s.is("fly")) { this.goalSelector.addGoal(2, new Blows(this, 1.15)); this.goalSelector.addGoal(5, new Follow()); }
 		this.goalSelector.addGoal(8, new LookAtPlayerGoal(this, Player.class, 8)); this.goalSelector.addGoal(9, new RandomLookAroundGoal(this));
 	}
 	/** Vuelve junto a su dueño si se aleja; si se queda atascada, aparece a su lado. */
@@ -61,7 +62,7 @@ public final class Companion extends PotzMob {
 		ServerPlayer p = this.owner(); if (p == null) { this.discard(); return; } if (this.tickCount % 20 == 0 && this.getHealth() < this.getMaxHealth()) this.heal((float) this.heal);
 		if (this.spec.id().equals("pet_lantern_moth") && this.tickCount % 60 == 0 && this.distanceTo(p) < 12 && p.getHealth() < p.getMaxHealth()) { p.heal((float) (1 + this.getAttributeValue(Attributes.ATTACK_DAMAGE) * .1)); Fx.line(level, net.minecraft.core.particles.ParticleTypes.FIREFLY, this.position().add(0, .5, 0), p.position().add(0, 1, 0), .5); }
 		if (this.tickCount % 10 == 0) this.aim(level, p);
-		if (this.getControllingPassenger() != null) { this.setTarget(null); if (this.tickCount % 15 == 0) for (LivingEntity t : Fx.foes(level, this, this.position().add(Fx.flat(this.getLookAngle()).scale(this.getBbWidth())), 1.6 + this.getBbWidth())) { this.swing(InteractionHand.MAIN_HAND, net.minecraft.world.item.component.SwingAnimation.DEFAULT); this.doHurtTarget(level, t); break; } return; } // montada: embiste a lo que tenga delante
+		if (this.getControllingPassenger() != null) { this.setTarget(null); if (this.tickCount % 15 == 0) for (LivingEntity t : Fx.foes(level, this, this.position().add(Fx.flat(this.getLookAngle()).scale(this.getBbWidth())), 1.6 + this.getBbWidth())) { this.strike(t); break; } return; } // montada: embiste a lo que tenga delante
 		if (this.spec.is("fly") && this.getTarget() == null) this.roam = p.position().add(Fx.flat(p.getLookAngle()).yRot(1.9f).scale(2.5 + this.getBbWidth())).add(0, 1.6, 0);
 		super.customServerAiStep(level); if (!this.isVehicle() && this.distanceTo(p) > 24 && p.onGround()) { Vec3 q = p.position().add(Fx.flat(p.getLookAngle()).scale(-2)); this.teleportTo(q.x, p.getY(), q.z); this.setTarget(null); }
 	}

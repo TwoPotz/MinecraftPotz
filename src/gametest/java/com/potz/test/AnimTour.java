@@ -52,9 +52,9 @@ public class AnimTour implements FabricClientGameTest {
 			case "die" -> m.kill(l); case "hurt" -> m.hurtServer(l, l.damageSources().generic(), 1);
 			default -> { if (act.matches("p\\d+")) pose(m, power(m, act)); }
 		} });
-		int gap = switch (act) { case "swing", "hurt" -> 1; case "run" -> 2; case "die" -> 5; case "phase" -> 7; case "idle", "fight" -> 6; case "wake", "guard", "walk" -> 4; default -> 4; }; if (act.equals("swing")) w.getServer().runOnServer(s -> cast.forEach(m -> m.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT)));
+		int gap = switch (act) { case "swing" -> 3; case "hurt" -> 1; case "run" -> 2; case "die" -> 5; case "phase" -> 7; case "idle", "fight" -> 6; case "wake", "guard", "walk" -> 4; default -> 6; }; if (act.equals("swing")) w.getServer().runOnServer(s -> cast.forEach(m -> m.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT)));
 		double[] at = {wide / 2}; if (move) for (int i = 0; i < 16; i++) this.step(c, w, cast, act, at);
-		for (int i = 0; i < SHOTS; i++) { for (int k = 0; k < gap; k++) if (move) this.step(c, w, cast, act, at); else c.waitTicks(1); if (act.equals("swing") && i == SHOTS / 2) { c.waitTicks(12); w.getServer().runOnServer(s -> cast.forEach(m -> m.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT))); c.waitTicks(1); } if (move) { this.look(w, at[0], tall, far); } if (act.matches("p\\d+")) { int now = (i + 1) * gap; w.getServer().runOnServer(s -> { for (PotzMob m : cast) if (now >= m.spec.powers().get(power(m, act)).windup() + 8) pose(m, -1); }); } c.takeScreenshot("anim_%02d_%s_%d".formatted(n, act, i)); }
+		for (int i = 0; i < SHOTS; i++) { for (int k = 0; k < gap; k++) if (move) this.step(c, w, cast, act, at); else c.waitTicks(1); if (move) { this.look(w, at[0], tall, far); } if (act.matches("p\\d+")) { int now = (i + 1) * gap; w.getServer().runOnServer(s -> { for (PotzMob m : cast) if (now >= m.spec.powers().get(power(m, act)).windup() * 2 + 8) pose(m, -1); }); } c.takeScreenshot("anim_%02d_%s_%d".formatted(n, act, i)); }
 	}
 
 	private static int power(PotzMob m, String act) { return Math.min(m.spec.powers().size() - 1, Integer.parseInt(act.substring(1))); }

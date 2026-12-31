@@ -113,7 +113,7 @@ public class PotzMob extends Monster {
 		if (s.is("rooted")) this.goalSelector.addGoal(3, new RootedGoal());
 		else if (!s.is("fly")) {
 			if (s.is("pack")) this.goalSelector.addGoal(2, new FlankGoal());
-			this.goalSelector.addGoal(3, s.is("kite") ? new KiteGoal() : new MeleeAttackGoal(this, 1.05, true));
+			this.goalSelector.addGoal(3, s.is("kite") ? new KiteGoal() : new Blows(this, 1.05));
 			this.goalSelector.addGoal(7, new WaterAvoidingRandomStrollGoal(this, .8));
 		}
 		this.goalSelector.addGoal(8, new LookAtPlayerGoal(this, Player.class, 12));
@@ -162,7 +162,7 @@ public class PotzMob extends Monster {
 	@Override
 	protected void customServerAiStep(ServerLevel level) {
 		super.customServerAiStep(level);
-		if (this.guard > 0) this.guard--;
+		if (this.guard > 0) this.guard--; this.land(level);
 		for (int i = 0; i < this.cooldowns.length; i++) if (this.cooldowns[i] > 0) this.cooldowns[i]--;
 		LivingEntity target = this.getTarget(); if (target != null && target.level() != level) { this.setTarget(null); target = null; }
 		if (this.dormant(level, target)) return;
@@ -221,10 +221,28 @@ public class PotzMob extends Monster {
 
 	/** Lanza una habilidad ahora mismo (también la usan las pruebas). */
 	public void use(ServerLevel level, Powers.Power p, LivingEntity target) {
-		this.setCast(p.style() | Math.max(0, this.spec.powers().indexOf(p)) << 4); this.castTicks = 0; this.castLeft = p.windup() + 8; if (p.style() == Powers.BURIED) this.setInvisible(true);
+		this.setCast(p.style() | Math.max(0, this.spec.powers().indexOf(p)) << 4); this.castTicks = 0; this.blow = 0; this.castLeft = this.windup(p) + 9 + (int) (6 * this.spec.heft()); if (p.style() == Powers.BURIED) this.setInvisible(true);
 		if (p.style() == Powers.CAST) this.playSound(SoundEvents.EVOKER_CAST_SPELL, .8f, .7f + this.spec.tier() * .1f); else if (p.style() == Powers.ROAR) this.playSound(this.voice("ambient"), 2, .6f);
-		if (p.windup() >= 8 && (p.style() == Powers.CAST || p.style() == Powers.ROAR)) { int c = this.tint(), b = Fx.light(c); Vfx.sigil(level, this.floor(), new Vec3(0, 1, 0), (this.spec.boss() ? 1.8 : 1) + this.getBbWidth() * .7, this.crest(), c, b, p.windup() + 8, this); if (p.style() == Powers.ROAR) Vfx.shock(level, this.floor(), 2.5 + this.getBbWidth(), 1, c, b, 14); }
-		p.act().run(this, level, target);
+		if (p.windup() >= 8 && (p.style() == Powers.CAST || p.style() == Powers.ROAR)) { int c = this.tint(), b = Fx.light(c); Vfx.sigil(level, this.floor(), new Vec3(0, 1, 0), (this.spec.boss() ? 1.8 : 1) + this.getBbWidth() * .7, this.crest(), c, b, this.windup(p) + 8, this); if (p.style() == Powers.ROAR) Vfx.shock(level, this.floor(), 2.5 + this.getBbWidth(), 1, c, b, 14); }
+		double was = Fx.tempo; Fx.latest = 0; Fx.tempo = this.spec.tempo(p); try { p.act().run(this, level, target); } finally { Fx.tempo = was; } if (p.style() == Powers.DASH) this.castLeft = Math.clamp(Fx.latest + 10, this.castLeft, 140); // varias embestidas seguidas son un solo gesto
+	}
+	/** Espera real de una habilidad en este cuerpo. */
+	public int windup(Powers.Power p) { return (int) Math.round(p.windup() * this.spec.tempo(p)); }
+
+	// ---- cuerpo a cuerpo: primero se ve venir y luego duele
+	private int blow, ready; private LivingEntity aim;
+	/** Empieza un golpe si no hay otro gesto en marcha. El daño llega a los {@link Spec#beat} ticks y solo si la presa sigue a mano. */
+	boolean strike(LivingEntity t) {
+		if (this.blow > 0 || this.castLeft > 0 || this.stunned > 0 || this.tickCount < this.ready) return false; this.aim = t; this.blow = this.spec.beat(); this.ready = this.tickCount + Math.max(20, this.blow * 2 + 6);
+		this.swing(net.minecraft.world.InteractionHand.MAIN_HAND, net.minecraft.world.item.component.SwingAnimation.DEFAULT); return true;
+	}
+	private void land(ServerLevel level) {
+		if (this.blow <= 0 || --this.blow > 0) return; LivingEntity t = this.aim; this.aim = null;
+		if (t != null && t.isAlive() && t.level() == level && (this.isWithinMeleeAttackRange(t) || this.getBoundingBox().inflate(1.1, .8, 1.1).intersects(t.getBoundingBox()))) this.doHurtTarget(level, t);
+	}
+	static final class Blows extends MeleeAttackGoal {
+		private final PotzMob who; Blows(PotzMob m, double speed) { super(m, speed, true); this.who = m; }
+		@Override protected void checkAndPerformAttack(LivingEntity t) { if (this.who.isWithinMeleeAttackRange(t) && this.who.getSensing().hasLineOfSight(t)) this.who.strike(t); }
 	}
 	/** Color y emblema con que conjura cada uno. */
 	int tint() { return this.spec.boss() ? Ruins.get(this.spec.index()).color() : this.spec.is("frost") ? 0x90d8ff : this.spec.is("fire") ? 0xff8030 : this.spec.is("swim") ? 0x40c8d8 : this.spec.id().startsWith("void") ? 0xb060ff : this.spec.id().startsWith("storm") ? 0x80d8ff : new int[] {0xc080ff, 0xff6070, 0x70e090, 0xffd060, 0x80a8ff}[Math.floorMod(this.spec.id().hashCode(), 5)]; }
@@ -245,7 +263,7 @@ public class PotzMob extends Monster {
 	public boolean hurtServer(ServerLevel level, DamageSource source, float damage) {
 		boolean absolute = source.is(DamageTypeTags.BYPASSES_INVULNERABILITY);
 		if (!absolute) {
-			if (source.getEntity() instanceof PotzMob o && (!(o instanceof Companion) || this instanceof Companion) || this.cast() == Powers.BURIED) return false;
+			if (source.getEntity() instanceof PotzMob o && o instanceof Companion == this instanceof Companion || this.cast() == Powers.BURIED) return false;
 			Entity by = source.getDirectEntity();
 			boolean front = by != null && Fx.flat(by.position().subtract(this.position())).dot(Fx.flat(Vec3.directionFromRotation(0, this.yBodyRot))) > .1;
 			if (front && (this.cast() == Powers.GUARD || this.guard > 0)) { damage *= .15f; this.parried = true; this.playSound(SoundEvents.SHIELD_BLOCK.value(), 1, 1); }
@@ -287,14 +305,14 @@ public class PotzMob extends Monster {
 	private void face(float yaw, float max) { this.setYRot(net.minecraft.util.Mth.approachDegrees(this.getYRot(), yaw, max)); this.yBodyRot = this.getYRot(); }
 	/** Vuelo simple: rodea al objetivo a cierta altura; sin objetivo, deambula cerca del suelo. */
 	private void fly(LivingEntity target) {
-		if (this.castLeft > 0 && (this.cast() == Powers.DASH || this.cast() == Powers.SLAM)) return;
+		if (this.castLeft > 0 && (this.cast() == Powers.DASH || this.cast() == Powers.SLAM)) { this.face(this.yHeadRot, 9); return; }
 		Vec3 goal; double speed = this.getAttributeValue(Attributes.MOVEMENT_SPEED);
 		if (target != null) {
 			this.getLookControl().setLookAt(target, 12, 12); this.face(this.yHeadRot, 9); int beat = (this.tickCount + this.getId() * 13) % 100; // cada cual a su compás
 			if (this.horizontalCollision && this.random.nextInt(10) == 0) this.strafe = -this.strafe; double a = Math.atan2(this.getZ() - target.getZ(), this.getX() - target.getX()) + .45 * this.strafe;
 			boolean kite = this.spec.is("kite"); double r = kite ? 7 + this.getBbWidth() : 0, h = kite ? 3.5 : .3;
 			if (!kite) { if (beat < 45 && !this.spec.look().equals("soul_reaper")) { r = 4 + this.getBbWidth(); h = 3 + this.getBbHeight() * .4; } else speed *= 1.25; // ronda en círculo y luego se lanza en picado
-				 if (this.isWithinMeleeAttackRange(target) && this.tickCount % 18 == 0 && this.castLeft == 0) { this.swing(net.minecraft.world.InteractionHand.MAIN_HAND, net.minecraft.world.item.component.SwingAnimation.DEFAULT); this.doHurtTarget((ServerLevel) this.level(), target); } }
+				 if (this.isWithinMeleeAttackRange(target) && this.tickCount % 18 == 0 && this.castLeft == 0) { this.strike(target); } }
 			if (this.tickCount % 10 == 0) this.blind = !this.hasLineOfSight(target); if (this.horizontalCollision || this.blind) h += 3;
 			goal = target.position().add(Math.cos(a) * r, h, Math.sin(a) * r); if (this.horizontalCollision) this.setDeltaMovement(this.getDeltaMovement().add(0, .08, 0));
 		} else {
@@ -325,7 +343,7 @@ public class PotzMob extends Monster {
 		RootedGoal() { this.setFlags(EnumSet.of(Goal.Flag.MOVE, Goal.Flag.LOOK)); }
 		@Override public boolean canUse() { return getTarget() != null && getTarget().isAlive(); }
 		@Override public boolean requiresUpdateEveryTick() { return true; }
-		@Override public void tick() { LivingEntity t = getTarget(); if (t == null) return; getNavigation().stop(); getLookControl().setLookAt(t, 30, 30); if (tickCount % 22 == 0 && distanceTo(t) < 3 + getBbWidth() / 2) { swing(net.minecraft.world.InteractionHand.MAIN_HAND, net.minecraft.world.item.component.SwingAnimation.DEFAULT); doHurtTarget((ServerLevel) level(), t); } }
+		@Override public void tick() { LivingEntity t = getTarget(); if (t == null) return; getNavigation().stop(); getLookControl().setLookAt(t, 30, 30); if (tickCount % 22 == 0 && distanceTo(t) < 3 + getBbWidth() / 2) { strike(t); } }
 	}
 
 	/** Mantiene distancia media mientras lanza conjuros. */
@@ -340,7 +358,7 @@ public class PotzMob extends Monster {
 			if (d > 14 || !hasLineOfSight(t)) getNavigation().moveTo(t, 1);
 			else if (d < 6 && tired > 6) { getNavigation().moveTo(t, 1); if (tired > 12) tired = 0; } // no huye sin fin: tras tres segundos planta cara
 			else { if (random.nextInt(16) == 0) strafe = -strafe; Vec3 away = Fx.flat(position().subtract(t.position())); for (int i = 0; i < 2; i++) { Vec3 g = position().add(away.yRot((d < 6 ? .5f : 1.5f) * strafe).scale(5)); if (getNavigation().moveTo(g.x, g.y, g.z, d < 6 ? 1.1 : .9)) break; strafe = -strafe; } } // pared o barranco: prueba el otro lado
-			if (d < 2.4 + getBbWidth() / 2 && tickCount % 20 == 0) { swing(net.minecraft.world.InteractionHand.MAIN_HAND, net.minecraft.world.item.component.SwingAnimation.DEFAULT); doHurtTarget((ServerLevel) level(), t); }
+			if (d < 2.4 + getBbWidth() / 2 && tickCount % 20 == 0) { strike(t); }
 		}
 	}
 

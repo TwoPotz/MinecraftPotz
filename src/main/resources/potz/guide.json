@@ -1,0 +1,6926 @@
+[
+  {
+    "id": "story",
+    "icon": "potz:quest_book",
+    "color": "c8a0ff",
+    "blocks": [
+      {
+        "q": "guide.potz.0"
+      },
+      {
+        "p": "guide.potz.1"
+      },
+      {
+        "p": "guide.potz.2"
+      },
+      {
+        "p": "guide.potz.3"
+      },
+      {
+        "p": "guide.potz.4"
+      }
+    ]
+  },
+  {
+    "id": "start",
+    "icon": "potz:dungeon_compass",
+    "color": "ffc857",
+    "blocks": [
+      {
+        "i": [
+          "minecraft:iron_sword"
+        ],
+        "p": "guide.potz.5"
+      },
+      {
+        "i": [
+          "potz:cursed_bone"
+        ],
+        "p": "guide.potz.6"
+      },
+      {
+        "i": [
+          "potz:dungeon_compass"
+        ],
+        "p": "guide.potz.7"
+      },
+      {
+        "i": [
+          "potz:vital_elixir"
+        ],
+        "p": "guide.potz.8"
+      },
+      {
+        "i": [
+          "potz:dungeon_altar"
+        ],
+        "p": "guide.potz.9"
+      },
+      {
+        "i": [
+          "potz:ruin_forge"
+        ],
+        "p": "guide.potz.10"
+      },
+      {
+        "p": "guide.potz.11"
+      },
+      {
+        "r": [
+          {
+            "v": [
+              {
+                "grid": [
+                  [
+                    "minecraft:compass"
+                  ],
+                  [
+                    "minecraft:amethyst_shard"
+                  ],
+                  [
+                    "minecraft:gold_ingot"
+                  ],
+                  null,
+                  null,
+                  null,
+                  null,
+                  null,
+                  null
+                ],
+                "out": "potz:dungeon_compass",
+                "n": 1
+              }
+            ]
+          },
+          {
+            "v": [
+              {
+                "grid": [
+                  [
+                    "minecraft:glass_bottle"
+                  ],
+                  [
+                    "minecraft:glass_bottle"
+                  ],
+                  [
+                    "minecraft:golden_carrot"
+                  ],
+                  [
+                    "potz:cursed_bone",
+                    "potz:frost_shard",
+                    "potz:storm_core",
+                    "potz:infernal_ember",
+                    "potz:void_fragment"
+                  ],
+                  [
+                    "minecraft:sweet_berries"
+                  ],
+                  null,
+                  null,
+                  null,
+                  null
+                ],
+                "out": "potz:vital_elixir",
+                "n": 2
+              }
+            ]
+          },
+          {
+            "v": [
+              {
+                "grid": [
+                  [
+                    "minecraft:book"
+                  ],
+                  [
+                    "minecraft:lapis_lazuli"
+                  ],
+                  null,
+                  null,
+                  null,
+                  null,
+                  null,
+                  null,
+                  null
+                ],
+                "out": "potz:quest_book",
+                "n": 1
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ruins",
+    "icon": "potz:dungeon_altar",
+    "color": "b45cff",
+    "blocks": [
+      {
+        "p": "guide.potz.12"
+      },
+      {
+        "i": [
+          "minecraft:spawner"
+        ],
+        "p": "guide.potz.13"
+      },
+      {
+        "i": [
+          "potz:dungeon_altar"
+        ],
+        "p": "guide.potz.14"
+      },
+      {
+        "i": [
+          "potz:altar_core"
+        ],
+        "p": "guide.potz.15"
+      },
+      {
+        "p": "guide.potz.16"
+      },
+      {
+        "r": [
+          {
+            "v": [
+              {
+                "grid": [
+                  [
+                    "minecraft:obsidian"
+                  ],
+                  [
+                    "potz:cursed_bone",
+                    "potz:frost_shard",
+                    "potz:storm_core",
+                    "potz:infernal_ember",
+                    "potz:void_fragment"
+                  ],
+                  [
+                    "minecraft:obsidian"
+                  ],
+                  [
+                    "potz:cursed_bone",
+                    "potz:frost_shard",
+                    "potz:storm_core",
+                    "potz:infernal_ember",
+                    "potz:void_fragment"
+                  ],
+                  [
+                    "minecraft:ender_pearl"
+                  ],
+                  [
+                    "potz:cursed_bone",
+                    "potz:frost_shard",
+                    "potz:storm_core",
+                    "potz:infernal_ember",
+                    "potz:void_fragment"
+                  ],
+                  [
+                    "minecraft:obsidian"
+                  ],
+                  [
+                    "potz:cursed_bone",
+                    "potz:frost_shard",
+                    "potz:storm_core",
+                    "potz:infernal_ember",
+                    "potz:void_fragment"
+                  ],
+                  [
+                    "minecraft:obsidian"
+                  ]
+                ],
+                "out": "potz:altar_core",
+                "n": 1
+              }
+            ]
+          },
+          {
+            "v": [
+              {
+                "grid": [
+                  [
+                    "minecraft:compass"
+                  ],
+                  [
+                    "minecraft:amethyst_shard"
+                  ],
+                  [
+                    "minecraft:gold_ingot"
+                  ],
+                  null,
+                  null,
+                  null,
+                  null,
+                  null,
+                  null
+                ],
+                "out": "potz:dungeon_compass",
+                "n": 1
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "bosses",
+    "icon": "potz:crypt_warden_spawn_egg",
+    "color": "ff6a5a",
+    "blocks": [
+      {
+        "p": "guide.potz.17"
+      },
+      {
+        "p": "guide.potz.18"
+      },
+      {
+        "i": [
+          "minecraft:iron_sword"
+        ],
+        "p": "guide.potz.19"
+      },
+      {
+        "i": [
+          "minecraft:diamond_sword"
+        ],
+        "p": "guide.potz.20"
+      },
+      {
+        "i": [
+          "minecraft:netherite_sword"
+        ],
+        "p": "guide.potz.21"
+      },
+      {
+        "p": "guide.potz.22"
+      }
+    ]
+  },
+  {
+    "id": "myths",
+    "icon": "potz:labrys",
+    "color": "f0e0a0",
+    "blocks": [
+      {
+        "p": "guide.potz.23"
+      },
+      {
+        "i": [
+          "potz:labrys",
+          "potz:zeus_bolt",
+          "potz:charon_oar"
+        ],
+        "p": "guide.potz.24"
+      }
+    ]
+  },
+  {
+    "id": "hordes",
+    "icon": "potz:horde_horn",
+    "color": "ff7a18",
+    "blocks": [
+      {
+        "p": "guide.potz.25"
+      },
+      {
+        "i": [
+          "potz:horde_horn"
+        ],
+        "p": "guide.potz.26"
+      },
+      {
+        "r": [
+          {
+            "v": [
+              {
+                "grid": [
+                  [
+                    "potz:cursed_bone",
+                    "potz:frost_shard",
+                    "potz:storm_core",
+                    "potz:infernal_ember",
+                    "potz:void_fragment"
+                  ],
+                  [
+                    "minecraft:gold_ingot"
+                  ],
+                  [
+                    "potz:cursed_bone",
+                    "potz:frost_shard",
+                    "potz:storm_core",
+                    "potz:infernal_ember",
+                    "potz:void_fragment"
+                  ],
+                  null,
+                  [
+                    "minecraft:bone_block"
+                  ],
+                  null,
+                  null,
+                  null,
+                  null
+                ],
+                "out": "potz:horde_horn",
+                "n": 1
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "materials",
+    "icon": "potz:void_ingot",
+    "color": "8fd4f2",
+    "blocks": [
+      {
+        "p": "guide.potz.27"
+      },
+      {
+        "i": [
+          "potz:cursed_bone",
+          "potz:bone_ingot"
+        ],
+        "p": "guide.potz.28"
+      },
+      {
+        "i": [
+          "potz:frost_shard",
+          "potz:frost_ingot"
+        ],
+        "p": "guide.potz.29"
+      },
+      {
+        "i": [
+          "potz:storm_core",
+          "potz:storm_ingot"
+        ],
+        "p": "guide.potz.30"
+      },
+      {
+        "i": [
+          "potz:infernal_ember",
+          "potz:infernal_ingot"
+        ],
+        "p": "guide.potz.31"
+      },
+      {
+        "i": [
+          "potz:void_fragment",
+          "potz:void_ingot"
+        ],
+        "p": "guide.potz.32"
+      },
+      {
+        "r": [
+          {
+            "v": [
+              {
+                "grid": [
+                  [
+                    "potz:cursed_bone"
+                  ],
+                  [
+                    "potz:cursed_bone"
+                  ],
+                  [
+                    "potz:cursed_bone"
+                  ],
+                  [
+                    "potz:cursed_bone"
+                  ],
+                  [
+                    "minecraft:iron_ingot"
+                  ],
+                  [
+                    "minecraft:iron_ingot"
+                  ],
+                  [
+                    "minecraft:iron_ingot"
+                  ],
+                  [
+                    "minecraft:iron_ingot"
+                  ],
+                  null
+                ],
+                "out": "potz:bone_ingot",
+                "n": 1
+              }
+            ]
+          },
+          {
+            "v": [
+              {
+                "grid": [
+                  [
+                    "potz:frost_shard"
+                  ],
+                  [
+                    "potz:frost_shard"
+                  ],
+                  [
+                    "potz:frost_shard"
+                  ],
+                  [
+                    "potz:frost_shard"
+                  ],
+                  [
+                    "potz:bone_ingot"
+                  ],
+                  [
+                    "minecraft:diamond"
+                  ],
+                  null,
+                  null,
+                  null
+                ],
+                "out": "potz:frost_ingot",
+                "n": 1
+              }
+            ]
+          },
+          {
+            "v": [
+              {
+                "grid": [
+                  [
+                    "potz:storm_core"
+                  ],
+                  [
+                    "potz:storm_core"
+                  ],
+                  [
+                    "potz:storm_core"
+                  ],
+                  [
+                    "potz:storm_core"
+                  ],
+                  [
+                    "potz:frost_ingot"
+                  ],
+                  [
+                    "minecraft:diamond"
+                  ],
+                  null,
+                  null,
+                  null
+                ],
+                "out": "potz:storm_ingot",
+                "n": 1
+              }
+            ]
+          },
+          {
+            "v": [
+              {
+                "grid": [
+                  [
+                    "potz:infernal_ember"
+                  ],
+                  [
+                    "potz:infernal_ember"
+                  ],
+                  [
+                    "potz:infernal_ember"
+                  ],
+                  [
+                    "potz:infernal_ember"
+                  ],
+                  [
+                    "potz:storm_ingot"
+                  ],
+                  [
+                    "minecraft:netherite_scrap"
+                  ],
+                  null,
+                  null,
+                  null
+                ],
+                "out": "potz:infernal_ingot",
+                "n": 1
+              }
+            ]
+          },
+          {
+            "v": [
+              {
+                "grid": [
+                  [
+                    "potz:void_fragment"
+                  ],
+                  [
+                    "potz:void_fragment"
+                  ],
+                  [
+                    "potz:void_fragment"
+                  ],
+                  [
+                    "potz:void_fragment"
+                  ],
+                  [
+                    "potz:infernal_ingot"
+                  ],
+                  [
+                    "minecraft:netherite_ingot"
+                  ],
+                  null,
+                  null,
+                  null
+                ],
+                "out": "potz:void_ingot",
+                "n": 1
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "weapons",
+    "icon": "potz:void_blade",
+    "color": "d070ff",
+    "blocks": [
+      {
+        "p": "guide.potz.33"
+      },
+      {
+        "i": [
+          "potz:devourer_edge",
+          "potz:architect_quill"
+        ],
+        "p": "guide.potz.34"
+      },
+      {
+        "h": "guide.potz.35"
+      },
+      {
+        "r": [
+          {
+            "v": [
+              {
+                "grid": [
+                  null,
+                  [
+                    "potz:bone_ingot"
+                  ],
+                  null,
+                  [
+                    "potz:cursed_bone"
+                  ],
+                  [
+                    "potz:bone_ingot"
+                  ],
+                  [
+                    "potz:cursed_bone"
+                  ],
+                  null,
+                  [
+                    "minecraft:stick"
+                  ],
+                  null
+                ],
+                "out": "potz:bone_sword",
+                "n": 1
+              }
+            ]
+          },
+          {
+            "v": [
+              {
+                "grid": [
+                  null,
+                  [
+                    "potz:bone_ingot"
+                  ],
+                  null,
+                  [
+                    "potz:cursed_bone"
+                  ],
+                  null,
+                  null,
+                  [
+                    "minecraft:stick"
+                  ],
+                  null,
+                  null
+                ],
+                "out": "potz:weaver_dagger",
+                "n": 1
+              }
+            ]
+          },
+          {
+            "v": [
+              {
+                "grid": [
+                  [
+                    "potz:bone_ingot"
+                  ],
+                  [
+                    "potz:bone_ingot"
+                  ],
+                  [
+                    "potz:cursed_bone"
+                  ],
+                  null,
+                  [
+                    "minecraft:stick"
+                  ],
+                  [
+                    "potz:bone_ingot"
+                  ],
+                  [
+                    "minecraft:stick"
+                  ],
+                  null,
+                  null
+                ],
+                "out": "potz:reaver_scythe",
+                "n": 1
+              }
+            ]
+          },
+          {
+            "v": [
+              {
+                "grid": [
+                  null,
+                  [
+                    "potz:frost_ingot"
+                  ],
+                  null,
+                  [
+                    "potz:frost_shard"
+                  ],
+                  [
+                    "potz:frost_ingot"
+                  ],
+                  [
+                    "potz:frost_shard"
+                  ],
+                  null,
+                  [
+                    "minecraft:stick"
+                  ],
+                  null
+                ],
+                "out": "potz:frost_sword",
+                "n": 1
+              }
+            ]
+          },
+          {
+            "v": [
+              {
+                "grid": [
+                  [
+                    "potz:frost_shard"
+                  ],
+                  [
+                    "potz:frost_ingot"
+                  ],
+                  [
+                    "potz:frost_shard"
+                  ],
+                  null,
+                  [
+                    "minecraft:stick"
+                  ],
+                  null,
+                  null,
+                  [
+                    "minecraft:stick"
+                  ],
+                  null
+                ],
+                "out": "potz:frost_staff",
+                "n": 1
+              }
+            ]
+          },
+          {
+            "v": [
+              {
+                "grid": [
+                  null,
+                  null,
+                  [
+                    "potz:storm_ingot"
+                  ],
+                  null,
+                  [
+                    "minecraft:stick"
+                  ],
+                  [
+                    "potz:storm_core"
+                  ],
+                  [
+                    "minecraft:stick"
+                  ],
+                  null,
+                  [
+                    "potz:storm_core"
+                  ]
+                ],
+                "out": "potz:storm_spear",
+                "n": 1
+              }
+            ]
+          },
+          {
+            "v": [
+              {
+                "grid": [
+                  [
+                    "potz:storm_ingot"
+                  ],
+                  [
+                    "potz:storm_ingot"
+                  ],
+                  [
+                    "potz:storm_ingot"
+                  ],
+                  [
+                    "potz:storm_ingot"
+                  ],
+                  [
+                    "minecraft:stick"
+                  ],
+                  [
+                    "potz:storm_ingot"
+                  ],
+                  [
+                    "potz:storm_core"
+                  ],
+                  [
+                    "minecraft:stick"
+                  ],
+                  [
+                    "potz:storm_core"
+                  ]
+                ],
+                "out": "potz:storm_hammer",
+                "n": 1
+              }
+            ]
+          },
+          {
+            "v": [
+              {
+                "grid": [
+                  [
+                    "minecraft:gold_block"
+                  ],
+                  [
+                    "potz:storm_ingot"
+                  ],
+                  [
+                    "minecraft:gold_block"
+                  ],
+                  [
+                    "potz:storm_core"
+                  ],
+                  [
+                    "minecraft:stick"
+                  ],
+                  [
+                    "potz:storm_core"
+                  ],
+                  null,
+                  [
+                    "minecraft:stick"
+                  ],
+                  null
+                ],
+                "out": "potz:pharaoh_staff",
+                "n": 1
+              }
+            ]
+          },
+          {
+            "v": [
+              {
+                "grid": [
+                  [
+                    "potz:infernal_ember"
+                  ],
+                  [
+                    "potz:infernal_ingot"
+                  ],
+                  [
+                    "potz:infernal_ember"
+                  ],
+                  [
+                    "potz:infernal_ingot"
+                  ],
+                  [
+                    "potz:infernal_ingot"
+                  ],
+                  [
+                    "potz:infernal_ingot"
+                  ],
+                  null,
+                  [
+                    "minecraft:blaze_rod"
+                  ],
+                  null
+                ],
+                "out": "potz:infernal_greatsword",
+                "n": 1
+              }
+            ]
+          },
+          {
+            "v": [
+              {
+                "grid": [
+                  [
+                    "potz:infernal_ingot"
+                  ],
+                  [
+                    "potz:infernal_ingot"
+                  ],
+                  [
+                    "potz:infernal_ember"
+                  ],
+                  null,
+                  [
+                    "minecraft:blaze_rod"
+                  ],
+                  [
+                    "potz:infernal_ingot"
+                  ],
+                  [
+                    "minecraft:blaze_rod"
+                  ],
+                  null,
+                  null
+                ],
+                "out": "potz:soul_scythe",
+                "n": 1
+              }
+            ]
+          },
+          {
+            "v": [
+              {
+                "grid": [
+                  [
+                    "potz:infernal_ember"
+                  ],
+                  [
+                    "potz:infernal_ingot"
+                  ],
+                  [
+                    "potz:infernal_ember"
+                  ],
+                  null,
+                  [
+                    "minecraft:blaze_rod"
+                  ],
+                  null,
+                  null,
+                  [
+                    "minecraft:blaze_rod"
+                  ],
+                  null
+                ],
+                "out": "potz:ember_staff",
+                "n": 1
+              }
+            ]
+          },
+          {
+            "v": [
+              {
+                "grid": [
+                  null,
+                  [
+                    "potz:void_ingot"
+                  ],
+                  null,
+                  [
+                    "potz:void_fragment"
+                  ],
+                  [
+                    "potz:void_ingot"
+                  ],
+                  [
+                    "potz:void_fragment"
+                  ],
+                  null,
+                  [
+                    "minecraft:blaze_rod"
+                  ],
+                  null
+                ],
+                "out": "potz:void_blade",
+                "n": 1
+              }
+            ]
+          },
+          {
+            "v": [
+              {
+                "grid": [
+                  [
+                    "potz:void_fragment"
+                  ],
+                  [
+                    "potz:void_ingot"
+                  ],
+                  [
+                    "potz:void_fragment"
+                  ],
+                  null,
+                  [
+                    "minecraft:blaze_rod"
+                  ],
+                  null,
+                  null,
+                  [
+                    "minecraft:blaze_rod"
+                  ],
+                  null
+                ],
+                "out": "potz:void_staff",
+                "n": 1
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "h": "guide.potz.36"
+      },
+      {
+        "r": [
+          {
+            "v": [
+              {
+                "grid": [
+                  null,
+                  [
+                    "potz:wax_essence"
+                  ],
+                  [
+                    "potz:bone_ingot"
+                  ],
+                  null,
+                  [
+                    "minecraft:stick"
+                  ],
+                  [
+                    "potz:wax_essence"
+                  ],
+                  [
+                    "minecraft:stick"
+                  ],
+                  null,
+                  null
+                ],
+                "out": "potz:ember_wand",
+                "n": 1
+              }
+            ]
+          },
+          {
+            "v": [
+              {
+                "grid": [
+                  null,
+                  [
+                    "potz:amber_essence"
+                  ],
+                  [
+                    "potz:frost_ingot"
+                  ],
+                  null,
+                  [
+                    "minecraft:stick"
+                  ],
+                  [
+                    "potz:amber_essence"
+                  ],
+                  [
+                    "minecraft:stick"
+                  ],
+                  null,
+                  null
+                ],
+                "out": "potz:honey_wand",
+                "n": 1
+              }
+            ]
+          },
+          {
+            "v": [
+              {
+                "grid": [
+                  null,
+                  [
+                    "potz:gear_essence"
+                  ],
+                  [
+                    "potz:frost_ingot"
+                  ],
+                  null,
+                  [
+                    "minecraft:stick"
+                  ],
+                  [
+                    "potz:gear_essence"
+                  ],
+                  [
+                    "minecraft:stick"
+                  ],
+                  null,
+                  null
+                ],
+                "out": "potz:gear_wand",
+                "n": 1
+              }
+            ]
+          },
+          {
+            "v": [
+              {
+                "grid": [
+                  null,
+                  [
+                    "potz:ink_essence"
+                  ],
+                  [
+                    "potz:frost_ingot"
+                  ],
+                  null,
+                  [
+                    "minecraft:stick"
+                  ],
+                  [
+                    "potz:ink_essence"
+                  ],
+                  [
+                    "minecraft:stick"
+                  ],
+                  null,
+                  null
+                ],
+                "out": "potz:ink_wand",
+                "n": 1
+              }
+            ]
+          },
+          {
+            "v": [
+              {
+                "grid": [
+                  null,
+                  [
+                    "potz:bronze_essence"
+                  ],
+                  [
+                    "potz:frost_ingot"
+                  ],
+                  null,
+                  [
+                    "minecraft:stick"
+                  ],
+                  [
+                    "potz:bronze_essence"
+                  ],
+                  [
+                    "minecraft:stick"
+                  ],
+                  null,
+                  null
+                ],
+                "out": "potz:caduceus",
+                "n": 1
+              }
+            ]
+          },
+          {
+            "v": [
+              {
+                "grid": [
+                  null,
+                  [
+                    "potz:coral_essence"
+                  ],
+                  [
+                    "potz:storm_ingot"
+                  ],
+                  null,
+                  [
+                    "minecraft:stick"
+                  ],
+                  [
+                    "potz:coral_essence"
+                  ],
+                  [
+                    "minecraft:stick"
+                  ],
+                  null,
+                  null
+                ],
+                "out": "potz:tide_wand",
+                "n": 1
+              }
+            ]
+          },
+          {
+            "v": [
+              {
+                "grid": [
+                  null,
+                  [
+                    "potz:jade_essence"
+                  ],
+                  [
+                    "potz:storm_ingot"
+                  ],
+                  null,
+                  [
+                    "minecraft:stick"
+                  ],
+                  [
+                    "potz:jade_essence"
+                  ],
+                  [
+                    "minecraft:stick"
+                  ],
+                  null,
+                  null
+                ],
+                "out": "potz:jade_wand",
+                "n": 1
+              }
+            ]
+          },
+          {
+            "v": [
+              {
+                "grid": [
+                  null,
+                  [
+                    "potz:porcelain_essence"
+                  ],
+                  [
+                    "potz:storm_ingot"
+                  ],
+                  null,
+                  [
+                    "minecraft:stick"
+                  ],
+                  [
+                    "potz:porcelain_essence"
+                  ],
+                  [
+                    "minecraft:stick"
+                  ],
+                  null,
+                  null
+                ],
+                "out": "potz:porcelain_wand",
+                "n": 1
+              }
+            ]
+          },
+          {
+            "v": [
+              {
+                "grid": [
+                  null,
+                  [
+                    "potz:plume_essence"
+                  ],
+                  [
+                    "potz:storm_ingot"
+                  ],
+                  null,
+                  [
+                    "minecraft:stick"
+                  ],
+                  [
+                    "potz:plume_essence"
+                  ],
+                  [
+                    "minecraft:stick"
+                  ],
+                  null,
+                  null
+                ],
+                "out": "potz:gale_wand",
+                "n": 1
+              }
+            ]
+          },
+          {
+            "v": [
+              {
+                "grid": [
+                  null,
+                  [
+                    "potz:stardust_essence"
+                  ],
+                  [
+                    "potz:storm_ingot"
+                  ],
+                  null,
+                  [
+                    "minecraft:stick"
+                  ],
+                  [
+                    "potz:stardust_essence"
+                  ],
+                  [
+                    "minecraft:stick"
+                  ],
+                  null,
+                  null
+                ],
+                "out": "potz:star_wand",
+                "n": 1
+              }
+            ]
+          },
+          {
+            "v": [
+              {
+                "grid": [
+                  null,
+                  [
+                    "potz:crimson_essence"
+                  ],
+                  [
+                    "potz:infernal_ingot"
+                  ],
+                  null,
+                  [
+                    "minecraft:blaze_rod"
+                  ],
+                  [
+                    "potz:crimson_essence"
+                  ],
+                  [
+                    "minecraft:blaze_rod"
+                  ],
+                  null,
+                  null
+                ],
+                "out": "potz:blood_wand",
+                "n": 1
+              }
+            ]
+          },
+          {
+            "v": [
+              {
+                "grid": [
+                  null,
+                  [
+                    "potz:sun_essence"
+                  ],
+                  [
+                    "potz:void_ingot"
+                  ],
+                  null,
+                  [
+                    "minecraft:blaze_rod"
+                  ],
+                  [
+                    "potz:sun_essence"
+                  ],
+                  [
+                    "minecraft:blaze_rod"
+                  ],
+                  null,
+                  null
+                ],
+                "out": "potz:sun_wand",
+                "n": 1
+              }
+            ]
+          },
+          {
+            "v": [
+              {
+                "grid": [
+                  null,
+                  [
+                    "potz:echo_essence"
+                  ],
+                  [
+                    "potz:void_ingot"
+                  ],
+                  null,
+                  [
+                    "minecraft:blaze_rod"
+                  ],
+                  [
+                    "potz:echo_essence"
+                  ],
+                  [
+                    "minecraft:blaze_rod"
+                  ],
+                  null,
+                  null
+                ],
+                "out": "potz:sonic_wand",
+                "n": 1
+              }
+            ]
+          },
+          {
+            "v": [
+              {
+                "grid": [
+                  [
+                    "potz:wax_essence"
+                  ],
+                  [
+                    "potz:infernal_ingot"
+                  ],
+                  [
+                    "potz:wax_essence"
+                  ],
+                  [
+                    "potz:infernal_ingot"
+                  ],
+                  [
+                    "potz:crimson_essence"
+                  ],
+                  [
+                    "potz:infernal_ingot"
+                  ],
+                  null,
+                  [
+                    "minecraft:blaze_rod"
+                  ],
+                  null
+                ],
+                "out": "potz:sentinel_pike",
+                "n": 1
+              }
+            ]
+          },
+          {
+            "v": [
+              {
+                "grid": [
+                  [
+                    "potz:ink_essence"
+                  ],
+                  [
+                    "potz:infernal_ingot"
+                  ],
+                  [
+                    "potz:ink_essence"
+                  ],
+                  [
+                    "potz:infernal_ingot"
+                  ],
+                  [
+                    "potz:crimson_essence"
+                  ],
+                  [
+                    "potz:infernal_ingot"
+                  ],
+                  null,
+                  [
+                    "minecraft:blaze_rod"
+                  ],
+                  null
+                ],
+                "out": "potz:shackle_chains",
+                "n": 1
+              }
+            ]
+          },
+          {
+            "v": [
+              {
+                "grid": [
+                  [
+                    "potz:gear_essence"
+                  ],
+                  [
+                    "potz:void_ingot"
+                  ],
+                  [
+                    "potz:gear_essence"
+                  ],
+                  [
+                    "potz:void_ingot"
+                  ],
+                  [
+                    "potz:sun_essence"
+                  ],
+                  [
+                    "potz:void_ingot"
+                  ],
+                  null,
+                  [
+                    "minecraft:blaze_rod"
+                  ],
+                  null
+                ],
+                "out": "potz:posture_maul",
+                "n": 1
+              }
+            ]
+          },
+          {
+            "v": [
+              {
+                "grid": [
+                  [
+                    "potz:bronze_essence"
+                  ],
+                  [
+                    "potz:void_ingot"
+                  ],
+                  [
+                    "potz:bronze_essence"
+                  ],
+                  [
+                    "potz:void_ingot"
+                  ],
+                  [
+                    "potz:sun_essence"
+                  ],
+                  [
+                    "potz:void_ingot"
+                  ],
+                  null,
+                  [
+                    "minecraft:blaze_rod"
+                  ],
+                  null
+                ],
+                "out": "potz:aegis_blade",
+                "n": 1
+              }
+            ]
+          },
+          {
+            "v": [
+              {
+                "grid": [
+                  [
+                    "potz:amber_essence"
+                  ],
+                  [
+                    "potz:infernal_ingot"
+                  ],
+                  [
+                    "potz:amber_essence"
+                  ],
+                  [
+                    "potz:infernal_ingot"
+                  ],
+                  [
+                    "potz:crimson_essence"
+                  ],
+                  [
+                    "potz:infernal_ingot"
+                  ],
+                  null,
+                  [
+                    "minecraft:blaze_rod"
+                  ],
+                  null
+                ],
+                "out": "potz:hunter_kris",
+                "n": 1
+              }
+            ]
+          },
+          {
+            "v": [
+              {
+                "grid": [
+                  [
+                    "potz:coral_essence"
+                  ],
+                  [
+                    "potz:infernal_ingot"
+                  ],
+                  [
+                    "potz:coral_essence"
+                  ],
+                  [
+                    "potz:infernal_ingot"
+                  ],
+                  [
+                    "potz:crimson_essence"
+                  ],
+                  [
+                    "potz:infernal_ingot"
+                  ],
+                  null,
+                  [
+                    "minecraft:blaze_rod"
+                  ],
+                  null
+                ],
+                "out": "potz:tide_standard",
+                "n": 1
+              }
+            ]
+          },
+          {
+            "v": [
+              {
+                "grid": [
+                  [
+                    "potz:jade_essence"
+                  ],
+                  [
+                    "potz:void_ingot"
+                  ],
+                  [
+                    "potz:jade_essence"
+                  ],
+                  [
+                    "potz:void_ingot"
+                  ],
+                  [
+                    "potz:sun_essence"
+                  ],
+                  [
+                    "potz:void_ingot"
+                  ],
+                  null,
+                  [
+                    "minecraft:blaze_rod"
+                  ],
+                  null
+                ],
+                "out": "potz:bastion_rod",
+                "n": 1
+              }
+            ]
+          },
+          {
+            "v": [
+              {
+                "grid": [
+                  [
+                    "potz:porcelain_essence"
+                  ],
+                  [
+                    "potz:infernal_ingot"
+                  ],
+                  [
+                    "potz:porcelain_essence"
+                  ],
+                  [
+                    "potz:infernal_ingot"
+                  ],
+                  [
+                    "potz:crimson_essence"
+                  ],
+                  [
+                    "potz:infernal_ingot"
+                  ],
+                  null,
+                  [
+                    "minecraft:blaze_rod"
+                  ],
+                  null
+                ],
+                "out": "potz:flaw_arbalest",
+                "n": 1
+              }
+            ]
+          },
+          {
+            "v": [
+              {
+                "grid": [
+                  [
+                    "potz:stardust_essence"
+                  ],
+                  [
+                    "potz:void_ingot"
+                  ],
+                  [
+                    "potz:stardust_essence"
+                  ],
+                  [
+                    "potz:void_ingot"
+                  ],
+                  [
+                    "potz:sun_essence"
+                  ],
+                  [
+                    "potz:void_ingot"
+                  ],
+                  null,
+                  [
+                    "minecraft:blaze_rod"
+                  ],
+                  null
+                ],
+                "out": "potz:hourglass_orb",
+                "n": 1
+              }
+            ]
+          },
+          {
+            "v": [
+              {
+                "grid": [
+                  [
+                    "potz:crimson_essence"
+                  ],
+                  [
+                    "potz:infernal_ingot"
+                  ],
+                  [
+                    "potz:crimson_essence"
+                  ],
+                  [
+                    "potz:infernal_ingot"
+                  ],
+                  [
+                    "potz:crimson_essence"
+                  ],
+                  [
+                    "potz:infernal_ingot"
+                  ],
+                  null,
+                  [
+                    "minecraft:blaze_rod"
+                  ],
+                  null
+                ],
+                "out": "potz:reaper_moon",
+                "n": 1
+              }
+            ]
+          },
+          {
+            "v": [
+              {
+                "grid": [
+                  [
+                    "potz:sun_essence"
+                  ],
+                  [
+                    "potz:void_ingot"
+                  ],
+                  [
+                    "potz:sun_essence"
+                  ],
+                  [
+                    "potz:void_ingot"
+                  ],
+                  [
+                    "potz:echo_essence"
+                  ],
+                  [
+                    "potz:void_ingot"
+                  ],
+                  null,
+                  [
+                    "minecraft:blaze_rod"
+                  ],
+                  null
+                ],
+                "out": "potz:solar_flail",
+                "n": 1
+              }
+            ]
+          },
+          {
+            "v": [
+              {
+                "grid": [
+                  [
+                    "potz:echo_essence"
+                  ],
+                  [
+                    "potz:void_ingot"
+                  ],
+                  [
+                    "potz:echo_essence"
+                  ],
+                  [
+                    "potz:void_ingot"
+                  ],
+                  [
+                    "potz:sun_essence"
+                  ],
+                  [
+                    "potz:void_ingot"
+                  ],
+                  null,
+                  [
+                    "minecraft:blaze_rod"
+                  ],
+                  null
+                ],
+                "out": "potz:resonant_gong",
+                "n": 1
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "armor",
+    "icon": "potz:infernal_chestplate",
+    "color": "ffa030",
+    "blocks": [
+      {
+        "p": "guide.potz.37"
+      },
+      {
+        "h": "guide.potz.38"
+      },
+      {
+        "r": [
+          {
+            "v": [
+              {
+                "grid": [
+                  [
+                    "potz:bone_ingot"
+                  ],
+                  [
+                    "potz:bone_ingot"
+                  ],
+                  [
+                    "potz:bone_ingot"
+                  ],
+                  [
+                    "potz:bone_ingot"
+                  ],
+                  null,
+                  [
+                    "potz:bone_ingot"
+                  ],
+                  null,
+                  null,
+                  null
+                ],
+                "out": "potz:bone_helmet",
+                "n": 1
+              },
+              {
+                "grid": [
+                  [
+                    "potz:frost_ingot"
+                  ],
+                  [
+                    "potz:frost_ingot"
+                  ],
+                  [
+                    "potz:frost_ingot"
+                  ],
+                  [
+                    "potz:frost_ingot"
+                  ],
+                  null,
+                  [
+                    "potz:frost_ingot"
+                  ],
+                  null,
+                  null,
+                  null
+                ],
+                "out": "potz:frost_helmet",
+                "n": 1
+              },
+              {
+                "grid": [
+                  [
+                    "potz:storm_ingot"
+                  ],
+                  [
+                    "potz:storm_ingot"
+                  ],
+                  [
+                    "potz:storm_ingot"
+                  ],
+                  [
+                    "potz:storm_ingot"
+                  ],
+                  null,
+                  [
+                    "potz:storm_ingot"
+                  ],
+                  null,
+                  null,
+                  null
+                ],
+                "out": "potz:storm_helmet",
+                "n": 1
+              },
+              {
+                "grid": [
+                  [
+                    "potz:infernal_ingot"
+                  ],
+                  [
+                    "potz:infernal_ingot"
+                  ],
+                  [
+                    "potz:infernal_ingot"
+                  ],
+                  [
+                    "potz:infernal_ingot"
+                  ],
+                  null,
+                  [
+                    "potz:infernal_ingot"
+                  ],
+                  null,
+                  null,
+                  null
+                ],
+                "out": "potz:infernal_helmet",
+                "n": 1
+              },
+              {
+                "grid": [
+                  [
+                    "potz:void_ingot"
+                  ],
+                  [
+                    "potz:void_ingot"
+                  ],
+                  [
+                    "potz:void_ingot"
+                  ],
+                  [
+                    "potz:void_ingot"
+                  ],
+                  null,
+                  [
+                    "potz:void_ingot"
+                  ],
+                  null,
+                  null,
+                  null
+                ],
+                "out": "potz:void_helmet",
+                "n": 1
+              }
+            ]
+          },
+          {
+            "v": [
+              {
+                "grid": [
+                  [
+                    "potz:bone_ingot"
+                  ],
+                  null,
+                  [
+                    "potz:bone_ingot"
+                  ],
+                  [
+                    "potz:bone_ingot"
+                  ],
+                  [
+                    "potz:bone_ingot"
+                  ],
+                  [
+                    "potz:bone_ingot"
+                  ],
+                  [
+                    "potz:bone_ingot"
+                  ],
+                  [
+                    "potz:bone_ingot"
+                  ],
+                  [
+                    "potz:bone_ingot"
+                  ]
+                ],
+                "out": "potz:bone_chestplate",
+                "n": 1
+              },
+              {
+                "grid": [
+                  [
+                    "potz:frost_ingot"
+                  ],
+                  null,
+                  [
+                    "potz:frost_ingot"
+                  ],
+                  [
+                    "potz:frost_ingot"
+                  ],
+                  [
+                    "potz:frost_ingot"
+                  ],
+                  [
+                    "potz:frost_ingot"
+                  ],
+                  [
+                    "potz:frost_ingot"
+                  ],
+                  [
+                    "potz:frost_ingot"
+                  ],
+                  [
+                    "potz:frost_ingot"
+                  ]
+                ],
+                "out": "potz:frost_chestplate",
+                "n": 1
+              },
+              {
+                "grid": [
+                  [
+                    "potz:storm_ingot"
+                  ],
+                  null,
+                  [
+                    "potz:storm_ingot"
+                  ],
+                  [
+                    "potz:storm_ingot"
+                  ],
+                  [
+                    "potz:storm_ingot"
+                  ],
+                  [
+                    "potz:storm_ingot"
+                  ],
+                  [
+                    "potz:storm_ingot"
+                  ],
+                  [
+                    "potz:storm_ingot"
+                  ],
+                  [
+                    "potz:storm_ingot"
+                  ]
+                ],
+                "out": "potz:storm_chestplate",
+                "n": 1
+              },
+              {
+                "grid": [
+                  [
+                    "potz:infernal_ingot"
+                  ],
+                  null,
+                  [
+                    "potz:infernal_ingot"
+                  ],
+                  [
+                    "potz:infernal_ingot"
+                  ],
+                  [
+                    "potz:infernal_ingot"
+                  ],
+                  [
+                    "potz:infernal_ingot"
+                  ],
+                  [
+                    "potz:infernal_ingot"
+                  ],
+                  [
+                    "potz:infernal_ingot"
+                  ],
+                  [
+                    "potz:infernal_ingot"
+                  ]
+                ],
+                "out": "potz:infernal_chestplate",
+                "n": 1
+              },
+              {
+                "grid": [
+                  [
+                    "potz:void_ingot"
+                  ],
+                  null,
+                  [
+                    "potz:void_ingot"
+                  ],
+                  [
+                    "potz:void_ingot"
+                  ],
+                  [
+                    "potz:void_ingot"
+                  ],
+                  [
+                    "potz:void_ingot"
+                  ],
+                  [
+                    "potz:void_ingot"
+                  ],
+                  [
+                    "potz:void_ingot"
+                  ],
+                  [
+                    "potz:void_ingot"
+                  ]
+                ],
+                "out": "potz:void_chestplate",
+                "n": 1
+              }
+            ]
+          },
+          {
+            "v": [
+              {
+                "grid": [
+                  [
+                    "potz:bone_ingot"
+                  ],
+                  [
+                    "potz:bone_ingot"
+                  ],
+                  [
+                    "potz:bone_ingot"
+                  ],
+                  [
+                    "potz:bone_ingot"
+                  ],
+                  null,
+                  [
+                    "potz:bone_ingot"
+                  ],
+                  [
+                    "potz:bone_ingot"
+                  ],
+                  null,
+                  [
+                    "potz:bone_ingot"
+                  ]
+                ],
+                "out": "potz:bone_leggings",
+                "n": 1
+              },
+              {
+                "grid": [
+                  [
+                    "potz:frost_ingot"
+                  ],
+                  [
+                    "potz:frost_ingot"
+                  ],
+                  [
+                    "potz:frost_ingot"
+                  ],
+                  [
+                    "potz:frost_ingot"
+                  ],
+                  null,
+                  [
+                    "potz:frost_ingot"
+                  ],
+                  [
+                    "potz:frost_ingot"
+                  ],
+                  null,
+                  [
+                    "potz:frost_ingot"
+                  ]
+                ],
+                "out": "potz:frost_leggings",
+                "n": 1
+              },
+              {
+                "grid": [
+                  [
+                    "potz:storm_ingot"
+                  ],
+                  [
+                    "potz:storm_ingot"
+                  ],
+                  [
+                    "potz:storm_ingot"
+                  ],
+                  [
+                    "potz:storm_ingot"
+                  ],
+                  null,
+                  [
+                    "potz:storm_ingot"
+                  ],
+                  [
+                    "potz:storm_ingot"
+                  ],
+                  null,
+                  [
+                    "potz:storm_ingot"
+                  ]
+                ],
+                "out": "potz:storm_leggings",
+                "n": 1
+              },
+              {
+                "grid": [
+                  [
+                    "potz:infernal_ingot"
+                  ],
+                  [
+                    "potz:infernal_ingot"
+                  ],
+                  [
+                    "potz:infernal_ingot"
+                  ],
+                  [
+                    "potz:infernal_ingot"
+                  ],
+                  null,
+                  [
+                    "potz:infernal_ingot"
+                  ],
+                  [
+                    "potz:infernal_ingot"
+                  ],
+                  null,
+                  [
+                    "potz:infernal_ingot"
+                  ]
+                ],
+                "out": "potz:infernal_leggings",
+                "n": 1
+              },
+              {
+                "grid": [
+                  [
+                    "potz:void_ingot"
+                  ],
+                  [
+                    "potz:void_ingot"
+                  ],
+                  [
+                    "potz:void_ingot"
+                  ],
+                  [
+                    "potz:void_ingot"
+                  ],
+                  null,
+                  [
+                    "potz:void_ingot"
+                  ],
+                  [
+                    "potz:void_ingot"
+                  ],
+                  null,
+                  [
+                    "potz:void_ingot"
+                  ]
+                ],
+                "out": "potz:void_leggings",
+                "n": 1
+              }
+            ]
+          },
+          {
+            "v": [
+              {
+                "grid": [
+                  [
+                    "potz:bone_ingot"
+                  ],
+                  null,
+                  [
+                    "potz:bone_ingot"
+                  ],
+                  [
+                    "potz:bone_ingot"
+                  ],
+                  null,
+                  [
+                    "potz:bone_ingot"
+                  ],
+                  null,
+                  null,
+                  null
+                ],
+                "out": "potz:bone_boots",
+                "n": 1
+              },
+              {
+                "grid": [
+                  [
+                    "potz:frost_ingot"
+                  ],
+                  null,
+                  [
+                    "potz:frost_ingot"
+                  ],
+                  [
+                    "potz:frost_ingot"
+                  ],
+                  null,
+                  [
+                    "potz:frost_ingot"
+                  ],
+                  null,
+                  null,
+                  null
+                ],
+                "out": "potz:frost_boots",
+                "n": 1
+              },
+              {
+                "grid": [
+                  [
+                    "potz:storm_ingot"
+                  ],
+                  null,
+                  [
+                    "potz:storm_ingot"
+                  ],
+                  [
+                    "potz:storm_ingot"
+                  ],
+                  null,
+                  [
+                    "potz:storm_ingot"
+                  ],
+                  null,
+                  null,
+                  null
+                ],
+                "out": "potz:storm_boots",
+                "n": 1
+              },
+              {
+                "grid": [
+                  [
+                    "potz:infernal_ingot"
+                  ],
+                  null,
+                  [
+                    "potz:infernal_ingot"
+                  ],
+                  [
+                    "potz:infernal_ingot"
+                  ],
+                  null,
+                  [
+                    "potz:infernal_ingot"
+                  ],
+                  null,
+                  null,
+                  null
+                ],
+                "out": "potz:infernal_boots",
+                "n": 1
+              },
+              {
+                "grid": [
+                  [
+                    "potz:void_ingot"
+                  ],
+                  null,
+                  [
+                    "potz:void_ingot"
+                  ],
+                  [
+                    "potz:void_ingot"
+                  ],
+                  null,
+                  [
+                    "potz:void_ingot"
+                  ],
+                  null,
+                  null,
+                  null
+                ],
+                "out": "potz:void_boots",
+                "n": 1
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "h": "guide.potz.39"
+      },
+      {
+        "r": [
+          {
+            "v": [
+              {
+                "grid": [
+                  [
+                    "potz:wax_essence"
+                  ],
+                  [
+                    "potz:bone_ingot"
+                  ],
+                  [
+                    "potz:wax_essence"
+                  ],
+                  [
+                    "potz:wax_essence"
+                  ],
+                  null,
+                  [
+                    "potz:wax_essence"
+                  ],
+                  null,
+                  null,
+                  null
+                ],
+                "out": "potz:wax_helmet",
+                "n": 1
+              },
+              {
+                "grid": [
+                  [
+                    "potz:amber_essence"
+                  ],
+                  [
+                    "potz:frost_ingot"
+                  ],
+                  [
+                    "potz:amber_essence"
+                  ],
+                  [
+                    "potz:amber_essence"
+                  ],
+                  null,
+                  [
+                    "potz:amber_essence"
+                  ],
+                  null,
+                  null,
+                  null
+                ],
+                "out": "potz:amber_helmet",
+                "n": 1
+              },
+              {
+                "grid": [
+                  [
+                    "potz:gear_essence"
+                  ],
+                  [
+                    "potz:frost_ingot"
+                  ],
+                  [
+                    "potz:gear_essence"
+                  ],
+                  [
+                    "potz:gear_essence"
+                  ],
+                  null,
+                  [
+                    "potz:gear_essence"
+                  ],
+                  null,
+                  null,
+                  null
+                ],
+                "out": "potz:gear_helmet",
+                "n": 1
+              },
+              {
+                "grid": [
+                  [
+                    "potz:ink_essence"
+                  ],
+                  [
+                    "potz:frost_ingot"
+                  ],
+                  [
+                    "potz:ink_essence"
+                  ],
+                  [
+                    "potz:ink_essence"
+                  ],
+                  null,
+                  [
+                    "potz:ink_essence"
+                  ],
+                  null,
+                  null,
+                  null
+                ],
+                "out": "potz:ink_helmet",
+                "n": 1
+              },
+              {
+                "grid": [
+                  [
+                    "potz:bronze_essence"
+                  ],
+                  [
+                    "potz:frost_ingot"
+                  ],
+                  [
+                    "potz:bronze_essence"
+                  ],
+                  [
+                    "potz:bronze_essence"
+                  ],
+                  null,
+                  [
+                    "potz:bronze_essence"
+                  ],
+                  null,
+                  null,
+                  null
+                ],
+                "out": "potz:bronze_helmet",
+                "n": 1
+              },
+              {
+                "grid": [
+                  [
+                    "potz:coral_essence"
+                  ],
+                  [
+                    "potz:storm_ingot"
+                  ],
+                  [
+                    "potz:coral_essence"
+                  ],
+                  [
+                    "potz:coral_essence"
+                  ],
+                  null,
+                  [
+                    "potz:coral_essence"
+                  ],
+                  null,
+                  null,
+                  null
+                ],
+                "out": "potz:coral_helmet",
+                "n": 1
+              },
+              {
+                "grid": [
+                  [
+                    "potz:jade_essence"
+                  ],
+                  [
+                    "potz:storm_ingot"
+                  ],
+                  [
+                    "potz:jade_essence"
+                  ],
+                  [
+                    "potz:jade_essence"
+                  ],
+                  null,
+                  [
+                    "potz:jade_essence"
+                  ],
+                  null,
+                  null,
+                  null
+                ],
+                "out": "potz:jade_helmet",
+                "n": 1
+              },
+              {
+                "grid": [
+                  [
+                    "potz:porcelain_essence"
+                  ],
+                  [
+                    "potz:storm_ingot"
+                  ],
+                  [
+                    "potz:porcelain_essence"
+                  ],
+                  [
+                    "potz:porcelain_essence"
+                  ],
+                  null,
+                  [
+                    "potz:porcelain_essence"
+                  ],
+                  null,
+                  null,
+                  null
+                ],
+                "out": "potz:porcelain_helmet",
+                "n": 1
+              },
+              {
+                "grid": [
+                  [
+                    "potz:plume_essence"
+                  ],
+                  [
+                    "potz:storm_ingot"
+                  ],
+                  [
+                    "potz:plume_essence"
+                  ],
+                  [
+                    "potz:plume_essence"
+                  ],
+                  null,
+                  [
+                    "potz:plume_essence"
+                  ],
+                  null,
+                  null,
+                  null
+                ],
+                "out": "potz:plume_helmet",
+                "n": 1
+              },
+              {
+                "grid": [
+                  [
+                    "potz:stardust_essence"
+                  ],
+                  [
+                    "potz:storm_ingot"
+                  ],
+                  [
+                    "potz:stardust_essence"
+                  ],
+                  [
+                    "potz:stardust_essence"
+                  ],
+                  null,
+                  [
+                    "potz:stardust_essence"
+                  ],
+                  null,
+                  null,
+                  null
+                ],
+                "out": "potz:stardust_helmet",
+                "n": 1
+              },
+              {
+                "grid": [
+                  [
+                    "potz:crimson_essence"
+                  ],
+                  [
+                    "potz:infernal_ingot"
+                  ],
+                  [
+                    "potz:crimson_essence"
+                  ],
+                  [
+                    "potz:crimson_essence"
+                  ],
+                  null,
+                  [
+                    "potz:crimson_essence"
+                  ],
+                  null,
+                  null,
+                  null
+                ],
+                "out": "potz:crimson_helmet",
+                "n": 1
+              },
+              {
+                "grid": [
+                  [
+                    "potz:sun_essence"
+                  ],
+                  [
+                    "potz:void_ingot"
+                  ],
+                  [
+                    "potz:sun_essence"
+                  ],
+                  [
+                    "potz:sun_essence"
+                  ],
+                  null,
+                  [
+                    "potz:sun_essence"
+                  ],
+                  null,
+                  null,
+                  null
+                ],
+                "out": "potz:sun_helmet",
+                "n": 1
+              },
+              {
+                "grid": [
+                  [
+                    "potz:echo_essence"
+                  ],
+                  [
+                    "potz:void_ingot"
+                  ],
+                  [
+                    "potz:echo_essence"
+                  ],
+                  [
+                    "potz:echo_essence"
+                  ],
+                  null,
+                  [
+                    "potz:echo_essence"
+                  ],
+                  null,
+                  null,
+                  null
+                ],
+                "out": "potz:echo_helmet",
+                "n": 1
+              },
+              {
+                "grid": [
+                  [
+                    "potz:sentry_essence"
+                  ],
+                  [
+                    "potz:infernal_ingot"
+                  ],
+                  [
+                    "potz:sentry_essence"
+                  ],
+                  [
+                    "potz:sentry_essence"
+                  ],
+                  null,
+                  [
+                    "potz:sentry_essence"
+                  ],
+                  null,
+                  null,
+                  null
+                ],
+                "out": "potz:sentry_helmet",
+                "n": 1
+              },
+              {
+                "grid": [
+                  [
+                    "potz:medic_essence"
+                  ],
+                  [
+                    "potz:infernal_ingot"
+                  ],
+                  [
+                    "potz:medic_essence"
+                  ],
+                  [
+                    "potz:medic_essence"
+                  ],
+                  null,
+                  [
+                    "potz:medic_essence"
+                  ],
+                  null,
+                  null,
+                  null
+                ],
+                "out": "potz:medic_helmet",
+                "n": 1
+              },
+              {
+                "grid": [
+                  [
+                    "potz:duelist_essence"
+                  ],
+                  [
+                    "potz:infernal_ingot"
+                  ],
+                  [
+                    "potz:duelist_essence"
+                  ],
+                  [
+                    "potz:duelist_essence"
+                  ],
+                  null,
+                  [
+                    "potz:duelist_essence"
+                  ],
+                  null,
+                  null,
+                  null
+                ],
+                "out": "potz:duelist_helmet",
+                "n": 1
+              },
+              {
+                "grid": [
+                  [
+                    "potz:bulwark_essence"
+                  ],
+                  [
+                    "potz:void_ingot"
+                  ],
+                  [
+                    "potz:bulwark_essence"
+                  ],
+                  [
+                    "potz:bulwark_essence"
+                  ],
+                  null,
+                  [
+                    "potz:bulwark_essence"
+                  ],
+                  null,
+                  null,
+                  null
+                ],
+                "out": "potz:bulwark_helmet",
+                "n": 1
+              },
+              {
+                "grid": [
+                  [
+                    "potz:hunter_essence"
+                  ],
+                  [
+                    "potz:void_ingot"
+                  ],
+                  [
+                    "potz:hunter_essence"
+                  ],
+                  [
+                    "potz:hunter_essence"
+                  ],
+                  null,
+                  [
+                    "potz:hunter_essence"
+                  ],
+                  null,
+                  null,
+                  null
+                ],
+                "out": "potz:hunter_helmet",
+                "n": 1
+              }
+            ]
+          },
+          {
+            "v": [
+              {
+                "grid": [
+                  [
+                    "potz:wax_essence"
+                  ],
+                  null,
+                  [
+                    "potz:wax_essence"
+                  ],
+                  [
+                    "potz:wax_essence"
+                  ],
+                  [
+                    "potz:bone_ingot"
+                  ],
+                  [
+                    "potz:wax_essence"
+                  ],
+                  [
+                    "potz:wax_essence"
+                  ],
+                  [
+                    "potz:wax_essence"
+                  ],
+                  [
+                    "potz:wax_essence"
+                  ]
+                ],
+                "out": "potz:wax_chestplate",
+                "n": 1
+              },
+              {
+                "grid": [
+                  [
+                    "potz:amber_essence"
+                  ],
+                  null,
+                  [
+                    "potz:amber_essence"
+                  ],
+                  [
+                    "potz:amber_essence"
+                  ],
+                  [
+                    "potz:frost_ingot"
+                  ],
+                  [
+                    "potz:amber_essence"
+                  ],
+                  [
+                    "potz:amber_essence"
+                  ],
+                  [
+                    "potz:amber_essence"
+                  ],
+                  [
+                    "potz:amber_essence"
+                  ]
+                ],
+                "out": "potz:amber_chestplate",
+                "n": 1
+              },
+              {
+                "grid": [
+                  [
+                    "potz:gear_essence"
+                  ],
+                  null,
+                  [
+                    "potz:gear_essence"
+                  ],
+                  [
+                    "potz:gear_essence"
+                  ],
+                  [
+                    "potz:frost_ingot"
+                  ],
+                  [
+                    "potz:gear_essence"
+                  ],
+                  [
+                    "potz:gear_essence"
+                  ],
+                  [
+                    "potz:gear_essence"
+                  ],
+                  [
+                    "potz:gear_essence"
+                  ]
+                ],
+                "out": "potz:gear_chestplate",
+                "n": 1
+              },
+              {
+                "grid": [
+                  [
+                    "potz:ink_essence"
+                  ],
+                  null,
+                  [
+                    "potz:ink_essence"
+                  ],
+                  [
+                    "potz:ink_essence"
+                  ],
+                  [
+                    "potz:frost_ingot"
+                  ],
+                  [
+                    "potz:ink_essence"
+                  ],
+                  [
+                    "potz:ink_essence"
+                  ],
+                  [
+                    "potz:ink_essence"
+                  ],
+                  [
+                    "potz:ink_essence"
+                  ]
+                ],
+                "out": "potz:ink_chestplate",
+                "n": 1
+              },
+              {
+                "grid": [
+                  [
+                    "potz:bronze_essence"
+                  ],
+                  null,
+                  [
+                    "potz:bronze_essence"
+                  ],
+                  [
+                    "potz:bronze_essence"
+                  ],
+                  [
+                    "potz:frost_ingot"
+                  ],
+                  [
+                    "potz:bronze_essence"
+                  ],
+                  [
+                    "potz:bronze_essence"
+                  ],
+                  [
+                    "potz:bronze_essence"
+                  ],
+                  [
+                    "potz:bronze_essence"
+                  ]
+                ],
+                "out": "potz:bronze_chestplate",
+                "n": 1
+              },
+              {
+                "grid": [
+                  [
+                    "potz:coral_essence"
+                  ],
+                  null,
+                  [
+                    "potz:coral_essence"
+                  ],
+                  [
+                    "potz:coral_essence"
+                  ],
+                  [
+                    "potz:storm_ingot"
+                  ],
+                  [
+                    "potz:coral_essence"
+                  ],
+                  [
+                    "potz:coral_essence"
+                  ],
+                  [
+                    "potz:coral_essence"
+                  ],
+                  [
+                    "potz:coral_essence"
+                  ]
+                ],
+                "out": "potz:coral_chestplate",
+                "n": 1
+              },
+              {
+                "grid": [
+                  [
+                    "potz:jade_essence"
+                  ],
+                  null,
+                  [
+                    "potz:jade_essence"
+                  ],
+                  [
+                    "potz:jade_essence"
+                  ],
+                  [
+                    "potz:storm_ingot"
+                  ],
+                  [
+                    "potz:jade_essence"
+                  ],
+                  [
+                    "potz:jade_essence"
+                  ],
+                  [
+                    "potz:jade_essence"
+                  ],
+                  [
+                    "potz:jade_essence"
+                  ]
+                ],
+                "out": "potz:jade_chestplate",
+                "n": 1
+              },
+              {
+                "grid": [
+                  [
+                    "potz:porcelain_essence"
+                  ],
+                  null,
+                  [
+                    "potz:porcelain_essence"
+                  ],
+                  [
+                    "potz:porcelain_essence"
+                  ],
+                  [
+                    "potz:storm_ingot"
+                  ],
+                  [
+                    "potz:porcelain_essence"
+                  ],
+                  [
+                    "potz:porcelain_essence"
+                  ],
+                  [
+                    "potz:porcelain_essence"
+                  ],
+                  [
+                    "potz:porcelain_essence"
+                  ]
+                ],
+                "out": "potz:porcelain_chestplate",
+                "n": 1
+              },
+              {
+                "grid": [
+                  [
+                    "potz:plume_essence"
+                  ],
+                  null,
+                  [
+                    "potz:plume_essence"
+                  ],
+                  [
+                    "potz:plume_essence"
+                  ],
+                  [
+                    "potz:storm_ingot"
+                  ],
+                  [
+                    "potz:plume_essence"
+                  ],
+                  [
+                    "potz:plume_essence"
+                  ],
+                  [
+                    "potz:plume_essence"
+                  ],
+                  [
+                    "potz:plume_essence"
+                  ]
+                ],
+                "out": "potz:plume_chestplate",
+                "n": 1
+              },
+              {
+                "grid": [
+                  [
+                    "potz:stardust_essence"
+                  ],
+                  null,
+                  [
+                    "potz:stardust_essence"
+                  ],
+                  [
+                    "potz:stardust_essence"
+                  ],
+                  [
+                    "potz:storm_ingot"
+                  ],
+                  [
+                    "potz:stardust_essence"
+                  ],
+                  [
+                    "potz:stardust_essence"
+                  ],
+                  [
+                    "potz:stardust_essence"
+                  ],
+                  [
+                    "potz:stardust_essence"
+                  ]
+                ],
+                "out": "potz:stardust_chestplate",
+                "n": 1
+              },
+              {
+                "grid": [
+                  [
+                    "potz:crimson_essence"
+                  ],
+                  null,
+                  [
+                    "potz:crimson_essence"
+                  ],
+                  [
+                    "potz:crimson_essence"
+                  ],
+                  [
+                    "potz:infernal_ingot"
+                  ],
+                  [
+                    "potz:crimson_essence"
+                  ],
+                  [
+                    "potz:crimson_essence"
+                  ],
+                  [
+                    "potz:crimson_essence"
+                  ],
+                  [
+                    "potz:crimson_essence"
+                  ]
+                ],
+                "out": "potz:crimson_chestplate",
+                "n": 1
+              },
+              {
+                "grid": [
+                  [
+                    "potz:sun_essence"
+                  ],
+                  null,
+                  [
+                    "potz:sun_essence"
+                  ],
+                  [
+                    "potz:sun_essence"
+                  ],
+                  [
+                    "potz:void_ingot"
+                  ],
+                  [
+                    "potz:sun_essence"
+                  ],
+                  [
+                    "potz:sun_essence"
+                  ],
+                  [
+                    "potz:sun_essence"
+                  ],
+                  [
+                    "potz:sun_essence"
+                  ]
+                ],
+                "out": "potz:sun_chestplate",
+                "n": 1
+              },
+              {
+                "grid": [
+                  [
+                    "potz:echo_essence"
+                  ],
+                  null,
+                  [
+                    "potz:echo_essence"
+                  ],
+                  [
+                    "potz:echo_essence"
+                  ],
+                  [
+                    "potz:void_ingot"
+                  ],
+                  [
+                    "potz:echo_essence"
+                  ],
+                  [
+                    "potz:echo_essence"
+                  ],
+                  [
+                    "potz:echo_essence"
+                  ],
+                  [
+                    "potz:echo_essence"
+                  ]
+                ],
+                "out": "potz:echo_chestplate",
+                "n": 1
+              },
+              {
+                "grid": [
+                  [
+                    "potz:sentry_essence"
+                  ],
+                  null,
+                  [
+                    "potz:sentry_essence"
+                  ],
+                  [
+                    "potz:sentry_essence"
+                  ],
+                  [
+                    "potz:infernal_ingot"
+                  ],
+                  [
+                    "potz:sentry_essence"
+                  ],
+                  [
+                    "potz:sentry_essence"
+                  ],
+                  [
+                    "potz:sentry_essence"
+                  ],
+                  [
+                    "potz:sentry_essence"
+                  ]
+                ],
+                "out": "potz:sentry_chestplate",
+                "n": 1
+              },
+              {
+                "grid": [
+                  [
+                    "potz:medic_essence"
+                  ],
+                  null,
+                  [
+                    "potz:medic_essence"
+                  ],
+                  [
+                    "potz:medic_essence"
+                  ],
+                  [
+                    "potz:infernal_ingot"
+                  ],
+                  [
+                    "potz:medic_essence"
+                  ],
+                  [
+                    "potz:medic_essence"
+                  ],
+                  [
+                    "potz:medic_essence"
+                  ],
+                  [
+                    "potz:medic_essence"
+                  ]
+                ],
+                "out": "potz:medic_chestplate",
+                "n": 1
+              },
+              {
+                "grid": [
+                  [
+                    "potz:duelist_essence"
+                  ],
+                  null,
+                  [
+                    "potz:duelist_essence"
+                  ],
+                  [
+                    "potz:duelist_essence"
+                  ],
+                  [
+                    "potz:infernal_ingot"
+                  ],
+                  [
+                    "potz:duelist_essence"
+                  ],
+                  [
+                    "potz:duelist_essence"
+                  ],
+                  [
+                    "potz:duelist_essence"
+                  ],
+                  [
+                    "potz:duelist_essence"
+                  ]
+                ],
+                "out": "potz:duelist_chestplate",
+                "n": 1
+              },
+              {
+                "grid": [
+                  [
+                    "potz:bulwark_essence"
+                  ],
+                  null,
+                  [
+                    "potz:bulwark_essence"
+                  ],
+                  [
+                    "potz:bulwark_essence"
+                  ],
+                  [
+                    "potz:void_ingot"
+                  ],
+                  [
+                    "potz:bulwark_essence"
+                  ],
+                  [
+                    "potz:bulwark_essence"
+                  ],
+                  [
+                    "potz:bulwark_essence"
+                  ],
+                  [
+                    "potz:bulwark_essence"
+                  ]
+                ],
+                "out": "potz:bulwark_chestplate",
+                "n": 1
+              },
+              {
+                "grid": [
+                  [
+                    "potz:hunter_essence"
+                  ],
+                  null,
+                  [
+                    "potz:hunter_essence"
+                  ],
+                  [
+                    "potz:hunter_essence"
+                  ],
+                  [
+                    "potz:void_ingot"
+                  ],
+                  [
+                    "potz:hunter_essence"
+                  ],
+                  [
+                    "potz:hunter_essence"
+                  ],
+                  [
+                    "potz:hunter_essence"
+                  ],
+                  [
+                    "potz:hunter_essence"
+                  ]
+                ],
+                "out": "potz:hunter_chestplate",
+                "n": 1
+              }
+            ]
+          },
+          {
+            "v": [
+              {
+                "grid": [
+                  [
+                    "potz:wax_essence"
+                  ],
+                  [
+                    "potz:bone_ingot"
+                  ],
+                  [
+                    "potz:wax_essence"
+                  ],
+                  [
+                    "potz:wax_essence"
+                  ],
+                  null,
+                  [
+                    "potz:wax_essence"
+                  ],
+                  [
+                    "potz:wax_essence"
+                  ],
+                  null,
+                  [
+                    "potz:wax_essence"
+                  ]
+                ],
+                "out": "potz:wax_leggings",
+                "n": 1
+              },
+              {
+                "grid": [
+                  [
+                    "potz:amber_essence"
+                  ],
+                  [
+                    "potz:frost_ingot"
+                  ],
+                  [
+                    "potz:amber_essence"
+                  ],
+                  [
+                    "potz:amber_essence"
+                  ],
+                  null,
+                  [
+                    "potz:amber_essence"
+                  ],
+                  [
+                    "potz:amber_essence"
+                  ],
+                  null,
+                  [
+                    "potz:amber_essence"
+                  ]
+                ],
+                "out": "potz:amber_leggings",
+                "n": 1
+              },
+              {
+                "grid": [
+                  [
+                    "potz:gear_essence"
+                  ],
+                  [
+                    "potz:frost_ingot"
+                  ],
+                  [
+                    "potz:gear_essence"
+                  ],
+                  [
+                    "potz:gear_essence"
+                  ],
+                  null,
+                  [
+                    "potz:gear_essence"
+                  ],
+                  [
+                    "potz:gear_essence"
+                  ],
+                  null,
+                  [
+                    "potz:gear_essence"
+                  ]
+                ],
+                "out": "potz:gear_leggings",
+                "n": 1
+              },
+              {
+                "grid": [
+                  [
+                    "potz:ink_essence"
+                  ],
+                  [
+                    "potz:frost_ingot"
+                  ],
+                  [
+                    "potz:ink_essence"
+                  ],
+                  [
+                    "potz:ink_essence"
+                  ],
+                  null,
+                  [
+                    "potz:ink_essence"
+                  ],
+                  [
+                    "potz:ink_essence"
+                  ],
+                  null,
+                  [
+                    "potz:ink_essence"
+                  ]
+                ],
+                "out": "potz:ink_leggings",
+                "n": 1
+              },
+              {
+                "grid": [
+                  [
+                    "potz:bronze_essence"
+                  ],
+                  [
+                    "potz:frost_ingot"
+                  ],
+                  [
+                    "potz:bronze_essence"
+                  ],
+                  [
+                    "potz:bronze_essence"
+                  ],
+                  null,
+                  [
+                    "potz:bronze_essence"
+                  ],
+                  [
+                    "potz:bronze_essence"
+                  ],
+                  null,
+                  [
+                    "potz:bronze_essence"
+                  ]
+                ],
+                "out": "potz:bronze_leggings",
+                "n": 1
+              },
+              {
+                "grid": [
+                  [
+                    "potz:coral_essence"
+                  ],
+                  [
+                    "potz:storm_ingot"
+                  ],
+                  [
+                    "potz:coral_essence"
+                  ],
+                  [
+                    "potz:coral_essence"
+                  ],
+                  null,
+                  [
+                    "potz:coral_essence"
+                  ],
+                  [
+                    "potz:coral_essence"
+                  ],
+                  null,
+                  [
+                    "potz:coral_essence"
+                  ]
+                ],
+                "out": "potz:coral_leggings",
+                "n": 1
+              },
+              {
+                "grid": [
+                  [
+                    "potz:jade_essence"
+                  ],
+                  [
+                    "potz:storm_ingot"
+                  ],
+                  [
+                    "potz:jade_essence"
+                  ],
+                  [
+                    "potz:jade_essence"
+                  ],
+                  null,
+                  [
+                    "potz:jade_essence"
+                  ],
+                  [
+                    "potz:jade_essence"
+                  ],
+                  null,
+                  [
+                    "potz:jade_essence"
+                  ]
+                ],
+                "out": "potz:jade_leggings",
+                "n": 1
+              },
+              {
+                "grid": [
+                  [
+                    "potz:porcelain_essence"
+                  ],
+                  [
+                    "potz:storm_ingot"
+                  ],
+                  [
+                    "potz:porcelain_essence"
+                  ],
+                  [
+                    "potz:porcelain_essence"
+                  ],
+                  null,
+                  [
+                    "potz:porcelain_essence"
+                  ],
+                  [
+                    "potz:porcelain_essence"
+                  ],
+                  null,
+                  [
+                    "potz:porcelain_essence"
+                  ]
+                ],
+                "out": "potz:porcelain_leggings",
+                "n": 1
+              },
+              {
+                "grid": [
+                  [
+                    "potz:plume_essence"
+                  ],
+                  [
+                    "potz:storm_ingot"
+                  ],
+                  [
+                    "potz:plume_essence"
+                  ],
+                  [
+                    "potz:plume_essence"
+                  ],
+                  null,
+                  [
+                    "potz:plume_essence"
+                  ],
+                  [
+                    "potz:plume_essence"
+                  ],
+                  null,
+                  [
+                    "potz:plume_essence"
+                  ]
+                ],
+                "out": "potz:plume_leggings",
+                "n": 1
+              },
+              {
+                "grid": [
+                  [
+                    "potz:stardust_essence"
+                  ],
+                  [
+                    "potz:storm_ingot"
+                  ],
+                  [
+                    "potz:stardust_essence"
+                  ],
+                  [
+                    "potz:stardust_essence"
+                  ],
+                  null,
+                  [
+                    "potz:stardust_essence"
+                  ],
+                  [
+                    "potz:stardust_essence"
+                  ],
+                  null,
+                  [
+                    "potz:stardust_essence"
+                  ]
+                ],
+                "out": "potz:stardust_leggings",
+                "n": 1
+              },
+              {
+                "grid": [
+                  [
+                    "potz:crimson_essence"
+                  ],
+                  [
+                    "potz:infernal_ingot"
+                  ],
+                  [
+                    "potz:crimson_essence"
+                  ],
+                  [
+                    "potz:crimson_essence"
+                  ],
+                  null,
+                  [
+                    "potz:crimson_essence"
+                  ],
+                  [
+                    "potz:crimson_essence"
+                  ],
+                  null,
+                  [
+                    "potz:crimson_essence"
+                  ]
+                ],
+                "out": "potz:crimson_leggings",
+                "n": 1
+              },
+              {
+                "grid": [
+                  [
+                    "potz:sun_essence"
+                  ],
+                  [
+                    "potz:void_ingot"
+                  ],
+                  [
+                    "potz:sun_essence"
+                  ],
+                  [
+                    "potz:sun_essence"
+                  ],
+                  null,
+                  [
+                    "potz:sun_essence"
+                  ],
+                  [
+                    "potz:sun_essence"
+                  ],
+                  null,
+                  [
+                    "potz:sun_essence"
+                  ]
+                ],
+                "out": "potz:sun_leggings",
+                "n": 1
+              },
+              {
+                "grid": [
+                  [
+                    "potz:echo_essence"
+                  ],
+                  [
+                    "potz:void_ingot"
+                  ],
+                  [
+                    "potz:echo_essence"
+                  ],
+                  [
+                    "potz:echo_essence"
+                  ],
+                  null,
+                  [
+                    "potz:echo_essence"
+                  ],
+                  [
+                    "potz:echo_essence"
+                  ],
+                  null,
+                  [
+                    "potz:echo_essence"
+                  ]
+                ],
+                "out": "potz:echo_leggings",
+                "n": 1
+              },
+              {
+                "grid": [
+                  [
+                    "potz:sentry_essence"
+                  ],
+                  [
+                    "potz:infernal_ingot"
+                  ],
+                  [
+                    "potz:sentry_essence"
+                  ],
+                  [
+                    "potz:sentry_essence"
+                  ],
+                  null,
+                  [
+                    "potz:sentry_essence"
+                  ],
+                  [
+                    "potz:sentry_essence"
+                  ],
+                  null,
+                  [
+                    "potz:sentry_essence"
+                  ]
+                ],
+                "out": "potz:sentry_leggings",
+                "n": 1
+              },
+              {
+                "grid": [
+                  [
+                    "potz:medic_essence"
+                  ],
+                  [
+                    "potz:infernal_ingot"
+                  ],
+                  [
+                    "potz:medic_essence"
+                  ],
+                  [
+                    "potz:medic_essence"
+                  ],
+                  null,
+                  [
+                    "potz:medic_essence"
+                  ],
+                  [
+                    "potz:medic_essence"
+                  ],
+                  null,
+                  [
+                    "potz:medic_essence"
+                  ]
+                ],
+                "out": "potz:medic_leggings",
+                "n": 1
+              },
+              {
+                "grid": [
+                  [
+                    "potz:duelist_essence"
+                  ],
+                  [
+                    "potz:infernal_ingot"
+                  ],
+                  [
+                    "potz:duelist_essence"
+                  ],
+                  [
+                    "potz:duelist_essence"
+                  ],
+                  null,
+                  [
+                    "potz:duelist_essence"
+                  ],
+                  [
+                    "potz:duelist_essence"
+                  ],
+                  null,
+                  [
+                    "potz:duelist_essence"
+                  ]
+                ],
+                "out": "potz:duelist_leggings",
+                "n": 1
+              },
+              {
+                "grid": [
+                  [
+                    "potz:bulwark_essence"
+                  ],
+                  [
+                    "potz:void_ingot"
+                  ],
+                  [
+                    "potz:bulwark_essence"
+                  ],
+                  [
+                    "potz:bulwark_essence"
+                  ],
+                  null,
+                  [
+                    "potz:bulwark_essence"
+                  ],
+                  [
+                    "potz:bulwark_essence"
+                  ],
+                  null,
+                  [
+                    "potz:bulwark_essence"
+                  ]
+                ],
+                "out": "potz:bulwark_leggings",
+                "n": 1
+              },
+              {
+                "grid": [
+                  [
+                    "potz:hunter_essence"
+                  ],
+                  [
+                    "potz:void_ingot"
+                  ],
+                  [
+                    "potz:hunter_essence"
+                  ],
+                  [
+                    "potz:hunter_essence"
+                  ],
+                  null,
+                  [
+                    "potz:hunter_essence"
+                  ],
+                  [
+                    "potz:hunter_essence"
+                  ],
+                  null,
+                  [
+                    "potz:hunter_essence"
+                  ]
+                ],
+                "out": "potz:hunter_leggings",
+                "n": 1
+              }
+            ]
+          },
+          {
+            "v": [
+              {
+                "grid": [
+                  [
+                    "potz:wax_essence"
+                  ],
+                  null,
+                  [
+                    "potz:wax_essence"
+                  ],
+                  [
+                    "potz:wax_essence"
+                  ],
+                  null,
+                  [
+                    "potz:wax_essence"
+                  ],
+                  null,
+                  null,
+                  null
+                ],
+                "out": "potz:wax_boots",
+                "n": 1
+              },
+              {
+                "grid": [
+                  [
+                    "potz:amber_essence"
+                  ],
+                  null,
+                  [
+                    "potz:amber_essence"
+                  ],
+                  [
+                    "potz:amber_essence"
+                  ],
+                  null,
+                  [
+                    "potz:amber_essence"
+                  ],
+                  null,
+                  null,
+                  null
+                ],
+                "out": "potz:amber_boots",
+                "n": 1
+              },
+              {
+                "grid": [
+                  [
+                    "potz:gear_essence"
+                  ],
+                  null,
+                  [
+                    "potz:gear_essence"
+                  ],
+                  [
+                    "potz:gear_essence"
+                  ],
+                  null,
+                  [
+                    "potz:gear_essence"
+                  ],
+                  null,
+                  null,
+                  null
+                ],
+                "out": "potz:gear_boots",
+                "n": 1
+              },
+              {
+                "grid": [
+                  [
+                    "potz:ink_essence"
+                  ],
+                  null,
+                  [
+                    "potz:ink_essence"
+                  ],
+                  [
+                    "potz:ink_essence"
+                  ],
+                  null,
+                  [
+                    "potz:ink_essence"
+                  ],
+                  null,
+                  null,
+                  null
+                ],
+                "out": "potz:ink_boots",
+                "n": 1
+              },
+              {
+                "grid": [
+                  [
+                    "potz:bronze_essence"
+                  ],
+                  null,
+                  [
+                    "potz:bronze_essence"
+                  ],
+                  [
+                    "potz:bronze_essence"
+                  ],
+                  null,
+                  [
+                    "potz:bronze_essence"
+                  ],
+                  null,
+                  null,
+                  null
+                ],
+                "out": "potz:bronze_boots",
+                "n": 1
+              },
+              {
+                "grid": [
+                  [
+                    "potz:coral_essence"
+                  ],
+                  null,
+                  [
+                    "potz:coral_essence"
+                  ],
+                  [
+                    "potz:coral_essence"
+                  ],
+                  null,
+                  [
+                    "potz:coral_essence"
+                  ],
+                  null,
+                  null,
+                  null
+                ],
+                "out": "potz:coral_boots",
+                "n": 1
+              },
+              {
+                "grid": [
+                  [
+                    "potz:jade_essence"
+                  ],
+                  null,
+                  [
+                    "potz:jade_essence"
+                  ],
+                  [
+                    "potz:jade_essence"
+                  ],
+                  null,
+                  [
+                    "potz:jade_essence"
+                  ],
+                  null,
+                  null,
+                  null
+                ],
+                "out": "potz:jade_boots",
+                "n": 1
+              },
+              {
+                "grid": [
+                  [
+                    "potz:porcelain_essence"
+                  ],
+                  null,
+                  [
+                    "potz:porcelain_essence"
+                  ],
+                  [
+                    "potz:porcelain_essence"
+                  ],
+                  null,
+                  [
+                    "potz:porcelain_essence"
+                  ],
+                  null,
+                  null,
+                  null
+                ],
+                "out": "potz:porcelain_boots",
+                "n": 1
+              },
+              {
+                "grid": [
+                  [
+                    "potz:plume_essence"
+                  ],
+                  null,
+                  [
+                    "potz:plume_essence"
+                  ],
+                  [
+                    "potz:plume_essence"
+                  ],
+                  null,
+                  [
+                    "potz:plume_essence"
+                  ],
+                  null,
+                  null,
+                  null
+                ],
+                "out": "potz:plume_boots",
+                "n": 1
+              },
+              {
+                "grid": [
+                  [
+                    "potz:stardust_essence"
+                  ],
+                  null,
+                  [
+                    "potz:stardust_essence"
+                  ],
+                  [
+                    "potz:stardust_essence"
+                  ],
+                  null,
+                  [
+                    "potz:stardust_essence"
+                  ],
+                  null,
+                  null,
+                  null
+                ],
+                "out": "potz:stardust_boots",
+                "n": 1
+              },
+              {
+                "grid": [
+                  [
+                    "potz:crimson_essence"
+                  ],
+                  null,
+                  [
+                    "potz:crimson_essence"
+                  ],
+                  [
+                    "potz:crimson_essence"
+                  ],
+                  null,
+                  [
+                    "potz:crimson_essence"
+                  ],
+                  null,
+                  null,
+                  null
+                ],
+                "out": "potz:crimson_boots",
+                "n": 1
+              },
+              {
+                "grid": [
+                  [
+                    "potz:sun_essence"
+                  ],
+                  null,
+                  [
+                    "potz:sun_essence"
+                  ],
+                  [
+                    "potz:sun_essence"
+                  ],
+                  null,
+                  [
+                    "potz:sun_essence"
+                  ],
+                  null,
+                  null,
+                  null
+                ],
+                "out": "potz:sun_boots",
+                "n": 1
+              },
+              {
+                "grid": [
+                  [
+                    "potz:echo_essence"
+                  ],
+                  null,
+                  [
+                    "potz:echo_essence"
+                  ],
+                  [
+                    "potz:echo_essence"
+                  ],
+                  null,
+                  [
+                    "potz:echo_essence"
+                  ],
+                  null,
+                  null,
+                  null
+                ],
+                "out": "potz:echo_boots",
+                "n": 1
+              },
+              {
+                "grid": [
+                  [
+                    "potz:sentry_essence"
+                  ],
+                  null,
+                  [
+                    "potz:sentry_essence"
+                  ],
+                  [
+                    "potz:sentry_essence"
+                  ],
+                  null,
+                  [
+                    "potz:sentry_essence"
+                  ],
+                  null,
+                  null,
+                  null
+                ],
+                "out": "potz:sentry_boots",
+                "n": 1
+              },
+              {
+                "grid": [
+                  [
+                    "potz:medic_essence"
+                  ],
+                  null,
+                  [
+                    "potz:medic_essence"
+                  ],
+                  [
+                    "potz:medic_essence"
+                  ],
+                  null,
+                  [
+                    "potz:medic_essence"
+                  ],
+                  null,
+                  null,
+                  null
+                ],
+                "out": "potz:medic_boots",
+                "n": 1
+              },
+              {
+                "grid": [
+                  [
+                    "potz:duelist_essence"
+                  ],
+                  null,
+                  [
+                    "potz:duelist_essence"
+                  ],
+                  [
+                    "potz:duelist_essence"
+                  ],
+                  null,
+                  [
+                    "potz:duelist_essence"
+                  ],
+                  null,
+                  null,
+                  null
+                ],
+                "out": "potz:duelist_boots",
+                "n": 1
+              },
+              {
+                "grid": [
+                  [
+                    "potz:bulwark_essence"
+                  ],
+                  null,
+                  [
+                    "potz:bulwark_essence"
+                  ],
+                  [
+                    "potz:bulwark_essence"
+                  ],
+                  null,
+                  [
+                    "potz:bulwark_essence"
+                  ],
+                  null,
+                  null,
+                  null
+                ],
+                "out": "potz:bulwark_boots",
+                "n": 1
+              },
+              {
+                "grid": [
+                  [
+                    "potz:hunter_essence"
+                  ],
+                  null,
+                  [
+                    "potz:hunter_essence"
+                  ],
+                  [
+                    "potz:hunter_essence"
+                  ],
+                  null,
+                  [
+                    "potz:hunter_essence"
+                  ],
+                  null,
+                  null,
+                  null
+                ],
+                "out": "potz:hunter_boots",
+                "n": 1
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "i": [
+          "potz:bulwark_chestplate",
+          "potz:hunter_chestplate"
+        ],
+        "p": "guide.potz.40"
+      }
+    ]
+  },
+  {
+    "id": "trims",
+    "icon": "potz:labyrinth_armor_trim",
+    "color": "c8b080",
+    "blocks": [
+      {
+        "p": "guide.potz.41"
+      },
+      {
+        "p": "guide.potz.42"
+      },
+      {
+        "r": [
+          {
+            "v": [
+              {
+                "grid": [
+                  [
+                    "potz:cursed_bone",
+                    "potz:frost_shard",
+                    "potz:storm_core",
+                    "potz:infernal_ember",
+                    "potz:void_fragment"
+                  ],
+                  [
+                    "potz:labyrinth_armor_trim"
+                  ],
+                  [
+                    "potz:cursed_bone",
+                    "potz:frost_shard",
+                    "potz:storm_core",
+                    "potz:infernal_ember",
+                    "potz:void_fragment"
+                  ],
+                  [
+                    "potz:cursed_bone",
+                    "potz:frost_shard",
+                    "potz:storm_core",
+                    "potz:infernal_ember",
+                    "potz:void_fragment"
+                  ],
+                  [
+                    "minecraft:diamond"
+                  ],
+                  [
+                    "potz:cursed_bone",
+                    "potz:frost_shard",
+                    "potz:storm_core",
+                    "potz:infernal_ember",
+                    "potz:void_fragment"
+                  ],
+                  [
+                    "potz:cursed_bone",
+                    "potz:frost_shard",
+                    "potz:storm_core",
+                    "potz:infernal_ember",
+                    "potz:void_fragment"
+                  ],
+                  [
+                    "potz:cursed_bone",
+                    "potz:frost_shard",
+                    "potz:storm_core",
+                    "potz:infernal_ember",
+                    "potz:void_fragment"
+                  ],
+                  [
+                    "potz:cursed_bone",
+                    "potz:frost_shard",
+                    "potz:storm_core",
+                    "potz:infernal_ember",
+                    "potz:void_fragment"
+                  ]
+                ],
+                "out": "potz:labyrinth_armor_trim",
+                "n": 2
+              },
+              {
+                "grid": [
+                  [
+                    "potz:cursed_bone",
+                    "potz:frost_shard",
+                    "potz:storm_core",
+                    "potz:infernal_ember",
+                    "potz:void_fragment"
+                  ],
+                  [
+                    "potz:constellation_armor_trim"
+                  ],
+                  [
+                    "potz:cursed_bone",
+                    "potz:frost_shard",
+                    "potz:storm_core",
+                    "potz:infernal_ember",
+                    "potz:void_fragment"
+                  ],
+                  [
+                    "potz:cursed_bone",
+                    "potz:frost_shard",
+                    "potz:storm_core",
+                    "potz:infernal_ember",
+                    "potz:void_fragment"
+                  ],
+                  [
+                    "minecraft:diamond"
+                  ],
+                  [
+                    "potz:cursed_bone",
+                    "potz:frost_shard",
+                    "potz:storm_core",
+                    "potz:infernal_ember",
+                    "potz:void_fragment"
+                  ],
+                  [
+                    "potz:cursed_bone",
+                    "potz:frost_shard",
+                    "potz:storm_core",
+                    "potz:infernal_ember",
+                    "potz:void_fragment"
+                  ],
+                  [
+                    "potz:cursed_bone",
+                    "potz:frost_shard",
+                    "potz:storm_core",
+                    "potz:infernal_ember",
+                    "potz:void_fragment"
+                  ],
+                  [
+                    "potz:cursed_bone",
+                    "potz:frost_shard",
+                    "potz:storm_core",
+                    "potz:infernal_ember",
+                    "potz:void_fragment"
+                  ]
+                ],
+                "out": "potz:constellation_armor_trim",
+                "n": 2
+              },
+              {
+                "grid": [
+                  [
+                    "potz:cursed_bone",
+                    "potz:frost_shard",
+                    "potz:storm_core",
+                    "potz:infernal_ember",
+                    "potz:void_fragment"
+                  ],
+                  [
+                    "potz:scales_armor_trim"
+                  ],
+                  [
+                    "potz:cursed_bone",
+                    "potz:frost_shard",
+                    "potz:storm_core",
+                    "potz:infernal_ember",
+                    "potz:void_fragment"
+                  ],
+                  [
+                    "potz:cursed_bone",
+                    "potz:frost_shard",
+                    "potz:storm_core",
+                    "potz:infernal_ember",
+                    "potz:void_fragment"
+                  ],
+                  [
+                    "minecraft:diamond"
+                  ],
+                  [
+                    "potz:cursed_bone",
+                    "potz:frost_shard",
+                    "potz:storm_core",
+                    "potz:infernal_ember",
+                    "potz:void_fragment"
+                  ],
+                  [
+                    "potz:cursed_bone",
+                    "potz:frost_shard",
+                    "potz:storm_core",
+                    "potz:infernal_ember",
+                    "potz:void_fragment"
+                  ],
+                  [
+                    "potz:cursed_bone",
+                    "potz:frost_shard",
+                    "potz:storm_core",
+                    "potz:infernal_ember",
+                    "potz:void_fragment"
+                  ],
+                  [
+                    "potz:cursed_bone",
+                    "potz:frost_shard",
+                    "potz:storm_core",
+                    "potz:infernal_ember",
+                    "potz:void_fragment"
+                  ]
+                ],
+                "out": "potz:scales_armor_trim",
+                "n": 2
+              },
+              {
+                "grid": [
+                  [
+                    "potz:cursed_bone",
+                    "potz:frost_shard",
+                    "potz:storm_core",
+                    "potz:infernal_ember",
+                    "potz:void_fragment"
+                  ],
+                  [
+                    "potz:tempest_armor_trim"
+                  ],
+                  [
+                    "potz:cursed_bone",
+                    "potz:frost_shard",
+                    "potz:storm_core",
+                    "potz:infernal_ember",
+                    "potz:void_fragment"
+                  ],
+                  [
+                    "potz:cursed_bone",
+                    "potz:frost_shard",
+                    "potz:storm_core",
+                    "potz:infernal_ember",
+                    "potz:void_fragment"
+                  ],
+                  [
+                    "minecraft:diamond"
+                  ],
+                  [
+                    "potz:cursed_bone",
+                    "potz:frost_shard",
+                    "potz:storm_core",
+                    "potz:infernal_ember",
+                    "potz:void_fragment"
+                  ],
+                  [
+                    "potz:cursed_bone",
+                    "potz:frost_shard",
+                    "potz:storm_core",
+                    "potz:infernal_ember",
+                    "potz:void_fragment"
+                  ],
+                  [
+                    "potz:cursed_bone",
+                    "potz:frost_shard",
+                    "potz:storm_core",
+                    "potz:infernal_ember",
+                    "potz:void_fragment"
+                  ],
+                  [
+                    "potz:cursed_bone",
+                    "potz:frost_shard",
+                    "potz:storm_core",
+                    "potz:infernal_ember",
+                    "potz:void_fragment"
+                  ]
+                ],
+                "out": "potz:tempest_armor_trim",
+                "n": 2
+              },
+              {
+                "grid": [
+                  [
+                    "potz:cursed_bone",
+                    "potz:frost_shard",
+                    "potz:storm_core",
+                    "potz:infernal_ember",
+                    "potz:void_fragment"
+                  ],
+                  [
+                    "potz:runes_armor_trim"
+                  ],
+                  [
+                    "potz:cursed_bone",
+                    "potz:frost_shard",
+                    "potz:storm_core",
+                    "potz:infernal_ember",
+                    "potz:void_fragment"
+                  ],
+                  [
+                    "potz:cursed_bone",
+                    "potz:frost_shard",
+                    "potz:storm_core",
+                    "potz:infernal_ember",
+                    "potz:void_fragment"
+                  ],
+                  [
+                    "minecraft:diamond"
+                  ],
+                  [
+                    "potz:cursed_bone",
+                    "potz:frost_shard",
+                    "potz:storm_core",
+                    "potz:infernal_ember",
+                    "potz:void_fragment"
+                  ],
+                  [
+                    "potz:cursed_bone",
+                    "potz:frost_shard",
+                    "potz:storm_core",
+                    "potz:infernal_ember",
+                    "potz:void_fragment"
+                  ],
+                  [
+                    "potz:cursed_bone",
+                    "potz:frost_shard",
+                    "potz:storm_core",
+                    "potz:infernal_ember",
+                    "potz:void_fragment"
+                  ],
+                  [
+                    "potz:cursed_bone",
+                    "potz:frost_shard",
+                    "potz:storm_core",
+                    "potz:infernal_ember",
+                    "potz:void_fragment"
+                  ]
+                ],
+                "out": "potz:runes_armor_trim",
+                "n": 2
+              },
+              {
+                "grid": [
+                  [
+                    "potz:cursed_bone",
+                    "potz:frost_shard",
+                    "potz:storm_core",
+                    "potz:infernal_ember",
+                    "potz:void_fragment"
+                  ],
+                  [
+                    "potz:thorns_armor_trim"
+                  ],
+                  [
+                    "potz:cursed_bone",
+                    "potz:frost_shard",
+                    "potz:storm_core",
+                    "potz:infernal_ember",
+                    "potz:void_fragment"
+                  ],
+                  [
+                    "potz:cursed_bone",
+                    "potz:frost_shard",
+                    "potz:storm_core",
+                    "potz:infernal_ember",
+                    "potz:void_fragment"
+                  ],
+                  [
+                    "minecraft:diamond"
+                  ],
+                  [
+                    "potz:cursed_bone",
+                    "potz:frost_shard",
+                    "potz:storm_core",
+                    "potz:infernal_ember",
+                    "potz:void_fragment"
+                  ],
+                  [
+                    "potz:cursed_bone",
+                    "potz:frost_shard",
+                    "potz:storm_core",
+                    "potz:infernal_ember",
+                    "potz:void_fragment"
+                  ],
+                  [
+                    "potz:cursed_bone",
+                    "potz:frost_shard",
+                    "potz:storm_core",
+                    "potz:infernal_ember",
+                    "potz:void_fragment"
+                  ],
+                  [
+                    "potz:cursed_bone",
+                    "potz:frost_shard",
+                    "potz:storm_core",
+                    "potz:infernal_ember",
+                    "potz:void_fragment"
+                  ]
+                ],
+                "out": "potz:thorns_armor_trim",
+                "n": 2
+              },
+              {
+                "grid": [
+                  [
+                    "potz:cursed_bone",
+                    "potz:frost_shard",
+                    "potz:storm_core",
+                    "potz:infernal_ember",
+                    "potz:void_fragment"
+                  ],
+                  [
+                    "potz:sunburst_armor_trim"
+                  ],
+                  [
+                    "potz:cursed_bone",
+                    "potz:frost_shard",
+                    "potz:storm_core",
+                    "potz:infernal_ember",
+                    "potz:void_fragment"
+                  ],
+                  [
+                    "potz:cursed_bone",
+                    "potz:frost_shard",
+                    "potz:storm_core",
+                    "potz:infernal_ember",
+                    "potz:void_fragment"
+                  ],
+                  [
+                    "minecraft:diamond"
+                  ],
+                  [
+                    "potz:cursed_bone",
+                    "potz:frost_shard",
+                    "potz:storm_core",
+                    "potz:infernal_ember",
+                    "potz:void_fragment"
+                  ],
+                  [
+                    "potz:cursed_bone",
+                    "potz:frost_shard",
+                    "potz:storm_core",
+                    "potz:infernal_ember",
+                    "potz:void_fragment"
+                  ],
+                  [
+                    "potz:cursed_bone",
+                    "potz:frost_shard",
+                    "potz:storm_core",
+                    "potz:infernal_ember",
+                    "potz:void_fragment"
+                  ],
+                  [
+                    "potz:cursed_bone",
+                    "potz:frost_shard",
+                    "potz:storm_core",
+                    "potz:infernal_ember",
+                    "potz:void_fragment"
+                  ]
+                ],
+                "out": "potz:sunburst_armor_trim",
+                "n": 2
+              },
+              {
+                "grid": [
+                  [
+                    "potz:cursed_bone",
+                    "potz:frost_shard",
+                    "potz:storm_core",
+                    "potz:infernal_ember",
+                    "potz:void_fragment"
+                  ],
+                  [
+                    "potz:abyss_armor_trim"
+                  ],
+                  [
+                    "potz:cursed_bone",
+                    "potz:frost_shard",
+                    "potz:storm_core",
+                    "potz:infernal_ember",
+                    "potz:void_fragment"
+                  ],
+                  [
+                    "potz:cursed_bone",
+                    "potz:frost_shard",
+                    "potz:storm_core",
+                    "potz:infernal_ember",
+                    "potz:void_fragment"
+                  ],
+                  [
+                    "minecraft:diamond"
+                  ],
+                  [
+                    "potz:cursed_bone",
+                    "potz:frost_shard",
+                    "potz:storm_core",
+                    "potz:infernal_ember",
+                    "potz:void_fragment"
+                  ],
+                  [
+                    "potz:cursed_bone",
+                    "potz:frost_shard",
+                    "potz:storm_core",
+                    "potz:infernal_ember",
+                    "potz:void_fragment"
+                  ],
+                  [
+                    "potz:cursed_bone",
+                    "potz:frost_shard",
+                    "potz:storm_core",
+                    "potz:infernal_ember",
+                    "potz:void_fragment"
+                  ],
+                  [
+                    "potz:cursed_bone",
+                    "potz:frost_shard",
+                    "potz:storm_core",
+                    "potz:infernal_ember",
+                    "potz:void_fragment"
+                  ]
+                ],
+                "out": "potz:abyss_armor_trim",
+                "n": 2
+              },
+              {
+                "grid": [
+                  [
+                    "potz:cursed_bone",
+                    "potz:frost_shard",
+                    "potz:storm_core",
+                    "potz:infernal_ember",
+                    "potz:void_fragment"
+                  ],
+                  [
+                    "potz:gears_armor_trim"
+                  ],
+                  [
+                    "potz:cursed_bone",
+                    "potz:frost_shard",
+                    "potz:storm_core",
+                    "potz:infernal_ember",
+                    "potz:void_fragment"
+                  ],
+                  [
+                    "potz:cursed_bone",
+                    "potz:frost_shard",
+                    "potz:storm_core",
+                    "potz:infernal_ember",
+                    "potz:void_fragment"
+                  ],
+                  [
+                    "minecraft:diamond"
+                  ],
+                  [
+                    "potz:cursed_bone",
+                    "potz:frost_shard",
+                    "potz:storm_core",
+                    "potz:infernal_ember",
+                    "potz:void_fragment"
+                  ],
+                  [
+                    "potz:cursed_bone",
+                    "potz:frost_shard",
+                    "potz:storm_core",
+                    "potz:infernal_ember",
+                    "potz:void_fragment"
+                  ],
+                  [
+                    "potz:cursed_bone",
+                    "potz:frost_shard",
+                    "potz:storm_core",
+                    "potz:infernal_ember",
+                    "potz:void_fragment"
+                  ],
+                  [
+                    "potz:cursed_bone",
+                    "potz:frost_shard",
+                    "potz:storm_core",
+                    "potz:infernal_ember",
+                    "potz:void_fragment"
+                  ]
+                ],
+                "out": "potz:gears_armor_trim",
+                "n": 2
+              },
+              {
+                "grid": [
+                  [
+                    "potz:cursed_bone",
+                    "potz:frost_shard",
+                    "potz:storm_core",
+                    "potz:infernal_ember",
+                    "potz:void_fragment"
+                  ],
+                  [
+                    "potz:laurel_armor_trim"
+                  ],
+                  [
+                    "potz:cursed_bone",
+                    "potz:frost_shard",
+                    "potz:storm_core",
+                    "potz:infernal_ember",
+                    "potz:void_fragment"
+                  ],
+                  [
+                    "potz:cursed_bone",
+                    "potz:frost_shard",
+                    "potz:storm_core",
+                    "potz:infernal_ember",
+                    "potz:void_fragment"
+                  ],
+                  [
+                    "minecraft:diamond"
+                  ],
+                  [
+                    "potz:cursed_bone",
+                    "potz:frost_shard",
+                    "potz:storm_core",
+                    "potz:infernal_ember",
+                    "potz:void_fragment"
+                  ],
+                  [
+                    "potz:cursed_bone",
+                    "potz:frost_shard",
+                    "potz:storm_core",
+                    "potz:infernal_ember",
+                    "potz:void_fragment"
+                  ],
+                  [
+                    "potz:cursed_bone",
+                    "potz:frost_shard",
+                    "potz:storm_core",
+                    "potz:infernal_ember",
+                    "potz:void_fragment"
+                  ],
+                  [
+                    "potz:cursed_bone",
+                    "potz:frost_shard",
+                    "potz:storm_core",
+                    "potz:infernal_ember",
+                    "potz:void_fragment"
+                  ]
+                ],
+                "out": "potz:laurel_armor_trim",
+                "n": 2
+              }
+            ]
+          },
+          {
+            "v": [
+              {
+                "grid": [
+                  [
+                    "potz:cursed_bone",
+                    "potz:frost_shard",
+                    "potz:storm_core",
+                    "potz:infernal_ember",
+                    "potz:void_fragment"
+                  ],
+                  [
+                    "potz:fang_weapon_trim"
+                  ],
+                  [
+                    "potz:cursed_bone",
+                    "potz:frost_shard",
+                    "potz:storm_core",
+                    "potz:infernal_ember",
+                    "potz:void_fragment"
+                  ],
+                  [
+                    "potz:cursed_bone",
+                    "potz:frost_shard",
+                    "potz:storm_core",
+                    "potz:infernal_ember",
+                    "potz:void_fragment"
+                  ],
+                  [
+                    "minecraft:diamond"
+                  ],
+                  [
+                    "potz:cursed_bone",
+                    "potz:frost_shard",
+                    "potz:storm_core",
+                    "potz:infernal_ember",
+                    "potz:void_fragment"
+                  ],
+                  [
+                    "potz:cursed_bone",
+                    "potz:frost_shard",
+                    "potz:storm_core",
+                    "potz:infernal_ember",
+                    "potz:void_fragment"
+                  ],
+                  [
+                    "potz:cursed_bone",
+                    "potz:frost_shard",
+                    "potz:storm_core",
+                    "potz:infernal_ember",
+                    "potz:void_fragment"
+                  ],
+                  [
+                    "potz:cursed_bone",
+                    "potz:frost_shard",
+                    "potz:storm_core",
+                    "potz:infernal_ember",
+                    "potz:void_fragment"
+                  ]
+                ],
+                "out": "potz:fang_weapon_trim",
+                "n": 2
+              },
+              {
+                "grid": [
+                  [
+                    "potz:cursed_bone",
+                    "potz:frost_shard",
+                    "potz:storm_core",
+                    "potz:infernal_ember",
+                    "potz:void_fragment"
+                  ],
+                  [
+                    "potz:flame_weapon_trim"
+                  ],
+                  [
+                    "potz:cursed_bone",
+                    "potz:frost_shard",
+                    "potz:storm_core",
+                    "potz:infernal_ember",
+                    "potz:void_fragment"
+                  ],
+                  [
+                    "potz:cursed_bone",
+                    "potz:frost_shard",
+                    "potz:storm_core",
+                    "potz:infernal_ember",
+                    "potz:void_fragment"
+                  ],
+                  [
+                    "minecraft:diamond"
+                  ],
+                  [
+                    "potz:cursed_bone",
+                    "potz:frost_shard",
+                    "potz:storm_core",
+                    "potz:infernal_ember",
+                    "potz:void_fragment"
+                  ],
+                  [
+                    "potz:cursed_bone",
+                    "potz:frost_shard",
+                    "potz:storm_core",
+                    "potz:infernal_ember",
+                    "potz:void_fragment"
+                  ],
+                  [
+                    "potz:cursed_bone",
+                    "potz:frost_shard",
+                    "potz:storm_core",
+                    "potz:infernal_ember",
+                    "potz:void_fragment"
+                  ],
+                  [
+                    "potz:cursed_bone",
+                    "potz:frost_shard",
+                    "potz:storm_core",
+                    "potz:infernal_ember",
+                    "potz:void_fragment"
+                  ]
+                ],
+                "out": "potz:flame_weapon_trim",
+                "n": 2
+              },
+              {
+                "grid": [
+                  [
+                    "potz:cursed_bone",
+                    "potz:frost_shard",
+                    "potz:storm_core",
+                    "potz:infernal_ember",
+                    "potz:void_fragment"
+                  ],
+                  [
+                    "potz:rime_weapon_trim"
+                  ],
+                  [
+                    "potz:cursed_bone",
+                    "potz:frost_shard",
+                    "potz:storm_core",
+                    "potz:infernal_ember",
+                    "potz:void_fragment"
+                  ],
+                  [
+                    "potz:cursed_bone",
+                    "potz:frost_shard",
+                    "potz:storm_core",
+                    "potz:infernal_ember",
+                    "potz:void_fragment"
+                  ],
+                  [
+                    "minecraft:diamond"
+                  ],
+                  [
+                    "potz:cursed_bone",
+                    "potz:frost_shard",
+                    "potz:storm_core",
+                    "potz:infernal_ember",
+                    "potz:void_fragment"
+                  ],
+                  [
+                    "potz:cursed_bone",
+                    "potz:frost_shard",
+                    "potz:storm_core",
+                    "potz:infernal_ember",
+                    "potz:void_fragment"
+                  ],
+                  [
+                    "potz:cursed_bone",
+                    "potz:frost_shard",
+                    "potz:storm_core",
+                    "potz:infernal_ember",
+                    "potz:void_fragment"
+                  ],
+                  [
+                    "potz:cursed_bone",
+                    "potz:frost_shard",
+                    "potz:storm_core",
+                    "potz:infernal_ember",
+                    "potz:void_fragment"
+                  ]
+                ],
+                "out": "potz:rime_weapon_trim",
+                "n": 2
+              },
+              {
+                "grid": [
+                  [
+                    "potz:cursed_bone",
+                    "potz:frost_shard",
+                    "potz:storm_core",
+                    "potz:infernal_ember",
+                    "potz:void_fragment"
+                  ],
+                  [
+                    "potz:arc_weapon_trim"
+                  ],
+                  [
+                    "potz:cursed_bone",
+                    "potz:frost_shard",
+                    "potz:storm_core",
+                    "potz:infernal_ember",
+                    "potz:void_fragment"
+                  ],
+                  [
+                    "potz:cursed_bone",
+                    "potz:frost_shard",
+                    "potz:storm_core",
+                    "potz:infernal_ember",
+                    "potz:void_fragment"
+                  ],
+                  [
+                    "minecraft:diamond"
+                  ],
+                  [
+                    "potz:cursed_bone",
+                    "potz:frost_shard",
+                    "potz:storm_core",
+                    "potz:infernal_ember",
+                    "potz:void_fragment"
+                  ],
+                  [
+                    "potz:cursed_bone",
+                    "potz:frost_shard",
+                    "potz:storm_core",
+                    "potz:infernal_ember",
+                    "potz:void_fragment"
+                  ],
+                  [
+                    "potz:cursed_bone",
+                    "potz:frost_shard",
+                    "potz:storm_core",
+                    "potz:infernal_ember",
+                    "potz:void_fragment"
+                  ],
+                  [
+                    "potz:cursed_bone",
+                    "potz:frost_shard",
+                    "potz:storm_core",
+                    "potz:infernal_ember",
+                    "potz:void_fragment"
+                  ]
+                ],
+                "out": "potz:arc_weapon_trim",
+                "n": 2
+              },
+              {
+                "grid": [
+                  [
+                    "potz:cursed_bone",
+                    "potz:frost_shard",
+                    "potz:storm_core",
+                    "potz:infernal_ember",
+                    "potz:void_fragment"
+                  ],
+                  [
+                    "potz:siphon_weapon_trim"
+                  ],
+                  [
+                    "potz:cursed_bone",
+                    "potz:frost_shard",
+                    "potz:storm_core",
+                    "potz:infernal_ember",
+                    "potz:void_fragment"
+                  ],
+                  [
+                    "potz:cursed_bone",
+                    "potz:frost_shard",
+                    "potz:storm_core",
+                    "potz:infernal_ember",
+                    "potz:void_fragment"
+                  ],
+                  [
+                    "minecraft:diamond"
+                  ],
+                  [
+                    "potz:cursed_bone",
+                    "potz:frost_shard",
+                    "potz:storm_core",
+                    "potz:infernal_ember",
+                    "potz:void_fragment"
+                  ],
+                  [
+                    "potz:cursed_bone",
+                    "potz:frost_shard",
+                    "potz:storm_core",
+                    "potz:infernal_ember",
+                    "potz:void_fragment"
+                  ],
+                  [
+                    "potz:cursed_bone",
+                    "potz:frost_shard",
+                    "potz:storm_core",
+                    "potz:infernal_ember",
+                    "potz:void_fragment"
+                  ],
+                  [
+                    "potz:cursed_bone",
+                    "potz:frost_shard",
+                    "potz:storm_core",
+                    "potz:infernal_ember",
+                    "potz:void_fragment"
+                  ]
+                ],
+                "out": "potz:siphon_weapon_trim",
+                "n": 2
+              },
+              {
+                "grid": [
+                  [
+                    "potz:cursed_bone",
+                    "potz:frost_shard",
+                    "potz:storm_core",
+                    "potz:infernal_ember",
+                    "potz:void_fragment"
+                  ],
+                  [
+                    "potz:gravity_weapon_trim"
+                  ],
+                  [
+                    "potz:cursed_bone",
+                    "potz:frost_shard",
+                    "potz:storm_core",
+                    "potz:infernal_ember",
+                    "potz:void_fragment"
+                  ],
+                  [
+                    "potz:cursed_bone",
+                    "potz:frost_shard",
+                    "potz:storm_core",
+                    "potz:infernal_ember",
+                    "potz:void_fragment"
+                  ],
+                  [
+                    "minecraft:diamond"
+                  ],
+                  [
+                    "potz:cursed_bone",
+                    "potz:frost_shard",
+                    "potz:storm_core",
+                    "potz:infernal_ember",
+                    "potz:void_fragment"
+                  ],
+                  [
+                    "potz:cursed_bone",
+                    "potz:frost_shard",
+                    "potz:storm_core",
+                    "potz:infernal_ember",
+                    "potz:void_fragment"
+                  ],
+                  [
+                    "potz:cursed_bone",
+                    "potz:frost_shard",
+                    "potz:storm_core",
+                    "potz:infernal_ember",
+                    "potz:void_fragment"
+                  ],
+                  [
+                    "potz:cursed_bone",
+                    "potz:frost_shard",
+                    "potz:storm_core",
+                    "potz:infernal_ember",
+                    "potz:void_fragment"
+                  ]
+                ],
+                "out": "potz:gravity_weapon_trim",
+                "n": 2
+              },
+              {
+                "grid": [
+                  [
+                    "potz:cursed_bone",
+                    "potz:frost_shard",
+                    "potz:storm_core",
+                    "potz:infernal_ember",
+                    "potz:void_fragment"
+                  ],
+                  [
+                    "potz:echo_weapon_trim"
+                  ],
+                  [
+                    "potz:cursed_bone",
+                    "potz:frost_shard",
+                    "potz:storm_core",
+                    "potz:infernal_ember",
+                    "potz:void_fragment"
+                  ],
+                  [
+                    "potz:cursed_bone",
+                    "potz:frost_shard",
+                    "potz:storm_core",
+                    "potz:infernal_ember",
+                    "potz:void_fragment"
+                  ],
+                  [
+                    "minecraft:diamond"
+                  ],
+                  [
+                    "potz:cursed_bone",
+                    "potz:frost_shard",
+                    "potz:storm_core",
+                    "potz:infernal_ember",
+                    "potz:void_fragment"
+                  ],
+                  [
+                    "potz:cursed_bone",
+                    "potz:frost_shard",
+                    "potz:storm_core",
+                    "potz:infernal_ember",
+                    "potz:void_fragment"
+                  ],
+                  [
+                    "potz:cursed_bone",
+                    "potz:frost_shard",
+                    "potz:storm_core",
+                    "potz:infernal_ember",
+                    "potz:void_fragment"
+                  ],
+                  [
+                    "potz:cursed_bone",
+                    "potz:frost_shard",
+                    "potz:storm_core",
+                    "potz:infernal_ember",
+                    "potz:void_fragment"
+                  ]
+                ],
+                "out": "potz:echo_weapon_trim",
+                "n": 2
+              },
+              {
+                "grid": [
+                  [
+                    "potz:cursed_bone",
+                    "potz:frost_shard",
+                    "potz:storm_core",
+                    "potz:infernal_ember",
+                    "potz:void_fragment"
+                  ],
+                  [
+                    "potz:arcane_weapon_trim"
+                  ],
+                  [
+                    "potz:cursed_bone",
+                    "potz:frost_shard",
+                    "potz:storm_core",
+                    "potz:infernal_ember",
+                    "potz:void_fragment"
+                  ],
+                  [
+                    "potz:cursed_bone",
+                    "potz:frost_shard",
+                    "potz:storm_core",
+                    "potz:infernal_ember",
+                    "potz:void_fragment"
+                  ],
+                  [
+                    "minecraft:diamond"
+                  ],
+                  [
+                    "potz:cursed_bone",
+                    "potz:frost_shard",
+                    "potz:storm_core",
+                    "potz:infernal_ember",
+                    "potz:void_fragment"
+                  ],
+                  [
+                    "potz:cursed_bone",
+                    "potz:frost_shard",
+                    "potz:storm_core",
+                    "potz:infernal_ember",
+                    "potz:void_fragment"
+                  ],
+                  [
+                    "potz:cursed_bone",
+                    "potz:frost_shard",
+                    "potz:storm_core",
+                    "potz:infernal_ember",
+                    "potz:void_fragment"
+                  ],
+                  [
+                    "potz:cursed_bone",
+                    "potz:frost_shard",
+                    "potz:storm_core",
+                    "potz:infernal_ember",
+                    "potz:void_fragment"
+                  ]
+                ],
+                "out": "potz:arcane_weapon_trim",
+                "n": 2
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "forge",
+    "icon": "potz:ruin_forge",
+    "color": "ff8a18",
+    "blocks": [
+      {
+        "p": "guide.potz.43"
+      },
+      {
+        "i": [
+          "minecraft:diamond_sword"
+        ],
+        "p": "guide.potz.44"
+      },
+      {
+        "i": [
+          "minecraft:diamond_chestplate"
+        ],
+        "p": "guide.potz.45"
+      },
+      {
+        "i": [
+          "potz:ring_slayer",
+          "potz:relic_architect"
+        ],
+        "p": "guide.potz.46"
+      },
+      {
+        "h": "guide.potz.47"
+      },
+      {
+        "p": "guide.potz.48"
+      },
+      {
+        "i": [
+          "potz:ascension_core"
+        ],
+        "p": "guide.potz.49"
+      },
+      {
+        "r": [
+          {
+            "v": [
+              {
+                "grid": [
+                  [
+                    "minecraft:iron_ingot"
+                  ],
+                  [
+                    "minecraft:anvil"
+                  ],
+                  [
+                    "minecraft:iron_ingot"
+                  ],
+                  [
+                    "potz:cursed_bone",
+                    "potz:frost_shard",
+                    "potz:storm_core",
+                    "potz:infernal_ember",
+                    "potz:void_fragment"
+                  ],
+                  [
+                    "minecraft:blast_furnace"
+                  ],
+                  [
+                    "potz:cursed_bone",
+                    "potz:frost_shard",
+                    "potz:storm_core",
+                    "potz:infernal_ember",
+                    "potz:void_fragment"
+                  ],
+                  [
+                    "minecraft:obsidian"
+                  ],
+                  [
+                    "minecraft:obsidian"
+                  ],
+                  [
+                    "minecraft:obsidian"
+                  ]
+                ],
+                "out": "potz:ruin_forge",
+                "n": 1
+              }
+            ]
+          },
+          {
+            "v": [
+              {
+                "grid": [
+                  [
+                    "potz:star_fragment"
+                  ],
+                  [
+                    "potz:hunter_mark"
+                  ],
+                  [
+                    "potz:star_fragment"
+                  ],
+                  [
+                    "potz:hunter_mark"
+                  ],
+                  [
+                    "minecraft:diamond_block"
+                  ],
+                  [
+                    "potz:hunter_mark"
+                  ],
+                  [
+                    "potz:star_fragment"
+                  ],
+                  [
+                    "potz:hunter_mark"
+                  ],
+                  [
+                    "potz:star_fragment"
+                  ]
+                ],
+                "out": "potz:ascension_core",
+                "n": 1
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "jewels",
+    "icon": "potz:ring_slayer",
+    "color": "60f0ff",
+    "blocks": [
+      {
+        "p": "guide.potz.50"
+      },
+      {
+        "h": "guide.potz.51"
+      },
+      {
+        "r": [
+          {
+            "v": [
+              {
+                "grid": [
+                  null,
+                  [
+                    "minecraft:magma_cream"
+                  ],
+                  null,
+                  [
+                    "potz:bone_ingot"
+                  ],
+                  null,
+                  [
+                    "potz:bone_ingot"
+                  ],
+                  null,
+                  [
+                    "potz:bone_ingot"
+                  ],
+                  null
+                ],
+                "out": "potz:ring_ember",
+                "n": 1
+              }
+            ]
+          },
+          {
+            "v": [
+              {
+                "grid": [
+                  null,
+                  [
+                    "minecraft:emerald"
+                  ],
+                  null,
+                  [
+                    "potz:bone_ingot"
+                  ],
+                  null,
+                  [
+                    "potz:bone_ingot"
+                  ],
+                  null,
+                  [
+                    "potz:bone_ingot"
+                  ],
+                  null
+                ],
+                "out": "potz:ring_bone",
+                "n": 1
+              }
+            ]
+          },
+          {
+            "v": [
+              {
+                "grid": [
+                  null,
+                  [
+                    "minecraft:fermented_spider_eye"
+                  ],
+                  null,
+                  [
+                    "potz:frost_ingot"
+                  ],
+                  null,
+                  [
+                    "potz:frost_ingot"
+                  ],
+                  null,
+                  [
+                    "potz:frost_ingot"
+                  ],
+                  null
+                ],
+                "out": "potz:ring_leech",
+                "n": 1
+              }
+            ]
+          },
+          {
+            "v": [
+              {
+                "grid": [
+                  null,
+                  [
+                    "potz:plume_essence"
+                  ],
+                  null,
+                  [
+                    "potz:frost_ingot"
+                  ],
+                  null,
+                  [
+                    "potz:frost_ingot"
+                  ],
+                  null,
+                  [
+                    "potz:frost_ingot"
+                  ],
+                  null
+                ],
+                "out": "potz:ring_gale",
+                "n": 1
+              }
+            ]
+          },
+          {
+            "v": [
+              {
+                "grid": [
+                  null,
+                  [
+                    "minecraft:diamond"
+                  ],
+                  null,
+                  [
+                    "potz:storm_ingot"
+                  ],
+                  null,
+                  [
+                    "potz:storm_ingot"
+                  ],
+                  null,
+                  [
+                    "potz:storm_ingot"
+                  ],
+                  null
+                ],
+                "out": "potz:ring_duel",
+                "n": 1
+              }
+            ]
+          },
+          {
+            "v": [
+              {
+                "grid": [
+                  null,
+                  [
+                    "minecraft:ender_eye"
+                  ],
+                  null,
+                  [
+                    "potz:storm_ingot"
+                  ],
+                  null,
+                  [
+                    "potz:storm_ingot"
+                  ],
+                  null,
+                  [
+                    "potz:storm_ingot"
+                  ],
+                  null
+                ],
+                "out": "potz:ring_seer",
+                "n": 1
+              }
+            ]
+          },
+          {
+            "v": [
+              {
+                "grid": [
+                  null,
+                  [
+                    "potz:crimson_essence"
+                  ],
+                  null,
+                  [
+                    "potz:infernal_ingot"
+                  ],
+                  null,
+                  [
+                    "potz:infernal_ingot"
+                  ],
+                  null,
+                  [
+                    "potz:infernal_ingot"
+                  ],
+                  null
+                ],
+                "out": "potz:ring_slayer",
+                "n": 1
+              }
+            ]
+          },
+          {
+            "v": [
+              {
+                "grid": [
+                  null,
+                  [
+                    "potz:star_fragment"
+                  ],
+                  null,
+                  [
+                    "potz:void_ingot"
+                  ],
+                  null,
+                  [
+                    "potz:void_ingot"
+                  ],
+                  null,
+                  [
+                    "potz:void_ingot"
+                  ],
+                  null
+                ],
+                "out": "potz:ring_void",
+                "n": 1
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "h": "guide.potz.52"
+      },
+      {
+        "r": [
+          {
+            "v": [
+              {
+                "grid": [
+                  [
+                    "minecraft:string"
+                  ],
+                  [
+                    "minecraft:string"
+                  ],
+                  [
+                    "minecraft:string"
+                  ],
+                  [
+                    "potz:bone_ingot"
+                  ],
+                  null,
+                  [
+                    "potz:bone_ingot"
+                  ],
+                  null,
+                  [
+                    "minecraft:diamond"
+                  ],
+                  null
+                ],
+                "out": "potz:amulet_ward",
+                "n": 1
+              }
+            ]
+          },
+          {
+            "v": [
+              {
+                "grid": [
+                  [
+                    "minecraft:string"
+                  ],
+                  [
+                    "minecraft:string"
+                  ],
+                  [
+                    "minecraft:string"
+                  ],
+                  [
+                    "potz:frost_ingot"
+                  ],
+                  null,
+                  [
+                    "potz:frost_ingot"
+                  ],
+                  null,
+                  [
+                    "minecraft:golden_apple"
+                  ],
+                  null
+                ],
+                "out": "potz:amulet_dawn",
+                "n": 1
+              }
+            ]
+          },
+          {
+            "v": [
+              {
+                "grid": [
+                  [
+                    "minecraft:string"
+                  ],
+                  [
+                    "minecraft:string"
+                  ],
+                  [
+                    "minecraft:string"
+                  ],
+                  [
+                    "potz:storm_ingot"
+                  ],
+                  null,
+                  [
+                    "potz:storm_ingot"
+                  ],
+                  null,
+                  [
+                    "potz:stardust_essence"
+                  ],
+                  null
+                ],
+                "out": "potz:amulet_mage",
+                "n": 1
+              }
+            ]
+          },
+          {
+            "v": [
+              {
+                "grid": [
+                  [
+                    "minecraft:string"
+                  ],
+                  [
+                    "minecraft:string"
+                  ],
+                  [
+                    "minecraft:string"
+                  ],
+                  [
+                    "potz:infernal_ingot"
+                  ],
+                  null,
+                  [
+                    "potz:infernal_ingot"
+                  ],
+                  null,
+                  [
+                    "minecraft:netherite_scrap"
+                  ],
+                  null
+                ],
+                "out": "potz:amulet_wall",
+                "n": 1
+              }
+            ]
+          },
+          {
+            "v": [
+              {
+                "grid": [
+                  [
+                    "minecraft:string"
+                  ],
+                  [
+                    "minecraft:string"
+                  ],
+                  [
+                    "minecraft:string"
+                  ],
+                  [
+                    "potz:storm_ingot"
+                  ],
+                  null,
+                  [
+                    "potz:storm_ingot"
+                  ],
+                  null,
+                  [
+                    "potz:hunter_mark"
+                  ],
+                  null
+                ],
+                "out": "potz:amulet_beast",
+                "n": 1
+              }
+            ]
+          },
+          {
+            "v": [
+              {
+                "grid": [
+                  [
+                    "minecraft:string"
+                  ],
+                  [
+                    "minecraft:string"
+                  ],
+                  [
+                    "minecraft:string"
+                  ],
+                  [
+                    "potz:void_ingot"
+                  ],
+                  null,
+                  [
+                    "potz:void_ingot"
+                  ],
+                  null,
+                  [
+                    "potz:star_fragment"
+                  ],
+                  null
+                ],
+                "out": "potz:amulet_star",
+                "n": 1
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "h": "guide.potz.53"
+      },
+      {
+        "r": [
+          {
+            "v": [
+              {
+                "grid": [
+                  [
+                    "minecraft:leather"
+                  ],
+                  [
+                    "minecraft:leather"
+                  ],
+                  [
+                    "minecraft:leather"
+                  ],
+                  [
+                    "potz:frost_ingot"
+                  ],
+                  [
+                    "minecraft:emerald"
+                  ],
+                  [
+                    "potz:frost_ingot"
+                  ],
+                  null,
+                  null,
+                  null
+                ],
+                "out": "potz:belt_hunter",
+                "n": 1
+              }
+            ]
+          },
+          {
+            "v": [
+              {
+                "grid": [
+                  [
+                    "minecraft:leather"
+                  ],
+                  [
+                    "minecraft:leather"
+                  ],
+                  [
+                    "minecraft:leather"
+                  ],
+                  [
+                    "potz:storm_ingot"
+                  ],
+                  [
+                    "potz:jade_essence"
+                  ],
+                  [
+                    "potz:storm_ingot"
+                  ],
+                  null,
+                  null,
+                  null
+                ],
+                "out": "potz:belt_thorn",
+                "n": 1
+              }
+            ]
+          },
+          {
+            "v": [
+              {
+                "grid": [
+                  [
+                    "minecraft:leather"
+                  ],
+                  [
+                    "minecraft:leather"
+                  ],
+                  [
+                    "minecraft:leather"
+                  ],
+                  [
+                    "potz:infernal_ingot"
+                  ],
+                  [
+                    "minecraft:netherite_scrap"
+                  ],
+                  [
+                    "potz:infernal_ingot"
+                  ],
+                  null,
+                  null,
+                  null
+                ],
+                "out": "potz:belt_titan",
+                "n": 1
+              }
+            ]
+          },
+          {
+            "v": [
+              {
+                "grid": [
+                  [
+                    "minecraft:leather"
+                  ],
+                  [
+                    "minecraft:leather"
+                  ],
+                  [
+                    "minecraft:leather"
+                  ],
+                  [
+                    "potz:void_ingot"
+                  ],
+                  [
+                    "potz:star_fragment"
+                  ],
+                  [
+                    "potz:void_ingot"
+                  ],
+                  null,
+                  null,
+                  null
+                ],
+                "out": "potz:belt_void",
+                "n": 1
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "relics",
+    "icon": "potz:relic_void_devourer",
+    "color": "ff60d0",
+    "blocks": [
+      {
+        "p": "guide.potz.54"
+      },
+      {
+        "i": [
+          "potz:relic_medusa",
+          "potz:relic_arachne",
+          "potz:relic_sphinx"
+        ],
+        "p": "guide.potz.55"
+      },
+      {
+        "i": [
+          "potz:relic_storm_lord",
+          "potz:relic_pandora",
+          "potz:relic_zeus_echo"
+        ],
+        "p": "guide.potz.56"
+      },
+      {
+        "i": [
+          "potz:relic_glacial_king",
+          "potz:relic_frozen_librarian"
+        ],
+        "p": "guide.potz.57"
+      },
+      {
+        "i": [
+          "potz:relic_crimson_pharaoh",
+          "potz:relic_forge_lord",
+          "potz:relic_oni_general"
+        ],
+        "p": "guide.potz.58"
+      },
+      {
+        "i": [
+          "potz:relic_weaver_queen",
+          "potz:relic_mire_mother",
+          "potz:relic_spore_king"
+        ],
+        "p": "guide.potz.59"
+      },
+      {
+        "i": [
+          "potz:relic_drowned_admiral",
+          "potz:relic_eel_queen",
+          "potz:relic_coral_matriarch"
+        ],
+        "p": "guide.potz.60"
+      },
+      {
+        "i": [
+          "potz:relic_plumed_serpent",
+          "potz:relic_sky_whale",
+          "potz:relic_nebula_manta"
+        ],
+        "p": "guide.potz.61"
+      },
+      {
+        "i": [
+          "potz:relic_moth_abbot",
+          "potz:relic_astronomer",
+          "potz:relic_lantern_angler"
+        ],
+        "p": "guide.potz.62"
+      },
+      {
+        "i": [
+          "potz:relic_obsidian_colossus",
+          "potz:relic_dune_worm",
+          "potz:relic_ancient_mammoth"
+        ],
+        "p": "guide.potz.63"
+      },
+      {
+        "i": [
+          "potz:relic_crypt_warden",
+          "potz:relic_archlich",
+          "potz:relic_harvest_king"
+        ],
+        "p": "guide.potz.64"
+      },
+      {
+        "i": [
+          "potz:relic_void_devourer",
+          "potz:relic_clockmaker",
+          "potz:relic_puppeteer"
+        ],
+        "p": "guide.potz.65"
+      },
+      {
+        "i": [
+          "potz:relic_mirror_twin",
+          "potz:relic_jade_idol",
+          "potz:relic_geode_dragon"
+        ],
+        "p": "guide.potz.66"
+      }
+    ]
+  },
+  {
+    "id": "talents",
+    "icon": "minecraft:enchanted_book",
+    "color": "7ce38b",
+    "blocks": [
+      {
+        "p": "guide.potz.67"
+      },
+      {
+        "i": [
+          "minecraft:netherite_sword"
+        ],
+        "p": "guide.potz.68"
+      },
+      {
+        "i": [
+          "minecraft:amethyst_shard"
+        ],
+        "p": "guide.potz.69"
+      },
+      {
+        "i": [
+          "minecraft:shield"
+        ],
+        "p": "guide.potz.70"
+      },
+      {
+        "p": "guide.potz.71"
+      }
+    ]
+  },
+  {
+    "id": "contracts",
+    "icon": "potz:hunter_mark",
+    "color": "d8a030",
+    "blocks": [
+      {
+        "p": "guide.potz.72"
+      },
+      {
+        "i": [
+          "potz:hunter_mark"
+        ],
+        "p": "guide.potz.73"
+      },
+      {
+        "i": [
+          "potz:ascension_core"
+        ],
+        "p": "guide.potz.74"
+      }
+    ]
+  },
+  {
+    "id": "camp",
+    "icon": "minecraft:campfire",
+    "color": "e08040",
+    "blocks": [
+      {
+        "p": "guide.potz.75"
+      },
+      {
+        "i": [
+          "minecraft:orange_wool"
+        ],
+        "p": "guide.potz.76"
+      },
+      {
+        "i": [
+          "minecraft:blue_wool"
+        ],
+        "p": "guide.potz.77"
+      },
+      {
+        "i": [
+          "minecraft:purple_wool"
+        ],
+        "p": "guide.potz.78"
+      },
+      {
+        "i": [
+          "minecraft:green_wool"
+        ],
+        "p": "guide.potz.79"
+      },
+      {
+        "p": "guide.potz.80"
+      }
+    ]
+  },
+  {
+    "id": "pets",
+    "icon": "potz:whistle_griffin",
+    "color": "80ff80",
+    "blocks": [
+      {
+        "p": "guide.potz.81"
+      },
+      {
+        "i": [
+          "potz:whistle_dire_wolf"
+        ],
+        "p": "guide.potz.82"
+      },
+      {
+        "i": [
+          "potz:whistle_ember_hound"
+        ],
+        "p": "guide.potz.83"
+      },
+      {
+        "i": [
+          "potz:whistle_plumed_raptor"
+        ],
+        "p": "guide.potz.84"
+      },
+      {
+        "i": [
+          "potz:whistle_ice_mammoth"
+        ],
+        "p": "guide.potz.85"
+      },
+      {
+        "i": [
+          "potz:whistle_bone_wyvern"
+        ],
+        "p": "guide.potz.86"
+      },
+      {
+        "i": [
+          "potz:whistle_griffin"
+        ],
+        "p": "guide.potz.87"
+      },
+      {
+        "i": [
+          "potz:whistle_lantern_moth"
+        ],
+        "p": "guide.potz.88"
+      },
+      {
+        "i": [
+          "potz:whistle_geode_beetle"
+        ],
+        "p": "guide.potz.89"
+      },
+      {
+        "p": "guide.potz.90"
+      },
+      {
+        "i": [
+          "potz:pet_saddle",
+          "potz:pet_armor_storm",
+          "potz:pet_collar_fang"
+        ],
+        "p": "guide.potz.91"
+      },
+      {
+        "p": "guide.potz.92"
+      },
+      {
+        "r": [
+          {
+            "v": [
+              {
+                "grid": [
+                  [
+                    "minecraft:leather"
+                  ],
+                  [
+                    "minecraft:leather"
+                  ],
+                  [
+                    "minecraft:leather"
+                  ],
+                  [
+                    "potz:cursed_bone",
+                    "potz:frost_shard",
+                    "potz:storm_core",
+                    "potz:infernal_ember",
+                    "potz:void_fragment"
+                  ],
+                  [
+                    "minecraft:saddle"
+                  ],
+                  [
+                    "potz:cursed_bone",
+                    "potz:frost_shard",
+                    "potz:storm_core",
+                    "potz:infernal_ember",
+                    "potz:void_fragment"
+                  ],
+                  null,
+                  null,
+                  null
+                ],
+                "out": "potz:pet_saddle",
+                "n": 1
+              }
+            ]
+          },
+          {
+            "v": [
+              {
+                "grid": [
+                  [
+                    "potz:bone_ingot"
+                  ],
+                  null,
+                  [
+                    "potz:bone_ingot"
+                  ],
+                  [
+                    "potz:bone_ingot"
+                  ],
+                  [
+                    "minecraft:leather"
+                  ],
+                  [
+                    "potz:bone_ingot"
+                  ],
+                  [
+                    "potz:bone_ingot"
+                  ],
+                  null,
+                  [
+                    "potz:bone_ingot"
+                  ]
+                ],
+                "out": "potz:pet_armor_bone",
+                "n": 1
+              },
+              {
+                "grid": [
+                  [
+                    "potz:frost_ingot"
+                  ],
+                  null,
+                  [
+                    "potz:frost_ingot"
+                  ],
+                  [
+                    "potz:frost_ingot"
+                  ],
+                  [
+                    "minecraft:leather"
+                  ],
+                  [
+                    "potz:frost_ingot"
+                  ],
+                  [
+                    "potz:frost_ingot"
+                  ],
+                  null,
+                  [
+                    "potz:frost_ingot"
+                  ]
+                ],
+                "out": "potz:pet_armor_frost",
+                "n": 1
+              },
+              {
+                "grid": [
+                  [
+                    "potz:storm_ingot"
+                  ],
+                  null,
+                  [
+                    "potz:storm_ingot"
+                  ],
+                  [
+                    "potz:storm_ingot"
+                  ],
+                  [
+                    "minecraft:leather"
+                  ],
+                  [
+                    "potz:storm_ingot"
+                  ],
+                  [
+                    "potz:storm_ingot"
+                  ],
+                  null,
+                  [
+                    "potz:storm_ingot"
+                  ]
+                ],
+                "out": "potz:pet_armor_storm",
+                "n": 1
+              },
+              {
+                "grid": [
+                  [
+                    "potz:infernal_ingot"
+                  ],
+                  null,
+                  [
+                    "potz:infernal_ingot"
+                  ],
+                  [
+                    "potz:infernal_ingot"
+                  ],
+                  [
+                    "minecraft:leather"
+                  ],
+                  [
+                    "potz:infernal_ingot"
+                  ],
+                  [
+                    "potz:infernal_ingot"
+                  ],
+                  null,
+                  [
+                    "potz:infernal_ingot"
+                  ]
+                ],
+                "out": "potz:pet_armor_infernal",
+                "n": 1
+              },
+              {
+                "grid": [
+                  [
+                    "potz:void_ingot"
+                  ],
+                  null,
+                  [
+                    "potz:void_ingot"
+                  ],
+                  [
+                    "potz:void_ingot"
+                  ],
+                  [
+                    "minecraft:leather"
+                  ],
+                  [
+                    "potz:void_ingot"
+                  ],
+                  [
+                    "potz:void_ingot"
+                  ],
+                  null,
+                  [
+                    "potz:void_ingot"
+                  ]
+                ],
+                "out": "potz:pet_armor_void",
+                "n": 1
+              }
+            ]
+          },
+          {
+            "v": [
+              {
+                "grid": [
+                  [
+                    "minecraft:leather"
+                  ],
+                  [
+                    "minecraft:leather"
+                  ],
+                  [
+                    "minecraft:leather"
+                  ],
+                  [
+                    "minecraft:leather"
+                  ],
+                  null,
+                  [
+                    "minecraft:leather"
+                  ],
+                  [
+                    "potz:hunter_mark"
+                  ],
+                  [
+                    "potz:infernal_ember"
+                  ],
+                  [
+                    "potz:hunter_mark"
+                  ]
+                ],
+                "out": "potz:pet_collar_fang",
+                "n": 1
+              }
+            ]
+          },
+          {
+            "v": [
+              {
+                "grid": [
+                  [
+                    "minecraft:leather"
+                  ],
+                  [
+                    "minecraft:leather"
+                  ],
+                  [
+                    "minecraft:leather"
+                  ],
+                  [
+                    "minecraft:leather"
+                  ],
+                  null,
+                  [
+                    "minecraft:leather"
+                  ],
+                  [
+                    "potz:hunter_mark"
+                  ],
+                  [
+                    "minecraft:ghast_tear"
+                  ],
+                  [
+                    "potz:hunter_mark"
+                  ]
+                ],
+                "out": "potz:pet_collar_heart",
+                "n": 1
+              }
+            ]
+          },
+          {
+            "v": [
+              {
+                "grid": [
+                  [
+                    "minecraft:leather"
+                  ],
+                  [
+                    "minecraft:leather"
+                  ],
+                  [
+                    "minecraft:leather"
+                  ],
+                  [
+                    "minecraft:leather"
+                  ],
+                  null,
+                  [
+                    "minecraft:leather"
+                  ],
+                  [
+                    "potz:hunter_mark"
+                  ],
+                  [
+                    "potz:plume_essence"
+                  ],
+                  [
+                    "potz:hunter_mark"
+                  ]
+                ],
+                "out": "potz:pet_collar_swift",
+                "n": 1
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "tower",
+    "icon": "potz:tower_key",
+    "color": "9a6cf0",
+    "blocks": [
+      {
+        "p": "guide.potz.93"
+      },
+      {
+        "p": "guide.potz.94"
+      },
+      {
+        "r": [
+          {
+            "v": [
+              {
+                "grid": [
+                  null,
+                  [
+                    "potz:altar_core"
+                  ],
+                  null,
+                  [
+                    "potz:hunter_mark"
+                  ],
+                  [
+                    "minecraft:ender_eye"
+                  ],
+                  [
+                    "potz:hunter_mark"
+                  ],
+                  null,
+                  [
+                    "minecraft:gold_ingot"
+                  ],
+                  null
+                ],
+                "out": "potz:tower_key",
+                "n": 1
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "siege",
+    "icon": "potz:siege_banner",
+    "color": "e04040",
+    "blocks": [
+      {
+        "p": "guide.potz.95"
+      },
+      {
+        "p": "guide.potz.96"
+      },
+      {
+        "p": "guide.potz.97"
+      },
+      {
+        "r": [
+          {
+            "v": [
+              {
+                "grid": [
+                  [
+                    "minecraft:red_wool"
+                  ],
+                  [
+                    "potz:horde_horn"
+                  ],
+                  [
+                    "minecraft:red_wool"
+                  ],
+                  [
+                    "potz:cursed_bone",
+                    "potz:frost_shard",
+                    "potz:storm_core",
+                    "potz:infernal_ember",
+                    "potz:void_fragment"
+                  ],
+                  [
+                    "minecraft:stick"
+                  ],
+                  [
+                    "potz:cursed_bone",
+                    "potz:frost_shard",
+                    "potz:storm_core",
+                    "potz:infernal_ember",
+                    "potz:void_fragment"
+                  ],
+                  null,
+                  [
+                    "minecraft:stick"
+                  ],
+                  null
+                ],
+                "out": "potz:siege_banner",
+                "n": 1
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "omens",
+    "icon": "potz:star_fragment",
+    "color": "a0d0ff",
+    "blocks": [
+      {
+        "p": "guide.potz.98"
+      },
+      {
+        "i": [
+          "minecraft:redstone"
+        ],
+        "p": "guide.potz.99"
+      },
+      {
+        "i": [
+          "minecraft:coal"
+        ],
+        "p": "guide.potz.100"
+      },
+      {
+        "i": [
+          "potz:star_fragment"
+        ],
+        "p": "guide.potz.101"
+      },
+      {
+        "r": [
+          {
+            "v": [
+              {
+                "grid": [
+                  [
+                    "potz:star_fragment"
+                  ],
+                  [
+                    "potz:hunter_mark"
+                  ],
+                  [
+                    "potz:star_fragment"
+                  ],
+                  [
+                    "potz:hunter_mark"
+                  ],
+                  [
+                    "minecraft:diamond_block"
+                  ],
+                  [
+                    "potz:hunter_mark"
+                  ],
+                  [
+                    "potz:star_fragment"
+                  ],
+                  [
+                    "potz:hunter_mark"
+                  ],
+                  [
+                    "potz:star_fragment"
+                  ]
+                ],
+                "out": "potz:ascension_core",
+                "n": 1
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "friends",
+    "icon": "minecraft:totem_of_undying",
+    "color": "ffa0c0",
+    "blocks": [
+      {
+        "p": "guide.potz.102"
+      },
+      {
+        "p": "guide.potz.103"
+      }
+    ]
+  },
+  {
+    "id": "trophies",
+    "icon": "potz:trophy",
+    "color": "f0c850",
+    "blocks": [
+      {
+        "p": "guide.potz.104"
+      }
+    ]
+  },
+  {
+    "id": "config",
+    "icon": "minecraft:comparator",
+    "color": "90a0b0",
+    "blocks": [
+      {
+        "p": "guide.potz.105"
+      },
+      {
+        "p": "guide.potz.106"
+      }
+    ]
+  },
+  {
+    "id": "origin",
+    "icon": "potz:origin_key",
+    "color": "fff0c8",
+    "blocks": [
+      {
+        "q": "guide.potz.107"
+      },
+      {
+        "p": "guide.potz.108"
+      },
+      {
+        "p": "guide.potz.109"
+      }
+    ]
+  }
+]

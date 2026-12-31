@@ -57,7 +57,7 @@ public final class Pets {
 	public static final class Whistle extends Item {
 		final String pet; public Whistle(Properties p, String pet) { super(p); this.pet = pet; }
 		@Override public InteractionResult use(Level level, Player who, InteractionHand hand) {
-			if (who instanceof ServerPlayer p) { ItemStack s = p.getItemInHand(hand); if (p.isSecondaryUseActive()) { p.openMenu(null); equip(p, s); } else if (!call(p, s)) return InteractionResult.FAIL; p.getCooldowns().addCooldown(s, 20); } return InteractionResult.SUCCESS;
+			if (who instanceof ServerPlayer p) { ItemStack s = p.getItemInHand(hand); if (p.isSecondaryUseActive()) { equip(p, s); } else if (!call(p, s)) return InteractionResult.FAIL; p.getCooldowns().addCooldown(s, 20); } return InteractionResult.SUCCESS;
 		}
 	}
 	/** Silla, barda o collar. */

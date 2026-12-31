@@ -98,7 +98,7 @@ public final class Content {
 		systems();
 		ResourceKey<EntityType<?>> bolt = ResourceKey.create(Registries.ENTITY_TYPE, Potz.id("bolt"));
 		BOLT = Registry.register(BuiltInRegistries.ENTITY_TYPE, bolt, EntityType.Builder.<Bolt>of(Bolt::new, MobCategory.MISC).sized(.5f, .5f).clientTrackingRange(6).updateInterval(2).build(bolt));
-		for (var e : ITEMS.entrySet()) if (e.getValue() instanceof PotzWeapon || e.getValue().components().has(DataComponents.EQUIPPABLE)) Gear.TIER.putIfAbsent(e.getValue(), rarity(e.getKey()));
+		for (var e : ITEMS.entrySet()) Gear.TIER.putIfAbsent(e.getValue(), rarity(e.getKey()));
 		List<Item> shown = new ArrayList<>(ITEMS.values()); shown.removeIf(i -> BuiltInRegistries.ITEM.getKey(i).getPath().startsWith("bolt_"));
 		Registry.register(BuiltInRegistries.CREATIVE_MODE_TAB, Potz.id("main"), FabricCreativeModeTab.builder().title(Component.translatable("itemGroup.potz")).icon(() -> new ItemStack(item("devourer_edge"))).displayItems((c, out) -> { shown.forEach(out::accept); for (Ruins.Site s : Ruins.ALL) out.accept(Trophy.of(s.boss())); out.accept(Trophy.of(Origin.ID)); }).build());
 	}

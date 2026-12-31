@@ -43,7 +43,13 @@ public final class Fx {
 	private Fx() { }
 
 	/** Ejecuta {@code run} dentro de {@code ticks}. No se guarda en disco: son efectos de combate. */
+	/** Lentitud del gesto que se está preparando: estira esperas y avisos por igual, así el golpe cae cuando el cuerpo lo da. */
+	static double tempo = 1;
+	/** La espera más larga pedida desde que se puso a cero. */
+	static int latest;
+	static int slow(int ticks) { return tempo == 1 ? ticks : (int) Math.round(ticks * tempo); }
 	public static void later(ServerLevel level, int ticks, Runnable run) {
+		ticks = slow(ticks); latest = Math.max(latest, ticks);
 		if (ticks <= 0) run.run(); else ADDED.add(new Task(level, ticks, run));
 	}
 

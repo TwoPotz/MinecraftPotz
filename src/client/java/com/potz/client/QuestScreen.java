@@ -19,8 +19,8 @@ import net.minecraft.world.item.ItemStack;
 /** La Crónica: capítulos a la izquierda, misiones en el centro y detalle a la derecha. */
 public class QuestScreen extends Screen {
 	private static final int INK = 0xFF120E1A, PANEL = 0xFF1C1628, LINE = 0xFF3B2F55, TEXT = 0xFFE9E1F5, DIM = 0xFF8E83A6, GOLD = 0xFFFFC857, OK = 0xFF7CE38B, ROW = 0xFF261E37, HOVER = 0xFF33284B, PICK = 0xFF46356B;
-	/** 0-49 ruinas, 50 mitos griegos, 51 magia y hordas. */
-	private static final int CHAPTERS = 52, RH = 25;
+	/** 0-49 ruinas, 50 mitos griegos, 51 magia y hordas, 52 oficio de cazador. */
+	private static final int CHAPTERS = 53, RH = 25;
 	private static final List<List<Quest>> BY_CHAPTER = java.util.stream.IntStream.range(0, CHAPTERS).mapToObj(c -> Quests.ALL.values().stream().filter(q -> q.chapter() == c).toList()).toList();
 	private static double side;
 	private static int chapter = -1;
@@ -28,6 +28,9 @@ public class QuestScreen extends Screen {
 	private double scroll, read;
 	private String reading;
 	private int px, py, pw, ph, left, mid;
+	/** Pestaña abierta: misiones o guía. */
+	public static boolean guide;
+	private final Guide pages = new Guide();
 
 	public QuestScreen() { super(Component.translatable("potz.quest.title")); }
 
@@ -39,8 +42,8 @@ public class QuestScreen extends Screen {
 
 	private Progress progress() { return this.minecraft.player == null ? Progress.EMPTY : Quests.of(this.minecraft.player); }
 	private static List<Quest> of(int c) { return BY_CHAPTER.get(c); }
-	private static int color(int c) { return c < 50 ? 0xFF000000 | com.potz.Ruins.get(c).color() : c == 50 ? 0xFFF0E0A0 : 0xFFFF7A18; }
-	private static ItemStack emblem(int c) { return icon(com.potz.Potz.id(c < 50 ? "sigil_" + com.potz.Ruins.get(c).boss() : c == 50 ? "labrys" : "ember_wand")); }
+	private static int color(int c) { return c < 50 ? 0xFF000000 | com.potz.Ruins.get(c).color() : c == 50 ? 0xFFF0E0A0 : c == 51 ? 0xFFFF7A18 : 0xFFD8A030; }
+	private static ItemStack emblem(int c) { return icon(com.potz.Potz.id(c < 50 ? "sigil_" + com.potz.Ruins.get(c).boss() : c == 50 ? "labrys" : c == 51 ? "ember_wand" : "hunter_mark")); }
 	private double sideMax() { return Math.max(0, CHAPTERS * RH - this.listHeight()); }
 	/** Primero lo reclamable, luego lo activo, después lo bloqueado y al final lo completado. */
 	private List<Quest> sorted(Progress p) { List<Quest> l = new ArrayList<>(of(chapter)); l.sort(java.util.Comparator.comparingInt(q -> Quests.ready(p, q) ? 0 : p.claimed().contains(q.id()) ? 3 : Quests.unlocked(p, q) ? 1 : 2)); return l; }
@@ -52,9 +55,11 @@ public class QuestScreen extends Screen {
 	@Override
 	public void extractRenderState(GuiGraphicsExtractor g, int mx, int my, float a) {
 		super.extractRenderState(g, mx, my, a);
-		Progress p = this.progress(); int accent = color(chapter);
+		Progress p = this.progress(); int accent = guide ? this.pages.color() : color(chapter);
 		g.fill(this.px - 2, this.py - 2, this.px + this.pw + 2, this.py + this.ph + 2, LINE); g.fill(this.px, this.py, this.px + this.pw, this.py + this.ph, INK); g.fill(this.px, this.py, this.px + this.pw, this.py + 18, PANEL); g.fill(this.px, this.py + 18, this.px + this.pw, this.py + 19, accent);
-		g.text(this.font, this.title, this.px + 7, this.py + 5, GOLD); Component total = Component.translatable("potz.quest.total", p.claimed().size(), Quests.ALL.size()); int all = this.px + this.pw - 7 - this.font.width(total); g.text(this.font, total, all, this.py + 5, DIM);
+		int tx = this.px + 5; for (int i = 0; i < 2; i++) { Component c = Component.translatable(i == 0 ? "potz.quest.tab" : "potz.guide.tab"); int w = this.font.width(c) + 12; boolean on = guide == (i == 1); g.fill(tx, this.py + 3, tx + w, this.py + 18, on ? PICK : in(mx, my, tx, this.py + 3, w, 15) ? HOVER : ROW); if (on) g.fill(tx, this.py + 3, tx + w, this.py + 4, accent); g.text(this.font, c, tx + 6, this.py + 7, on ? GOLD : DIM); tx += w + 3; }
+		if (guide) { this.pages.draw(g, this.font, this.px, this.listTop(), this.left, this.pw, this.listHeight(), mx, my); return; }
+		Component total = Component.translatable("potz.quest.total", p.claimed().size(), Quests.ALL.size()); int all = this.px + this.pw - 7 - this.font.width(total); g.text(this.font, total, all, this.py + 5, DIM);
 		if (Quests.ALL.values().stream().anyMatch(q -> Quests.ready(p, q))) { Component c = Component.translatable("potz.quest.claimall"); int w = this.font.width(c) + 10; this.button(g, all - w - 8, this.py + 2, w, 14, c, mx, my); }
 		// capítulos
 		int rh = RH, st = this.listTop(), sh = this.listHeight(); side = Mth.clamp(side, 0, this.sideMax()); g.enableScissor(this.px, st, this.px + this.left, st + sh); boolean inside = in(mx, my, this.px, st, this.left, sh);
@@ -122,7 +127,8 @@ public class QuestScreen extends Screen {
 
 	@Override
 	public boolean mouseClicked(MouseButtonEvent e, boolean twice) {
-		double mx = e.x(), my = e.y(); Progress p = this.progress();
+		double mx = e.x(), my = e.y(); Progress p = this.progress(); int tx = this.px + 5; for (int i = 0; i < 2; i++) { int w = this.font.width(Component.translatable(i == 0 ? "potz.quest.tab" : "potz.guide.tab")) + 12; if (in(mx, my, tx, this.py + 3, w, 15)) { guide = i == 1; this.click(); return true; } tx += w + 3; }
+		if (guide) { if (this.pages.click(mx, my, this.px, this.listTop(), this.left, this.listHeight())) this.click(); return true; }
 		if (my < this.py + 18 && my > this.py && Quests.ALL.values().stream().anyMatch(q -> Quests.ready(p, q))) { int all = this.px + this.pw - 7 - this.font.width(Component.translatable("potz.quest.total", p.claimed().size(), Quests.ALL.size())), w = this.font.width(Component.translatable("potz.quest.claimall")) + 10; if (in(mx, my, all - w - 8, this.py + 2, w, 14)) { this.send("*"); return true; } }
 		if (in(mx, my, this.px + 4, this.listTop(), this.left - 6, this.listHeight())) { chapter = Mth.clamp((int) ((my - this.listTop() + side) / RH), 0, CHAPTERS - 1); this.scroll = 0; picked = null; this.click(); return true; }
 		int lx = this.px + this.left; if (in(mx, my, lx, this.listTop(), this.mid - 6, this.listHeight())) { List<Quest> l = this.sorted(p); int i = (int) ((my - this.listTop() + this.scroll) / 24); if (i < l.size()) { picked = l.get(i).id(); this.click(); return true; } }
@@ -131,6 +137,6 @@ public class QuestScreen extends Screen {
 	}
 	private void send(String id) { ClientPlayNetworking.send(new Quests.Claim(id)); this.click(); }
 	private void click() { this.minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1)); }
-	@Override public boolean mouseScrolled(double x, double y, double dx, double dy) { if (x < this.px + this.left) side = Mth.clamp(side - dy * RH * 2, 0, this.sideMax()); else if (x >= this.px + this.left + this.mid) this.read -= dy * 10; else this.scroll -= dy * 24; return true; }
+	@Override public boolean mouseScrolled(double x, double y, double dx, double dy) { if (guide) { this.pages.wheel(x < this.px + this.left, dy); return true; } if (x < this.px + this.left) side = Mth.clamp(side - dy * RH * 2, 0, this.sideMax()); else if (x >= this.px + this.left + this.mid) this.read -= dy * 10; else this.scroll -= dy * 24; return true; }
 	@Override public boolean isPauseScreen() { return false; }
 }

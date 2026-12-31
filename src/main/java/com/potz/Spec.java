@@ -14,6 +14,13 @@ public record Spec(String id, int tier, double hp, double dmg, double ruin, doub
 	/** Nombre del modelo y la textura: una mascota comparte los de su especie. */
 	public String look() { return this.id.startsWith("pet_") ? this.id.substring(4) : this.id; }
 
+	/** Lo que pesa al moverse: 0 un diablillo, 1 un coloso. */
+	public float heft() { return Math.clamp((this.h * this.scale - 1.2f) / 6 + (this.w / this.h - .4f) * .4f, 0, 1); }
+	/** Cuánto se alarga una habilidad según el cuerpo; las que ya son un canto largo, poco. */
+	public double tempo(Powers.Power p) { double k = p.windup() < 3 ? 1 : (this.boss() ? 1.4 : 1.35) + .35 * this.heft(); return p.windup() >= 28 ? 1 + (k - 1) * .3 : k; }
+	/** Ticks desde que echa el brazo atrás hasta que el golpe hace daño. */
+	public int beat() { return Math.round(7 + 10 * this.heft()); }
+
 	public boolean is(String flag) { return (" " + this.flags + " ").contains(" " + flag + " "); }
 	public boolean boss() { return is("boss"); }
 	/** Lugar del jefe: 0-49 ruina, 50-69 mito; -1 si no es jefe. */

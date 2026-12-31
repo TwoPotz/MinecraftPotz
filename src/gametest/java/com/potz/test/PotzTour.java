@@ -125,7 +125,7 @@ public class PotzTour implements FabricClientGameTest {
 			for (int panel : new int[] {440, 415}) { int lw = (panel - 118) * 52 / 100, full = lw - 32;
 				for (Quests.Quest q : Quests.ALL.values()) { String s = net.minecraft.client.resources.language.I18n.get("quest.potz." + q.id()); String[] l = com.potz.client.QuestScreen.lines(f, s, full);
 					for (String x : l) if (f.width(x) > full) { n++; this.bad.add(lang + " " + panel + " cortado: " + s + " (" + (f.width(x) - full) + ")"); } }
-				for (int i = 0; i < 52; i++) { String s = net.minecraft.client.resources.language.I18n.get("chapter.potz." + i); for (String l : com.potz.client.QuestScreen.lines(f, s, 88)) if (f.width(l) > 88) { n++; this.bad.add(lang + " capítulo cortado: " + s); } } }
+				for (int i = 0; i < 53; i++) { String s = net.minecraft.client.resources.language.I18n.get("chapter.potz." + i); for (String l : com.potz.client.QuestScreen.lines(f, s, 88)) if (f.width(l) > 88) { n++; this.bad.add(lang + " capítulo cortado: " + s); } } }
 			Potz.LOG.info("RECORRIDO títulos {} cortados {}", lang, n); });
 	}
 
@@ -133,7 +133,7 @@ public class PotzTour implements FabricClientGameTest {
 		if (on("libro")) {
 			for (String lang : List.of("en_us", "es_es")) { c.runOnClient(mc -> { mc.getWindow().setGuiScale(2); mc.options.guiScale().set(2); mc.getLanguageManager().setSelected(lang); mc.options.languageCode = lang; mc.reloadResourcePacks(); }); c.waitTicks(200); this.titulos(c, lang); }
 			w.getServer().runOnServer(s -> { ServerPlayer p = me(s); for (int i = 0; i < 30; i++) Quests.bump(p, "kill:crypt_stalker", 1); Quests.bump(p, "visit:0", 1); Quests.atLeast(p, "kill:crypt_warden", 1); Quests.bump(p, "kill:minotaur", 1); Quests.bump(p, "kill:hoplite", 6); }); c.waitTicks(10);
-			for (int ch : new int[] {0, 13, 49, 50, 51}) { c.runOnClient(mc -> { com.potz.QuestBook.open.run(); try { Class<?> k = Class.forName("com.potz.client.QuestScreen"); var a = k.getDeclaredField("chapter"); a.setAccessible(true); a.setInt(null, ch); var b = k.getDeclaredField("side"); b.setAccessible(true); b.setDouble(null, ch * 25 - 75); } catch (Exception e) { throw new RuntimeException(e); } }); c.waitTicks(10); c.takeScreenshot("libro_" + ch); }
+			for (int ch : new int[] {0, 13, 49, 50, 51, 52}) { c.runOnClient(mc -> { com.potz.QuestBook.open.run(); try { Class<?> k = Class.forName("com.potz.client.QuestScreen"); var a = k.getDeclaredField("chapter"); a.setAccessible(true); a.setInt(null, ch); var b = k.getDeclaredField("side"); b.setAccessible(true); b.setDouble(null, ch * 25 - 75); } catch (Exception e) { throw new RuntimeException(e); } }); c.waitTicks(10); c.takeScreenshot("libro_" + ch); }
 			c.setScreen(() -> null); return; }
 		w.getServer().runCommand("gamemode survival @a"); w.getServer().runOnServer(s -> { ServerPlayer p = me(s); if (!p.getInventory().contains(x -> x.is(Content.item("quest_book")))) this.bad.add("sin libro al entrar"); p.addItem(new ItemStack(Content.item("dungeon_compass"))); for (int i = 0; i < 9; i++) Quests.bump(p, "kill:crypt_stalker", 1); }); c.waitTicks(30);
 		c.runOnClient(mc -> { com.potz.QuestBook.open.run(); if (mc.player != null && Quests.count(mc.player, "kill:crypt_stalker") != 9) this.bad.add("misiones sin sincronizar"); }); c.waitTicks(10); c.takeScreenshot("book_a");
@@ -146,7 +146,7 @@ public class PotzTour implements FabricClientGameTest {
 		for (int r : range("POTZ_N", 50)) {
 			w.getServer().runCommand("gamemode survival @a"); w.getServer().runCommand("effect give @a minecraft:resistance 9999 4 true"); w.getServer().runCommand("effect give @a minecraft:regeneration 9999 9 true");
 			w.getServer().runOnServer(s -> { ServerPlayer p = me(s); ServerLevel l = s.overworld(); if (p.level() != l) this.bad.add("no volvió antes de " + r); if (r % 10 == 9) for (String b : Spec.BOSSES) Quests.atLeast(p, "kill:" + b, 1);
-				l.setBlockAndUpdate(altar, Content.ALTAR.defaultBlockState().setValue(Altar.REALM, r).setValue(Altar.CHARGED, true)); p.teleportTo(3.5, -60, 5.5); l.getBlockState(altar).useWithoutItem(l, p, new BlockHitResult(Vec3.atCenterOf(altar), Direction.UP, altar, false)); });
+				l.setBlockAndUpdate(altar, Content.ALTAR.defaultBlockState().setValue(Altar.REALM, r).setValue(Altar.CHARGED, true)); p.teleportTo(3.5, -60, 5.5); l.getBlockState(altar).useWithoutItem(l, p, new BlockHitResult(Vec3.atCenterOf(altar), Direction.UP, altar, false)); if (p.containerMenu instanceof com.potz.Panel m) m.press(11, false); });
 			c.waitTicks(150);
 			w.getServer().runOnServer(s -> {
 				ServerPlayer p = me(s); ServerLevel realm = Realms.level(s, r); if (p.level() != realm) { this.bad.add("no cruzó a " + r); return; } if (s.overworld().getBlockState(altar).getValue(Altar.CHARGED)) this.bad.add("altar sin gastar " + r);

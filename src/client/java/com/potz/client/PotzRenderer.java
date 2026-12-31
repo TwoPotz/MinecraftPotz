@@ -21,8 +21,8 @@ public class PotzRenderer extends MobRenderer<PotzMob, PotzState, PotzModel> {
 	private final Identifier texture;
 
 	public PotzRenderer(EntityRendererProvider.Context c, Spec s) {
-		super(c, new PotzModel(c.bakeLayer(PotzModel.layer(s.id())), s), s.w() * .7f);
-		this.texture = Potz.id("textures/entity/" + s.id() + ".png"); RenderType glow = RenderTypes.eyes(Potz.id("textures/entity/" + s.id() + "_glow.png"));
+		super(c, new PotzModel(c.bakeLayer(PotzModel.layer(s.look())), s), s.w() * .7f);
+		this.texture = Potz.id("textures/entity/" + s.look() + ".png"); RenderType glow = RenderTypes.eyes(Potz.id("textures/entity/" + s.look() + "_glow.png"));
 		this.addLayer(new EyesLayer<>(this) {
 			@Override public RenderType renderType() { return glow; }
 			@Override public void submit(PoseStack p, SubmitNodeCollector n, int light, PotzState st, float y, float x) { int a = (int) (255 * glow(st)); if (!st.hidden && a > 3) n.order(1).submitModel(this.getParentModel(), st, p, glow, light, OverlayTexture.NO_OVERLAY, a << 24 | 0xffffff, null, st.outlineColor); }
@@ -39,6 +39,8 @@ public class PotzRenderer extends MobRenderer<PotzMob, PotzState, PotzModel> {
 
 	@Override public Identifier getTextureLocation(PotzState s) { return this.texture; }
 	@Override public Vec3 getRenderOffset(PotzState s) { return super.getRenderOffset(s).add(0, s.rig == null ? 0 : s.rig.rise, 0); }
+	/** Fase del paso, para las pruebas. */
+	public static float step(net.minecraft.world.entity.Entity e) { return e instanceof PotzMob m && m.rig instanceof Rig r ? r.step : 0; }
 	@Override public PotzState createRenderState() { return new PotzState(); }
 	@Override protected AABB getBoundingBoxForCulling(PotzMob e, float partial) { return e.getBoundingBox().inflate(e.getBbWidth() + 1); }
 	@Override protected int getModelTint(PotzState s) { return (int) (255 * fade(s, this.model.traits)) << 24 | 0xffffff; }

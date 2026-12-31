@@ -12,7 +12,7 @@ sets = [t[0] for t in C.TIERS] + [s[0] for s in arsenal.SETS]; mobs = [m[0] for 
 dim = lambda r: 'Nether' if r.get('dim') == 'nether' or r.get('nether') else 'End exterior' if r.get('dim') == 'end' or r.get('end') else 'Superficie'
 txt = f'''# Cincuenta Ruinas
 
-Mod de Fabric para **Minecraft 26.3**: {len(mobs) + len(BOSS)} criaturas ({len(BOSS)} jefes), 50 ruinas con 50 reinos, 20 santuarios griegos, {len(arms)} armas y varitas, {len(sets)} armaduras, {len(trims.ARMOR + trims.WEAPON)} adornos y {len(Q)} misiones. Está pensado para que el netherite completo no baste.
+Mod de Fabric para **Minecraft 26.3**: {len(mobs) + len(BOSS)} criaturas ({len(BOSS)} jefes, más uno secreto), 50 ruinas con 50 reinos, 20 santuarios griegos, {len(arms)} armas y varitas, {len(sets)} armaduras, {len(trims.ARMOR + trims.WEAPON)} adornos y {len(Q)} misiones. Está pensado para que el netherite completo no baste.
 
 ## Instalación
 
@@ -23,7 +23,7 @@ Mod de Fabric para **Minecraft 26.3**: {len(mobs) + len(BOSS)} criaturas ({len(B
 
 ## Cómo se juega
 
-Entras al mundo con la **Crónica de las Ruinas** (libro de misiones, 52 capítulos).
+Entras al mundo con la **Crónica de las Ruinas** (libro de misiones, 53 capítulos, con una pestaña **Guía** que explica todo el mod, con historia y recetas).
 
 1. Caza criaturas: sueltan el material de su nivel y **esencias** para las armaduras y varitas especiales. Cada bioma tiene su fauna.
 2. Usa la **Brújula de Ruinas**: señala la siguiente ruina con distancia y coordenadas.
@@ -31,6 +31,21 @@ Entras al mundo con la **Crónica de las Ruinas** (libro de misiones, 52 capítu
 4. Al final hay un **altar**. La ruina no es la mazmorra: es la puerta. Al tocarlo se abre un reino con cielo y reglas propias, y ahí espera el jefe.
 5. En los **santuarios griegos** no hay puerta: el guardián despierta allí mismo.
 6. Para repetir un jefe, ofrece al altar un **Núcleo de Altar**. El Devorador exige a los otros nueve jefes antiguos, y El Arquitecto, jefe final, exige al Devorador y a 24 más.
+
+## Progreso
+
+- **Forja de las Ruinas**: armas, armaduras (también las de Minecraft), joyas, reliquias, mascotas y su equipo suben de +1 a +10.
+- **Refugio del cazador** (tecla `K` o `/potz menu`): joyas y reliquias, talentos, encargos del día, forja y Torre.
+- **Dificultad por jefe**: Normal, Heroico y Mítico, a elegir en el altar.
+- **Mascotas y monturas**: viven en un silbato; llevan silla, barda y collar.
+- **Torre sin Fin**: pisos con reglas propias, jefe cada cinco y punto de control cada diez.
+- **Asedio**: solo ocurre si plantas el Estandarte de Asedio. No daña tus bloques ni tus cofres.
+- **Eventos del cielo**: Luna de Sangre, Eclipse y Lluvia de Estrellas.
+- **Campamentos** con herrero, mercader, cronista y domadora. **Trofeos** y **música** propia de cada jefe.
+- **Jugar con amigos**: un compañero puede levantarte antes de que mueras.
+- **Un jefe secreto** para quien venza a los otros setenta.
+
+Se ajusta en `config/potz.json` y se aplica con `/potz reload`.
 
 ## Hordas
 

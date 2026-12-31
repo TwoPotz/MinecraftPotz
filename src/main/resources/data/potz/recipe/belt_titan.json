@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "LLL",
+    "IGI"
+  ],
+  "key": {
+    "G": "minecraft:netherite_scrap",
+    "I": "potz:infernal_ingot",
+    "L": "minecraft:leather"
+  },
+  "result": {
+    "id": "potz:belt_titan"
+  }
+}

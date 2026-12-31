@@ -23,7 +23,7 @@ final class Traits {
 	final float seed;
 
 	Traits(Spec s, Skeleton k) {
-		this.seed = (s.id().hashCode() * 0x9E3779B1 >>> 16 & 1023) / 1023f; String id = s.id(); boolean legs = k.has("right_leg"); Skeleton.Node body = k.get("body");
+		this.seed = (s.look().hashCode() * 0x9E3779B1 >>> 16 & 1023) / 1023f; String id = s.look(); boolean legs = k.has("right_leg"); Skeleton.Node body = k.get("body");
 		this.plan = k.has("leg4") ? Plan.SPIDER : s.is("mimic") ? Plan.MIMIC : k.has("leg0") ? Plan.QUAD : legs ? Plan.BIPED : k.has("seg0") || k.has("coil0") && !k.has("right_arm") ? Plan.SERPENT : k.has("n0") ? s.is("rooted") ? Plan.PLANT : Plan.WORM
 			: id.contains("idol") ? Plan.IDOL : body != null && body.y() > 20 && (k.has("right_arm") || id.startsWith("chess")) ? Plan.CHESS : k.has("right_arm") && body != null && !k.has("abdomen") ? Plan.FLOATER : k.has("wing_r") ? Plan.FLYER : k.has("tent4") && body != null ? Plan.JELLY : Plan.CORE;
 		this.air = s.is("fly"); this.boss = s.boss(); this.size = s.h() * s.scale(); this.shamble = SHAMBLE.contains(id); this.knight = KNIGHT.contains(id); this.skittish = SKITTISH.contains(id) || s.is("burst") && this.size < 1.5f; this.grace = GRACE.contains(id); this.rooted = s.is("rooted");
@@ -31,7 +31,7 @@ final class Traits {
 		float broad = body != null && body.solid() ? (body.hi[0] - body.lo[0]) / 20 : .5f; this.weight = this.skittish || this.grace ? .05f : Mth.clamp((this.size - 1.4f) / 6 + (broad - .5f) * .8f, 0, 1);
 		this.armed = k.has("weapon") && k.get("weapon").up != null && k.get("weapon").up.name.startsWith("right"); this.shield = k.has("shield"); this.bow = k.has("weapon") && !this.armed && (id.equals("centaur") || id.equals("chiron") || id.equals("medusa")); this.mage = s.is("kite") && !this.bow;
 		this.insect = id.contains("wasp") || id.contains("honey"); this.beast = !k.has("right_arm"); this.folded = k.has("wing_r") && !this.air; this.pound = this.plan == Plan.BIPED && !this.armed && this.weight > .4f;
-		this.flap = this.insect ? 1.4f : id.contains("moth") ? .48f : id.contains("bat") ? .62f : Mth.clamp(.5f / Mth.sqrt(Math.max(.6f, s.w() * s.scale())), .1f, .55f);
+		this.flap = this.insect ? 1.05f : id.contains("moth") ? .48f : id.contains("bat") ? .62f : Mth.clamp(.5f / Mth.sqrt(Math.max(.6f, s.w() * s.scale())), .1f, .55f);
 		Skeleton.Node l = k.get(legs ? "right_leg" : "leg0"); this.leg = l == null ? 12 : Math.max(4, Math.min(24, 24 - l.y())); float px = s.scale() / 16;
 		this.reach = this.plan == Plan.QUAD ? Mth.lerp(this.weight, .75f, .42f) : this.plan == Plan.BIPED ? Mth.lerp(this.weight, .82f, .55f) : .5f;
 		this.stride = px * switch (this.plan) { case BIPED, QUAD, MIMIC -> 4 * this.leg * Mth.sin(this.reach); case SPIDER -> 26; case SERPENT -> 40; case CHESS, IDOL -> 34; default -> 60; };

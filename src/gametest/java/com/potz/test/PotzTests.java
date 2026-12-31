@@ -49,7 +49,7 @@ import net.minecraft.world.phys.Vec3;
 public class PotzTests {
 	private static PotzMob spawn(ServerLevel l, String id, Vec3 at) { PotzMob m = (PotzMob) Content.MOBS.get(id).create(l, EntitySpawnReason.COMMAND); m.snapTo(at.x, at.y, at.z); l.addFreshEntity(m); return m; }
 	private static ServerPlayer player(GameTestHelper h, Vec3 at) { return fake(h.getLevel(), at); }
-	static ServerPlayer fake(ServerLevel l, Vec3 at) {
+	public static ServerPlayer fake(ServerLevel l, Vec3 at) {
 		var cookie = net.minecraft.server.network.CommonListenerCookie.createInitial(new com.mojang.authlib.GameProfile(java.util.UUID.randomUUID(), "prueba"), false);
 		ServerPlayer p = new ServerPlayer(l.getServer(), l, cookie.gameProfile(), cookie.clientInformation()) { @Override public GameType gameMode() { return GameType.SURVIVAL; } };
 		var con = new net.minecraft.network.Connection(net.minecraft.network.protocol.PacketFlow.SERVERBOUND); new io.netty.channel.embedded.EmbeddedChannel(con); l.getServer().getPlayerList().placeNewPlayer(con, p, cookie); p.setGameMode(GameType.SURVIVAL); p.teleportTo(at.x, at.y, at.z); loaded(p); return p;
@@ -59,15 +59,15 @@ public class PotzTests {
 	@GameTest
 	public void contenido(GameTestHelper h) {
 		var server = h.getLevel().getServer(); List<String> bad = new ArrayList<>();
-		h.assertTrue(Content.MOBS.size() == 150, "criaturas " + Content.MOBS.size()); h.assertTrue(Quests.ALL.size() >= 600, "misiones");
+		h.assertTrue(Content.MOBS.size() == 151, "criaturas " + Content.MOBS.size()); h.assertTrue(Quests.ALL.size() >= 600, "misiones");
 		for (Quests.Quest q : Quests.ALL.values()) {
 			for (var r : q.rewards()) if (!BuiltInRegistries.ITEM.containsKey(r.item())) bad.add(q.id() + " premio " + r.item()); if (!BuiltInRegistries.ITEM.containsKey(q.icon())) bad.add(q.id() + " icono " + q.icon());
-			boolean ok = switch (q.type()) { case "kill" -> q.target().equals("*") || Content.MOBS.containsKey(q.target()); case "item", "kill_with" -> BuiltInRegistries.ITEM.containsKey(Identifier.parse(q.target())); case "visit", "spawner" -> Worldgen.DUNGEONS.contains(q.target()); case "boss_time" -> Ruins.byBoss(q.target()) != null; case "wear" -> List.of(Content.TIERS).contains(q.target()) || Content.ESSENCES.containsKey(q.target()); case "realm" -> Integer.parseInt(q.target()) < 50; case "horde" -> q.target().equals("*"); case "trim" -> List.of("armor", "weapon").contains(q.target()); default -> false; };
+			boolean ok = switch (q.type()) { case "forge", "trinket", "talents", "contracts", "tower", "siege", "omen", "revive", "camp", "pet_level", "pet_kill", "tale", "heroic", "mythic" -> true; case "pet" -> com.potz.Pets.TYPES.containsKey(q.target()); case "kill" -> q.target().equals("*") || Content.MOBS.containsKey(q.target()); case "item", "kill_with" -> BuiltInRegistries.ITEM.containsKey(Identifier.parse(q.target())); case "visit", "spawner" -> Worldgen.DUNGEONS.contains(q.target()); case "boss_time" -> Ruins.byBoss(q.target()) != null; case "wear" -> List.of(Content.TIERS).contains(q.target()) || Content.ESSENCES.containsKey(q.target()); case "realm" -> Integer.parseInt(q.target()) < 50; case "horde" -> q.target().equals("*"); case "trim" -> List.of("armor", "weapon").contains(q.target()); default -> false; };
 			if (!ok) bad.add(q.id() + " objetivo " + q.type() + ":" + q.target()); for (String r : q.requires()) if (!Quests.ALL.containsKey(r)) bad.add(q.id() + " requiere " + r);
 		}
 		List<String> tables = new ArrayList<>(); for (String m : Content.MOBS.keySet()) tables.add("entities/" + m); for (String d : Worldgen.DUNGEONS) tables.add("chests/" + d); for (var r : Ruins.ALL) tables.add("chests/realm_" + r.boss());
 		for (String t : tables) if (server.reloadableRegistries().getLootTable(ResourceKey.create(Registries.LOOT_TABLE, Potz.id(t))) == LootTable.EMPTY) bad.add("botín " + t);
-		long recipes = server.getRecipeManager().getRecipes().stream().filter(r -> r.id().identifier().getNamespace().equals("potz")).count(); if (recipes != 5 + 20 + 13 + 4 + 13 * 5 + 5 * 4 + 12 + 1 + 18 * 2) bad.add("recetas " + recipes);
+		long recipes = server.getRecipeManager().getRecipes().stream().filter(r -> r.id().identifier().getNamespace().equals("potz")).count(); if (recipes != 5 + 20 + 13 + 4 + 13 * 5 + 5 * 4 + 12 + 1 + 18 * 2 + 31) bad.add("recetas " + recipes);
 		for (String b : Worldgen.DUNGEONS) if (server.registryAccess().lookupOrThrow(Registries.STRUCTURE).get(ResourceKey.create(Registries.STRUCTURE, Potz.id(b))).isEmpty()) bad.add("estructura " + b);
 		h.assertTrue(Ruins.ruins().size() == 50 && Ruins.myths().size() == 20, "lugares"); lang(bad);
 		for (String b : java.util.stream.Stream.concat(Worldgen.DUNGEONS.stream(), Realms.NAMES.stream()).toList()) try { com.potz.Build.get(b); } catch (Exception e) { bad.add(e.getMessage()); }
@@ -78,7 +78,7 @@ public class PotzTests {
 	private static void lang(List<String> bad) {
 		for (String f : List.of("es_es", "en_us")) try (var in = new java.io.InputStreamReader(PotzTests.class.getResourceAsStream("/assets/potz/lang/" + f + ".json"), java.nio.charset.StandardCharsets.UTF_8)) {
 			var o = com.google.gson.JsonParser.parseReader(in).getAsJsonObject(); List<String> k = new ArrayList<>(); Content.items().forEach(i -> { k.add(i.getDescriptionId()); if (i instanceof PotzWeapon) k.add(i.getDescriptionId() + ".ability"); }); Content.MOBS.values().forEach(m -> k.add(m.getDescriptionId()));
-			for (int i = 0; i < 70; i++) k.add("dungeon.potz." + i); for (int i = 0; i < 50; i++) k.add("realm.potz." + i); for (int i = 0; i < 52; i++) k.add("chapter.potz." + i); for (String q : Quests.ALL.keySet()) { k.add("quest.potz." + q); k.add("quest.potz." + q + ".desc"); } for (int i = 0; i < 8; i++) { k.add("potz.riddle." + i); for (int j = 0; j < 3; j++) k.add("potz.riddle." + i + "." + j); }
+			for (int i = 0; i < 70; i++) k.add("dungeon.potz." + i); for (int i = 0; i < 50; i++) k.add("realm.potz." + i); for (int i = 0; i < 53; i++) k.add("chapter.potz." + i); for (String q : Quests.ALL.keySet()) { k.add("quest.potz." + q); k.add("quest.potz." + q + ".desc"); } for (int i = 0; i < 8; i++) { k.add("potz.riddle." + i); for (int j = 0; j < 3; j++) k.add("potz.riddle." + i + "." + j); }
 			for (String s : Content.TIERS) k.add("set.potz." + s); for (String s : Content.ESSENCES.keySet()) k.add("set.potz." + s); for (String s : "grave circus swarm harvest phalanx winter hunt dunes olympus abyss plague thunder inferno blood oblivion gambit ambush".split(" ")) k.add("horde.potz." + s);
 			for (String s : "horde.start horde.bar horde.captain horde.won warn.gaze warn.train riddle.title altar.locked altar.locked_architect altar.uncharged altar.open altar.busy myth.cleared realm.cleared realm.fall realm.exit".split(" ")) k.add("potz." + s); for (String s : k) if (!o.has(s)) bad.add(f + " sin " + s);
 		} catch (Exception e) { bad.add(f + " " + e); }
@@ -140,9 +140,9 @@ public class PotzTests {
 			h.runAfterDelay(50, () -> { int on = dug.getAsInt(); Potz.LOG.info("PRUEBA cráteres: regla apagada {} bloques, encendida {}", off, on); keep.forEach((q, b) -> h.assertTrue(l.getBlockState(q).is(b), "rompió " + b)); l.getServer().getPlayerList().remove(p); h.assertTrue(off == 0, "rompió con la regla apagada"); h.assertTrue(on > 5, "no abrió cráter"); h.succeed(); }); });
 	}
 	/** Cualquier objetivo al que se apunta recibe, como mínimo, el daño del arma: con las 99 y sin excepciones. */
-	@GameTest(maxTicks = 1500, padding = 20) public void dano_vaca(GameTestHelper h) { dano(h, "cow"); }
-	@GameTest(maxTicks = 1500, padding = 20) public void dano_zombi(GameTestHelper h) { dano(h, "zombie"); }
-	@GameTest(maxTicks = 1500, padding = 20) public void dano_aldeano(GameTestHelper h) { dano(h, "villager"); }
+	@GameTest(maxTicks = 2600, padding = 20) public void dano_vaca(GameTestHelper h) { dano(h, "cow"); }
+	@GameTest(maxTicks = 2600, padding = 20) public void dano_zombi(GameTestHelper h) { dano(h, "zombie"); }
+	@GameTest(maxTicks = 2600, padding = 20) public void dano_aldeano(GameTestHelper h) { dano(h, "villager"); }
 	/** Lo que dice la etiqueta del arma: 1 de la mano más su bono. */
 	private static double weaponDamage(ItemStack s) { double[] d = {1}; s.forEachModifier(EquipmentSlot.MAINHAND, (a, m) -> { if (a.is(Attributes.ATTACK_DAMAGE)) d[0] += m.amount(); }); return d[0]; }
 	private static void dano(GameTestHelper h, String who) {

@@ -14136,5 +14136,539 @@
     ],
     "xp": 300,
     "requires": []
+  },
+  {
+    "id": "hub_ring",
+    "chapter": 52,
+    "type": "trinket",
+    "target": "ring",
+    "count": 1,
+    "icon": "potz:ring_bone",
+    "rewards": [
+      {
+        "item": "potz:hunter_mark",
+        "count": 4
+      }
+    ],
+    "xp": 80,
+    "requires": []
+  },
+  {
+    "id": "hub_amulet",
+    "chapter": 52,
+    "type": "trinket",
+    "target": "amulet",
+    "count": 1,
+    "icon": "potz:amulet_ward",
+    "rewards": [
+      {
+        "item": "potz:hunter_mark",
+        "count": 4
+      }
+    ],
+    "xp": 100,
+    "requires": [
+      "hub_ring"
+    ]
+  },
+  {
+    "id": "hub_belt",
+    "chapter": 52,
+    "type": "trinket",
+    "target": "belt",
+    "count": 1,
+    "icon": "potz:belt_hunter",
+    "rewards": [
+      {
+        "item": "potz:hunter_mark",
+        "count": 5
+      }
+    ],
+    "xp": 120,
+    "requires": [
+      "hub_ring"
+    ]
+  },
+  {
+    "id": "hub_relic",
+    "chapter": 52,
+    "type": "trinket",
+    "target": "relic",
+    "count": 1,
+    "icon": "potz:relic_crypt_warden",
+    "rewards": [
+      {
+        "item": "potz:hunter_mark",
+        "count": 6
+      }
+    ],
+    "xp": 150,
+    "requires": []
+  },
+  {
+    "id": "hub_forge",
+    "chapter": 52,
+    "type": "forge",
+    "target": "*",
+    "count": 1,
+    "icon": "potz:ruin_forge",
+    "rewards": [
+      {
+        "item": "potz:cursed_bone",
+        "count": 12
+      }
+    ],
+    "xp": 100,
+    "requires": []
+  },
+  {
+    "id": "hub_forge5",
+    "chapter": 52,
+    "type": "forge",
+    "target": "level",
+    "count": 5,
+    "icon": "minecraft:anvil",
+    "rewards": [
+      {
+        "item": "potz:hunter_mark",
+        "count": 10
+      }
+    ],
+    "xp": 250,
+    "requires": [
+      "hub_forge"
+    ]
+  },
+  {
+    "id": "hub_forge10",
+    "chapter": 52,
+    "type": "forge",
+    "target": "level",
+    "count": 10,
+    "icon": "potz:ascension_core",
+    "rewards": [
+      {
+        "item": "potz:ascension_core",
+        "count": 3
+      }
+    ],
+    "xp": 1000,
+    "requires": [
+      "hub_forge5"
+    ]
+  },
+  {
+    "id": "hub_talent",
+    "chapter": 52,
+    "type": "talents",
+    "target": "*",
+    "count": 1,
+    "icon": "minecraft:enchanted_book",
+    "rewards": [
+      {
+        "item": "potz:vital_elixir",
+        "count": 3
+      }
+    ],
+    "xp": 80,
+    "requires": []
+  },
+  {
+    "id": "hub_talent20",
+    "chapter": 52,
+    "type": "talents",
+    "target": "*",
+    "count": 20,
+    "icon": "minecraft:lectern",
+    "rewards": [
+      {
+        "item": "potz:ascension_core",
+        "count": 1
+      }
+    ],
+    "xp": 500,
+    "requires": [
+      "hub_talent"
+    ]
+  },
+  {
+    "id": "hub_talent60",
+    "chapter": 52,
+    "type": "talents",
+    "target": "*",
+    "count": 60,
+    "icon": "minecraft:nether_star",
+    "rewards": [
+      {
+        "item": "potz:ascension_core",
+        "count": 4
+      }
+    ],
+    "xp": 1500,
+    "requires": [
+      "hub_talent20"
+    ]
+  },
+  {
+    "id": "hub_job",
+    "chapter": 52,
+    "type": "contracts",
+    "target": "*",
+    "count": 1,
+    "icon": "minecraft:writable_book",
+    "rewards": [
+      {
+        "item": "potz:hunter_mark",
+        "count": 4
+      }
+    ],
+    "xp": 80,
+    "requires": []
+  },
+  {
+    "id": "hub_job15",
+    "chapter": 52,
+    "type": "contracts",
+    "target": "*",
+    "count": 15,
+    "icon": "potz:hunter_mark",
+    "rewards": [
+      {
+        "item": "potz:ascension_core",
+        "count": 1
+      }
+    ],
+    "xp": 400,
+    "requires": [
+      "hub_job"
+    ]
+  },
+  {
+    "id": "hub_job60",
+    "chapter": 52,
+    "type": "contracts",
+    "target": "*",
+    "count": 60,
+    "icon": "minecraft:gold_block",
+    "rewards": [
+      {
+        "item": "potz:ascension_core",
+        "count": 4
+      }
+    ],
+    "xp": 1200,
+    "requires": [
+      "hub_job15"
+    ]
+  },
+  {
+    "id": "hub_camp",
+    "chapter": 52,
+    "type": "camp",
+    "target": "*",
+    "count": 1,
+    "icon": "minecraft:campfire",
+    "rewards": [
+      {
+        "item": "potz:hunter_mark",
+        "count": 6
+      }
+    ],
+    "xp": 80,
+    "requires": []
+  },
+  {
+    "id": "hub_tale",
+    "chapter": 52,
+    "type": "tale",
+    "target": "*",
+    "count": 8,
+    "icon": "minecraft:written_book",
+    "rewards": [
+      {
+        "item": "minecraft:enchanted_golden_apple",
+        "count": 3
+      }
+    ],
+    "xp": 1500,
+    "requires": [
+      "hub_camp"
+    ]
+  },
+  {
+    "id": "hub_pet",
+    "chapter": 52,
+    "type": "pet_level",
+    "target": "*",
+    "count": 1,
+    "icon": "potz:whistle_dire_wolf",
+    "rewards": [
+      {
+        "item": "potz:hunter_mark",
+        "count": 6
+      }
+    ],
+    "xp": 120,
+    "requires": []
+  },
+  {
+    "id": "hub_pet10",
+    "chapter": 52,
+    "type": "pet_level",
+    "target": "*",
+    "count": 10,
+    "icon": "potz:pet_collar_fang",
+    "rewards": [
+      {
+        "item": "potz:ascension_core",
+        "count": 2
+      }
+    ],
+    "xp": 900,
+    "requires": [
+      "hub_pet"
+    ]
+  },
+  {
+    "id": "hub_petkill",
+    "chapter": 52,
+    "type": "pet_kill",
+    "target": "*",
+    "count": 50,
+    "icon": "potz:pet_armor_bone",
+    "rewards": [
+      {
+        "item": "potz:hunter_mark",
+        "count": 12
+      }
+    ],
+    "xp": 300,
+    "requires": [
+      "hub_pet"
+    ]
+  },
+  {
+    "id": "hub_griffin",
+    "chapter": 52,
+    "type": "pet",
+    "target": "griffin",
+    "count": 1,
+    "icon": "potz:whistle_griffin",
+    "rewards": [
+      {
+        "item": "potz:pet_saddle",
+        "count": 1
+      }
+    ],
+    "xp": 400,
+    "requires": []
+  },
+  {
+    "id": "hub_tower1",
+    "chapter": 52,
+    "type": "tower",
+    "target": "best",
+    "count": 1,
+    "icon": "potz:tower_key",
+    "rewards": [
+      {
+        "item": "potz:hunter_mark",
+        "count": 5
+      }
+    ],
+    "xp": 60,
+    "requires": []
+  },
+  {
+    "id": "hub_tower10",
+    "chapter": 52,
+    "type": "tower",
+    "target": "best",
+    "count": 10,
+    "icon": "minecraft:ladder",
+    "rewards": [
+      {
+        "item": "potz:tower_key",
+        "count": 2
+      }
+    ],
+    "xp": 600,
+    "requires": [
+      "hub_tower1"
+    ]
+  },
+  {
+    "id": "hub_tower25",
+    "chapter": 52,
+    "type": "tower",
+    "target": "best",
+    "count": 25,
+    "icon": "minecraft:end_rod",
+    "rewards": [
+      {
+        "item": "potz:ascension_core",
+        "count": 3
+      }
+    ],
+    "xp": 1500,
+    "requires": [
+      "hub_tower10"
+    ]
+  },
+  {
+    "id": "hub_tower50",
+    "chapter": 52,
+    "type": "tower",
+    "target": "best",
+    "count": 50,
+    "icon": "minecraft:dragon_head",
+    "rewards": [
+      {
+        "item": "potz:ascension_core",
+        "count": 8
+      }
+    ],
+    "xp": 3000,
+    "requires": [
+      "hub_tower25"
+    ]
+  },
+  {
+    "id": "hub_siege",
+    "chapter": 52,
+    "type": "siege",
+    "target": "*",
+    "count": 1,
+    "icon": "potz:siege_banner",
+    "rewards": [
+      {
+        "item": "potz:hunter_mark",
+        "count": 10
+      }
+    ],
+    "xp": 300,
+    "requires": []
+  },
+  {
+    "id": "hub_siege10",
+    "chapter": 52,
+    "type": "siege",
+    "target": "*",
+    "count": 10,
+    "icon": "minecraft:iron_door",
+    "rewards": [
+      {
+        "item": "potz:ascension_core",
+        "count": 4
+      }
+    ],
+    "xp": 1500,
+    "requires": [
+      "hub_siege"
+    ]
+  },
+  {
+    "id": "hub_omen",
+    "chapter": 52,
+    "type": "omen",
+    "target": "*",
+    "count": 1,
+    "icon": "potz:star_fragment",
+    "rewards": [
+      {
+        "item": "potz:hunter_mark",
+        "count": 6
+      }
+    ],
+    "xp": 150,
+    "requires": []
+  },
+  {
+    "id": "hub_revive",
+    "chapter": 52,
+    "type": "revive",
+    "target": "*",
+    "count": 1,
+    "icon": "minecraft:totem_of_undying",
+    "rewards": [
+      {
+        "item": "potz:vital_elixir",
+        "count": 6
+      }
+    ],
+    "xp": 200,
+    "requires": []
+  },
+  {
+    "id": "hub_heroic",
+    "chapter": 52,
+    "type": "heroic",
+    "target": "*",
+    "count": 1,
+    "icon": "minecraft:diamond_sword",
+    "rewards": [
+      {
+        "item": "potz:ascension_core",
+        "count": 1
+      }
+    ],
+    "xp": 400,
+    "requires": []
+  },
+  {
+    "id": "hub_mythic",
+    "chapter": 52,
+    "type": "mythic",
+    "target": "*",
+    "count": 1,
+    "icon": "minecraft:netherite_sword",
+    "rewards": [
+      {
+        "item": "potz:ascension_core",
+        "count": 3
+      }
+    ],
+    "xp": 1000,
+    "requires": [
+      "hub_heroic"
+    ]
+  },
+  {
+    "id": "hub_mythic20",
+    "chapter": 52,
+    "type": "mythic",
+    "target": "*",
+    "count": 20,
+    "icon": "minecraft:dragon_egg",
+    "rewards": [
+      {
+        "item": "potz:ascension_core",
+        "count": 10
+      }
+    ],
+    "xp": 4000,
+    "requires": [
+      "hub_mythic"
+    ]
+  },
+  {
+    "id": "hub_origin",
+    "chapter": 52,
+    "type": "kill",
+    "target": "origin",
+    "count": 1,
+    "icon": "potz:origin_key",
+    "rewards": [
+      {
+        "item": "minecraft:netherite_block",
+        "count": 2
+      },
+      {
+        "item": "minecraft:enchanted_golden_apple",
+        "count": 5
+      }
+    ],
+    "xp": 8000,
+    "requires": []
   }
 ]

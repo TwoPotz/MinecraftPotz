@@ -1,0 +1,18 @@
+{
+  "structures": [
+    {
+      "structure": "potz:camp",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "spacing": 30,
+    "separation": 14,
+    "salt": 61208843,
+    "exclusion_zone": {
+      "other_set": "potz:ruins_over",
+      "chunk_count": 6
+    }
+  }
+}

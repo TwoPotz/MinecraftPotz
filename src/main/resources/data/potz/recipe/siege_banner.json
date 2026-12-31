@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "WHW",
+    "RSR",
+    " S "
+  ],
+  "key": {
+    "W": "minecraft:red_wool",
+    "H": "potz:horde_horn",
+    "R": "#potz:raw_materials",
+    "S": "minecraft:stick"
+  },
+  "result": {
+    "id": "potz:siege_banner"
+  }
+}

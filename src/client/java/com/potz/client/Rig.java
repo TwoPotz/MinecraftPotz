@@ -12,7 +12,7 @@ final class Rig {
 	private final Traits k;
 	private float last = -1, clock, body, target, serverPhase = -1, wingClock;
 	private boolean swung;
-	float t, step, walk, fwd, side, vert, turn, look, nod, combat, asleep, stun, guard, rage, shift, hurt, spin, wing, glide, wake, dart;
+	float t, step, walk, fwd, side, vert, turn, look, nod, combat, asleep, stun, guard, rage, shift, hurt, spin, wing, glide, wake, dart, gallop;
 	int cast, gesture, strikes; float castT, castW, wind = 14, strike = 1, hurtSide;
 	float dying;
 	/** Fases acumuladas: multiplicar el tiempo por un ritmo que cambia hacía dar vueltas de golpe a colas y campanas al entrar en combate. */
@@ -34,7 +34,7 @@ final class Rig {
 		float now = e.tickCount + partial, real, dt = this.last < 0 || now < this.last ? 0 : Math.min(now - this.last, 6); boolean fresh = this.last < 0 || now < this.last; this.last = now; real = dt; this.ease = fresh ? 1 : 1 - (float) Math.exp(-dt * .3f);
 		int mood = e.mood(), phase = mood & 3; boolean still = (mood & 4) != 0, mimic = this.k.plan == Traits.Plan.MIMIC, statue = still && e.spec.is("statue"); int c = e.cast();
 		if (statue) dt = 0; // piedra: ni respira
-		float k3 = 1 - (float) Math.exp(-dt * .3f), k1 = 1 - (float) Math.exp(-dt * .12f), kw = 1 - (float) Math.exp(-dt * Mth.lerp(this.k.weight, .35f, .14f));
+		float k3 = 1 - (float) Math.exp(-dt * .3f), k1 = 1 - (float) Math.exp(-dt * .12f), kw = 1 - (float) Math.exp(-dt * Mth.lerp(this.k.weight, .22f, .1f));
 		// ---- el cuerpo gira con inercia y la cabeza conserva su rumbo; los escalones se suben sin saltos
 		if (fresh || Math.abs(Mth.wrapDegrees(bodyRot - this.bodyYaw)) > 150) this.bodyYaw = bodyRot; else this.bodyYaw += Mth.wrapDegrees(bodyRot - this.bodyYaw) * (1 - (float) Math.exp(-dt * Mth.lerp(this.k.weight, .4f, .2f)));
 		yaw = Mth.wrapDegrees(yaw + bodyRot - this.bodyYaw); bodyRot = this.bodyYaw;
@@ -46,26 +46,26 @@ final class Rig {
 		this.fwd = near(this.fwd, (float) (-dx * sin + dz * cos), k3); this.side = near(this.side, (float) (-dx * cos - dz * sin), k3); this.vert = near(this.vert, (float) dy, k3);
 		float spin = fresh || dt <= 0 ? 0 : Mth.wrapDegrees(bodyRot - this.body) / dt; this.body = bodyRot; this.turn = near(this.turn, Mth.clamp(spin / 14, -1, 1), k1 * 1.4f);
 		float v = Mth.sqrt(this.fwd * this.fwd + this.side * this.side), pace = Math.max(Math.min(1, v * Mth.lerp(this.k.weight, 9, 13)), Math.min(.35f, Math.abs(this.turn) * .6f)); if (this.k.rooted) pace = 0; this.walk = near(this.walk, pace, k3);
-		// el pie avanza lo que avanza el cuerpo: nada de patinar
-		float run = 6.283f * Math.max(v, Math.abs(this.turn) * .05f) / (this.k.stride * Math.max(this.walk, .35f)); this.clock += dt * Math.min(run, .8f) * (this.fwd < -.02f ? -1 : 1); this.step = this.clock;
-		this.target += dt * (1 + .45f * this.rage) * (mimic && still ? .3f : 1); this.t = this.target;
+		// el pie sigue al cuerpo, pero nunca da más de un paso cada 8-14 ticks: con patas cortas, no patinar del todo era un molinillo
+		float run = 6.283f * Math.max(v, Math.abs(this.turn) * .05f) / (this.k.stride * Math.max(this.walk, .35f)); this.gallop = near(this.gallop, Mth.clamp((v - .24f) / .12f, 0, 1), k1); this.clock += dt * Math.min(run, Mth.lerp(this.k.weight, .4f, .23f)) * (this.fwd < -.02f ? -1 : 1); this.step = this.clock;
+		this.target += dt * (.8f + .16f * this.rage) * (mimic && still ? .3f : 1); this.t = this.target;
 		if (this.k.boss) this.follow(e, now, dt, k1, fresh);
 		// ---- alas: planea si va deprisa sin subir
-		float gliding = this.k.air && !this.k.insect && v > .16f && this.vert < .06f ? .5f + .5f * Mth.sin(this.target * .045f) : 0; this.glide = near(this.glide, gliding, k1); this.wingClock += dt * this.k.flap * (1 + .5f * this.rage + Math.max(0, this.vert) * 2 + (c == Powers.DASH ? .5f : 0)); this.wing = this.wingClock;
+		float gliding = this.k.air && !this.k.insect && v > .16f && this.vert < .06f ? .5f + .5f * Mth.sin(this.target * .045f) : 0; this.glide = near(this.glide, gliding, k1); this.wingClock += dt * this.k.flap * (.72f + .18f * this.rage + Math.min(.4f, Math.max(0, this.vert) * 1.2f) + (c == Powers.DASH ? .2f : 0)); this.wing = this.wingClock;
 		// ---- mirada con inercia: los nerviosos dan respingos
-		if (fresh) { this.look = yaw; this.nod = pitch; } this.look = near(this.look, yaw, kw); this.nod = near(this.nod, pitch, kw); int beat = Mth.floor(this.target / 13); this.dart = near(this.dart, this.k.skittish && (beat * 7919 + e.getId() * 31 & 3) == 0 ? ((beat * 104729 & 1) == 0 ? .3f : -.3f) : 0, 1 - (float) Math.exp(-dt * .35f));
+		if (fresh) { this.look = yaw; this.nod = pitch; } this.look = near(this.look, yaw, kw); this.nod = near(this.nod, pitch, kw); int beat = Mth.floor(this.target / 24); this.dart = near(this.dart, this.k.skittish && (beat * 7919 + e.getId() * 31 & 3) == 0 ? ((beat * 104729 & 1) == 0 ? .24f : -.24f) : 0, 1 - (float) Math.exp(-dt * .16f));
 		// ---- habilidad: al acabar se sigue la inercia mientras se desvanece
 		if (c != 0) {
-			if (c != this.cast || this.castW < 1) { if (this.k.boss && this.cast != 0) { this.was = this.cast; this.wasGesture = this.gesture; this.wasT = this.castT; this.wasW = this.castW; this.wasWind = this.wind; } this.cast = c; Powers.Power p = e.casting(); this.wind = p == null || p.style() != c ? 14 : Math.max(3, p.windup()); this.gesture = p == null ? THROW : gesture(p, e.spec.powers().indexOf(p)); }
+			if (c != this.cast || this.castW < 1) { if (this.k.boss && this.cast != 0) { this.was = this.cast; this.wasGesture = this.gesture; this.wasT = this.castT; this.wasW = this.castW; this.wasWind = this.wind; } this.cast = c; Powers.Power p = e.casting(); this.wind = p == null || p.style() != c ? 14 : Math.max(3, e.windup(p)); this.gesture = p == null ? THROW : gesture(p, e.spec.powers().indexOf(p)); }
 			this.castT = e.castTicks + partial; this.castW = 1;
-		} else if (this.cast != 0) { this.castT += dt; this.castW -= dt / (this.k.boss ? 15 : this.cast == Powers.DASH ? 12 : 9); if (this.castW <= 0) { this.castW = 0; this.cast = 0; } }
-		// ---- golpe cuerpo a cuerpo: reloj propio, más largo cuanto más pesa
-		if (swing > 0 && !this.swung) { this.strikes++; this.strike = 0; } this.swung = swing > 0; if (this.strike < 1) this.strike = Math.min(1, this.strike + dt / Mth.lerp(this.k.weight, 10, 17));
+		} else if (this.cast != 0) { this.castT += dt; this.castW -= dt / (this.k.boss ? 22 : this.cast == Powers.DASH ? 18 : Mth.lerp(this.k.weight, 14, 20)); if (this.castW <= 0) { this.castW = 0; this.cast = 0; } }
+		// ---- golpe cuerpo a cuerpo: el impacto dibujado, a la mitad del reloj, cae en el tick en que el servidor hace daño
+		if (swing > 0 && !this.swung) { this.strikes++; this.strike = 0; } this.swung = swing > 0; if (this.strike < 1) this.strike = Math.min(1, this.strike + dt / (e.spec.beat() * 2));
 		if (e.isAggressive() || c != 0 || swing > 0) this.wake = 60; else this.wake = Math.max(0, this.wake - dt); this.combat = near(this.combat, this.wake > 0 ? 1 : 0, k1);
 		this.asleep = near(this.asleep, still && mimic ? 1 : 0, fresh ? 1 : k3); this.stun = near(this.stun, still && !mimic && !statue ? 1 : 0, k3); this.guard = near(this.guard, (mood & 8) != 0 ? 1 : 0, 1 - (float) Math.exp(-dt * (this.k.boss ? .26f : .45f)));
 		if (e.hurtTime > 0 && this.hurt <= .05f) this.hurtSide = (e.tickCount & 1) == 0 ? 1 : -1; this.hurt = e.hurtTime > 0 && deathTime == 0 ? Mth.sin(Math.max(0, e.hurtTime - partial) / 10 * Mth.PI * .9f) : near(this.hurt, 0, k3);
-		this.tailP += dt * (.08f + .05f * this.rage + .05f * this.combat); this.bellP += dt * (.13f + .12f * this.walk); this.veinP += dt * (.035f + .03f * this.rage); this.hangP += dt * (1 + .3f * this.rage); this.glowP += dt * (.09f + .16f * this.rage);
-		this.spin += dt * (.05f + .2f * this.castW + .07f * this.rage + .15f * this.shift); this.dying = deathTime <= 0 ? 0 : Math.min(1, deathTime / (e.spec.boss() ? PotzMob.BOSS_DEATH : 20));
+		this.tailP += dt * (.055f + .02f * this.rage + .02f * this.combat); this.bellP += dt * (.09f + .06f * this.walk); this.veinP += dt * (.026f + .012f * this.rage); this.hangP += dt * (.72f + .12f * this.rage); this.glowP += dt * (.07f + .06f * this.rage);
+		this.spin += dt * (.035f + .06f * this.castW + .025f * this.rage + .05f * this.shift); this.dying = deathTime <= 0 ? 0 : Math.min(1, deathTime / (e.spec.boss() ? PotzMob.BOSS_DEATH : 20));
 	}
 
 	private void follow(PotzMob e, float now, float dt, float k1, boolean fresh) {

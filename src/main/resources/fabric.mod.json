@@ -3,7 +3,7 @@
   "id": "potz",
   "version": "${version}",
   "name": "Cincuenta Ruinas",
-  "description": "150 criaturas, 50 ruinas con jefe en su propio reino, 20 mitos griegos, 18 armaduras, 87 armas y varitas con habilidad, hordas y 640 misiones, adornos de armadura y arma.",
+  "description": "150 criaturas, 50 ruinas con jefe en su propio reino, 20 mitos griegos, 99 armas, armaduras, joyas, reliquias, mascotas y monturas que suben de nivel, Torre sin Fin, asedios, campamentos, 693 misiones y guía dentro del juego.",
   "authors": ["TwoPotz"],
   "contact": {"sources": "https://github.com/TwoPotz/MinecraftPotz"},
   "license": "MIT",

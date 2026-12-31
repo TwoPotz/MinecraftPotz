@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "IAI",
+    "RFR",
+    "OOO"
+  ],
+  "key": {
+    "I": "minecraft:iron_ingot",
+    "A": "minecraft:anvil",
+    "R": "#potz:raw_materials",
+    "F": "minecraft:blast_furnace",
+    "O": "minecraft:obsidian"
+  },
+  "result": {
+    "id": "potz:ruin_forge"
+  }
+}

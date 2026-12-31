@@ -149,6 +149,7 @@
     "potz:chiron",
     "potz:chimera",
     "potz:sphinx",
-    "potz:scylla"
+    "potz:scylla",
+    "potz:origin"
   ]
 }

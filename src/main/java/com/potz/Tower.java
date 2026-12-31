@@ -52,7 +52,7 @@ public final class Tower {
 
 	public static boolean in(Level l) { return l.dimension() == DIM; }
 	public static int active() { return RUNS.size(); }
-	private static Run of(Player p) { for (Run r : RUNS) if (r.party.contains(p.getUUID())) return r; return null; }
+	static Run of(Player p) { for (Run r : RUNS) if (r.party.contains(p.getUUID())) return r; return null; }
 	/** Multiplicador del piso de cristal: se pega y se recibe más. */
 	static double edge(ServerPlayer p, boolean dealing) { if (!in(p.level())) return 1; Run r = of(p); return r != null && r.fighting && r.rule == Rule.GLASS ? 1.35 : 1; }
 
@@ -138,7 +138,7 @@ public final class Tower {
 
 	/** Caer aquí no mata: la Torre te expulsa con tus cosas. Vale también para el Trono del Origen. */
 	private static boolean spare(ServerPlayer p) {
-		if (!in(p.level())) return false; p.setHealth(p.getMaxHealth() * .5f); p.removeAllEffects(); p.clearFire(); p.setTicksFrozen(0); Run r = of(p); int f = r == null ? 0 : r.floor; if (r != null) r.drop(p); else Realms.leave(p, true); Fx.effect(p, MobEffects.RESISTANCE, 60, 4); Realms.title(p, Component.translatable("potz.tower.fell").withStyle(ChatFormatting.RED), r == null ? Component.translatable("potz.origin.fell") : Component.translatable("potz.tower.fell.hint", f), 5, 70, 20); return true;
+		if (!in(p.level()) || Revive.totem(p)) return false; p.setHealth(p.getMaxHealth() * .5f); p.removeAllEffects(); p.clearFire(); p.setTicksFrozen(0); Run r = of(p); int f = r == null ? 0 : r.floor; if (r != null) r.drop(p); else Realms.leave(p, true); Fx.effect(p, MobEffects.RESISTANCE, 60, 4); Realms.title(p, Component.translatable("potz.tower.fell").withStyle(ChatFormatting.RED), r == null ? Component.translatable("potz.origin.fell") : Component.translatable("potz.tower.fell.hint", f), 5, 70, 20); return true;
 	}
 
 	static void register() {

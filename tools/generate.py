@@ -3,7 +3,7 @@
 import json, os, sys, shutil
 from concurrent.futures import ProcessPoolExecutor
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from content import *; import quests, item_art as art, item_art2 as art2, mobs_models as mm, mobs_new, mobs_lords, dungeons, dungeons2, dungeons3, myths, realms, realms2, ruins, arsenal, trims, vfx_art, re
+from content import *; import quests, item_art as art, item_art2 as art2, mobs_models as mm, mobs_new, mobs_lords, dungeons, dungeons2, dungeons3, myths, realms, realms2, ruins, arsenal, trims, vfx_art, systems, progress, mobs_allies, guide, re
 R = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'src/main/resources'); A = R + '/assets/potz/'; DT = R + '/data/potz/'; MC = R + '/data/minecraft/'
 def J(p, o): os.makedirs(os.path.dirname(p), exist_ok=True); open(p, 'w', encoding='utf-8').write(json.dumps(o, ensure_ascii=False, indent=2) + '\n')
 def P(p, im): os.makedirs(os.path.dirname(p), exist_ok=True); im.save(p)
@@ -17,6 +17,7 @@ def item(id, img, e, n, handheld=False):
     P(A + f'textures/item/{id}.png', img); J(A + f'models/item/{id}.json', {'parent': 'minecraft:item/' + ('handheld' if handheld else 'generated'), 'textures': {'layer0': 'potz:item/' + id}})
     J(A + f'items/{id}.json', {'model': {'type': 'minecraft:model', 'model': 'potz:item/' + id}}); es['item.potz.' + id] = e; en['item.potz.' + id] = n
 def items():
+    progress.items(item, P, A, J, {**{m[0]: (m[3], m[4]) for m in MOBS + BOSSES + NEW + LORD}, 'origin': ('f4ead0', 'ffd860'), 'griffin': ('b8803c', 'f4ecd8')}, TIERS, RAW, es, en); item('origin_spawn_egg', art.egg('origin', 'f4ead0', 'ffd860'), 'Generar El Origen', 'The Origin Spawn Egg')
     for i, (id, sh, e, n, c) in enumerate(RAW): item(id, art.auto(id, art.ESS[sh], art.ramp(c), spark=.08), e, n)
     for i, (t, e, n, c, g) in enumerate(TIERS):
         item(t + '_ingot', art.ingot(t, c, g), INGOT[i], n + ' Ingot')
@@ -76,7 +77,7 @@ def adornos():
     for v in trims.VANILLA: kind = v.split('_')[1]; J(A0 + f'items/{v}.json', {'model': {'type': 'minecraft:composite', 'models': [M('minecraft:item/' + v), {'type': 'minecraft:select', 'property': 'potz:trim_pattern', 'cases': [{'when': 'potz:' + k, 'model': M(f'potz:item/trim/{kind}_{k}', True)} for k, *_ in trims.WEAPON], 'fallback': {'type': 'minecraft:empty'}}]}})
 TEMPLATES = [k[0] + '_armor_trim' for k in trims.ARMOR] + [k[0] + '_weapon_trim' for k in trims.WEAPON]
 def models():
-    for f in mm.REGULAR + mm.BOSSES + mobs_new.COMMON + mobs_lords.LORDS:
+    for f in mm.REGULAR + mm.BOSSES + mobs_new.COMMON + mobs_lords.LORDS + mobs_allies.ALLIES:
         m = f(); img, glow = m.bake(); P(A + f'textures/entity/{m.name}.png', img); P(A + f'textures/entity/{m.name}_glow.png', glow); J(R + f'/potz/models/{m.name}.json', m.json())
 # ------------------------------------------------------------ botin
 def cnt(a, b): return {'type': 'minecraft:set_count', 'count': {'type': 'minecraft:uniform', 'min': a, 'max': b}}
@@ -133,6 +134,7 @@ def recipes():
         if a['src'].startswith('forge_'): e = a['src'][6:]; shaped(a['id'], ['XIX', 'IRI', ' S '], {'X': e + '_essence', 'I': TNAMES[a['tier']] + '_ingot', 'R': ('crimson' if a['tier'] == 3 else 'echo' if e == 'sun' else 'sun') + '_essence', 'S': 'minecraft:blaze_rod'})
     shaped('horde_horn', ['RGR', ' B '], {'R': '#potz:raw_materials', 'G': 'minecraft:gold_ingot', 'B': 'minecraft:bone_block'}, cat='misc')
     shaped('altar_core', ['OMO', 'MEM', 'OMO'], {'O': 'minecraft:obsidian', 'M': '#potz:raw_materials', 'E': 'minecraft:ender_pearl'}, cat='misc'); shapeless('vital_elixir', ['minecraft:glass_bottle', 'minecraft:glass_bottle', 'minecraft:golden_carrot', '#potz:raw_materials', 'minecraft:sweet_berries'], 2); shapeless('quest_book', ['minecraft:book', 'minecraft:lapis_lazuli']); shapeless('dungeon_compass', ['minecraft:compass', 'minecraft:amethyst_shard', 'minecraft:gold_ingot'])
+    progress.recipes(shaped, shapeless, TIERS, RAW)
     for k in TEMPLATES:
         w = k.endswith('_weapon_trim'); J(DT + f'recipe/{k}_smithing.json', {'type': 'minecraft:smithing_trim', 'template': 'potz:' + k, 'base': '#potz:trimmable_weapons' if w else '#minecraft:trimmable_armor', 'addition': '#minecraft:trim_materials', 'pattern': 'potz:' + k.split('_')[0]})
         shaped(k, ['#S#', '#C#', '###'], {'#': '#potz:raw_materials', 'S': k, 'C': 'minecraft:diamond'}, 2, 'misc')
@@ -148,12 +150,12 @@ def tags():
     for n in ('bypasses_armor', 'bypasses_cooldown', 'no_knockback'): T(MC, 'damage_type', n, ['ruin'])
     J(DT + 'damage_type/ruin.json', {'exhaustion': .1, 'message_id': 'ruin', 'scaling': 'when_caused_by_living_non_player'})
     es.update({'death.attack.ruin': '%1$s fue consumido por la ruina', 'death.attack.ruin.player': '%1$s fue consumido por la ruina de %2$s'}); en.update({'death.attack.ruin': '%1$s was consumed by ruin', 'death.attack.ruin.player': "%1$s was consumed by %2$s's ruin"})
-    allm = [m[0] for m in MOBS + NEW] + ALLB; assert set(allm) == set(SPECS), set(allm) ^ set(SPECS); fl = lambda *f: [m for m in allm if set(f) & set(SPECS[m])]
-    T(DT, 'entity_type', 'bosses', ALLB); T(DT, 'entity_type', 'ruin_creatures', allm)
+    allm = [m[0] for m in MOBS + NEW] + ALLB + ['origin']; SPECS.setdefault('origin', ['boss', 'fly']); assert set(allm) == set(SPECS), set(allm) ^ set(SPECS); fl = lambda *f: [m for m in allm if set(f) & set(SPECS[m])]
+    T(DT, 'entity_type', 'bosses', ALLB + ['origin']); T(DT, 'entity_type', 'ruin_creatures', allm)
     T(MC, 'entity_type', 'fall_damage_immune', sorted(set(ALLB + fl('fly') + ['sand_wraith', 'frost_shade', 'soul_reaper', 'void_walker', 'weaver', 'broodling', 'chess_knight', 'plumed_raptor', 'jester', 'marionette', 'ronin', 'paradox', 'gate_sentry'])))
     T(MC, 'entity_type', 'undead', ['crypt_stalker', 'bone_reaver', 'grave_brute', 'soul_reaper', 'crypt_warden', 'crimson_pharaoh', 'archlich', 'drowned_sailor', 'drowned_admiral', 'spartoi', 'bone_wyvern', 'bone_dragon', 'headless_executioner', 'vampire_count', 'charon', 'odysseus_shade', 'ash_conductor', 'headsman', 'empusa'])
     T(MC, 'entity_type', 'arthropod', ['weaver', 'broodling', 'scarab', 'deep_crawler', 'weaver_queen', 'lantern_moth', 'amber_wasp', 'geode_beetle', 'cannon_crab', 'moth_abbot', 'honey_empress', 'arachne'])
-    T(MC, 'entity_type', 'freeze_immune_entity_types', ['frost_knight', 'frost_shade', 'glacial_king', 'ice_mammoth', 'yeti', 'ancient_mammoth', 'frozen_librarian']); T(MC, 'entity_type', 'cannot_be_pushed_onto_boats', ALLB)
+    T(MC, 'entity_type', 'freeze_immune_entity_types', ['frost_knight', 'frost_shade', 'glacial_king', 'ice_mammoth', 'yeti', 'ancient_mammoth', 'frozen_librarian']); T(MC, 'entity_type', 'cannot_be_pushed_onto_boats', ALLB + ['origin'])
 # ------------------------------------------------------------ mundo
 BIOMES = [['plains', 'sunflower_plains', 'forest', 'birch_forest', 'flower_forest', 'meadow', 'old_growth_birch_forest', 'dappled_forest'], ['dark_forest', 'jungle', 'sparse_jungle', 'bamboo_jungle', 'pale_garden'], ['desert', 'badlands', 'wooded_badlands', 'savanna'], ['snowy_plains', 'ice_spikes', 'snowy_taiga'], ['swamp', 'mangrove_swamp'], ['windswept_hills', 'windswept_forest', 'windswept_gravelly_hills', 'stony_peaks', 'meadow', 'grove', 'cherry_grove', 'snowy_slopes', 'old_growth_spruce_taiga'], ['taiga', 'old_growth_pine_taiga', 'old_growth_spruce_taiga', 'plains', 'forest', 'savanna', 'savanna_plateau'], ['nether_wastes', 'basalt_deltas', 'crimson_forest'], ['soul_sand_valley', 'warped_forest'], ['end_highlands', 'end_midlands']]
 BIOMES += [ruins.G[r['bio']] for r in RU + MY]
@@ -186,6 +188,7 @@ def world():
         J(DT + f'worldgen/feature/{r}.json', {'type': 'potz:realm', 'realm': i}); J(DT + f'worldgen/placed_feature/{r}.json', {'feature': 'potz:' + r, 'placement': []})
         J(DT + f'worldgen/biome/{r}.json', {'attributes': {}, 'carvers': [], 'downfall': 0.0, 'effects': {'water_color': '#3f76e4'}, 'features': [['potz:' + r]], 'has_precipitation': False, 'temperature': .5}); es['biome.potz.' + r] = e; en['biome.potz.' + r] = n
         J(DT + f'dimension/{r}.json', {'type': 'potz:' + r, 'generator': {'type': 'minecraft:flat', 'settings': {'biome': 'potz:' + r, 'features': True, 'lakes': False, 'layers': [{'block': 'minecraft:structure_void', 'height': 1}], 'structure_overrides': []}}})
+    progress.world(J, T, DT, MC, pool, E)
 def vfx():
     P(A + 'textures/vfx/atlas.png', vfx_art.atlas()); J(A + 'textures/vfx/atlas.png.mcmeta', {'texture': {'blur': True, 'clamp': True}})
     # terreno que una habilidad pesada puede hundir: nada de construcciones, menas ni troncos
@@ -261,7 +264,7 @@ def retos():
     adv('horde_captain', 'horde_kill', 'minecraft:goat_horn', '¡Oh, capitán! ¡Mi capitán!', 'O Captain! My Captain!', 'Derrota al capitán de una horda', 'Defeat the captain of a horde', mod('captain'), 'goal', 80)
     c = mod('captain'); c['done']['conditions']['player'] = who(equipment={s: none for s, _ in SL}); adv('horde_bare', 'horde_captain', 'minecraft:golden_chestplate', 'Motín en ropa interior', 'Mutiny in Underwear', 'Derrota al capitán de una horda sin armadura', 'Defeat a horde captain while wearing no armor', c, 'challenge', 200)
 def text():
-    Q, a, b = quests.build(REALM[:10]); es.update(a); en.update(b); J(R + '/potz/quests.json', Q); J(R + '/potz/ruins.json', ruins.table()); J(R + '/potz/arsenal.json', arsenal.table())
+    Q, a, b = quests.build(REALM[:10]); es.update(a); en.update(b); J(R + '/potz/quests.json', Q); J(R + '/potz/ruins.json', ruins.table()); J(R + '/potz/arsenal.json', arsenal.table()); J(R + '/potz/systems.json', systems.table()); J(R + '/potz/guide.json', guide.build(DT, es, en))
     for k, e, n in TEXT: es[k] = e; en[k] = n
     import lore; lore.check(); [d.update({k: v[j] for k, *v in lore.TEXT}) for j, d in enumerate((es, en))]  # epítetos y consejos de jefes
     for w, e, n in ABIL: es[f'item.potz.{w}.ability'] = e; en[f'item.potz.{w}.ability'] = n
