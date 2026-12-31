@@ -21,11 +21,12 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * La magia de las 87 armas: un conjuro por arma. {@code k} es lo que pega el arma, {@code a} su color y {@code b} el del núcleo.
+ * La magia de las 99 armas: un conjuro por arma. {@code k} es lo que pega el arma, {@code a} su color y {@code b} el del núcleo.
  * El primer golpe a cada objetivo nunca baja de {@code k} (lo garantiza {@link Strike}); los multiplicadores menores que uno son repeticiones.
  */
 final class Arcana {
@@ -38,7 +39,40 @@ final class Arcana {
 	private static final Map<Player, java.util.ArrayDeque<Object[]>> PAST = new WeakHashMap<>();
 	private static final int DOT = Vfx.DOT, FIRE = Vfx.FIRE, SHARD = Vfx.SHARD, PETAL = Vfx.PETAL;
 
+	/** Contragolpe pendiente (Hoja Égida) y golpes absorbidos (Gong Resonante) de cada jugador. */
+	private static final Map<Player, Riposte> RIPOSTE = new WeakHashMap<>(); private static final Map<Player, float[]> GONG = new WeakHashMap<>();
+	private record Riposte(int until, Strike by, Consumer<LivingEntity> then) { }
+	/** Amparo de las armas de guardia: hasta cuándo y qué parte del daño pasa. Vale para todo, también para la ruina. */
+	private static final Map<Player, float[]> WARD = new WeakHashMap<>(); private static boolean warding;
+	private static void ward(Player p, int ticks, double pass) { float[] w = WARD.get(p); if (w == null || w[0] < p.tickCount || pass <= w[1]) WARD.put(p, new float[] {p.tickCount + ticks, (float) pass}); }
+	/** Matajefes y cuánto multiplican el daño a un jefe. */
+	private static final Map<String, Double> SLAYERS = Map.ofEntries(Map.entry("sentinel_pike", 1.6), Map.entry("shackle_chains", 1.6), Map.entry("hunter_kris", 1.6), Map.entry("tide_standard", 1.6), Map.entry("flaw_arbalest", 1.6), Map.entry("reaper_moon", 1.6),
+		Map.entry("posture_maul", 2.0), Map.entry("aegis_blade", 2.0), Map.entry("bastion_rod", 2.0), Map.entry("hourglass_orb", 2.0), Map.entry("solar_flail", 2.0), Map.entry("resonant_gong", 2.0));
+	/** Multiplicador contra jefes del arma que da este golpe: la del conjuro en marcha o, si no lo hay, la de la mano. */
+	static double slayer(net.minecraft.world.damagesource.DamageSource s) {
+		if (!(s.getEntity() instanceof Player p)) return 1; ItemStack arm = Strike.now != null && Strike.now.by == p ? Strike.now.arm : p.getMainHandItem();
+		return SLAYERS.getOrDefault(net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(arm.getItem()).getPath(), 1.0);
+	}
+
 	private Arcana() { }
+	private static java.lang.reflect.Method poise; private static boolean sought;
+	/** Daña la postura de un jefe; no hace nada con lo demás. */
+	static void poise(ServerLevel l, LivingEntity t, double amount) {
+		if (!(t instanceof PotzBoss)) return; if (!sought) { sought = true; try { poise = PotzBoss.class.getMethod("poise", ServerLevel.class, double.class); } catch (NoSuchMethodException e) { poise = null; } }
+		if (poise != null) try { poise.invoke(t, l, amount); } catch (ReflectiveOperationException e) { poise = null; }
+	}
+	/** Al repetir un golpe el juego vuelve a aplicarle la dificultad: esto la descuenta antes. */
+	private static float unscaled(ServerLevel l, net.minecraft.world.damagesource.DamageSource src, float x) { return !src.scalesWithDifficulty() ? x : switch (l.getDifficulty()) { case EASY -> x > 2 ? (x - 1) * 2 : x; case HARD -> x / 1.5f; default -> x; }; }
+	/** Un golpe recibido mientras el arma está en guardia: la égida lo devuelve; el gong lo amortigua y lo guarda. */
+	private static boolean guard(LivingEntity e, net.minecraft.world.damagesource.DamageSource src, float dmg) {
+		if (warding || !(e instanceof Player p) || !(p.level() instanceof ServerLevel l) || src.is(net.minecraft.tags.DamageTypeTags.BYPASSES_INVULNERABILITY)) return true;
+		if (src.getEntity() instanceof LivingEntity foe && foe != p) {
+			float[] g = GONG.get(p); if (g != null && g[1] >= p.tickCount) { g[0] += dmg; Vfx.shock(l, p.position(), 2.4, 1, 0x40ffff, 0xffffff, 9); snd(l, chest(p), SoundEvents.AMETHYST_BLOCK_RESONATE, 1, .6); }
+			// la ruina llega como segundo golpe del mismo ataque: tras el contragolpe nada pasa durante un segundo
+			Riposte r = RIPOSTE.get(p); if (r != null && r.until >= p.tickCount) { RIPOSTE.remove(p); ward(p, 20, 0); Fx.later(l, 1, () -> { if (Fx.here(l, p) && foe.isAlive()) Strike.with(r.by, () -> r.then.accept(foe)); }); return false; }
+		}
+		float[] w = WARD.get(p); if (w == null || w[0] < p.tickCount) return true; if (w[1] > 0) { warding = true; try { p.hurtServer(l, src, unscaled(l, src, dmg * w[1])); } finally { warding = false; } } return false;
+	}
 	private static void put(String id, int a, int b, int sigil, int pose, Spell s) { ALL.put(id, new Look(a, b, sigil, pose, s)); }
 
 	/** Lanza el conjuro de un arma: postura, sello y efecto. */
@@ -111,7 +145,8 @@ final class Arcana {
 	static void register() {
 		Quests.onPlayerSecond(Arcana::remember);
 		// quien renace conserva su número de entidad: sin esto heredaría el espejo y el pasado del cuerpo anterior
-		ServerPlayerEvents.AFTER_RESPAWN.register((old, now, alive) -> { MIRROR.remove(now); PAST.remove(now); }); ServerLifecycleEvents.SERVER_STOPPED.register(s -> { MIRROR.clear(); PAST.clear(); });
+		ServerPlayerEvents.AFTER_RESPAWN.register((old, now, alive) -> { MIRROR.remove(now); PAST.remove(now); RIPOSTE.remove(now); GONG.remove(now); WARD.remove(now); }); ServerLifecycleEvents.SERVER_STOPPED.register(s -> { MIRROR.clear(); PAST.clear(); RIPOSTE.clear(); GONG.clear(); WARD.clear(); });
+		net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents.ALLOW_DAMAGE.register(Arcana::guard);
 
 		// ------------------------------------------------ las catorce primeras
 		put("bone_sword", 0xd8ffa0, 0xffffff, Vfx.BONE, Vfx.P_SWEEP, (l, p, k, a, b) -> {
@@ -344,6 +379,57 @@ final class Arcana {
 			Vec3 c = aim(l, p, 20); snd(l, c, SoundEvents.TRIDENT_RIPTIDE_3.value(), 2, .6); Vfx.sigil(l, c, 7, Vfx.WAVE, a, b, 48); Vfx.tornado(l, c, Vec3.ZERO, 4.6, 3.2, a, b, 46);
 			Fx.repeat(l, p, 22, 2, i -> { if (i % 4 == 0) { Vfx.ring(l, c, 7 - i % 12 * .4, 2, b, 11); Fx.burst(l, ParticleTypes.SPLASH, c.add(0, .8, 0), 26, 2.6, .1); } for (LivingEntity t : Fx.foes(l, p, c, 7)) { drag(t, c, .3); if (i % 5 == 4) hit(p, t, k * .35); } });
 			at(l, p, 46, () -> { Vfx.spikes(l, c, Vec3.ZERO, 4, 6, 14, a, b, 20); Vfx.pillar(l, c, 2.2, 11, a, b, 20); boom(l, p, c, 6, k * 1.2, 2.6, a, b, t -> Fx.launch(t, 0, 1.1, 0)); });
+		});
+		// ------------------------------------------------ armas contra jefes
+		put("sentinel_pike", 0xffa040, 0xfff0d0, Vfx.SUN, Vfx.P_THRUST, (l, p, k, a, b) -> {
+			snd(l, eye(p), SoundEvents.TRIDENT_THROW.value(), 1.2, .8); Vfx.ghost(l, chest(p), p.getLookAngle(), 3, 2.6, Vfx.THRUST, arm(p), a, b, 12, null, 1); for (LivingEntity t : cone(l, p, 5, .7)) hit(p, t, k); ward(p, 60, .6); Vfx.aura(l, p, 1, 2.1, a, b, 60); Map<LivingEntity, Double> far = new HashMap<>(); Set<LivingEntity> done = new HashSet<>();
+			Fx.repeat(l, p, 30, 2, i -> { if (i % 5 == 0) Vfx.crescent(l, chest(p).add(flat(p).scale(1.4)), flat(p).scale(.4), 1.7, 0, a, b, 11); for (LivingEntity t : Fx.foes(l, p, p.position().add(0, 1, 0), 7)) { double d = t.distanceTo(p); Double was = far.put(t, d); if (was == null || was - d < .16 || d > 4.6 + t.getBbWidth() / 2 || t.position().subtract(p.position()).dot(flat(p)) < 0 || !done.add(t)) continue;
+				Vfx.ghost(l, chest(p), mid(t).subtract(chest(p)), 3.4, 2.8, Vfx.THRUST, arm(p), a, b, 13, null, 1); Vfx.blast(l, mid(t), 1.6, a, b); Vfx.shake(l, mid(t), 1.2, 10); snd(l, mid(t), SoundEvents.TRIDENT_HIT, 1.5, .7); hit(p, t, k * 1.7); poise(l, t, 18); Fx.shove(t, p.position(), .7, .25); } });
+		});
+		put("shackle_chains", 0x8090ff, 0xe0e4ff, Vfx.WEB, Vfx.P_CAST, (l, p, k, a, b) -> {
+			List<LivingEntity> ts = cone(l, p, 14, .3).stream().limit(6).toList(); snd(l, eye(p), SoundEvents.CHAIN_PLACE, 2, .6); Vfx.shock(l, p.position(), 4, .8, a, b, 12);
+			for (LivingEntity t : ts) { boolean boss = t instanceof PotzBoss; int hold = boss ? 30 : 100; hit(p, t, k * 1.1); if (boss) { Fx.effect(t, MobEffects.SLOWNESS, 100, 1); poise(l, t, 12); } else stun(t, hold); Vfx.sigil(l, t.position(), 1 + t.getBbWidth(), Vfx.WEB, a, b, hold); Vfx.chain(l, chest(p), mid(t), .14, a, b, 14); for (int i = 0; i < 4; i++) Vfx.chain(l, spot(l, t.position(), i * 1.571 + .6, 1.6 + t.getBbWidth()), mid(t), .1, a, b, hold); }
+			at(l, p, 40, () -> { for (LivingEntity t : ts) if (t.isAlive()) { hit(p, t, k * .7); Vfx.puff(l, mid(t), 1.3, 9, a, b, 14, Vfx.CHAINS); snd(l, mid(t), SoundEvents.CHAIN_BREAK, 1.4, .8); } });
+		});
+		put("posture_maul", 0x70e0d0, 0xffe8b0, Vfx.GEAR, Vfx.P_SLAM, (l, p, k, a, b) -> smash(l, p, 4.8, a, b, c -> { snd(l, c, SoundEvents.ANVIL_LAND, 1.6, .6); boom(l, p, c, 4, k * 1.5, 1.6, a, b, t -> { poise(l, t, 45); if (!(t instanceof PotzBoss)) stun(t, 40); for (int s = 0; s < 3; s++) Vfx.slash(l, mid(t), new Vec3(Math.cos(s * 2.1), .2, Math.sin(s * 2.1)), 1.8, s * .9 - .9, 2.6, a, b, 12); }); }));
+		put("aegis_blade", 0xffd070, 0xffffff, Vfx.GREEK, Vfx.P_THRUST, (l, p, k, a, b) -> {
+			snd(l, eye(p), SoundEvents.SHIELD_BLOCK.value(), 1.4, 1.1); Vfx.sigil(l, chest(p).add(flat(p).scale(1.1)), flat(p), 1.3, Vfx.GREEK, a, b, 22, p); cut(l, p, 3.8, .3, 2.2, a, b, 11); for (LivingEntity t : cone(l, p, 4.4, .4)) { hit(p, t, k); Fx.shove(t, p.position(), .5, .2); }
+			RIPOSTE.put(p, new Riposte(p.tickCount + 20, Strike.now, t -> { snd(l, eye(p), SoundEvents.SHIELD_BLOCK.value(), 2, .7); snd(l, eye(p), SoundEvents.ANVIL_LAND, .8, 1.7); Vfx.blast(l, chest(p).add(flat(p)), 2, a, b); Vfx.shake(l, p.position(), 1.6, 10); Vfx.pose(l, p, Vfx.P_SWEEP, 14); Vfx.beam(l, chest(p), mid(t), .24, a, b, 13); Vfx.slash(l, mid(t), flat(p), 2.8, .7, 3, a, b, 13); Vfx.slash(l, mid(t), flat(p), 2.8, -.7, 3, a, b, 13); hit(p, t, k * 3); poise(l, t, 40); p.heal(2); }));
+		});
+		put("hunter_kris", 0xffb030, 0xff7050, Vfx.EYE, Vfx.P_THRUST, (l, p, k, a, b) -> {
+			snd(l, eye(p), SoundEvents.TRIDENT_THROW.value(), 1, 1.6); cut(l, p, 3.4, .6, 2.2, a, b, 10); LivingEntity t = cone(l, p, 16, .75).stream().filter(p::hasLineOfSight).findFirst().orElse(null); if (t == null) return; Vfx.beam(l, chest(p), mid(t), .1, a, b, 10); hit(p, t, k); float was = t.getHealth();
+			Fx.repeat(l, p, 6, 10, i -> { if (t.isAlive()) { Vfx.sigil(l, mid(t).add(0, t.getBbHeight() * .5 + .8, 0), Fx.flat(p.position().subtract(t.position())), .6 + i * .12, Vfx.EYE, a, b, 11, null); snd(l, mid(t), SoundEvents.NOTE_BLOCK_HAT.value(), 1, .8 + i * .16); } });
+			at(l, p, 60, () -> { if (!t.isAlive()) return; double lost = Math.max(0, was - t.getHealth()); Vfx.blast(l, mid(t), 2.6, a, b); Vfx.shock(l, t.position(), 3.6, 1.6, a, b, 14); Vfx.shake(l, mid(t), 1.6, 12); snd(l, mid(t), SoundEvents.GENERIC_EXPLODE.value(), 1.2, 1.5); hit(p, t, k + Math.min(k * 2.5, lost * .35)); poise(l, t, 15); for (LivingEntity o : Fx.foes(l, p, t.position(), 3.4)) if (o != t) hit(p, o, k * .6); });
+		});
+		put("tide_standard", 0x60f0e0, 0xff9ab8, Vfx.WAVE, Vfx.P_SLAM, (l, p, k, a, b) -> {
+			Vec3 c = Fx.ground(l, p.position().add(flat(p).scale(1.2)).add(0, 1, 0)); snd(l, c, SoundEvents.RAID_HORN.value(), 3, 1.5); Vfx.ghost(l, c.add(0, 1.6, 0), flat(p), 3.4, 0, Vfx.HOVER, arm(p), a, b, 160, null, 1); Vfx.sigil(l, c, 6, Vfx.WAVE, a, b, 160); Vfx.pillar(l, c, .7, 7, a, b, 24); area(l, p, c, 6, k, a, b, t -> Fx.shove(t, c, .6, .3));
+			Fx.repeat(l, p, 8, 20, i -> { Vfx.shock(l, c, 6, .8, a, b, 18); snd(l, c, SoundEvents.PLAYER_SPLASH, .7, 1.2); for (Player q : l.getEntitiesOfClass(Player.class, new net.minecraft.world.phys.AABB(c, c).inflate(6))) { q.heal(3); ward(q, 25, .65); if (i % 4 == 0) Fx.effect(q, MobEffects.STRENGTH, 100, 0); Vfx.puff(l, chest(q), 1, 6, a, b, 14, PETAL); } if (i > 0) for (LivingEntity t : Fx.foes(l, p, c, 6)) { hit(p, t, k * .25); Fx.effect(t, MobEffects.SLOWNESS, 30, 0); } });
+		});
+		put("bastion_rod", 0x60ffa0, 0xf8ffd0, Vfx.ARCANE, Vfx.P_LIFT, (l, p, k, a, b) -> {
+			Vec3 c = p.position(); snd(l, c, SoundEvents.BEACON_ACTIVATE, 2, 1.3); Vfx.dome(l, c, 5.5, a, b, 120, null); Vfx.sigil(l, c, 5.5, Vfx.ARCANE, a, b, 120); area(l, p, c, 5.5, k, a, b, t -> Fx.shove(t, c, 1, .35));
+			Fx.repeat(l, p, 60, 2, i -> { var box = new net.minecraft.world.phys.AABB(c, c).inflate(6.5); for (Projectile q : l.getEntitiesOfClass(Projectile.class, box)) if (!(q.getOwner() instanceof Player)) { Vfx.blast(l, q.position(), .9, a, b); snd(l, q.position(), SoundEvents.SHIELD_BLOCK.value(), 1, 1.6); q.discard(); }
+				if (i % 10 == 0) { for (Player q : l.getEntitiesOfClass(Player.class, box)) if (q.position().distanceTo(c) < 6) { ward(q, 25, .35); if (i == 0) Fx.effect(q, MobEffects.ABSORPTION, 160, 2); } if (i > 0) for (LivingEntity t : Fx.foes(l, p, c, 5.5)) { hit(p, t, k * .3); Fx.shove(t, c, .5, .15); } } });
+		});
+		put("flaw_arbalest", 0x80a8ff, 0xffffff, Vfx.EYE, Vfx.P_BOW, (l, p, k, a, b) -> {
+			Vfx.charge(l, eye(p).add(p.getLookAngle().scale(1.6)), .5, a, b, 8, p); snd(l, eye(p), SoundEvents.CROSSBOW_LOADING_END.value(), 1.4, .8);
+			at(l, p, 8, () -> { Vec3 o = eye(p), d = p.getLookAngle(); double len = solid(l, p, 40); LivingEntity t = Strike.sighted(l, p, 40); if (t != null && !Strike.may(p, t)) t = null; Vec3 e = t == null ? o.add(d.scale(len)) : t.getBoundingBox().inflate(.3).clip(o, o.add(d.scale(41))).orElse(mid(t)); snd(l, o, SoundEvents.CROSSBOW_SHOOT, 2, .7); Vfx.beam(l, o.add(d).add(0, -.2, 0), e, .16, a, b, 13); Vfx.shake(l, o, 1, 6); Vfx.blast(l, e, 1.2, a, b); if (t == null) return;
+				boolean head = e.y > t.getY() + t.getBbHeight() * .7; hit(p, t, k * (head ? 2.8 : 1.4)); if (head) { poise(l, t, 30); Vfx.sigil(l, e, d.scale(-1), 1.4, Vfx.EYE, a, b, 20, null); Fx.burst(l, ParticleTypes.CRIT, e, 26, .3, .4); snd(l, e, SoundEvents.PLAYER_ATTACK_CRIT, 2, .8); } });
+		});
+		put("hourglass_orb", 0xfff0a0, 0x9ab0ff, Vfx.CLOCK, Vfx.P_LIFT, (l, p, k, a, b) -> {
+			snd(l, eye(p), SoundEvents.BELL_RESONATE, 2, 1.3); Vfx.dome(l, p.position(), 8, a, b, 120, p); Vfx.sigil(l, p.position(), 7, Vfx.CLOCK, a, b, 120); area(l, p, p.position(), 8, k, a, b, null); Set<Projectile> slow = new HashSet<>();
+			Fx.repeat(l, p, 120, 1, i -> { for (Projectile q : l.getEntitiesOfClass(Projectile.class, p.getBoundingBox().inflate(8))) if (!(q.getOwner() instanceof Player) && slow.add(q)) { q.setDeltaMovement(q.getDeltaMovement().scale(.3)); q.needsSync = true; Vfx.puff(l, q.position(), .7, 5, a, b, 14, DOT); } if (i % 20 == 0) for (LivingEntity t : Fx.foes(l, p, p.position(), 8)) { Fx.effect(t, MobEffects.SLOWNESS, 30, t instanceof PotzBoss ? 1 : 3); if (i > 0) hit(p, t, k * .25); } });
+		});
+		put("reaper_moon", 0xff3058, 0xffd0d0, Vfx.BLOOD, Vfx.P_SWEEP, (l, p, k, a, b) -> {
+			snd(l, eye(p), SoundEvents.TRIDENT_THROW.value(), 1.4, .5); Vfx.ghost(l, p.position().add(0, 1, 0), flat(p), 4.2, .6, Vfx.SPIN, arm(p), a, b, 16, p, 1);
+			at(l, p, 6, () -> { cut(l, p, 6, .2, 3, a, b, 14); Vfx.crescent(l, chest(p), flat(p).scale(4), 3, .1, a, b, 11); Vfx.shake(l, p.position(), 1.4, 12); for (LivingEntity t : cone(l, p, 6.5, .1)) { double left = t.getHealth() / t.getMaxHealth(); boolean end = left < .3; hit(p, t, k * (1.1 + 1.7 * (1 - left))); if (end) { Vfx.pillar(l, t.position(), .8 + t.getBbWidth() * .4, 7, a, b, 18); snd(l, mid(t), SoundEvents.BELL_BLOCK, 1.4, .5); } if (!t.isAlive()) { p.heal(6); Fx.effect(p, MobEffects.SPEED, 100, 1); Vfx.beam(l, mid(t), chest(p), .14, a, b, 16); } } });
+		});
+		put("solar_flail", 0xffb020, 0xfff8d0, Vfx.SUN, Vfx.P_SPIN, (l, p, k, a, b) -> {
+			Vfx.ghost(l, p.position().add(0, 1, 0), flat(p), 3.6, .8, Vfx.SPIN, arm(p), a, b, 24, p, 1); Fx.repeat(l, p, 2, 10, i -> { snd(l, eye(p), SoundEvents.BLAZE_SHOOT, 1.2, .7 + i * .2); Vfx.puff(l, chest(p), 3.4, 14, a, b, 14, FIRE); area(l, p, p.position(), 4.6, k * .7, a, b, t -> { t.igniteForSeconds(5); poise(l, t, 10); }); });
+			at(l, p, 20, () -> { Vfx.pose(l, p, Vfx.P_SLAM, 20); smash(l, p, 5, a, b, c -> { Vfx.pillar(l, c, 1.8, 13, a, b, 22); boom(l, p, c, 5, k * 1.8, 2.6, a, b, t -> { t.igniteForSeconds(8); poise(l, t, 40); }); }); });
+		});
+		put("resonant_gong", 0x40ffff, 0xffffff, Vfx.WAVE, Vfx.P_LIFT, (l, p, k, a, b) -> {
+			float[] kept = {0, p.tickCount + 62}; GONG.put(p, kept); ward(p, 62, .2); snd(l, eye(p), SoundEvents.BELL_BLOCK, 3, .4); area(l, p, p.position(), 5, k * .8, a, b, null); Vfx.dome(l, p.position(), 2.4, a, b, 60, p); Vfx.charge(l, chest(p).add(0, 2, 0), 1, a, b, 58, p);
+			at(l, p, 60, () -> { GONG.remove(p, kept); double back = Math.min(k * 4, kept[0] * 1.5); Vec3 c = p.position(); snd(l, c, SoundEvents.WARDEN_SONIC_BOOM, 2, .8); snd(l, c, SoundEvents.BELL_RESONATE, 3, .6); Vfx.pose(l, p, Vfx.P_SLAM, 18); Vfx.shake(l, c, 2.4, 18); for (int i = 0; i < 3; i++) Vfx.shock(l, c, 5 + i * 2.5, 2.4 - i * .5, a, b, 13 + i * 3); strike(l, p, c, 10, k * 1.4 + back, t -> { poise(l, t, 20 + back * .5); Fx.shove(t, c, .9, .35); }); });
 		});
 	}
 

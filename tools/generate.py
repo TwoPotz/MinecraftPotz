@@ -128,6 +128,8 @@ def recipes():
         key = {'X': id + '_essence', 'I': TNAMES[t] + '_ingot'}
         for k, p in (('helmet', ['XIX', 'X X']), ('chestplate', ['X X', 'XIX', 'XXX']), ('leggings', ['XIX', 'X X', 'X X']), ('boots', ['X X', 'X X'])): shaped(f'{id}_{k}', p, key if any('I' in q for q in p) else {'X': id + '_essence'})
         shaped(ARMOF[id], [' XI', ' SX', 'S  '], {**key, 'S': 'minecraft:stick' if t < 3 else 'minecraft:blaze_rod'})
+    for a in arsenal.ARMS: # matajefes: su esencia, tres lingotes infernales o del vacío y una esencia de nivel alto
+        if a['src'].startswith('forge_'): e = a['src'][6:]; shaped(a['id'], ['XIX', 'IRI', ' S '], {'X': e + '_essence', 'I': TNAMES[a['tier']] + '_ingot', 'R': ('crimson' if a['tier'] == 3 else 'echo' if e == 'sun' else 'sun') + '_essence', 'S': 'minecraft:blaze_rod'})
     shaped('horde_horn', ['RGR', ' B '], {'R': '#potz:raw_materials', 'G': 'minecraft:gold_ingot', 'B': 'minecraft:bone_block'}, cat='misc')
     shaped('altar_core', ['OMO', 'MEM', 'OMO'], {'O': 'minecraft:obsidian', 'M': '#potz:raw_materials', 'E': 'minecraft:ender_pearl'}, cat='misc'); shapeless('vital_elixir', ['minecraft:glass_bottle', 'minecraft:glass_bottle', 'minecraft:golden_carrot', '#potz:raw_materials', 'minecraft:sweet_berries'], 2); shapeless('quest_book', ['minecraft:book', 'minecraft:lapis_lazuli']); shapeless('dungeon_compass', ['minecraft:compass', 'minecraft:amethyst_shard', 'minecraft:gold_ingot'])
     for k in TEMPLATES:

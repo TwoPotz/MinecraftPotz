@@ -114,9 +114,9 @@ public class PotzTests {
 		});
 	}
 
-	/** Las 87 armas lanzan su habilidad y dañan. */
-	@GameTest(maxTicks = 3700, padding = 20) public void armas_a(GameTestHelper h) { armas(h, 0); }
-	@GameTest(maxTicks = 3700, padding = 20) public void armas_b(GameTestHelper h) { armas(h, 1); }
+	/** Las 99 armas lanzan su habilidad y dañan. */
+	@GameTest(maxTicks = 4200, padding = 20) public void armas_a(GameTestHelper h) { armas(h, 0); }
+	@GameTest(maxTicks = 4200, padding = 20) public void armas_b(GameTestHelper h) { armas(h, 1); }
 	private static void armas(GameTestHelper h, int half) {
 		ServerLevel l = h.getLevel(); Vec3 c = h.absoluteVec(new Vec3(4, 90, 4)); for (int x = -14; x <= 14; x++) for (int z = -14; z <= 14; z++) l.setBlock(BlockPos.containing(c).offset(x, -1, z), Blocks.BEDROCK.defaultBlockState(), 2);
 		ServerPlayer p = player(h, c); List<PotzWeapon> ws = new ArrayList<>(); Content.items().forEach(i -> { if (i instanceof PotzWeapon w) ws.add(w); }); int total = ws.size(); for (int i = total - 1; i >= 0; i--) if (i % 2 != half) ws.remove(i); List<String> dud = new ArrayList<>();
@@ -125,7 +125,7 @@ public class PotzTests {
 			p.teleportTo(c.x, c.y, c.z); p.setDeltaMovement(Vec3.ZERO); PotzMob m = spawn(l, "magma_brute", c.add(0, 0, 3.4)); m.setNoAi(true); p.setYRot(0); p.setYHeadRot(0); p.setXRot(5); ItemStack s = new ItemStack(ws.get(n)); p.setItemInHand(InteractionHand.MAIN_HAND, s); ws.get(n).use(l, p, InteractionHand.MAIN_HAND);
 			h.runAfterDelay(74, () -> { if (m.getHealth() >= m.getMaxHealth()) dud.add(BuiltInRegistries.ITEM.getKey(ws.get(n)).getPath()); m.discard(); });
 		}); }
-		h.runAfterDelay(20 + ws.size() * 80L - 10, () -> { l.getServer().getPlayerList().remove(p); h.assertTrue(total == 87, "armas " + total); Potz.LOG.info("PRUEBA armas sin efecto: {}", dud); dud.removeAll(List.of("weaver_dagger", "caduceus", "clock_hand", "mirror_blade", "faceless_mask", "stolen_second", "sphinx_tablet", "icarus_wings", "champion_gladius")); h.assertTrue(dud.isEmpty(), "sin daño: " + dud); h.succeed(); });
+		h.runAfterDelay(20 + ws.size() * 80L - 10, () -> { l.getServer().getPlayerList().remove(p); h.assertTrue(total == 99, "armas " + total); Potz.LOG.info("PRUEBA armas sin efecto: {}", dud); dud.removeAll(List.of("weaver_dagger", "caduceus", "clock_hand", "mirror_blade", "faceless_mask", "stolen_second", "sphinx_tablet", "icarus_wings", "champion_gladius")); h.assertTrue(dud.isEmpty(), "sin daño: " + dud); h.succeed(); });
 	}
 
 	/** El martillo abre el terreno natural y deja intactos cofre, tablas y cristal; con la regla apagada no toca nada. */
@@ -139,7 +139,7 @@ public class PotzTests {
 		h.runAfterDelay(50, () -> { int off = dug.getAsInt(); l.getServer().getCommands().performPrefixedCommand(l.getServer().createCommandSourceStack().withSuppressedOutput(), "gamerule potz:ability_craters true"); p.teleportTo(o.getX() + .5, o.getY(), o.getZ() + .5); hit.run();
 			h.runAfterDelay(50, () -> { int on = dug.getAsInt(); Potz.LOG.info("PRUEBA cráteres: regla apagada {} bloques, encendida {}", off, on); keep.forEach((q, b) -> h.assertTrue(l.getBlockState(q).is(b), "rompió " + b)); l.getServer().getPlayerList().remove(p); h.assertTrue(off == 0, "rompió con la regla apagada"); h.assertTrue(on > 5, "no abrió cráter"); h.succeed(); }); });
 	}
-	/** Cualquier objetivo al que se apunta recibe, como mínimo, el daño del arma: con las 87 y sin excepciones. */
+	/** Cualquier objetivo al que se apunta recibe, como mínimo, el daño del arma: con las 99 y sin excepciones. */
 	@GameTest(maxTicks = 1500, padding = 20) public void dano_vaca(GameTestHelper h) { dano(h, "cow"); }
 	@GameTest(maxTicks = 1500, padding = 20) public void dano_zombi(GameTestHelper h) { dano(h, "zombie"); }
 	@GameTest(maxTicks = 1500, padding = 20) public void dano_aldeano(GameTestHelper h) { dano(h, "villager"); }
