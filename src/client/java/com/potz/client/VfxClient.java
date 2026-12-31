@@ -21,9 +21,11 @@ import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderContext;
 import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents;
+import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.player.PlayerModel;
+import net.minecraft.client.renderer.BindGroupLayouts;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.renderer.OrderedSubmitNodeCollector;
 import net.minecraft.client.renderer.SubmitNodeCollector;
@@ -31,8 +33,10 @@ import net.minecraft.client.renderer.entity.state.AvatarRenderState;
 import net.minecraft.client.renderer.item.ItemStackRenderState;
 import net.minecraft.client.renderer.rendertype.RenderSetup;
 import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.HumanoidArm;
@@ -48,7 +52,11 @@ import org.joml.Vector3f;
 /** Motor de efectos: mallas con textura y mezcla aditiva, animadas en el cliente a partir de los avisos {@link Vfx}. */
 public final class VfxClient {
 	private static final int FULL = 0xF000F0, MAX = 420; private static final float PI = Mth.PI, TAU = Mth.TWO_PI;
-	private static final RenderType ADD = type("vfx_add", BlendFunction.LIGHTNING), MIX = type("vfx_mix", BlendFunction.TRANSLUCENT);
+	private static final Identifier ATLAS = Potz.id("textures/vfx/atlas.png");
+	private static final RenderPipeline ADD_PIPE = pipe("vfx_add", BlendFunction.LIGHTNING, RenderPipelines.ENTITY_NO_LIGHTMAP_SNIPPET), MIX_PIPE = pipe("vfx_mix", BlendFunction.TRANSLUCENT, RenderPipelines.ENTITY_SNIPPET);
+	private static final boolean OWN = shaders();
+	private static final RenderType ADD = OWN ? RenderType.create("potz_vfx_add", RenderSetup.builder(ADD_PIPE).setOitPipelines(RenderPipelines.OIT_EYES).withTexture("Sampler0", ATLAS).createRenderSetup()) : RenderTypes.entityTranslucentEmissive(ATLAS);
+	private static final RenderType MIX = OWN ? RenderType.create("potz_vfx_mix", RenderSetup.builder(MIX_PIPE).setOitPipelines(RenderPipelines.OIT_EYES).withTexture("Sampler0", ATLAS).useLightmap().useOverlay().createRenderSetup()) : RenderTypes.entityTranslucentEmissive(ATLAS);
 	private static final List<Live> LIVE = new ArrayList<>();
 	private static final Map<Bolt, ArrayDeque<Vec3>> TRAILS = new HashMap<>();
 	private static final Map<Integer, Live> POSES = new HashMap<>();
@@ -57,9 +65,20 @@ public final class VfxClient {
 
 	private static final class Live { final Vfx f; final int born; final int seed; ItemStackRenderState[] items; Entity on; Live(Vfx f, int born) { this.f = f; this.born = born; this.seed = Mth.floor(f.x() * 31 + f.z() * 17 + f.y() * 7) + born * 13 + f.kind().ordinal(); } }
 
-	private static RenderType type(String id, BlendFunction blend) {
-		RenderPipeline p = RenderPipelines.register(RenderPipeline.builder(RenderPipelines.ENTITY_NO_LIGHTMAP_SNIPPET, RenderPipelines.EYES_SNIPPET).withLocation(Potz.id("pipeline/" + id)).withCull(false).withColorTargetState(new ColorTargetState(blend)).withDepthStencilState(new DepthStencilState(CompareOp.GREATER_THAN_OR_EQUAL, false)).build());
-		return RenderType.create("potz_" + id, RenderSetup.builder(p).setOitPipelines(RenderPipelines.OIT_EYES).withTexture("Sampler0", Potz.id("textures/vfx/atlas.png")).createRenderSetup());
+	private static RenderPipeline pipe(String id, BlendFunction blend, RenderPipeline.Snippet base) {
+		var b = RenderPipeline.builder(base, RenderPipelines.EYES_SNIPPET).withLocation(Potz.id("pipeline/" + id)).withCull(false).withColorTargetState(new ColorTargetState(blend)).withDepthStencilState(new DepthStencilState(CompareOp.GREATER_THAN_OR_EQUAL, false));
+		return RenderPipelines.register((base == RenderPipelines.ENTITY_SNIPPET ? b.withBindGroupLayout(BindGroupLayouts.SAMPLER1) : b).build());
+	}
+	/**
+	 * Con un pack de shaders, Iris alarga cada vértice y solo cambia el programa de los pipelines que conoce: uno propio sin asignar lee los
+	 * vértices con otro tamaño y salen triángulos negros por toda la pantalla. Falso si Iris está y no los acepta: entonces se usan los del juego.
+	 */
+	private static boolean shaders() {
+		if (!FabricLoader.getInstance().isModLoaded("iris")) return true;
+		try {
+			Class<?> api = Class.forName("net.irisshaders.iris.api.v0.IrisApi"), prog = Class.forName("net.irisshaders.iris.api.v0.IrisProgram"); Object iris = api.getMethod("getInstance").invoke(null); var assign = api.getMethod("assignPipeline", RenderPipeline.class, prog);
+			assign.invoke(iris, ADD_PIPE, prog.getField("EMISSIVE_ENTITIES").get(null)); assign.invoke(iris, MIX_PIPE, prog.getField("ENTITIES_TRANSLUCENT").get(null)); return true;
+		} catch (ReflectiveOperationException | LinkageError e) { Potz.LOG.warn("Iris no aceptó los efectos propios; se dibujan con los del juego", e); return false; }
 	}
 
 	static void register() {
