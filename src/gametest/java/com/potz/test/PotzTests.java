@@ -223,4 +223,18 @@ public class PotzTests {
 		} }); }
 		h.runAfterDelay(30 + rounds * len, () -> { for (var k : l.getForceLoadedChunks().toLongArray()) l.setChunkForced(net.minecraft.world.level.ChunkPos.getX(k), net.minecraft.world.level.ChunkPos.getZ(k), false); Potz.LOG.info("PRUEBA movimiento: {} fallos {}{}", bad.size(), bad, out); h.assertTrue(bad.isEmpty(), "movimiento: " + bad.size()); h.succeed(); });
 	}
+
+	/** Las armas y sets matajefes valen lo que dicen contra un jefe final, frente a la mejor netherite. */
+	@GameTest(maxTicks = 100, padding = 24)
+	public void ventaja(GameTestHelper h) {
+		ServerLevel l = h.getLevel(); Vec3 c = h.absoluteVec(new Vec3(2, 3, 2)); ServerPlayer p = player(h, c); StringBuilder out = new StringBuilder(); List<String> bad = new ArrayList<>(); var slots = new EquipmentSlot[] {EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET}; String[] parts = {"helmet", "chestplate", "leggings", "boots"};
+		var prot = l.registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Enchantments.PROTECTION); float[] base = {0, 0};
+		h.runAfterDelay(5, () -> {
+			for (String id : List.of("netherite", "reaper_moon", "posture_maul")) { p.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(id.equals("netherite") ? Items.NETHERITE_SWORD : Content.item(id))); PotzMob b = spawn(l, "architect", c.add(4, 0, 0)); b.setNoAi(true); float was = b.getHealth(); b.hurtServer(l, l.damageSources().playerAttack(p), 30); float d = was - b.getHealth(); b.discard(); if (base[0] == 0) base[0] = d; out.append(String.format(" %s=%.2f(x%.2f)", id, d, d / base[0])); if (d < base[0] * (id.equals("netherite") ? 1 : id.equals("reaper_moon") ? 1.5 : 1.9)) bad.add(id); }
+			PotzMob b = spawn(l, "architect", c.add(4, 0, 0)); b.setNoAi(true); p.setItemSlot(EquipmentSlot.MAINHAND, ItemStack.EMPTY);
+			for (String set : List.of("netherite", "duelist", "hunter")) { for (int i = 0; i < 4; i++) { ItemStack a = new ItemStack(set.equals("netherite") ? List.of(Items.NETHERITE_HELMET, Items.NETHERITE_CHESTPLATE, Items.NETHERITE_LEGGINGS, Items.NETHERITE_BOOTS).get(i) : Content.item(set + "_" + parts[i])); a.enchant(prot, 4); p.setItemSlot(slots[i], a); }
+				p.removeAllEffects(); p.setHealth(p.getMaxHealth()); p.damageCooldownTime = 0; float was = p.getHealth(); Fx.hurt(b, p, b.spec.dmg(), b.spec.ruin()); float d = was - p.getHealth(); if (base[1] == 0) base[1] = d; out.append(String.format(" %s: recibe %.2f (%.0f%%)", set, d, 100 * d / base[1])); if (!set.equals("netherite") && d > base[1] * .7) bad.add(set + " protege poco"); }
+			b.discard(); Potz.LOG.info("PRUEBA ventaja:{} fallos {}", out, bad); l.getServer().getPlayerList().remove(p); h.assertTrue(bad.isEmpty(), "ventaja " + bad); h.succeed();
+		});
+	}
 }
