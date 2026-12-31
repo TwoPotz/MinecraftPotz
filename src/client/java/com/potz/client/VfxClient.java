@@ -284,7 +284,7 @@ public final class VfxClient {
 				band(x, y + h, z, r0, r, FILL, 0x0a0810, .34f * al, true); band(x, y + h + .004, z, r - w * 2.4f, r + w * 1.4f, FILL, 0x0a0810, .75f * al, true);
 				band(x, y + h + .008, z, r0, r, FILL, c, .2f * al, false); if (g > r0 + .05f) { band(x, y + h + .012, z, r0, g, FILL, c, (.5f + .35f * hit) * al, false); band(x, y + h + .016, z, Math.max(r0, g - w * 1.6f), g, FILL, hi, .75f * al, false); }
 				under = 1; band(x, y + h + .02, z, r - w, r + w * .5f, FILL, c, al, false); under = 0; band(x, y + h + .024, z, r - w * .4f, r + w * .4f, FILL, hi, (.55f + .45f * hit) * al, false); under = .4f;
-				tube(x, y + h, z, r, r, .35f + .55f * p + .25f * hit, 7, Math.round(r * 4) * 2, now * .012f, c, (.3f + .25f * p + .2f * hit) * al);
+				tube(x, y + h, z, r, r, .35f + .55f * p + .25f * hit, 7, Math.round(r * 4) * 2, f.v() == 1 ? 0 : now * .012f, c, (.3f + .25f * p + .2f * hit) * al);
 				if (f.v() == 1) { for (int i = 0; i < 2; i++) { float q = arc0 + arc * i; Vec3 k = new Vec3(Mth.cos(q) * r, 0, Mth.sin(q) * r), sd = new Vec3(-Mth.sin(q), 0, Mth.cos(q)); strip(x, y + h + .018, z, k, sd, 0, 1, -w * 1.3f, w * 1.3f, FILL, 0, 0, 0x0a0810, .6f * al, true); under = 1; strip(x, y + h + .02, z, k, sd, 0, 1, -w * .6f, w * .6f, FILL, 0, 0, c, al, false); } arc0 = 0; arc = TAU; }
 				if (r0 > .5f) { band(x, y + h + .018, z, r0 - w * 1.4f, r0 + w * 1.4f, FILL, 0x0a0810, .7f * al, true); under = 1; band(x, y + h + .02, z, r0 - w * .7f, r0 + w * .5f, FILL, 0x60ff80, al, false); }
 			}
