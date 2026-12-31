@@ -1,0 +1,1153 @@
+{
+  "parent": "potz:arms_wands",
+  "display": {
+    "icon": {
+      "id": "potz:devourer_edge"
+    },
+    "title": {
+      "translate": "advancements.potz.arms_all.title"
+    },
+    "description": {
+      "translate": "advancements.potz.arms_all.description"
+    },
+    "frame": "challenge"
+  },
+  "criteria": {
+    "bone_sword": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "potz:bone_sword"
+          }
+        ]
+      }
+    },
+    "weaver_dagger": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "potz:weaver_dagger"
+          }
+        ]
+      }
+    },
+    "reaver_scythe": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "potz:reaver_scythe"
+          }
+        ]
+      }
+    },
+    "frost_sword": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "potz:frost_sword"
+          }
+        ]
+      }
+    },
+    "frost_staff": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "potz:frost_staff"
+          }
+        ]
+      }
+    },
+    "storm_spear": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "potz:storm_spear"
+          }
+        ]
+      }
+    },
+    "storm_hammer": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "potz:storm_hammer"
+          }
+        ]
+      }
+    },
+    "pharaoh_staff": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "potz:pharaoh_staff"
+          }
+        ]
+      }
+    },
+    "infernal_greatsword": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "potz:infernal_greatsword"
+          }
+        ]
+      }
+    },
+    "soul_scythe": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "potz:soul_scythe"
+          }
+        ]
+      }
+    },
+    "ember_staff": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "potz:ember_staff"
+          }
+        ]
+      }
+    },
+    "void_blade": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "potz:void_blade"
+          }
+        ]
+      }
+    },
+    "void_staff": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "potz:void_staff"
+          }
+        ]
+      }
+    },
+    "devourer_edge": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "potz:devourer_edge"
+          }
+        ]
+      }
+    },
+    "ember_wand": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "potz:ember_wand"
+          }
+        ]
+      }
+    },
+    "honey_wand": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "potz:honey_wand"
+          }
+        ]
+      }
+    },
+    "gear_wand": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "potz:gear_wand"
+          }
+        ]
+      }
+    },
+    "ink_wand": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "potz:ink_wand"
+          }
+        ]
+      }
+    },
+    "caduceus": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "potz:caduceus"
+          }
+        ]
+      }
+    },
+    "tide_wand": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "potz:tide_wand"
+          }
+        ]
+      }
+    },
+    "jade_wand": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "potz:jade_wand"
+          }
+        ]
+      }
+    },
+    "porcelain_wand": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "potz:porcelain_wand"
+          }
+        ]
+      }
+    },
+    "gale_wand": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "potz:gale_wand"
+          }
+        ]
+      }
+    },
+    "star_wand": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "potz:star_wand"
+          }
+        ]
+      }
+    },
+    "blood_wand": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "potz:blood_wand"
+          }
+        ]
+      }
+    },
+    "sun_wand": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "potz:sun_wand"
+          }
+        ]
+      }
+    },
+    "sonic_wand": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "potz:sonic_wand"
+          }
+        ]
+      }
+    },
+    "moth_lantern": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "potz:moth_lantern"
+          }
+        ]
+      }
+    },
+    "rusted_anchor": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "potz:rusted_anchor"
+          }
+        ]
+      }
+    },
+    "spore_staff": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "potz:spore_staff"
+          }
+        ]
+      }
+    },
+    "clock_hand": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "potz:clock_hand"
+          }
+        ]
+      }
+    },
+    "harvest_sickle": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "potz:harvest_sickle"
+          }
+        ]
+      }
+    },
+    "stinger": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "potz:stinger"
+          }
+        ]
+      }
+    },
+    "puppet_cross": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "potz:puppet_cross"
+          }
+        ]
+      }
+    },
+    "eel_whip": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "potz:eel_whip"
+          }
+        ]
+      }
+    },
+    "worm_tooth": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "potz:worm_tooth"
+          }
+        ]
+      }
+    },
+    "astrolabe": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "potz:astrolabe"
+          }
+        ]
+      }
+    },
+    "mirror_blade": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "potz:mirror_blade"
+          }
+        ]
+      }
+    },
+    "blank_book": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "potz:blank_book"
+          }
+        ]
+      }
+    },
+    "mammoth_maul": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "potz:mammoth_maul"
+          }
+        ]
+      }
+    },
+    "idol_mask": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "potz:idol_mask"
+          }
+        ]
+      }
+    },
+    "quetzal_spear": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "potz:quetzal_spear"
+          }
+        ]
+      }
+    },
+    "thousand_edges": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "potz:thousand_edges"
+          }
+        ]
+      }
+    },
+    "angler_rod": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "potz:angler_rod"
+          }
+        ]
+      }
+    },
+    "coral_trident": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "potz:coral_trident"
+          }
+        ]
+      }
+    },
+    "geode_axe": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "potz:geode_axe"
+          }
+        ]
+      }
+    },
+    "last_verdict": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "potz:last_verdict"
+          }
+        ]
+      }
+    },
+    "miasma_censer": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "potz:miasma_censer"
+          }
+        ]
+      }
+    },
+    "champion_gladius": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "potz:champion_gladius"
+          }
+        ]
+      }
+    },
+    "whale_horn": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "potz:whale_horn"
+          }
+        ]
+      }
+    },
+    "dancer_fan": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "potz:dancer_fan"
+          }
+        ]
+      }
+    },
+    "dragon_skull": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "potz:dragon_skull"
+          }
+        ]
+      }
+    },
+    "crimson_baton": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "potz:crimson_baton"
+          }
+        ]
+      }
+    },
+    "warped_shears": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "potz:warped_shears"
+          }
+        ]
+      }
+    },
+    "organ_pipe": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "potz:organ_pipe"
+          }
+        ]
+      }
+    },
+    "count_rapier": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "potz:count_rapier"
+          }
+        ]
+      }
+    },
+    "midas_hand": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "potz:midas_hand"
+          }
+        ]
+      }
+    },
+    "train_whistle": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "potz:train_whistle"
+          }
+        ]
+      }
+    },
+    "threshold_key": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "potz:threshold_key"
+          }
+        ]
+      }
+    },
+    "nebula_orb": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "potz:nebula_orb"
+          }
+        ]
+      }
+    },
+    "compass_blade": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "potz:compass_blade"
+          }
+        ]
+      }
+    },
+    "faceless_mask": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "potz:faceless_mask"
+          }
+        ]
+      }
+    },
+    "queen_scepter": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "potz:queen_scepter"
+          }
+        ]
+      }
+    },
+    "echo_drum": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "potz:echo_drum"
+          }
+        ]
+      }
+    },
+    "stolen_second": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "potz:stolen_second"
+          }
+        ]
+      }
+    },
+    "dead_sun_lance": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "potz:dead_sun_lance"
+          }
+        ]
+      }
+    },
+    "architect_quill": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "potz:architect_quill"
+          }
+        ]
+      }
+    },
+    "labrys": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "potz:labrys"
+          }
+        ]
+      }
+    },
+    "gorgon_head": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "potz:gorgon_head"
+          }
+        ]
+      }
+    },
+    "hydra_fangs": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "potz:hydra_fangs"
+          }
+        ]
+      }
+    },
+    "cyclops_club": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "potz:cyclops_club"
+          }
+        ]
+      }
+    },
+    "delphic_tripod": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "potz:delphic_tripod"
+          }
+        ]
+      }
+    },
+    "charon_oar": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "potz:charon_oar"
+          }
+        ]
+      }
+    },
+    "icarus_wings": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "potz:icarus_wings"
+          }
+        ]
+      }
+    },
+    "siren_lyre": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "potz:siren_lyre"
+          }
+        ]
+      }
+    },
+    "pandora_box": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "potz:pandora_box"
+          }
+        ]
+      }
+    },
+    "zeus_bolt": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "potz:zeus_bolt"
+          }
+        ]
+      }
+    },
+    "cerberus_chain": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "potz:cerberus_chain"
+          }
+        ]
+      }
+    },
+    "nemean_claws": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "potz:nemean_claws"
+          }
+        ]
+      }
+    },
+    "talos_hammer": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "potz:talos_hammer"
+          }
+        ]
+      }
+    },
+    "arachne_spindle": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "potz:arachne_spindle"
+          }
+        ]
+      }
+    },
+    "odysseus_bow": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "potz:odysseus_bow"
+          }
+        ]
+      }
+    },
+    "atlas_globe": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "potz:atlas_globe"
+          }
+        ]
+      }
+    },
+    "chiron_bow": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "potz:chiron_bow"
+          }
+        ]
+      }
+    },
+    "chimera_staff": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "potz:chimera_staff"
+          }
+        ]
+      }
+    },
+    "sphinx_tablet": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "potz:sphinx_tablet"
+          }
+        ]
+      }
+    },
+    "scylla_trident": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "potz:scylla_trident"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "bone_sword"
+    ],
+    [
+      "weaver_dagger"
+    ],
+    [
+      "reaver_scythe"
+    ],
+    [
+      "frost_sword"
+    ],
+    [
+      "frost_staff"
+    ],
+    [
+      "storm_spear"
+    ],
+    [
+      "storm_hammer"
+    ],
+    [
+      "pharaoh_staff"
+    ],
+    [
+      "infernal_greatsword"
+    ],
+    [
+      "soul_scythe"
+    ],
+    [
+      "ember_staff"
+    ],
+    [
+      "void_blade"
+    ],
+    [
+      "void_staff"
+    ],
+    [
+      "devourer_edge"
+    ],
+    [
+      "ember_wand"
+    ],
+    [
+      "honey_wand"
+    ],
+    [
+      "gear_wand"
+    ],
+    [
+      "ink_wand"
+    ],
+    [
+      "caduceus"
+    ],
+    [
+      "tide_wand"
+    ],
+    [
+      "jade_wand"
+    ],
+    [
+      "porcelain_wand"
+    ],
+    [
+      "gale_wand"
+    ],
+    [
+      "star_wand"
+    ],
+    [
+      "blood_wand"
+    ],
+    [
+      "sun_wand"
+    ],
+    [
+      "sonic_wand"
+    ],
+    [
+      "moth_lantern"
+    ],
+    [
+      "rusted_anchor"
+    ],
+    [
+      "spore_staff"
+    ],
+    [
+      "clock_hand"
+    ],
+    [
+      "harvest_sickle"
+    ],
+    [
+      "stinger"
+    ],
+    [
+      "puppet_cross"
+    ],
+    [
+      "eel_whip"
+    ],
+    [
+      "worm_tooth"
+    ],
+    [
+      "astrolabe"
+    ],
+    [
+      "mirror_blade"
+    ],
+    [
+      "blank_book"
+    ],
+    [
+      "mammoth_maul"
+    ],
+    [
+      "idol_mask"
+    ],
+    [
+      "quetzal_spear"
+    ],
+    [
+      "thousand_edges"
+    ],
+    [
+      "angler_rod"
+    ],
+    [
+      "coral_trident"
+    ],
+    [
+      "geode_axe"
+    ],
+    [
+      "last_verdict"
+    ],
+    [
+      "miasma_censer"
+    ],
+    [
+      "champion_gladius"
+    ],
+    [
+      "whale_horn"
+    ],
+    [
+      "dancer_fan"
+    ],
+    [
+      "dragon_skull"
+    ],
+    [
+      "crimson_baton"
+    ],
+    [
+      "warped_shears"
+    ],
+    [
+      "organ_pipe"
+    ],
+    [
+      "count_rapier"
+    ],
+    [
+      "midas_hand"
+    ],
+    [
+      "train_whistle"
+    ],
+    [
+      "threshold_key"
+    ],
+    [
+      "nebula_orb"
+    ],
+    [
+      "compass_blade"
+    ],
+    [
+      "faceless_mask"
+    ],
+    [
+      "queen_scepter"
+    ],
+    [
+      "echo_drum"
+    ],
+    [
+      "stolen_second"
+    ],
+    [
+      "dead_sun_lance"
+    ],
+    [
+      "architect_quill"
+    ],
+    [
+      "labrys"
+    ],
+    [
+      "gorgon_head"
+    ],
+    [
+      "hydra_fangs"
+    ],
+    [
+      "cyclops_club"
+    ],
+    [
+      "delphic_tripod"
+    ],
+    [
+      "charon_oar"
+    ],
+    [
+      "icarus_wings"
+    ],
+    [
+      "siren_lyre"
+    ],
+    [
+      "pandora_box"
+    ],
+    [
+      "zeus_bolt"
+    ],
+    [
+      "cerberus_chain"
+    ],
+    [
+      "nemean_claws"
+    ],
+    [
+      "talos_hammer"
+    ],
+    [
+      "arachne_spindle"
+    ],
+    [
+      "odysseus_bow"
+    ],
+    [
+      "atlas_globe"
+    ],
+    [
+      "chiron_bow"
+    ],
+    [
+      "chimera_staff"
+    ],
+    [
+      "sphinx_tablet"
+    ],
+    [
+      "scylla_trident"
+    ]
+  ],
+  "rewards": {
+    "experience": 2000
+  }
+}

@@ -1,0 +1,191 @@
+{
+  "parent": "potz:elixir",
+  "display": {
+    "icon": {
+      "id": "potz:stardust_essence"
+    },
+    "title": {
+      "translate": "advancements.potz.essences.title"
+    },
+    "description": {
+      "translate": "advancements.potz.essences.description"
+    },
+    "frame": "goal"
+  },
+  "criteria": {
+    "wax_essence": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "potz:wax_essence"
+          }
+        ]
+      }
+    },
+    "amber_essence": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "potz:amber_essence"
+          }
+        ]
+      }
+    },
+    "gear_essence": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "potz:gear_essence"
+          }
+        ]
+      }
+    },
+    "ink_essence": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "potz:ink_essence"
+          }
+        ]
+      }
+    },
+    "bronze_essence": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "potz:bronze_essence"
+          }
+        ]
+      }
+    },
+    "coral_essence": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "potz:coral_essence"
+          }
+        ]
+      }
+    },
+    "jade_essence": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "potz:jade_essence"
+          }
+        ]
+      }
+    },
+    "porcelain_essence": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "potz:porcelain_essence"
+          }
+        ]
+      }
+    },
+    "plume_essence": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "potz:plume_essence"
+          }
+        ]
+      }
+    },
+    "stardust_essence": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "potz:stardust_essence"
+          }
+        ]
+      }
+    },
+    "crimson_essence": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "potz:crimson_essence"
+          }
+        ]
+      }
+    },
+    "sun_essence": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "potz:sun_essence"
+          }
+        ]
+      }
+    },
+    "echo_essence": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "potz:echo_essence"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "wax_essence"
+    ],
+    [
+      "amber_essence"
+    ],
+    [
+      "gear_essence"
+    ],
+    [
+      "ink_essence"
+    ],
+    [
+      "bronze_essence"
+    ],
+    [
+      "coral_essence"
+    ],
+    [
+      "jade_essence"
+    ],
+    [
+      "porcelain_essence"
+    ],
+    [
+      "plume_essence"
+    ],
+    [
+      "stardust_essence"
+    ],
+    [
+      "crimson_essence"
+    ],
+    [
+      "sun_essence"
+    ],
+    [
+      "echo_essence"
+    ]
+  ],
+  "rewards": {
+    "experience": 60
+  }
+}

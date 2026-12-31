@@ -1,0 +1,32 @@
+{
+  "parent": "potz:root",
+  "display": {
+    "icon": {
+      "id": "potz:horde_horn"
+    },
+    "title": {
+      "translate": "advancements.potz.horde_horn.title"
+    },
+    "description": {
+      "translate": "advancements.potz.horde_horn.description"
+    },
+    "frame": "task"
+  },
+  "criteria": {
+    "horde_horn": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "potz:horde_horn"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "horde_horn"
+    ]
+  ]
+}

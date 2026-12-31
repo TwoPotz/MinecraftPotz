@@ -1,0 +1,50 @@
+{
+  "parent": "potz:dressed_mage",
+  "display": {
+    "icon": {
+      "id": "potz:sun_chestplate"
+    },
+    "title": {
+      "translate": "advancements.potz.dressed_sun.title"
+    },
+    "description": {
+      "translate": "advancements.potz.dressed_sun.description"
+    },
+    "frame": "goal"
+  },
+  "criteria": {
+    "sun": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:equipment": {
+              "head": {
+                "items": "potz:sun_helmet"
+              },
+              "chest": {
+                "items": "potz:sun_chestplate"
+              },
+              "legs": {
+                "items": "potz:sun_leggings"
+              },
+              "feet": {
+                "items": "potz:sun_boots"
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "requirements": [
+    [
+      "sun"
+    ]
+  ],
+  "rewards": {
+    "experience": 80
+  }
+}

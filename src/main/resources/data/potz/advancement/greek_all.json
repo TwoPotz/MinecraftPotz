@@ -1,0 +1,322 @@
+{
+  "parent": "potz:greek_sea",
+  "display": {
+    "icon": {
+      "id": "potz:zeus_bolt"
+    },
+    "title": {
+      "translate": "advancements.potz.greek_all.title"
+    },
+    "description": {
+      "translate": "advancements.potz.greek_all.description"
+    },
+    "frame": "challenge"
+  },
+  "criteria": {
+    "minotaur": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "potz:minotaur"
+          }
+        }
+      }
+    },
+    "medusa": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "potz:medusa"
+          }
+        }
+      }
+    },
+    "hydra": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "potz:hydra"
+          }
+        }
+      }
+    },
+    "cyclops": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "potz:cyclops"
+          }
+        }
+      }
+    },
+    "python": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "potz:python"
+          }
+        }
+      }
+    },
+    "charon": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "potz:charon"
+          }
+        }
+      }
+    },
+    "icarus": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "potz:icarus"
+          }
+        }
+      }
+    },
+    "parthenope": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "potz:parthenope"
+          }
+        }
+      }
+    },
+    "pandora": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "potz:pandora"
+          }
+        }
+      }
+    },
+    "zeus_echo": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "potz:zeus_echo"
+          }
+        }
+      }
+    },
+    "cerberus": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "potz:cerberus"
+          }
+        }
+      }
+    },
+    "nemean_lion": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "potz:nemean_lion"
+          }
+        }
+      }
+    },
+    "talos": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "potz:talos"
+          }
+        }
+      }
+    },
+    "arachne": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "potz:arachne"
+          }
+        }
+      }
+    },
+    "odysseus_shade": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "potz:odysseus_shade"
+          }
+        }
+      }
+    },
+    "atlas": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "potz:atlas"
+          }
+        }
+      }
+    },
+    "chiron": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "potz:chiron"
+          }
+        }
+      }
+    },
+    "chimera": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "potz:chimera"
+          }
+        }
+      }
+    },
+    "sphinx": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "potz:sphinx"
+          }
+        }
+      }
+    },
+    "scylla": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "potz:scylla"
+          }
+        }
+      }
+    }
+  },
+  "requirements": [
+    [
+      "minotaur"
+    ],
+    [
+      "medusa"
+    ],
+    [
+      "hydra"
+    ],
+    [
+      "cyclops"
+    ],
+    [
+      "python"
+    ],
+    [
+      "charon"
+    ],
+    [
+      "icarus"
+    ],
+    [
+      "parthenope"
+    ],
+    [
+      "pandora"
+    ],
+    [
+      "zeus_echo"
+    ],
+    [
+      "cerberus"
+    ],
+    [
+      "nemean_lion"
+    ],
+    [
+      "talos"
+    ],
+    [
+      "arachne"
+    ],
+    [
+      "odysseus_shade"
+    ],
+    [
+      "atlas"
+    ],
+    [
+      "chiron"
+    ],
+    [
+      "chimera"
+    ],
+    [
+      "sphinx"
+    ],
+    [
+      "scylla"
+    ]
+  ],
+  "rewards": {
+    "experience": 1200
+  }
+}

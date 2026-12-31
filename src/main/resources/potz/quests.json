@@ -542,6 +542,166 @@
     "requires": []
   },
   {
+    "id": "prep_apples",
+    "chapter": 0,
+    "type": "item",
+    "target": "minecraft:golden_apple",
+    "count": 8,
+    "icon": "minecraft:golden_apple",
+    "rewards": [
+      {
+        "item": "potz:vital_elixir",
+        "count": 3
+      }
+    ],
+    "xp": 120,
+    "requires": []
+  },
+  {
+    "id": "prep_milk",
+    "chapter": 0,
+    "type": "item",
+    "target": "minecraft:milk_bucket",
+    "count": 1,
+    "icon": "minecraft:milk_bucket",
+    "rewards": [
+      {
+        "item": "minecraft:golden_carrot",
+        "count": 12
+      }
+    ],
+    "xp": 80,
+    "requires": []
+  },
+  {
+    "id": "prep_flint",
+    "chapter": 0,
+    "type": "item",
+    "target": "minecraft:flint_and_steel",
+    "count": 1,
+    "icon": "minecraft:flint_and_steel",
+    "rewards": [
+      {
+        "item": "minecraft:fire_charge",
+        "count": 8
+      }
+    ],
+    "xp": 80,
+    "requires": []
+  },
+  {
+    "id": "prep_arrows",
+    "chapter": 0,
+    "type": "item",
+    "target": "minecraft:arrow",
+    "count": 64,
+    "icon": "minecraft:arrow",
+    "rewards": [
+      {
+        "item": "minecraft:spectral_arrow",
+        "count": 24
+      }
+    ],
+    "xp": 90,
+    "requires": []
+  },
+  {
+    "id": "prep_water",
+    "chapter": 0,
+    "type": "item",
+    "target": "minecraft:water_bucket",
+    "count": 1,
+    "icon": "minecraft:water_bucket",
+    "rewards": [
+      {
+        "item": "minecraft:cooked_beef",
+        "count": 16
+      }
+    ],
+    "xp": 80,
+    "requires": []
+  },
+  {
+    "id": "prep_pearls",
+    "chapter": 0,
+    "type": "item",
+    "target": "minecraft:ender_pearl",
+    "count": 8,
+    "icon": "minecraft:ender_pearl",
+    "rewards": [
+      {
+        "item": "minecraft:diamond",
+        "count": 3
+      }
+    ],
+    "xp": 140,
+    "requires": [
+      "boss_crypt_warden"
+    ]
+  },
+  {
+    "id": "prep_magma",
+    "chapter": 0,
+    "type": "item",
+    "target": "minecraft:magma_cream",
+    "count": 4,
+    "icon": "minecraft:magma_cream",
+    "rewards": [
+      {
+        "item": "minecraft:blaze_powder",
+        "count": 4
+      },
+      {
+        "item": "potz:vital_elixir",
+        "count": 2
+      }
+    ],
+    "xp": 160,
+    "requires": [
+      "boss_crypt_warden"
+    ]
+  },
+  {
+    "id": "prep_elixirs",
+    "chapter": 0,
+    "type": "item",
+    "target": "potz:vital_elixir",
+    "count": 12,
+    "icon": "minecraft:bundle",
+    "rewards": [
+      {
+        "item": "potz:altar_core",
+        "count": 1
+      },
+      {
+        "item": "minecraft:diamond",
+        "count": 4
+      }
+    ],
+    "xp": 220,
+    "requires": [
+      "elixir"
+    ]
+  },
+  {
+    "id": "prep_totem",
+    "chapter": 0,
+    "type": "item",
+    "target": "minecraft:totem_of_undying",
+    "count": 1,
+    "icon": "minecraft:totem_of_undying",
+    "rewards": [
+      {
+        "item": "minecraft:enchanted_golden_apple",
+        "count": 1
+      }
+    ],
+    "xp": 260,
+    "requires": [
+      "boss_crypt_warden"
+    ]
+  },
+  {
     "id": "visit_weaver_hive",
     "chapter": 1,
     "type": "visit",
@@ -12196,6 +12356,50 @@
     ]
   },
   {
+    "id": "swift_nemean_lion",
+    "chapter": 50,
+    "type": "boss_time",
+    "target": "nemean_lion",
+    "count": 200,
+    "icon": "minecraft:recovery_compass",
+    "rewards": [
+      {
+        "item": "potz:bronze_essence",
+        "count": 8
+      },
+      {
+        "item": "minecraft:enchanted_golden_apple",
+        "count": 1
+      }
+    ],
+    "xp": 600,
+    "requires": [
+      "boss_nemean_lion"
+    ]
+  },
+  {
+    "id": "swift_zeus_echo",
+    "chapter": 50,
+    "type": "boss_time",
+    "target": "zeus_echo",
+    "count": 300,
+    "icon": "minecraft:lightning_rod",
+    "rewards": [
+      {
+        "item": "potz:bronze_essence",
+        "count": 8
+      },
+      {
+        "item": "minecraft:enchanted_golden_apple",
+        "count": 1
+      }
+    ],
+    "xp": 600,
+    "requires": [
+      "boss_zeus_echo"
+    ]
+  },
+  {
     "id": "gather_wax",
     "chapter": 51,
     "type": "item",
@@ -13721,6 +13925,26 @@
       }
     ],
     "xp": 250,
+    "requires": []
+  },
+  {
+    "id": "prep_cores",
+    "chapter": 51,
+    "type": "item",
+    "target": "potz:altar_core",
+    "count": 3,
+    "icon": "potz:altar_core",
+    "rewards": [
+      {
+        "item": "potz:vital_elixir",
+        "count": 6
+      },
+      {
+        "item": "minecraft:diamond",
+        "count": 6
+      }
+    ],
+    "xp": 300,
     "requires": []
   }
 ]

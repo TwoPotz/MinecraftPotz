@@ -1,0 +1,772 @@
+{
+  "parent": "potz:bosses_last",
+  "display": {
+    "icon": {
+      "id": "potz:sigil_architect"
+    },
+    "title": {
+      "translate": "advancements.potz.bosses_fifty.title"
+    },
+    "description": {
+      "translate": "advancements.potz.bosses_fifty.description"
+    },
+    "frame": "challenge"
+  },
+  "criteria": {
+    "crypt_warden": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "potz:crypt_warden"
+          }
+        }
+      }
+    },
+    "weaver_queen": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "potz:weaver_queen"
+          }
+        }
+      }
+    },
+    "crimson_pharaoh": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "potz:crimson_pharaoh"
+          }
+        }
+      }
+    },
+    "glacial_king": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "potz:glacial_king"
+          }
+        }
+      }
+    },
+    "mire_mother": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "potz:mire_mother"
+          }
+        }
+      }
+    },
+    "storm_lord": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "potz:storm_lord"
+          }
+        }
+      }
+    },
+    "obsidian_colossus": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "potz:obsidian_colossus"
+          }
+        }
+      }
+    },
+    "forge_lord": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "potz:forge_lord"
+          }
+        }
+      }
+    },
+    "archlich": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "potz:archlich"
+          }
+        }
+      }
+    },
+    "void_devourer": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "potz:void_devourer"
+          }
+        }
+      }
+    },
+    "moth_abbot": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "potz:moth_abbot"
+          }
+        }
+      }
+    },
+    "drowned_admiral": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "potz:drowned_admiral"
+          }
+        }
+      }
+    },
+    "spore_king": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "potz:spore_king"
+          }
+        }
+      }
+    },
+    "clockmaker": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "potz:clockmaker"
+          }
+        }
+      }
+    },
+    "harvest_king": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "potz:harvest_king"
+          }
+        }
+      }
+    },
+    "honey_empress": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "potz:honey_empress"
+          }
+        }
+      }
+    },
+    "puppeteer": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "potz:puppeteer"
+          }
+        }
+      }
+    },
+    "eel_queen": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "potz:eel_queen"
+          }
+        }
+      }
+    },
+    "dune_worm": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "potz:dune_worm"
+          }
+        }
+      }
+    },
+    "astronomer": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "potz:astronomer"
+          }
+        }
+      }
+    },
+    "mirror_twin": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "potz:mirror_twin"
+          }
+        }
+      }
+    },
+    "frozen_librarian": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "potz:frozen_librarian"
+          }
+        }
+      }
+    },
+    "ancient_mammoth": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "potz:ancient_mammoth"
+          }
+        }
+      }
+    },
+    "jade_idol": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "potz:jade_idol"
+          }
+        }
+      }
+    },
+    "plumed_serpent": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "potz:plumed_serpent"
+          }
+        }
+      }
+    },
+    "oni_general": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "potz:oni_general"
+          }
+        }
+      }
+    },
+    "lantern_angler": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "potz:lantern_angler"
+          }
+        }
+      }
+    },
+    "coral_matriarch": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "potz:coral_matriarch"
+          }
+        }
+      }
+    },
+    "geode_dragon": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "potz:geode_dragon"
+          }
+        }
+      }
+    },
+    "headless_executioner": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "potz:headless_executioner"
+          }
+        }
+      }
+    },
+    "plague_doctor": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "potz:plague_doctor"
+          }
+        }
+      }
+    },
+    "gladiator_champion": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "potz:gladiator_champion"
+          }
+        }
+      }
+    },
+    "sky_whale": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "potz:sky_whale"
+          }
+        }
+      }
+    },
+    "porcelain_dancer": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "potz:porcelain_dancer"
+          }
+        }
+      }
+    },
+    "bone_dragon": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "potz:bone_dragon"
+          }
+        }
+      }
+    },
+    "crimson_diva": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "potz:crimson_diva"
+          }
+        }
+      }
+    },
+    "warped_gardener": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "potz:warped_gardener"
+          }
+        }
+      }
+    },
+    "basalt_organist": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "potz:basalt_organist"
+          }
+        }
+      }
+    },
+    "vampire_count": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "potz:vampire_count"
+          }
+        }
+      }
+    },
+    "gilded_tyrant": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "potz:gilded_tyrant"
+          }
+        }
+      }
+    },
+    "ash_conductor": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "potz:ash_conductor"
+          }
+        }
+      }
+    },
+    "gate_titan": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "potz:gate_titan"
+          }
+        }
+      }
+    },
+    "nebula_manta": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "potz:nebula_manta"
+          }
+        }
+      }
+    },
+    "geometer": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "potz:geometer"
+          }
+        }
+      }
+    },
+    "faceless_queen": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "potz:faceless_queen"
+          }
+        }
+      }
+    },
+    "black_king": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "potz:black_king"
+          }
+        }
+      }
+    },
+    "echo_heart": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "potz:echo_heart"
+          }
+        }
+      }
+    },
+    "chronophage": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "potz:chronophage"
+          }
+        }
+      }
+    },
+    "dead_sun": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "potz:dead_sun"
+          }
+        }
+      }
+    },
+    "architect": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "potz:architect"
+          }
+        }
+      }
+    }
+  },
+  "requirements": [
+    [
+      "crypt_warden"
+    ],
+    [
+      "weaver_queen"
+    ],
+    [
+      "crimson_pharaoh"
+    ],
+    [
+      "glacial_king"
+    ],
+    [
+      "mire_mother"
+    ],
+    [
+      "storm_lord"
+    ],
+    [
+      "obsidian_colossus"
+    ],
+    [
+      "forge_lord"
+    ],
+    [
+      "archlich"
+    ],
+    [
+      "void_devourer"
+    ],
+    [
+      "moth_abbot"
+    ],
+    [
+      "drowned_admiral"
+    ],
+    [
+      "spore_king"
+    ],
+    [
+      "clockmaker"
+    ],
+    [
+      "harvest_king"
+    ],
+    [
+      "honey_empress"
+    ],
+    [
+      "puppeteer"
+    ],
+    [
+      "eel_queen"
+    ],
+    [
+      "dune_worm"
+    ],
+    [
+      "astronomer"
+    ],
+    [
+      "mirror_twin"
+    ],
+    [
+      "frozen_librarian"
+    ],
+    [
+      "ancient_mammoth"
+    ],
+    [
+      "jade_idol"
+    ],
+    [
+      "plumed_serpent"
+    ],
+    [
+      "oni_general"
+    ],
+    [
+      "lantern_angler"
+    ],
+    [
+      "coral_matriarch"
+    ],
+    [
+      "geode_dragon"
+    ],
+    [
+      "headless_executioner"
+    ],
+    [
+      "plague_doctor"
+    ],
+    [
+      "gladiator_champion"
+    ],
+    [
+      "sky_whale"
+    ],
+    [
+      "porcelain_dancer"
+    ],
+    [
+      "bone_dragon"
+    ],
+    [
+      "crimson_diva"
+    ],
+    [
+      "warped_gardener"
+    ],
+    [
+      "basalt_organist"
+    ],
+    [
+      "vampire_count"
+    ],
+    [
+      "gilded_tyrant"
+    ],
+    [
+      "ash_conductor"
+    ],
+    [
+      "gate_titan"
+    ],
+    [
+      "nebula_manta"
+    ],
+    [
+      "geometer"
+    ],
+    [
+      "faceless_queen"
+    ],
+    [
+      "black_king"
+    ],
+    [
+      "echo_heart"
+    ],
+    [
+      "chronophage"
+    ],
+    [
+      "dead_sun"
+    ],
+    [
+      "architect"
+    ]
+  ],
+  "rewards": {
+    "experience": 2000
+  }
+}

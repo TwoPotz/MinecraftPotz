@@ -87,7 +87,7 @@ public class PotzBoss extends PotzMob {
 	private void shatter(ServerLevel level) {
 		this.poise = 0; this.limit = Math.min(200, this.limit + 20); this.staggered = BROKEN; this.poiseRest = BROKEN + 140; this.exposed = this.opening = 0; this.busy = false; this.stagger(BROKEN);
 		Vec3 o = this.floor(), q = this.getBoundingBox().getCenter(); double w = this.getBbWidth(); int a = 0xffd040, b = 0xfff4c0;
-		Vfx.blast(level, q, 1.6 + w, a, b); Vfx.shock(level, o, 7 + w, 1.6, a, b, 18); Vfx.crack(level, o, 3 + w, a, b, BROKEN); Vfx.aura(level, this, w * .7 + .3, this.getBbHeight(), a, b, BROKEN); Vfx.sigil(level, this.position().add(0, this.getBbHeight() + .5, 0), new Vec3(0, 1, 0), .7 + w * .4, Vfx.SUN, a, b, BROKEN, this); Vfx.shake(level, o, 1.8, 24);
+		Vfx.blast(level, q, 1.6 + w, a, b); Vfx.shock(level, o, 7 + w, 1.6, a, b, 18); Vfx.crack(level, o, 3 + w, a, b, BROKEN); Vfx.aura(level, this, w * .7 + .3, this.getBbHeight(), a, b, BROKEN); Vfx.sigil(level, this.position().add(0, this.getBbHeight() + .5, 0), new Vec3(0, 1, 0), .7 + w * .4, Vfx.SUN, a, b, BROKEN, this); Vfx.broken(level, this, a); Vfx.shake(level, o, 1.8, 24);
 		Fx.sound(level, q, SoundEvents.SHIELD_BREAK.value(), 2.5f, .6f); Fx.sound(level, q, SoundEvents.RAVAGER_STUNNED, 2.5f, .7f);
 		for (ServerPlayer p : this.fighters(level)) p.sendOverlayMessage(Component.translatable("potz.boss.poise", this.getDisplayName()).withStyle(net.minecraft.ChatFormatting.GOLD));
 	}

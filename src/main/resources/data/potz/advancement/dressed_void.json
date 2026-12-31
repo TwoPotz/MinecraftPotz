@@ -1,0 +1,50 @@
+{
+  "parent": "potz:dressed_hoplite",
+  "display": {
+    "icon": {
+      "id": "potz:void_chestplate"
+    },
+    "title": {
+      "translate": "advancements.potz.dressed_void.title"
+    },
+    "description": {
+      "translate": "advancements.potz.dressed_void.description"
+    },
+    "frame": "goal"
+  },
+  "criteria": {
+    "void": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:equipment": {
+              "head": {
+                "items": "potz:void_helmet"
+              },
+              "chest": {
+                "items": "potz:void_chestplate"
+              },
+              "legs": {
+                "items": "potz:void_leggings"
+              },
+              "feet": {
+                "items": "potz:void_boots"
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "requirements": [
+    [
+      "void"
+    ]
+  ],
+  "rewards": {
+    "experience": 80
+  }
+}
