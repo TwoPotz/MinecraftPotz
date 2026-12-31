@@ -56,7 +56,7 @@ T = dict(
  blueprint=('cubos', ('blue_concrete', 'light_blue_concrete'), 'white_concrete', ER, 'white_concrete', 'sea_lantern', 'monolito'))
 # version gastada de cada material del suelo: el mosaico se sigue leyendo
 WORN = dict(stone_bricks='cracked_stone_bricks', cut_sandstone='sandstone', smooth_sandstone='sandstone', packed_ice='blue_ice', smooth_quartz='calcite', calcite='diorite', polished_blackstone='blackstone', polished_blackstone_bricks='cracked_polished_blackstone_bricks', obsidian='blackstone', polished_deepslate='cobbled_deepslate', deepslate_bricks='cracked_deepslate_bricks', deepslate='cobbled_deepslate', prismarine_bricks='prismarine', dark_prismarine='prismarine_bricks', spruce_planks='stripped_spruce_wood', dark_oak_planks='dark_oak_wood', warped_planks='warped_hyphae', snow_block='packed_ice', coarse_dirt='rooted_dirt', hay_block='packed_mud', moss_block='mossy_cobblestone', sand='sandstone', red_nether_bricks='nether_bricks', nether_wart_block='red_terracotta', red_mushroom_block='red_terracotta', sculk='deepslate', bone_block='calcite', purpur_block='purple_terracotta', iron_block='light_gray_concrete', white_wool='white_concrete', red_wool='red_concrete', lapis_block='blue_terracotta',
- **{f'{k}_concrete': f'{k}_terracotta' for k in ('purple', 'magenta', 'pink', 'yellow', 'orange', 'blue', 'light_blue', 'red', 'cyan', 'brown', 'green')}, white_concrete='calcite', black_concrete='blackstone', gray_concrete='cobbled_deepslate', light_gray_concrete='andesite')
+ **{f'{k}_concrete': f'{k}_terracotta' for k in ('purple', 'magenta', 'pink', 'yellow', 'orange', 'blue', 'red', 'cyan', 'brown', 'green')}, white_concrete='calcite', black_concrete='blackstone', gray_concrete='cobbled_deepslate', light_gray_concrete='andesite')
 def alto(k, t, r, s):
     """Perfil de altura de una cobertura: t a lo largo, r hacia el centro, s variante. Siempre convexa y sin rincones."""
     if k == 'muro': return np.where((np.abs(r) <= 1) & (np.abs(t) <= 3.2), np.clip(np.round(2.2 - s * t * .55), 1, 3), 0)
@@ -87,10 +87,55 @@ def hito(b, k, x, z, y, h, m, tr, li):
         y += h // 4; w = 3
         for i in range(h): c = w - (i < 3) * (3 - i) - (i > h - 4) * (i - h + 4); b.box(x - c, y + i, z - max(0, c - 1), x + c, y + i, z + max(0, c - 1), tr if i % 11 == 5 else m, e)
         b.box(x, y - 3, z, x, y - 1, z, li, e); b.box(x, y + h, z, x, y + h + 1, z, li, e)
+# ---- detalle a mano de los cinco suelos mas sosos: mosaico propio y utileria en el borde
+def _seg(U, V, x0, y0, x1, y1): t = np.clip(((U - x0) * (x1 - x0) + (V - y0) * (y1 - y0)) / ((x1 - x0) ** 2 + (y1 - y0) ** 2), 0, 1); return np.hypot(U - x0 - t * (x1 - x0), V - y0 - t * (y1 - y0))
+def d_cementerio(b, P, U, V, R, A):
+    """Losas de tumba en corona y una calavera de hueso en el centro."""
+    n = 14; q = ((A - math.pi / 2) * n / (2 * math.pi) + .5) % 1 - .5; w = np.abs(q * 2 * math.pi / n * R); P((R > 11) & (R < 19.4) & (w < 2.4), 'deepslate_tiles'); P((R > 12) & (R < 18.4) & (w < 1.5), 'polished_andesite'); P((R > 12.6) & (R < 17.8) & (w < .5), 'chiseled_deepslate'); P((np.abs(R - 16.2) < .6) & (w < 1.5), 'chiseled_deepslate')
+    P(R <= 9.4, 'polished_deepslate'); P(R <= 8.4, 'deepslate_tiles'); u = np.abs(U); P(np.hypot(U / 6.2, (V - 1.5) / 5.2) <= 1, 'bone_block'); P((u <= 3.4) & (V >= -6.4) & (V < -2), 'bone_block'); P(np.hypot((u - 2.7) / 1.7, (V - .8) / 1.8) <= 1, 'black_concrete'); P((u < .6 ) & (V > -2.6) & (V < -.8), 'black_concrete'); P((V > -6.6) & (V < -4) & (u % 2 > .5) & (u < 3.4), 'black_concrete')
+    for v in range(-170, 171, 6):  # verja del camposanto, rota a trechos
+        a = math.radians(v + 90); x, z = round(C + math.cos(a) * 25.4), round(C + math.sin(a) * 25.4); post = v % 24 == 0
+        if (v * 7) % 11 < 2 or b.a[x, b.g - 1, z] <= 1: continue
+        b.box(x, b.g, z, x, b.g + (3 if post else 1), z, 'polished_blackstone_bricks' if post else 'iron_bars', 'empty')
+def d_tsunami(b, P, U, V, R, A):
+    """Olas en escama: abanicos de nieve y hielo que avanzan hacia la entrada."""
+    r = 6.
+    for i in range(8, -9, -1):
+        cy = i * 3.; cx = np.round((U - (i % 2) * r) / (2 * r)) * 2 * r + (i % 2) * r; d = np.hypot(U - cx, V - cy); m = (d <= r + .2) & (V >= cy - 3) & (R <= 20.6); k = np.clip(r + .2 - d, 0, 9)
+        P(m, 'packed_ice'); P(m & (k < 1), 'snow_block'); P(m & (k >= 2) & (k < 3), 'light_blue_concrete'); P(m & (k >= 4), 'blue_ice')
+def d_palma(b, P, U, V, R, A):
+    """Huella dactilar, lineas de la vida y un ojo de amatista."""
+    w = np.hypot(U * 1.12, V + 2.4 * np.sin(U * .18)) + .7 * np.sin(A * 3); P((w % 3 < 1) & (R > 6) & (R < 20), 'polished_deepslate')
+    for d in (np.abs(np.hypot(U - 19, V + 6) - 15), np.abs(V - 9 - 3.2 * np.sin(U * .16)), np.abs(V - 2 + .32 * U - 2 * np.sin(U * .2)) + 9 * (R < 7)): P((d < .75) & (R < 20.5), 'crying_obsidian')
+    P(R <= 7.4, 'obsidian'); P((R <= 7.4) & (R > 6.5), 'purple_concrete'); e = np.abs(V) - 3.6 * (1 - (U / 6.4) ** 2); P((e < .4) & (np.abs(U) < 6.4), 'calcite'); P(np.hypot(U, V) < 3.2, 'amethyst_block'); P((np.abs(U) < 1) & (np.abs(V) < 2.6), 'black_concrete')
+def d_cubierta(b, P, U, V, R, A):
+    """Rosa de los vientos taraceada en la cubierta y canones por las bandas."""
+    P((R <= 18.4) & (R > 17.4), 'stripped_oak_wood'); P((R <= 11.4) & (R > 10.5), 'waxed_oxidized_cut_copper')
+    for n, off, L, c1, c2 in ((4, math.pi / 4, 12.5, 'light_blue_concrete', 'blue_terracotta'), (4, 0, 17, 'white_concrete', 'red_terracotta')):
+        q = ((A - off) * n / (2 * math.pi) + .5) % 1 - .5; t = q * 2 * math.pi / n; x, y = R * np.cos(t), R * np.sin(t); m = np.abs(y) <= (L - x) * .27 ; m &= np.abs(y) <= x * 1.02 + .3; P(m & (y >= 0), c1); P(m & (y < 0), c2)
+    P(R <= 2.6, 'waxed_cut_copper'); P(R <= 1.3, 'sea_lantern')
+    for s in (-1, 1):
+        for z in (-8, 1, 10):
+            x = int(math.sqrt(23.4 ** 2 - z * z)) + 1; g = b.g; xs = sorted((C + s * x, C + s * (x + 5))); b.box(xs[0], g, C + z, xs[1], g + 1, C + z + 1, 'polished_blackstone'); b.box(C + s * (x + 5), g, C + z, C + s * (x + 5), g + 1, C + z + 1, 'chiseled_polished_blackstone'); xa = sorted((C + s * x, C + s * (x + 1))); b.box(xa[0], g - 1, C + z - 1, xa[1], g, C + z + 2, 'dark_oak_planks')
+def d_coliseo(b, P, U, V, R, A):
+    """Greca romana, espadas cruzadas y estandartes en el podio."""
+    K = np.array([[int(c) for c in r] for r in ('100000', '101110', '101010', '100010', '111110')]); n = 17; q = ((A / (2 * math.pi) + .25) % 1) * n; j = np.clip((q % 1 * 6).astype(int), 0, 5); i = np.clip(((R - 14.6) / 1.0).astype(int), 0, 4); band = (R >= 14.6) & (R < 19.6); P(band, 'smooth_sandstone'); P(band & (K[i, j] > 0), 'red_terracotta'); P((R >= 13.6) & (R < 14.6), 'brown_terracotta')
+    P(np.sin(U * .7 + 1) * np.sin(V * .6) + .5 * np.sin(U * 1.3 + V) > 1.05, 'red_sandstone')
+    for s in (-1, 1): f = _seg(U, V, -7.5 * s, 8, 6.5 * s, -7); P(f < 1.1, 'gray_concrete'); P(f < .55, 'light_gray_concrete'); P(_seg(U, V, 1.6 * s, -5.6, 6.6 * s, -1.2) < .8, 'brown_terracotta'); P(_seg(U, V, 5 * s, -5.4, 7.6 * s, -8.2) < .8, 'dark_oak_wood')
+    for i in range(18):
+        a = (i + .5) * math.pi / 9
+        if math.sin(a) < -.9: continue
+        for t in (-1, 0, 1): x, z = round(C + math.cos(a) * 25 - math.sin(a) * t), round(C + math.sin(a) * 25 + math.cos(a) * t); b.box(x, b.g + 1 + (t == 0) * -1, z, x, b.g + 6, z, 'red_wool' if t else 'yellow_wool' if i % 2 else 'white_wool', 'empty')
+DETALLE = dict(inverted_graveyard=d_cementerio, frozen_tsunami=d_tsunami, titan_palm=d_palma, bottle_sea=d_cubierta, marble_crowd=d_coliseo)
 def polish(b):
     """Se llama al cerrar cada reino. No toca la altura del suelo, ni la zona sellada, ni el altar."""
     kind, m, tr, lamp, motif, li, far = T[b.name]; g = b.g; rng = np.random.default_rng(7000 + sum(map(ord, b.name))); mat = [(m[0], 3), (m[1], 2)] if m[0] != m[1] else m[0]
     U, V = np.mgrid[-C:b.W - C, -C:b.D - C].astype(float); R, A = np.hypot(U, V), np.arctan2(V, U); fl = b.a[:, g - 1, :]; seal = (np.abs(U) <= 5) & (np.abs(V) <= 5) | (np.abs(U) <= 6) & (np.abs(V + 17) <= 4); free = (R <= 22.3) & ~seal & (fl > 1)
+    if b.name in DETALLE:
+        ok = (R <= 22) & (fl > 1); ok[C, C - 21] = False
+        def P(q, mt): fl[np.broadcast_to(q, R.shape) & ok] = b.id(mt)
+        DETALLE[b.name](b, P, U, V, R, A)
+        for i in range(12): b.put(round(C + math.cos(i * math.pi / 6 + .26) * 15), g - 1, round(C + math.sin(i * math.pi / 6 + .26) * 15), li)
     # desgaste a manchas: cada bloque pasa a su version gastada
     n = np.sin(U * .43 + rng.random() * 6) * np.sin(V * .39 + rng.random() * 6) + .5 * np.sin(U * .9 - V * .7 + rng.random() * 6); w = free & (n > .45) & (rng.random(R.shape) < .5)
     # grietas quebradas que salen del centro
