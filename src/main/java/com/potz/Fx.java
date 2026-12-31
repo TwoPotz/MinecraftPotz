@@ -137,7 +137,7 @@ public final class Fx {
 		if (delay > 0) Vfx.zone(l, c, r, color, delay, owner);
 		later(l, delay, () -> {
 			if (!here(l, owner)) return;
-			int b = light(color); Vfx.shock(l, c, r, .7 + r * .22, color, b, 13); Vfx.puff(l, c.add(0, .7, 0), .7 + r * .45, (int) Math.min(18, 6 + r * 2), color, b, 13, Vfx.DOT);
+			int b = light(color); Vfx.shock(l, c, r, .7 + r * .22, color, b, 18); Vfx.puff(l, c.add(0, .7, 0), .7 + r * .45, (int) Math.min(18, 6 + r * 2), color, b, 13, Vfx.DOT);
 			if (r >= 2.5) { Vfx.crack(l, c, r * .85, color, b, 30); Vfx.shake(l, c, Math.min(2.2, r * .3), 8 + r * 2); if (r >= 3.5) Crater.rubble(l, c, r * .7); }
 			for (LivingEntity t : foes(l, owner, c.add(0, 1, 0), r + 1.2)) {
 				double dx = t.getX() - c.x, dz = t.getZ() - c.z, rr = r + t.getBbWidth() / 2;
@@ -161,7 +161,10 @@ public final class Fx {
 	/** Rayo recto: línea de aviso y descarga. */
 	public static void beam(ServerLevel l, LivingEntity owner, Vec3 from, Vec3 to, double width, int delay, int color, double dmg, double ruin, Consumer<LivingEntity> extra) {
 		Vec3 dir = to.subtract(from); double len = dir.length(); Vec3 u = dir.normalize();
-		if (delay > 0) Vfx.warn(l, from, to, Math.max(.16, width * .3), color, delay, owner);
+		if (delay > 0) {
+			Vfx.warn(l, from, to, Math.max(.16, width * .3), color, delay, owner);
+			if (Math.abs(u.y) < .15) { Vec3 a = ground(l, from), b = ground(l, to); if (from.y - a.y < 2.6 && to.y - b.y < 2.6) Vfx.lane(l, a, b, width, color, delay, owner); } // rasante: también se marca en el suelo, con su ancho real
+		}
 		later(l, delay, () -> {
 			if (!here(l, owner)) return;
 			Vfx.beam(l, from, to, Math.max(.3, width * .55), color, light(color), 13); Vfx.shake(l, to, 1, 14); sound(l, from, net.minecraft.sounds.SoundEvents.WARDEN_SONIC_BOOM, 1.2f, 1.5f);
