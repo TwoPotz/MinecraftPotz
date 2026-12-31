@@ -201,14 +201,22 @@ public class PotzMob extends Monster {
 	}
 
 	private void pickPower(ServerLevel level, LivingEntity target) {
-		double d = this.distanceTo(target) - this.getBbWidth() / 2; int n = this.cooldowns.length, start = n == 0 ? 0 : this.random.nextInt(n);
+		double d = this.distanceTo(target) - this.getBbWidth() / 2; int n = this.cooldowns.length, start = n == 0 ? 0 : this.random.nextInt(n), spare = -1;
 		for (int k = 0; k < n; k++) {
 			int i = (start + k) % n; Powers.Power p = this.spec.powers().get(i);
 			if (this.cooldowns[i] > 0 || p.phase() > this.phase() || d < p.min() || d > p.max() || !this.spec.boss() && !this.hasLineOfSight(target)) continue;
-			this.use(level, p, target); this.cooldowns[i] = (int) (p.cooldown() * (this.spec.boss() ? 1 - .15 * this.phase() : 1)); this.rest = this.spec.boss() ? 26 - 8 * this.phase() : 25;
-			return;
+			if (this.stale(p)) { spare = i; continue; } // la que acaba de usar, solo si no hay otra
+			this.launch(level, i, target); return;
 		}
+		if (spare >= 0) this.launch(level, spare, target);
 	}
+	private void launch(ServerLevel level, int i, LivingEntity target) { Powers.Power p = this.spec.powers().get(i); this.use(level, p, target); this.cooldowns[i] = (int) (p.cooldown() * (this.spec.boss() ? 1 - .15 * this.phase() : 1)); this.rest = this.breather(p); }
+	/** Respiro mínimo tras una habilidad, y si conviene no repetirla. Los jefes lo afinan. */
+	int breather(Powers.Power p) { return 25; }
+	boolean stale(Powers.Power p) { return false; }
+	void pause(int ticks) { this.rest = Math.max(this.rest, ticks); }
+	/** Postura rota: corta lo que estuviera haciendo y lo deja vendido sin el tope de las paradas normales. */
+	void stagger(int ticks) { this.castLeft = 0; this.setCast(0); this.setInvisible(false); this.guard = 0; this.stunned = ticks; this.stunRest = 200; }
 
 	/** Lanza una habilidad ahora mismo (también la usan las pruebas). */
 	public void use(ServerLevel level, Powers.Power p, LivingEntity target) {
