@@ -53,7 +53,7 @@ final class Arcana {
 	/** Un golpe recibido mientras el arma está en guardia: la égida lo devuelve; el gong lo amortigua y lo guarda. */
 	private static boolean guard(LivingEntity e, net.minecraft.world.damagesource.DamageSource src, float dmg) {
 		if (!(e instanceof Player p) || !(p.level() instanceof ServerLevel l) || !(src.getEntity() instanceof LivingEntity foe) || foe == p) return true;
-		float[] g = GONG.get(p); if (g != null) { g[0] += dmg; Vfx.shock(l, p.position(), 2.4, 1, 0x40ffff, 0xffffff, 9); snd(l, chest(p), SoundEvents.AMETHYST_BLOCK_RESONATE, 1, .6); }
+		float[] g = GONG.get(p); if (g != null && g[1] >= p.tickCount) { g[0] += dmg; Vfx.shock(l, p.position(), 2.4, 1, 0x40ffff, 0xffffff, 9); snd(l, chest(p), SoundEvents.AMETHYST_BLOCK_RESONATE, 1, .6); }
 		Riposte r = RIPOSTE.get(p); if (r == null || r.until < p.tickCount) return true; RIPOSTE.remove(p); Fx.later(l, 1, () -> { if (Fx.here(l, p) && foe.isAlive()) Strike.with(r.by, () -> r.then.accept(foe)); }); return false;
 	}
 	private static void put(String id, int a, int b, int sigil, int pose, Spell s) { ALL.put(id, new Look(a, b, sigil, pose, s)); }
@@ -411,7 +411,7 @@ final class Arcana {
 			at(l, p, 20, () -> { Vfx.pose(l, p, Vfx.P_SLAM, 20); smash(l, p, 5, a, b, c -> { Vfx.pillar(l, c, 1.8, 13, a, b, 22); boom(l, p, c, 5, k * 1.8, 2.6, a, b, t -> { t.igniteForSeconds(8); poise(l, t, 40); }); }); });
 		});
 		put("resonant_gong", 0x40ffff, 0xffffff, Vfx.WAVE, Vfx.P_LIFT, (l, p, k, a, b) -> {
-			float[] kept = {0}; GONG.put(p, kept); Fx.effect(p, MobEffects.RESISTANCE, 60, 2); snd(l, eye(p), SoundEvents.BELL_BLOCK, 3, .4); area(l, p, p.position(), 5, k * .8, a, b, null); Vfx.dome(l, p.position(), 2.4, a, b, 60, p); Vfx.charge(l, chest(p).add(0, 2, 0), 1, a, b, 58, p);
+			float[] kept = {0, p.tickCount + 62}; GONG.put(p, kept); Fx.effect(p, MobEffects.RESISTANCE, 60, 2); snd(l, eye(p), SoundEvents.BELL_BLOCK, 3, .4); area(l, p, p.position(), 5, k * .8, a, b, null); Vfx.dome(l, p.position(), 2.4, a, b, 60, p); Vfx.charge(l, chest(p).add(0, 2, 0), 1, a, b, 58, p);
 			at(l, p, 60, () -> { GONG.remove(p, kept); double back = Math.min(k * 2, kept[0] * 1.5); Vec3 c = p.position(); snd(l, c, SoundEvents.WARDEN_SONIC_BOOM, 2, .8); snd(l, c, SoundEvents.BELL_RESONATE, 3, .6); Vfx.pose(l, p, Vfx.P_SLAM, 18); Vfx.shake(l, c, 2.4, 18); for (int i = 0; i < 3; i++) Vfx.shock(l, c, 5 + i * 2.5, 2.4 - i * .5, a, b, 13 + i * 3); strike(l, p, c, 10, k * 1.4 + back, t -> { poise(l, t, 20 + back * .5); Fx.shove(t, c, .9, .35); }); });
 		});
 	}
