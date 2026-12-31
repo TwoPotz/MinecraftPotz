@@ -175,11 +175,19 @@ public class PotzTests {
 		h.runAfterDelay(160, () -> { Potz.LOG.info("PRUEBA monumentos:{}", out); h.assertTrue(bad.isEmpty(), String.join("; ", bad)); h.succeed(); });
 	}
 
-	@GameTest
+	@GameTest(maxTicks = 200)
 	public void conjuntos(GameTestHelper h) {
 		ServerPlayer p = player(h, h.absoluteVec(new Vec3(1, 2, 1))); String[] parts = {"helmet", "chestplate", "leggings", "boots"}; var slots = new EquipmentSlot[] {EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET};
 		for (String t : java.util.stream.Stream.concat(java.util.Arrays.stream(Content.TIERS), Content.ESSENCES.keySet().stream()).toList()) { for (int i = 0; i < 4; i++) p.setItemSlot(slots[i], new ItemStack(Content.item(t + "_" + parts[i]))); h.assertTrue(t.equals(SetBonus.of(p)), "set " + t + " -> " + SetBonus.of(p)); }
-		p.setItemSlot(EquipmentSlot.FEET, new ItemStack(Items.NETHERITE_BOOTS)); h.assertTrue(SetBonus.of(p) == null, "set incompleto"); h.getLevel().getServer().getPlayerList().remove(p); h.succeed();
+		p.setItemSlot(EquipmentSlot.FEET, new ItemStack(Items.NETHERITE_BOOTS)); h.assertTrue(SetBonus.of(p) == null, "set incompleto");
+		// baluarte, duelista y cazajefes: actúan puestos y no dejan rastro al quitarlos
+		ServerLevel l = h.getLevel(); java.util.function.Consumer<String> wear = t -> { for (int i = 0; i < 4; i++) p.setItemSlot(slots[i], t == null ? ItemStack.EMPTY : new ItemStack(Content.item(t + "_" + parts[i]))); };
+		java.util.function.BiPredicate<net.minecraft.core.Holder<net.minecraft.world.entity.ai.attributes.Attribute>, String> on = (at, id) -> p.getAttribute(at).hasModifier(com.potz.Potz.id(id)); PotzMob boss = spawn(l, "minotaur", p.position().add(4, 0, 0)); boss.setNoAi(true); wear.accept("bulwark");
+		h.runAfterDelay(25, () -> { h.assertTrue(on.test(Attributes.KNOCKBACK_RESISTANCE, "set_wall"), "baluarte sin aplomo"); p.hurtServer(l, l.damageSources().mobAttack(boss), 5000); h.assertTrue(p.isAlive() && p.getHealth() > 1, "baluarte no aguanta: " + p.getHealth()); p.removeAllEffects(); p.setHealth(p.getMaxHealth()); wear.accept("duelist"); });
+		h.runAfterDelay(55, () -> { h.assertTrue(!on.test(Attributes.KNOCKBACK_RESISTANCE, "set_wall"), "queda el aplomo"); p.setShiftKeyDown(true); });
+		h.runAfterDelay(60, () -> { float was = p.getHealth(); p.hurtServer(l, l.damageSources().mobAttack(boss), 8); h.assertTrue(p.getHealth() == was && on.test(Attributes.ATTACK_DAMAGE, "set_duel"), "duelista no esquiva"); p.setShiftKeyDown(false); wear.accept("hunter"); });
+		h.runAfterDelay(90, () -> { h.assertTrue(!on.test(Attributes.ATTACK_DAMAGE, "set_duel") && on.test(Attributes.ATTACK_DAMAGE, "set_hunt"), "cazajefes"); wear.accept(null); });
+		h.runAfterDelay(120, () -> { h.assertTrue(!on.test(Attributes.ATTACK_DAMAGE, "set_hunt"), "queda la caza"); boss.discard(); l.getServer().getPlayerList().remove(p); h.succeed(); });
 	}
 
 	/** Mesa de herrería: cada plantilla adorna lo suyo; cada adorno de arma actúa y los de armadura suman. */
