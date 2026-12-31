@@ -613,7 +613,14 @@ def void_devourer():
     batwing(m, Mat('6a30a8', 'membrane', g), C, 15, 18, 20, -18, 6, 4, 'body', 34, 50, T)
     for l, s in (('right_leg', -1), ('left_leg', 1)): m.part(l, (s * 5, 9, 0)); m.part(l + 't', (0, 0, 0), (-28, 0, 0), l).box(l + 't', (-3, -1, -3), (6, 9, 6), K); m.part(l + 's', (0, 6.5, -3.5), (48, 0, 0), l).box(l + 's', (-2, 0, -2), (4, 7, 4), H); m.box(l, (-3.5, 12, -5), (7, 3, 7), C); [m.box(l, (x, 13, -7), (1, 2, 3), T) for x in (-3.5, -.5, 2.5)]
     tail(m, 'body', (0, -2, 3), [K, H, H], [(6, 6, 12), (5, 5, 11), (3, 3, 9)], -28, 12); m.box('tail2', (-3.5, -.5, 7), (7, 1, 7), G).box('tail2', (-.5, -3.5, 7), (1, 7, 6), G)
-    return orbiters(m, VOIDG, 6, 21, -6, (3, 6, 3))
+    aureole(m, 'body', (0, -26, 7), 15, C, 14, (3, 1), G, 7); m.part('crown', (0, -8.5, -2), (-10, 0, 0), 'head')
+    for i in range(5): r = -50 + i * 25; h = 10 - abs(i - 2) * 2; k = f'crown{i}'; m.part(k, (r / 13, 0, i % 2 * .4), (0, 0, r), 'crown').box(k, (-1, -h, -1), (2, h, 2), G if i % 2 else T)
+    E = art(['.gggg.', 'gwkkwg', '.gggg.'], {'g': (g, True), 'w': ('ffffff', True), 'k': '08030e'}, (1, 1))
+    for a, s in (('right_arm', -1), ('left_arm', 1)): m.box(a, (-5 + s * 2, -6.4, -4.7), (10, 4, 9), C, face=E); curl(m, 'spk' + a[0], a, (s * 5, -5, 1), (-12, 0, s * 48), [C, T], [(3, 6), (2, 6)], (0, 0, -s * 24))
+    for i, (x, y, rx, ry) in enumerate(((6, -14, 128, 34), (7, -7, 104, 58))):
+        for j, s in enumerate((-1, 1)):
+            k = f'tent{2 + i * 2 + j}'; m.part(k, (s * x, y, 5), (rx, s * ry, 0), 'body').box(k, (-1.5, 0, -1.5), (3, 10, 3), K); m.part(k + 'x1', (0, 9.5, 0), (-24, 0, 0), k).box(k + 'x1', (-1, 0, -1), (2, 9, 2), H); m.part(k + 'x2', (0, 8.6, 0), (-30, 0, 0), k + 'x1').box(k + 'x2', (-.5, 0, -.5), (1, 6, 1), G)
+    return orbiters(m, VOIDG, 6, 24, -6, (3, 6, 3))
 REGULAR = [crypt_stalker, bone_reaver, grave_brute, plague_rat, weaver, broodling, dire_wolf, thorn_ent, sand_wraith, scarab, frost_knight, frost_shade, bog_lurker, bog_witch, storm_harpy, storm_golem, deep_crawler, crystal_sentinel, ember_hound, magma_brute, soul_reaper, hell_knight, void_walker, void_eye]
 BOSSES = [crypt_warden, weaver_queen, crimson_pharaoh, glacial_king, mire_mother, storm_lord, obsidian_colossus, forge_lord, archlich, void_devourer]
 if __name__ == '__main__':
