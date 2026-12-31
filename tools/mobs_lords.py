@@ -80,6 +80,10 @@ def moth_abbot():
         t = 'r' if s < 0 else 'l'; X = lambda o, w: o if s > 0 else -o - w; m.part('wing_' + t, (s * 3, -9, 4), (0, -s * 24, -s * 14), 'body').box('wing_' + t, (X(0, 18), -9, 0), (18, 17, 1), WG, face=EY).box('wing_' + t, (X(3, 17), -12, 0), (17, 3, 1), WG).box('wing_' + t, (X(18, 5), -11, 0), (5, 14, 1), WG).box('wing_' + t, (X(0, 20), -9.5, -.5), (20, 2, 2), F)
         m.part(f'wing_{t}2', (0, 7, 1), (0, 0, s * 26), 'wing_' + t).box(f'wing_{t}2', (X(0, 13), 0, 0), (13, 14, 1), W2, face=art(['.kkkk.', 'kyyyyk', 'kywwyk', 'kywwyk', 'kyyyyk', '.kkkk.'], {'k': '6a4018', 'y': ('ffb040', True), 'w': 'fff8d0'})).box(f'wing_{t}2', (X(2, 7), 14, 0), (7, 2, 1), W2)
     m.part('lantern', (0, m.hand, 0), (32, 0, 0), 'right_forearm'); [m.box('lantern', (-.5 - i % 2 * .5, i * 2, -.5), (1 + i % 2, 2, 1), GOLD) for i in range(2)]; m.box('lantern', (-3.5, 4, -3.5), (7, 1, 7), AU).box('lantern', (-2.5, 5, -2.5), (5, 6, 5), G('ffd870')).box('lantern', (-3.5, 11, -3.5), (7, 1, 7), AU); [m.box('lantern', (x, 5, z), (1, 6, 1), AU) for x in (-3.5, 2.5) for z in (-3.5, 2.5)]
+    aureole(m, 'body', (0, -17, 5.8), 11, AU, 12, (2, 1), G(g), 4, 0); m.part('orbit', (0, -4, 0))
+    for i in range(5):  # polillas de ascua
+        a = i * 1.257; k = f'shard{i}'; m.part(k, (round(20 * math.cos(a), 1), i % 2 * 9 - 7, round(20 * math.sin(a), 1)), (0, 90 - math.degrees(a), 0), 'orbit').box(k, (-.5, -1, -1.5), (1, 1, 4), F); [m.part(f'{k}w{0 if t < 0 else 1}', (0, -1, 0), (0, 0, -t * 28), k).box(f'{k}w{0 if t < 0 else 1}', (0 if t > 0 else -4, 0, -2), (4, 1, 4), G('ffb840')) for t in (-1, 1)]
+    for t in (-1, 1): m.part(f'sash{0 if t < 0 else 1}', (t * 3, -6, -5.4), (-3, 0, -t * 3), 'body').box(f'sash{0 if t < 0 else 1}', (-1.5, 0, -.4), (3, 13, 1), M('8a2c20', 'cloth', g), face=art(['...', '.g.', 'ggg', '.g.'], {'g': (g, True)}))
     return m
 def drowned_admiral():
     C, SK, g = M('1f2f52', 'cloth', 'e0b850'), M('5a8a80', 'scale'), '70ffe8'; T, B = M('b06078', 'skin'), M('8a5a34', 'wood', '7ad0b0'); IR, CO = M('4e5a62', 'crackstone', '60b0a0'), M('f07050', 'crystal')
@@ -91,7 +95,13 @@ def drowned_admiral():
     for i in range(8): m.part(f'wh{i}', (0, 0, 0), (0, 0, i * 45), 'wheel').box(f'wh{i}', (-.5, -14, .5), (1, 14, 1), B).box(f'wh{i}', (-4.5, -10.5, 0), (9, 2, 2), B)
     for a, s in (('right_arm', -1), ('left_arm', 1)): m.box(a, (-4 + s, -4, -4), (8, 3, 8), AU); [m.box(a, (-4 + s + i * 2, -1, -4), (1, 3, 8), AU) for i in range(4)]
     m.box('right_forearm', (-3.5, 4, -3.5), (7, 2, 7), AU); m.box('left_arm', (1, -8, -2), (2, 5, 2), CO).box('left_arm', (3, -6, 0), (2, 3, 2), CO).box('left_forearm', (-4, 2, -4), (8, 6, 8), CO); m.part('claw', (0, 8, 0), (-20, 0, 0), 'left_forearm').box('claw', (-5, 0, -4), (4, 11, 7), CO).box('claw', (2, 0, -3), (3, 8, 5), CO).box('claw', (-1, 8, -3), (2, 4, 4), CO)
-    m.part('weapon', (0, m.hand - 1, 0), (-26, 0, 0), 'right_forearm').box('weapon', (-1, -1, -24), (2, 2, 32), IR).box('weapon', (-1.5, -7, 3), (3, 14, 2), B).box('weapon', (-1.5, -3, -28), (3, 6, 5), IR).box('weapon', (-1, -9, -25), (2, 7, 3), IR).box('weapon', (-1, 2, -25), (2, 7, 3), IR).box('weapon', (-1, -12, -22), (2, 5, 4), IR).box('weapon', (-1, 7, -22), (2, 5, 4), IR).box('weapon', (-2, -13, -19), (4, 3, 3), IR).box('weapon', (-2, 10, -19), (4, 3, 3), IR); return m
+    m.part('weapon', (0, m.hand - 1, 0), (-26, 0, 0), 'right_forearm').box('weapon', (-1, -1, -24), (2, 2, 32), IR).box('weapon', (-1.5, -7, 3), (3, 14, 2), B).box('weapon', (-1.5, -3, -28), (3, 6, 5), IR).box('weapon', (-1, -9, -25), (2, 7, 3), IR).box('weapon', (-1, 2, -25), (2, 7, 3), IR).box('weapon', (-1, -12, -22), (2, 5, 4), IR).box('weapon', (-1, 7, -22), (2, 5, 4), IR).box('weapon', (-2, -13, -19), (4, 3, 3), IR).box('weapon', (-2, 10, -19), (4, 3, 3), IR)
+    GL = G(g); cape(m, M('16243e', 'tatter', '60d0c0'), 25, 18, 4.6, -17); child(m, 'cape')
+    for i, (p, o, z) in enumerate((('body', (-6.6, -15, -4.9), 3), ('body', (3.4, -11, -4.9), 2), ('head', (-6.6, -14.4, -2), 2), ('left_arm', (-3, -6, -3), 2), ('right_arm', (-3, -6.4, 1), 2))): m.box(p, o, (z, z, z), CO if i % 2 else GL).box(p, (o[0] + z, o[1] + 1, o[2] + .4), (1, 2, 1), CO)
+    for i in range(5): m.part(f'plume{i}', (3, -13, 2), (-20 - i * 13, 0, 14 + i * 3), 'head').box(f'plume{i}', (-1, -12 + i, 0), (2, 12 - i, 1), M('70e0d0', 'feather', 'f0fff8'))
+    m.box('wheel', (-1.5, -1.5, -.6), (3, 3, 1), GL); m.part('orbit', (0, -4, 0))
+    for i in range(6): a = i * 1.047; m.part(f'shard{i}', (round(18 * math.cos(a), 1), i % 3 * 7 - 9, round(18 * math.sin(a), 1)), (0, 0, 0), 'orbit').box(f'shard{i}', (-1 - i % 2 * .5, -1.5, -1), (2 + i % 2, 2 + i % 2, 2 + i % 2), GL if i % 2 else M('b0f0f0', 'crystal'))
+    return m
 def spore_king():
     S, C, UN, g = M('e8dcc4', 'skin'), M('b82838', 'fade', '6a1430'), M('f4c8b8', 'membrane', 'ff9080'), 'ff9a80'; P, D, GL = M('f8f0e0'), M('a88a70', 'fur'), G(g); RB = M('6a2048', 'cloth', 'f0c0a0')
     m = titan('spore_king', 11, (18, 12, 13), (15, 8, 12), 7, 6, 17, S, S, S, D, legx=4, spread=12, foot=D, fore=(8, S)); m.box('body', (-8, -7, -7), (16, 7, 3), S, face=art(['....gg........', '...gggg...gg..', '....gg....gg..', '.gg......gg...', '.gg.....gggg..', '.........gg...'], {'g': (g, True)})).box('body', (-8, 0, -6.5), (16, 3, 13), M('8a5a78', 'moss', 'f0c0a0'))
@@ -103,7 +113,12 @@ def spore_king():
     for i in range(5): r = -44 + i * 22; m.part(f'cr{i}', (r / 11, -21, 0), (0, 0, r), 'head').box(f'cr{i}', (-1, -7 + abs(i - 2), -1), (2, 7, 2), AU).box(f'cr{i}', (-1.5, -9 + abs(i - 2), -1.5), (3, 2, 3), GL)
     for a, s in (('right_arm', -1), ('left_arm', 1)): m.box(a, (-4 + s, -5, -5), (9, 3, 10), C).box(a, (-3 + s, -7, -4), (7, 2, 8), C); [m.box(a[:-3] + 'forearm', (x, m.hand, -3), (2, 3, 3), D) for x in (-3.5, -1, 1.5)]; m.box(a[:-3] + 'forearm', (s * 4 - 1, 2, -2), (3, 1, 4), C).box(a[:-3] + 'forearm', (s * 4 - 1, 5, 0), (2, 1, 3), C)
     cape(m, RB, 26, 20, 7, -18); child(m, 'cape'); m.box('body', (-10, -20, -6), (20, 3, 13), M('d8c8a8', 'fur')); m.part('weapon', (0, m.hand, 0), (-52, 0, 0), 'right_forearm').box('weapon', (-1, -1, -22), (2, 2, 36), D).box('weapon', (-4, -4, -24), (8, 8, 2), C).box('weapon', (-3, -3, -27), (6, 6, 3), C).box('weapon', (-2, -2, -21), (4, 4, 3), GL)
-    m.part('orbit', (0, -2, 0)); [m.part(f'shard{i}', (round(19 * math.cos(i * 1.047), 1), i % 3 * 6 - 6, round(19 * math.sin(i * 1.047), 1)), parent='orbit').box(f'shard{i}', (-1, -1, -1), (2, 2, 2), GL) for i in range(6)]; return m
+    m.part('orbit', (0, -2, 0)); [m.part(f'shard{i}', (round(19 * math.cos(i * 1.047), 1), i % 3 * 6 - 6, round(19 * math.sin(i * 1.047), 1)), parent='orbit').box(f'shard{i}', (-1, -1, -1), (2, 2, 2), GL) for i in range(6)]
+    for i, (x, y, z, w) in enumerate(((-11, -21, 1, 7), (11, -21, 1, 7), (-6, -22, 7, 5), (6, -22, 7, 5))): m.part(f'zm{i}', (x, y + 3, z), (-z * 2, 0, x * 2.2), 'body').box(f'zm{i}', (-1.5, -5, -1.5), (3, 6, 3), P).box(f'zm{i}', (-w / 2, -8, -w / 2), (w, 3, w), C).box(f'zm{i}', (-w / 2 + 1, -10, -w / 2 + 1), (w - 2, 2, w - 2), C).box(f'zm{i}', (-w / 2 + .5, -5.4, -w / 2 + .5), (w - 1, 1, w - 1), GL)
+    for i in range(12): a = i * .524; m.box('head', (round(12.2 * math.cos(a) - 1, 1), -10 - i % 2, round(12.2 * math.sin(a) - 1, 1)), (2, 2, 2), GL if i % 2 else P)
+    for i in range(5): m.part(f'vine{i}', (-6 + i * 3, 2, -6.8), (-4, 0, (2 - i) * 3), 'body').box(f'vine{i}', (-.5, 0, -.5), (1, 5 + i * 2 % 5, 1), RB).box(f'vine{i}', (-1, 5 + i * 2 % 5, -1), (2, 2, 2), GL)
+    m.box('body', (-9.5, -1, -7.2), (19, 2, 14), AU).box('body', (-2, -2, -7.8), (4, 4, 1), GL)
+    return m
 def clockmaker():
     P, W, g = M('46305a', 'cloth', 'e0b050'), M('5a3820', 'plate', 'c89040'), 'ffe090'; HR = M('ece8e0', 'fur'); FACE = art(['....kkkkkk....', '..kk..kk..kk..', '.k..........k.', '.k.....r....k.', 'k......r.....k', 'k......r.....k', 'kk.....rrrr.kk', 'k............k', 'k............k', '.k..........k.', '.k..........k.', '..kk..kk..kk..', '....kkkkkk....'], {'k': '3a2a18', 'r': ('ff6020', True)})
     m = robed('clockmaker', 7, (10, 13, 8), W, P, M('d8b090'), [(11, 5, 9, P), (13, 5, 11, P), (15, 7, 13, P)], 15, 12, AU, 6); m.box('body', (-3.5, -10, -4.6), (7, 9, 1), M('1a1410'), face=art(['g.....g', '...g...', '...g...', '...g...', '...g...', '..ggg..', '..ggg..', '...g...'], {'g': (g, True)})).box('body', (-6, -15, -5), (12, 3, 10), P).box('skirt', (-6, 4, -5), (12, 1, 10), AU).box('skirt', (-7, 9, -6), (14, 1, 12), AU).box('skirt2', (-8, 6, -7), (16, 1, 14), AU)
@@ -113,6 +128,10 @@ def clockmaker():
     m.part('weapon', (0, m.hand, 0), (-46, 0, 0), 'right_forearm').box('weapon', (-.5, -.5, -20), (1, 1, 32), AU).box('weapon', (-.5, -4, -24), (1, 8, 4), DARK).box('weapon', (-.5, -2.5, -30), (1, 5, 6), DARK).box('weapon', (-.5, -1, -34), (1, 2, 4), DARK).box('weapon', (-.6, -1, -28), (1, 2, 5), G('ff8030')).box('weapon', (-1, -3, 11), (2, 6, 2), AU)
     m.part('orbit', (0, 2, 0))
     for i in range(3): a = i * 2.094; k = f'shard{i}'; m.part(k, (round(16 * math.cos(a), 1), -6 + i * 5, round(16 * math.sin(a), 1)), parent='orbit').box(k, (-2, -2, -.5), (4, 4, 1), AU); [m.part(f'{k}t{j}', (0, 0, 0), (0, 0, j * 45), k).box(f'{k}t{j}', (-.5, -3.5, -.5), (1, 7, 1), GOLD) for j in range(4)]
+    m.box('clock', (-1.5, -1.5, -1.4), (3, 3, 1), G(g)); [m.box(f'ck{i}', (-1, -13, -1), (2, 3, 1), G(g)) for i in range(0, 12, 3)]
+    for a, t in (('right_arm', -1), ('left_arm', 1)): m.box(a, (-4 + t, -4, -4), (8, 3, 8), AU).box(a, (-3 + t, -6, -3), (6, 2, 6), M('b88040', 'metal')).box(a, (-1 + t, -9, -1), (2, 3, 2), AU).box(a, (-1.5 + t, -11, -1.5), (3, 2, 3), G(g))
+    m.box('head', (-3, -17, -2.5), (6, 3, 5), P).box('head', (-4.5, -10.4, -4), (9, 2, 8), AU); m.part('crown0', (0, -17, 0), (0, 0, 0), 'head').box('crown0', (-.5, -7, -.5), (1, 7, 1), AU).box('crown0', (-2, -11, -.6), (4, 4, 1), G(g))
+    cape(m, M('2c1c40', 'fade', 'c89040'), 21, 18, 4.4, -11); child(m, 'cape')
     return m
 def harvest_king():
     W, C, g = M('7a4e24', 'wood', 'd89030'), M('5a2a1c', 'tatter', 'd87020'), 'ffb030'; ST, PK = M('e0b858', 'fur'), M('e07820', 'wood', 'b85010'); VI = M('4a6a24', 'moss', '88a840')
@@ -126,7 +145,15 @@ def harvest_king():
     for a, s in (('right_arm', -1), ('left_arm', 1)):
         f = a[:-3] + 'forearm'; m.box(a, (-3 + s, -3, -3.5), (6, 4, 7), ST).box(f, (-2.5, 4, -2.5), (5, 3, 5), ST)
         for i, x in enumerate((-1.8, 0, 1.8)): m.part(f'fg{s}{i}', (x, m.hand, 0), (-16, 0, -x * 8), f).box(f'fg{s}{i}', (-.5, 0, -.5), (1, 6, 1), W)
-    cape(m, M('6a3018', 'tatter', 'd87020'), 25, 15, 4.5, -17); child(m, 'cape'); m.part('weapon', (0, m.hand, -.5), (-42, 0, 0), 'right_forearm').box('weapon', (-.5, -.5, -26), (1, 1, 42), W).box('weapon', (-1, -1.5, -28), (2, 3, 4), ST); return sickle(m, 'weapon', (0, 0, -26), M('c0c8d0', 'metal'), G('ff9030'), ((5, 10), (4, 9), (3, 7)))
+    cape(m, M('6a3018', 'tatter', 'd87020'), 25, 15, 4.5, -17); child(m, 'cape'); m.part('weapon', (0, m.hand, -.5), (-42, 0, 0), 'right_forearm').box('weapon', (-.5, -.5, -26), (1, 1, 42), W).box('weapon', (-1, -1.5, -28), (2, 3, 4), ST)
+    GL = G(g)
+    for i in range(9): r = -72 + i * 18; m.part(f'crest{i}', (round(r * .09, 1), -10, 3 + i % 2 * .6), (-10, 0, r), 'head').box(f'crest{i}', (-.5, -11 + abs(i - 4), 0), (1, 11 - abs(i - 4), 1), ST).box(f'crest{i}', (-1.5, -15 + abs(i - 4), -.3), (3, 5, 1), M('f0c850', 'feather', 'fff0a0'))  # corona de espigas
+    for a, t in (('right_arm', -1), ('left_arm', 1)):
+        for i in range(3): m.part(f'zs{t}{i}', (t * (2 + i), -2, i * 2 - 2), (0, 0, t * (24 + i * 26)), a).box(f'zs{t}{i}', (-1, -9 + i, -1), (2, 9 - i, 2), W).box(f'zs{t}{i}', (-.5, -12 + i, -.5), (1, 3, 1), GL)
+    for i in range(5): m.part(f'vine{i}', (-5 + i * 2.5, -1, -4.6), (-4, 0, (i - 2) * -3), 'body').box(f'vine{i}', (-.5, 0, -.5), (1, 6 + i % 2 * 3, 1), VI).box(f'vine{i}', (-1.5, 2 + i % 2 * 2, -.8), (3, 2, 1), M('6a8a30', 'moss', 'e0b040'))
+    m.part('orbit', (0, 1, 0)); FC = art(['.....', 'g...g', 'gg.gg', '.....', 'g.g.g', '.ggg.'], {'g': ('ffd850', True)})
+    for i in range(4): a = i * 1.571 + .785; k = f'shard{i}'; m.part(k, (round(18 * math.cos(a), 1), i % 2 * 8 - 8, round(18 * math.sin(a), 1)), (0, 90 - math.degrees(a), 0), 'orbit').box(k, (-2.5, -3, -2.5), (5, 6, 5), PK, face=FC, paint={'back': FC}).box(k, (-1, -5, -1), (2, 2, 2), VI).box(k, (-1, 3, -1), (2, 3, 2), Fl('ff7020', 'fff0a0'))
+    return sickle(m, 'weapon', (0, 0, -26), M('c0c8d0', 'metal'), G('ff9030'), ((5, 10), (4, 9), (3, 7)))
 def honey_empress():
     Y, K, g = M('e8a820', 'fur'), M('3a2010', 'chitin', 'ffb020'), 'ffc030'; H, W, RF = G('ffb020'), M('fff0c0', 'membrane', 'ffd060'), M('fff4d8', 'fur'); HX = art(['..hh..hh..', '.h..hh..h.', '.h..hh..h.', '..hh..hh..', 'hh..hh..hh', '..hh..hh..'], {'h': (g, True)})
     m = Model('honey_empress'); m.part('body', (0, -3, 0), (6, 0, 0)).box('body', (-2.5, -5, -2), (5, 6, 4), K).box('body', (-5, -13, -3.5), (10, 8, 7), AU, face=HX).box('body', (-7, -14, -5), (14, 4, 10), RF)
@@ -142,6 +169,8 @@ def honey_empress():
         for i in range(2): m.part(f'lg{t}{i}', (s * 2.5, -4 + i * 3, 0), (-20 + i * 30, 0, -s * 58), 'body').box(f'lg{t}{i}', (-1, 0, -1), (2, 8, 2), K); m.part(f'lh{t}{i}', (0, 7, 0), (0, 0, s * 70), f'lg{t}{i}').box(f'lh{t}{i}', (-.5, 0, -.5), (1, 8, 1), Y)
     m.part('weapon', (0, 8, 0), (-14, 0, 0), 'right_forearm').box('weapon', (-.5, -.5, -14), (1, 1, 26), AU).box('weapon', (-3, -3, -20), (6, 6, 6), H).box('weapon', (-3.5, -3.5, -18), (7, 7, 2), AU).box('weapon', (-1, -1, -27), (2, 2, 7), K); m.part('orbit', (0, -2, 0))
     for i in range(5): a = i * 1.257; k = f'shard{i}'; m.part(k, (round(18 * math.cos(a), 1), i % 2 * 9 - 6, round(18 * math.sin(a), 1)), (0, 90 - math.degrees(a), 0), 'orbit').box(k, (-3, -1.5, -1), (6, 3, 2), H).box(k, (-1.5, -3, -1), (3, 6, 2), H)
+    aureole(m, 'body', (0, -20, 6), 10, AU, 6, (2, 1), H, 5, 0); [m.box(f'aura{i}', (-2, -9.4, -.4), (4, 1, 1), H) for i in range(6)]
+    for i in range(5): m.part(f'drip{i}', (-5.2 + i * 2.6, -10.4, -5), (0, 0, 0), 'body').box(f'drip{i}', (-.5, 0, -.5), (1, 2 + i * 3 % 5, 1), H)
     return m
 def puppeteer():
     K, R, SK, g = M('1c1420', 'cloth', 'ff5070'), M('8a1c38', 'cloth', 'ffb0c0'), M('f4eeee'), 'ff5070'; W, T, WD = M('f0e8e4', 'bone'), G(g), M('7a5030', 'wood', 'e0b850')
@@ -156,6 +185,10 @@ def puppeteer():
     cape(m, M('6a1028', 'fade', '1c1420'), 25, 16, 3.5, -17); child(m, 'cape'); m.part('orbit', (0, -8, 0))
     for i in range(4):
         a = i * 1.571 + .785; k = f'shard{i}'; m.part(k, (round(19 * math.cos(a), 1), (i % 2) * 10 - 9, round(19 * math.sin(a), 1)), (0, 90 - math.degrees(a), 0), 'orbit').box(k, (-3, -5, -2), (6, 3, 4), R).box(k, (-3.5, -2, -1.5), (7, 6, 3), W); [m.part(f'{k}{j}', (-3 + j * 2, 4, 0), (-24, 0, (1.5 - j) * 6), k).box(f'{k}{j}', (-.5, 0, -.5), (1, 5 - (j in (0, 3)), 1), W).box(f'{k}{j}', (-.5, 5 - (j in (0, 3)), -.5), (1, 7, 1), T, -.25) for j in range(4)]; m.box(k, (4, -1, -1), (2, 4, 2), W)
+    GL = G(g)
+    for i in range(6): m.part(f'collar{i}', ((i - 2.5) * 2.2, -17, 2.8), (-18, 0, (i - 2.5) * 20), 'body').box(f'collar{i}', (-2, -9 + abs(i - 2.5), 0), (4, 9 - int(abs(i - 2.5)), 1), M('8a1c38', 'fade', '1c1420')).box(f'collar{i}', (-.5, -10 + abs(i - 2.5), -.2), (1, 3, 1), GL)
+    m.part('cruz', (0, -36, 4), (12, 0, 0), 'body').box('cruz', (-13, -.5, -1), (26, 2, 2), WD).box('cruz', (-1, -.4, -9), (2, 2, 18), WD).box('cruz', (-1.5, -1.5, -1.5), (3, 4, 3), GOLD); [m.part(f'net{i}', (x, 1, 0), (0, 0, -x * .8), 'cruz').box(f'net{i}', (-.5, 0, -.5), (1, 17 + i % 2 * 4, 1), T, -.3) for i, x in enumerate((-12, -7, 7, 12))]  # la cruceta que tambien lo mueve a el
+    m.box('body', (-1.5, -8, -4), (3, 3, 1), GL)
     return m
 def eel_queen():
     S, B, g = M('1c4a5c', 'skin', '60e0a0'), M('70a8a0', 'skin'), 'b0ff60'; E, FN = M('184454', 'rune', g), M('40c8a0', 'membrane', 'd8ffa0'); GL = G(g)
@@ -167,12 +200,28 @@ def eel_queen():
     for s in (-1, 1): m.box('head', (s * 4 - .5, 2, -21.5), (1, 5, 1), TH).part(f'fr{s}', (s * 5, -1, -1), (0, -s * 30, 0), 'head').box(f'fr{s}', (0 if s > 0 else -13, -9, 0), (13, 18, 1), FN); [m.part(f'fq{s}{i}', (0, 0, -.5), (0, 0, -s * (i * 34 - 30)), f'fr{s}').box(f'fq{s}{i}', (0 if s > 0 else -14, -.5, 0), (14, 1, 1), AU) for i in range(3)]
     m.box('head', (-6.5, -9, -8), (13, 2, 9), AU).box('head', (-1, -16, -8), (2, 8, 2), GL); pair(m, 'cr', 'head', (4, -8, -6), (10, 0, 16), [AU, AU, GL], [(2, 5), (1, 4), (1, 2)], (-10, 0, 8)); pair(m, 'cq', 'head', (5, -8, -1), (-20, 0, 34), [AU, AU, GL], [(2, 5), (1, 4), (1, 2)], (0, 0, -10))
     for i, x in enumerate((-3, 3)): m.part(f'tent{i}', (x, 1, -20), (-30, 0, -x * 8), 'head').box(f'tent{i}', (-.5, 0, -.5), (1, 11, 1), GL)
+    for i, (r, l) in enumerate(((-34, 7), (0, 10), (34, 7))): m.part(f'crown{i}', (r * .1, -10.5, -8.4), (-8, 0, r), 'head').box(f'crown{i}', (-1, -l, -.5), (2, l, 1), AU).box(f'crown{i}', (-1.5, -l - 3, -1), (3, 3, 2), GL)
+    m.box('neck0', (-6, -9.6, -6.2), (12, 2, 12), AU).box('neck0', (-1.5, -10, -7), (3, 3, 1), GL).box('neck2', (-5, -3.6, -5.2), (10, 1, 10), AU)
+    for i in range(4):
+        for t in (-1, 1): m.part(f'fin{i}{0 if t < 0 else 1}', (t * (5 - i * .6), 1, 4), (0, t * -24, t * 20), f'seg{i + 1}').box(f'fin{i}{0 if t < 0 else 1}', (0 if t > 0 else -7 + i, 0, 0), (7 - i, 1, 6), FN)
     return orbiters(m, GL, 4, 18, 4, (1, 7, 1))
 def dune_worm():
     m = Model('dune_worm'); A, B, R = M('b08850', 'chitin', '6a4828'), M('8a6438', 'scale'), M('a02020'); m.part('body', (0, 24, 4)); prev = 'body'; hs = (9, 11, 11, 10)
     for i, (w, r) in enumerate(((22, -14), (20, 4), (18, 14), (17, 18))): m.part(f'n{i}', (0, 0 if i == 0 else -hs[i - 1] + 1, 0), (r, 0, 0), prev).box(f'n{i}', (-w / 2, -hs[i], -w / 2), (w, hs[i], w), A if i % 2 == 0 else B).box(f'n{i}', (-w / 2 - 1, -hs[i], -w / 2 - 1), (w + 2, 3, w + 2), A).box(f'n{i}', (-1.5, -hs[i] + 1, w / 2), (3, 3, 5), BONE); prev = f'n{i}'
     m.part('head', (0, -12, -2)).box('head', (-9, -9, -9), (18, 18, 10), B).box('head', (-8, -8, -10), (16, 16, 1), R, face=lambda px, w, h: [px(x, y, 'f0e0c0' if (x + y) % 2 else '300808', False) for x in range(w) for y in range(h) if (int(((x - 7.5) ** 2 + (y - 7.5) ** 2) ** .5)) in (7, 5)] + [px(x, y, 'ff7040', True) for x in range(6, 10) for y in range(6, 10)])
     for a, (x, y, rx, ry) in enumerate(((0, -9, 40, 0), (0, 9, -40, 0), (-9, 0, 0, 40), (9, 0, 0, -40))): m.part(f'fang{a}', (x, y, -9), (rx, ry, 0), 'head').box(f'fang{a}', (-5, -2 if a < 2 else -5, -11), (10, 4, 11) if a < 2 else (4, 10, 11), A).box(f'fang{a}', (-3, -1, -15), (2, 2, 5), BONE).box(f'fang{a}', (1, -1, -15), (2, 2, 5), BONE)
+    g = 'ff8030'; GL, P, H = G(g), M('d8b068', 'plate', 'fff0b0'), M('4a3020', 'crackstone', g)
+    for i, (w, h) in enumerate(((22, 9), (20, 11), (18, 11), (17, 10))):  # grietas de brasa, lomo acorazado y puas laterales
+        k = f'n{i}'; m.box(k, (-w / 2, 3 - h, -w / 2), (w, 1, w), GL, .2).box(k, (-5, 4.5 - h, w / 2 - 1), (10, h - 5, 3), H)
+        for t in (-1, 1): curl(m, f'zp{i}{"r" if t < 0 else "l"}', k, (t * (w / 2 - .5), 1.5 - h, 2), (-24, 0, t * 64), [A, BONE, BONE], [(4, 5), (3, 5), (1, 4)], (0, 0, -t * 22))
+        curl(m, f'zd{i}', k, (0, 2 - h, w / 2 + 1), (-58, 0, 0), [H, BONE, BONE], [(5, 5), (3, 6), (2, 5)], (18, 0, 0))
+    for i in range(8):  # corona de cuernos y barbas en torno a la boca
+        a = i * math.pi / 4 + .39; x, y, r = math.cos(a), math.sin(a), math.degrees(a) + 90
+        k = curl(m, f'zc{i}', 'head', (round(8.5 * x, 1), round(8.5 * y, 1), -3), (0, 0, r), [A, BONE, BONE], [(4, 6), (3, 5), (1, 5)], (26, 0, 0))
+    for i in range(6): a = i * math.pi / 3; m.part(f'tent{i}', (round(5.5 * math.cos(a), 1), round(5.5 * math.sin(a), 1), -10), (-66, 0, round(-24 * math.cos(a))), 'head').box(f'tent{i}', (-.5, 0, -.5), (1, 6, 1), M('d04028')).box(f'tent{i}', (-1, 6, -1), (2, 2, 2), GL)
+    for x in (-7.5, 7.5): m.box('head', (x - 1.5, -10.4, -6), (3, 3, 3), GL)
+    m.box('head', (-3, -3, -10.8), (6, 6, 1), GL)
+    m.part('lanza', (5, -8, 6), (-34, 0, 30), 'n2').box('lanza', (-.5, -20, -.5), (1, 20, 1), WOOD).box('lanza', (-1.5, -21, -1), (3, 2, 2), AU); m.part('banner0', (0, -18, 0), (0, 0, 0), 'lanza').box('banner0', (.6, 0, 0), (8, 11, 1), M('a02838', 'tatter', 'f0c050'))
     return m
 def astronomer():
     N, V, g = M('1c2256', 'fade', '6a3ca8'), M('12143a', 'void', 'c0c8ff'), 'fff0a0'; ST = G('fff4c0'); SK = {'w': ('ffffff', True), 'y': ('ffe890', True)}
@@ -183,7 +232,10 @@ def astronomer():
     for j, (rx, ry, mt) in enumerate(((0, 0, AU), (0, 90, AU), (90, 0, G('90a0ff')))): m.part(f'ax{j}', (0, 0, 0), (rx, ry, 0), 'sphere'); [m.part(f'ax{j}{i}', (0, 0, 0), (0, 0, i * 25.7), f'ax{j}').box(f'ax{j}{i}', (-4.5, -19, -.5), (9, 1, 1), mt) for i in range(14)]
     m.part('orbit', (0, 2, 0), (0, 0, 8))
     for i, (s, c, st) in enumerate(((5, 'e88040', 'skin'), (4, '50a0e0', 'moss'), (6, 'e0c080', 'wrap'), (3, 'c04050', 'skin'), (4, '70d0a0', 'crystal'))): a = i * 1.257; k = f'shard{i}'; m.part(k, (round((17 + i % 2 * 4) * math.cos(a), 1), (-6, 2, -2, 5, -9)[i], round((17 + i % 2 * 4) * math.sin(a), 1)), parent='orbit').box(k, (-s / 2, -s / 2, -s / 2), (s, s, s), M(c, st, 'ffe0a0'))
-    m.part('rng', (0, 0, 0), (18, 0, 14), 'shard2').box('rng', (-6, -.5, -6), (12, 1, 12), M('f0d8a0', 'membrane', 'fff0c0')); m.part('weapon', (0, m.hand, 0), (-16, 0, 0), 'right_forearm').box('weapon', (-.5, -.5, -16), (1, 1, 28), AU).box('weapon', (-1.5, -1.5, -22), (3, 3, 8), M('2a2e6a', 'plate', 'e0b850')).box('weapon', (-2, -2, -27), (4, 4, 6), M('2a2e6a', 'plate', 'e0b850')).box('weapon', (-2.5, -2.5, -29), (5, 5, 2), G('c0d8ff')); m.box('left_forearm', (-2, m.hand + 1, -2), (4, 4, 4), ST); return m
+    m.part('rng', (0, 0, 0), (18, 0, 14), 'shard2').box('rng', (-6, -.5, -6), (12, 1, 12), M('f0d8a0', 'membrane', 'fff0c0')); m.part('weapon', (0, m.hand, 0), (-16, 0, 0), 'right_forearm').box('weapon', (-.5, -.5, -16), (1, 1, 28), AU).box('weapon', (-1.5, -1.5, -22), (3, 3, 8), M('2a2e6a', 'plate', 'e0b850')).box('weapon', (-2, -2, -27), (4, 4, 6), M('2a2e6a', 'plate', 'e0b850')).box('weapon', (-2.5, -2.5, -29), (5, 5, 2), G('c0d8ff')); m.box('left_forearm', (-2, m.hand + 1, -2), (4, 4, 4), ST)
+    for a, t in (('right_arm', -1), ('left_arm', 1)): m.box(a, (-4 + t, -4, -3.5), (8, 3, 7), AU).box(a, (-1.5 + t * 3, -7, -1.5), (3, 3, 3), ST)
+    for i in range(7): r = -66 + i * 22; m.part(f'collar{i}', (r * .07, -14, 3), (-16, 0, r), 'body').box(f'collar{i}', (-2, -10, 0), (4, 10, 1), V).box(f'collar{i}', (-.5, -13, -.2), (1, 4, 1), ST)
+    return m
 def mirror_twin():
     L, K = M('e8f0fa', 'plate', '90c8e8'), M('20222e', 'plate', 'b03050'); LL, KK = M('d0e4f4', 'crystal'), M('14141e', 'metal', 'b03050'); GL = M('cfeefa', 'crystal')
     m = Model('mirror_twin'); m.part('body', (0, 11, 0)); H = {-1: (L, LL, '3090ff'), 1: (K, KK, 'ff3050')}
@@ -197,6 +249,8 @@ def mirror_twin():
     m.part('mirror', (0, -12, 7), (4, 0, 0), 'body').box('mirror', (-8, -14, 0), (16, 32, 1), GL).box('mirror', (-10, -10, .1), (20, 24, 1), GL); [m.box('mirror', o, z, AU) for o, z in (((-8, -16, -.5), (16, 2, 2)), ((-8, 18, -.5), (16, 2, 2)), ((-12, -10, -.5), (2, 24, 2)), ((10, -10, -.5), (2, 24, 2)), ((-10, -14, -.5), (3, 4, 2)), ((7, -14, -.5), (3, 4, 2)), ((-10, 14, -.5), (3, 4, 2)), ((7, 14, -.5), (3, 4, 2)), ((-3, -20, -1), (6, 5, 3)), ((-1, -23, 0), (2, 3, 1)))]; m.box('mirror', (-1.5, -19, -1.5), (3, 3, 1), G('d8f4ff'))
     m.part('orbit', (0, 0, 0))
     for i in range(6): a = i * 1.047; k = f'shard{i}'; m.part(k, (round(17 * math.cos(a), 1), -8 + i % 3 * 6, round(17 * math.sin(a), 1)), (0, 90 - math.degrees(a), 0), 'orbit'); m.part(k + 'g', (0, 0, 0), (0, 0, 20 - i * 17), k).box(k + 'g', (-2, -4, 0), (4, 7, 1), GL if i % 2 else M('2a2834', 'crystal')).box(k + 'g', (-1, -6, 0), (2, 2, 1), G('ffffff' if i % 2 else 'ff3050'))
+    for t, q in ((-1, G('60c0ff')), (1, G('ff3050'))):
+        for i in range(4): m.part(f'fin{i}{0 if t < 0 else 1}', (t * 5, -13 + i * 2, 5), (0, -t * 20, t * (34 + i * 24)), 'body').box(f'fin{i}{0 if t < 0 else 1}', (-1.5, -22 + i * 3, 0), (3, 22 - i * 3, 1), H[t][0]).box(f'fin{i}{0 if t < 0 else 1}', (-.5, -24 + i * 3, -.2), (1, 12, 1), q)
     return m
 def frozen_librarian():
     R, D, I, g = M('26406e', 'cloth', 'd8f0ff'), M('1c2c50', 'fade', 'a0d8f4'), M('8fd4f2', 'crystal'), 'a0f0ff'; W, HR = M('5a4434', 'wood', 'c8e8f8'), M('e8f4fc', 'fur'); BK = ['8a2838', '2a6a4a', 'b08030', '4a3a8a', '2a5a8a', '8a4a2a']
@@ -212,6 +266,8 @@ def frozen_librarian():
     for i in range(4):
         a = i * 1.571 + .5; k = f'shard{i}'; m.part(k, (round(18 * math.cos(a), 1), -4 + i % 2 * 9, round(18 * math.sin(a), 1)), (24, 90 - math.degrees(a), 0), 'orbit')
         for s in (-1, 1): m.part(f'{k}{s}', (0, 0, 0), (0, 0, -s * 22), k).box(f'{k}{s}', (0 if s > 0 else -5, -1, -3.5), (5, 1, 7), M('f0ecd8'), paint=GP).box(f'{k}{s}', (0 if s > 0 else -6, 0, -4), (6, 1, 8), M(BK[i], 'plate', 'e0c070'))
+    for a, t in (('right_arm', -1), ('left_arm', 1)): m.box(a, (-4 + t, -4, -4), (8, 4, 8), HR); [m.part(f'zh{t}{i}', (t * (1 + i * 1.6), -4, i * 2 - 2), (0, 0, t * (8 + i * 26)), a).box(f'zh{t}{i}', (-1, -8 + i * 2, -1), (2, 8 - i * 2, 2), I if i % 2 else G(g)) for i in range(3)]
+    cape(m, M('8ac8e8', 'fade', '1c2c50'), 19, 18, 13, -9); child(m, 'cape')
     return m
 def ancient_mammoth():
     F, D, S, g = M('5a4030', 'fur'), M('3a2a24', 'fur'), M('7a5a48'), '80ffe0'; I, GL, AR = M('8fd4f2', 'crystal'), G('a8ecff'), M('4a7a8c', 'plate', 'c8f8f0'); TK = M('ece4cc', 'bone')
@@ -222,6 +278,13 @@ def ancient_mammoth():
     for i, (w, l) in enumerate(((6, 8), (5, 7), (4, 7), (3, 6))): k = f'tr{i}'; m.part(k, piv, r, prev).box(k, (-w / 2, 0, -w / 2), (w, l, w), S).box(k, (-w / 2, 2, -w / 2), (w, 1, w), AR, .3); prev, piv, r = k, (0, l - 1, 0), ((14, 0, 0), (-34, 0, 0), (-46, 0, 0))[min(i, 2)]
     pair(m, 'tu', 'head', (5, 4, -9), (126, 0, 18), [AR, TK, TK, TK, GL], [(4, 7), (4, 9), (4, 9), (3, 8), (2, 5)], (-30, 0, -10)); pair(m, 'tv', 'head', (4, 5, -9), (140, 0, 44), [TK, TK, I], [(3, 6), (2, 6), (1, 4)], (-34, 0, -22))
     for i, (x, z, r) in enumerate(((-9, 2, 8), (9, -4, -10))): m.part(f'sp{i}', (x, -13, z), (-20, 0, r * 4), 'body').box(f'sp{i}', (-.5, -16, -.5), (1, 16, 1), WOOD).box(f'sp{i}', (-2.5, -14, 0), (5, 7, 1), M('8a2a28', 'tatter'))
+    RU = art(['....g....g....g...', '...ggg..g.g..ggg..', '..g.g.g..g..g.g.g.', '....g...ggg...g...', '....g....g....g...'], {'g': (g, True)}, (2, 3)); GR = G(g)
+    for t in (-1, 1): m.box('body', (t * 11.4 - .5 - (t > 0) * .3, -18, -14), (1, 12, 20), AR, paint={'left' if t > 0 else 'right': RU})  # bardas con runas
+    m.box('body', (-11.5, -20.6, -4), (23, 2, 9), M('7a2430', 'cloth', 'f0c050')).box('body', (-6, -24, -3), (12, 4, 8), WOOD); [m.box('body', (x, -31, z), (1, 7, 1), WOOD) for x in (-6, 5) for z in (-3, 4)]; m.box('body', (-7.5, -33, -4.5), (15, 2, 11), M('7a2430', 'cloth', 'f0c050')).box('body', (-5, -35, -2), (10, 2, 6), M('7a2430', 'cloth', 'f0c050')).box('body', (-1, -38, 0), (2, 3, 2), GR)  # torreta en ruinas
+    for t in (-1, 1): m.part(f'banner{0 if t < 0 else 1}', (t * 12.4, -17, 8), (0, 0, -t * 4), 'body').box(f'banner{0 if t < 0 else 1}', (-.5, 0, -3), (1, 14, 7), M('8a2a38', 'tatter', 'f0c050'))
+    for i in range(5): m.part(f'fr{i}', (-5.6 + i * 2.8, 5, -9.5), (-6, 0, 0), 'head').box(f'fr{i}', (-1.4, 0, -.5), (3, 7 - abs(i - 2), 2), D)
+    m.box('head', (-1.5, -13, -12.8), (3, 6, 2), GR).box('head', (-5, -12, -12.4), (2, 4, 1), I).box('head', (3, -12, -12.4), (2, 4, 1), I); m.part('orbit', (0, -6, 0))
+    for i in range(6): a = i * 1.047; m.part(f'shard{i}', (round(23 * math.cos(a), 1), i % 2 * 7 - 6, round(23 * math.sin(a), 1)), (12, 0, 14), 'orbit').box(f'shard{i}', (-1.5, -4, -1.5), (3, 8, 3), ICEG if i % 2 else I)
     return tail(m, 'body', (0, -8, m.rear - 1), D, [(3, 3, 7), (2, 2, 6), (4, 4, 4)], -50, -8)
 def jade_idol():
     J, L = M('2a8a5a', 'stone', 'e8d060'), M('3aa870', 'crackstone', 'f0e070'); m = Model('jade_idol'); m.part('body', (0, 24, 0)).box('body', (-9, -8, -7), (18, 8, 14), J).box('body', (-11, -4, -10), (22, 4, 18), GOLD)
@@ -229,6 +292,18 @@ def jade_idol():
     m.box('head', (-14, -31, -13), (28, 6, 26), GOLD).box('head', (-9, -38, -8), (18, 7, 12), J).box('head', (-3, -45, -6), (6, 7, 5), G('50ff90')).box('head', (-15, -16, -4), (3, 10, 6), GOLD).box('head', (12, -16, -4), (3, 10, 6), GOLD).box('head', (-2, -20, -13), (4, 10, 2), GOLD)
     for i, x in enumerate((-13, -9, 6, 10)): m.box('head', (x, -40, -4), (3, 9, 1), M(('e04030', '30b0c0', '30b0c0', 'e04030')[i], 'fur'))
     for a, s in (('right_arm', -1), ('left_arm', 1)): m.part(a, (s * 19, 6, -4)).box(a, (-4, -4, -4), (8, 14, 8), J).box(a, (-5, 7, -5), (10, 7, 10), GOLD)
+    g = '80ffa0'; GL, P = G(g), M('e0b030', 'plate', 'fff4b0'); FE = [M('e03828', 'feather', 'ffc040'), M('20a8b8', 'feather', 'c0fff0'), M('38c070', 'feather', 'f0ffb0')]
+    aureole(m, 'head', (0, -22, 13), 20, P, 16, (4, 2), GL, 5, 0); [m.box(f'aura{i}', (-1.5, -19.5, -.6), (3, 3, 1), GL if i % 4 == 1 else J) for i in range(1, 16, 2)]
+    for i in range(11):  # penacho de quetzal detras de la corona
+        r = -75 + i * 15; k = f'plume{i}'; h = 21 - abs(i - 5); m.part(k, (round(r * .13, 1), -35, 7 + i % 2 * 1.3), (-8, 0, r), 'head').box(k, (-2, -h, 0), (4, h, 1), FE[i % 3]).box(k, (-1, -h - 2, -.2), (2, 3, 1), P)
+    m.box('head', (-11, -24, -13), (9, 3, 3), P).box('head', (2, -24, -13), (9, 3, 3), P).box('head', (-9, -14.5, -12), (5, 2, 2), J).box('head', (4, -14.5, -12), (5, 2, 2), J)  # cejas y pomulos
+    for x in (-7, 5): m.box('head', (x, -8.5, -12.6), (2, 7, 2), TH)
+    m.box('head', (-3, -34.5, -13.8), (6, 6, 2), P).box('head', (-2, -33.5, -14.4), (4, 4, 1), GL)
+    for t in (-1, 1): m.part(f'ear{0 if t < 0 else 1}', (t * 15.5, -7, -1), (0, 0, 0), 'head').box(f'ear{0 if t < 0 else 1}', (-1.5, 0, -1.5), (3, 6, 3), P).box(f'ear{0 if t < 0 else 1}', (-1, 6, -1), (2, 4, 2), GL)
+    for a, t in (('right_arm', -1), ('left_arm', 1)):
+        m.box(a, (-6, -8, -6), (12, 5, 12), P).box(a, (-4, -11, -4), (8, 3, 8), J).box(a, (-1.5, -14, -1.5), (3, 4, 3), GL).box(a, (-3, 0, -4.8), (6, 6, 1), M('1c5a3c', 'stone'), face=art(['.gggg.', 'g....g', 'g.gg.g', 'g.g..g', 'g.gggg', '......'], {'g': (g, True)})); [m.box(a, (x, 10, -8), (2, 4, 4), J) for x in (-4.5, -1, 2.5)]
+    m.part('orbit', (0, 4, 0))
+    for i in range(6): a = i * 1.047; k = f'shard{i}'; m.part(k, (round(29 * math.cos(a), 1), i % 2 * 9 - 6, round(29 * math.sin(a), 1)), (0, 90 - math.degrees(a), 0), 'orbit').box(k, (-3, -4, -1), (6, 8, 2), J, face=art(['.gggg.', '.g..g.', '.g.gg.', '.g....', '.ggggg', '......', '.g.g.g', '......'], {'g': (g, True)})).box(k, (-3.5, -5, -1.5), (7, 1, 3), P)
     return m
 def plumed_serpent():
     S, B, g = M('10907c', 'scale'), M('f0d890', 'scale'), 'ffe040'; R, Y, T = M('e03828', 'feather', 'ffc040'), M('f0b828', 'feather', 'fff4b0'), M('20b088', 'feather', 'c0ffe0'); C = [R, Y, T]; GL = G(g)
@@ -251,6 +326,9 @@ def oni_general():
         r = (-112, -84, -56, -28, 28, 56, 84, 112)[i]; k = f'kt{i}'; m.part(k, (0, -11, 6 + i % 2 * .6), (0, 0, r), 'body').box(k, (-1, -9, -.5), (2, 6, 1), RP).box(k, (-2, -10, -1), (4, 1, 2), GOLD).box(k, (-1, -28 + abs(3.5 - i), -.3), (2, 18 - int(abs(3.5 - i)), 1), B).box(k, (-1, -30 + abs(3.5 - i), -.3), (1, 2, 1), B)
     m.box('body', (-3, -14, 4.5), (6, 6, 3), GOLD, paint={'back': art(['kk..kk', 'kgkkgk', '.kkkk.', 'k.kk.k', '.k..k.'], {'k': '2a0c10', 'g': (g, True)})})
     for t in ('right_', 'left_'): w = 'weapon' if t == 'right_' else 'kat'; m.part(w, (0, m.hand - 1, 0), (-28, 0, 0), t + 'forearm').box(w, (-1, -1, -3), (2, 2, 9), RP).box(w, (-1.5, -2.5, -4), (3, 5, 1), GOLD); m.box(w, (-.5, -1.5, -18), (1, 3, 14), B); m.part(w + 'b', (0, 0, -17), (-8, 0, 0), w).box(w + 'b', (-.5, -1.5, -14), (1, 3, 15), B).box(w + 'b', (-.5, 1, -13), (1, 1, 14), G('ff5030'))
+    cape(m, M('2a1018', 'tatter', 'ff5030'), 25, 17, 7.6, -17); child(m, 'cape'); GL = G('ff7030')
+    for t in (-1, 1): m.part(f'banner{0 if t < 0 else 1}', (t * 5.5, -16, 6.4), (-4, 0, t * 7), 'body').box(f'banner{0 if t < 0 else 1}', (-.5, -27, 0), (1, 27, 1), WOOD).box(f'banner{0 if t < 0 else 1}', (0 if t > 0 else -7, -26, .1), (7, 16, 1), M('b02030', 'cloth', 'f0b838'), face=art(['.......', '..ggg..', '.g...g.', '.g.g.g.', '.g...g.', '..ggg..', '.......', '...g...', '.ggggg.', '...g...'], {'g': ('ffd060', True)}, (0, 2)))
+    m.part('orbit', (0, -6, 0)); [m.part(f'shard{i}', (round(18 * math.cos(i * 1.571), 1), i % 2 * 9 - 8, round(18 * math.sin(i * 1.571), 1)), (0, 0, 0), 'orbit').box(f'shard{i}', (-1.5, -4, -1.5), (3, 6, 3), Fl('ff4020', 'ffe080')) for i in range(4)]
     return m
 def lantern_angler():
     S = M('142832', 'skin', '204050'); m = Model('lantern_angler'); m.part('body', (0, 12, 4)).box('body', (-10, -10, -2), (20, 20, 16), S).box('body', (-7, -7, 14), (14, 14, 9), S).box('body', (-1, -16, 0), (2, 7, 14), M('30606a', 'membrane'))
@@ -259,6 +337,17 @@ def lantern_angler():
     m.part('tent0', (0, -12, -6), (35, 0, 0), 'head').box('tent0', (-1, -14, -1), (2, 14, 2), S); m.part('tent1', (0, -13, 0), (70, 0, 0), 'tent0').box('tent1', (-.5, -12, -.5), (1, 12, 1), S).box('tent1', (-3, -17, -3), (6, 6, 6), G('70ffff'))
     m.part('tail0', (0, 12, 25)).box('tail0', (-1, -9, 0), (2, 18, 10), M('30606a', 'membrane'))
     for w, s in (('wing_r', -1), ('wing_l', 1)): m.part(w, (s * 10, 4, 4), (0, s * -30, 0), 'body').box(w, (-10 if s < 0 else 0, -3, 0), (10, 8, 1), M('30606a', 'membrane'))
+    g = '70ffff'; GL, FN, B, D = G(g), M('2c6a78', 'membrane', '80f0f0'), M('4a7c84', 'scale'), M('0c1c26', 'chitin', '2a5a6a'); dots = lambda n: (lambda px, w, h: [px((i * 5 + 2) % w, 5 + i * 7 % max(3, h - 8), g, True) for i in range(n)] + [px(x, h - 5 + (x // 3) % 2, '3ab0c0', True) for x in range(1, w - 1) if x % 3])
+    for p, i, n in (('body', 0, 6), ('body', 1, 4), ('head', 0, 4)): m.parts[p]['cubes'][i]['paint'].update(left=dots(n), right=dots(n))
+    m.box('body', (-8, 9, -1), (16, 3, 15), B).box('head', (-12.5, -13, -14.5), (25, 3, 9), D).box('head', (-11, -9.6, -15.4), (7, 2, 3), D).box('head', (4, -9.6, -15.4), (7, 2, 3), D)
+    m.box('head', (-10, -8, -14.4), (4, 3, 1), G('d8ffff')).box('head', (6, -8, -14.4), (4, 3, 1), G('d8ffff')).box('head', (-8.5, -8, -14.8), (1, 3, 1), DARK).box('head', (7.5, -8, -14.8), (1, 3, 1), DARK)
+    for i, (z, h) in enumerate(((0, 13), (4, 16), (8, 14), (12, 11), (16, 8))): m.part(f'fin{i}', (0, -9 if z < 14 else -6, z), (-24 - i * 5, 0, 0), 'body').box(f'fin{i}', (-.5, -h, 0), (1, h, 5), FN).box(f'fin{i}', (-1, -h - 2, -1), (2, h + 2, 1), D).box(f'fin{i}', (-1, -h - 4, -1), (2, 2, 2), GL)
+    for i, (x, z, l) in enumerate(((-12.6, -13, 9), (12.6, -13, 9), (-12.6, -8, 7), (12.6, -8, 7), (-12.6, -4, 5), (12.6, -4, 5))): m.part(f'tent{i + 2}', (x, -3, z), (-10, 0, -x), 'head').box(f'tent{i + 2}', (-.5, 0, -.5), (1, l, 1), D).box(f'tent{i + 2}', (-1, l, -1), (2, 2, 2), GL)
+    for i, x in enumerate((-7, 7)): k = curl(m, f'zl{i}', 'head', (x, -12, -5), (24, 0, x * 4), S, [(2, 6), (1, 6), (1, 5)], (26, 0, 0)); m.box(k, (-1.5, -8, -1.5), (3, 3, 3), GL)
+    m.box('tent1', (-3.5, -18, -3.5), (7, 1, 7), AU).box('tent1', (-3.5, -11, -3.5), (7, 1, 7), AU).box('tent1', (-1, -20, -1), (2, 2, 2), AU); [m.box('tent1', (x, -17, z), (1, 6, 1), AU) for x in (-3.5, 2.5) for z in (-3.5, 2.5)]  # jaula del farol
+    for t in (-1, 1): m.part(f'tfin{0 if t < 0 else 1}', (0, 0, 7), (t * 34, 0, 0), 'tail0').box(f'tfin{0 if t < 0 else 1}', (-.5, -4, 0), (1, 8, 11), FN)
+    for q, t in (('wing_r', -1), ('wing_l', 1)): X = lambda o, w: o if t > 0 else -o - w; m.box(q, (X(0, 13), -4, -.5), (13, 2, 2), D).box(q, (X(8, 7), -2, .1), (7, 9, 1), FN)
+    m.part('arpon', (-6, -9, 8), (-30, 0, -34), 'body').box('arpon', (-.5, -16, -.5), (1, 17, 1), WOOD).box('arpon', (-1.5, -17, -1.5), (3, 3, 3), M('8a5a34', 'metal')); m.part('banner0', (0, -14, 0), (0, 0, 0), 'arpon').box('banner0', (.6, 0, 0), (6, 8, 1), M('6a5a48', 'tatter'))
     return m
 def coral_matriarch():
     P, T = M('e05a7a', 'moss', 'ffb0c0'), M('50e0d0', 'crystal'); m = Model('coral_matriarch'); m.part('head', (0, -4, 0)).box('head', (-4, -8, -4), (8, 8, 8), M('f0c0c8'), face=eyes('50ffe8', size=2, tall=2, y=.35, mouth='a03050')); m.part('body', (0, -4, 0)).box('body', (-4, 0, -3), (8, 11, 6), M('f0c0c8')).box('body', (-5, 1, -4), (10, 4, 8), P)
@@ -266,7 +355,19 @@ def coral_matriarch():
     gown(m, P, T, 7, 4, 10, 4)
     for i in range(5): a = i * 1.257; m.part(f'tent{i}', (round(9 * math.cos(a), 1), 18, round(9 * math.sin(a), 1)), (math.sin(a) * 60, 0, -math.cos(a) * 60)).box(f'tent{i}', (-1.5, 0, -1.5), (3, 10, 3), M('c04a90')).box(f'tent{i}', (-1, 10, -1), (2, 6, 2), G('50f0e0'))
     for a, s in (('right_arm', -1), ('left_arm', 1)): m.part(a, (s * 5.5, -2, 0)).box(a, (-1.5, -2, -1.5), (3, 12, 3), M('f0c0c8')).box(a, (-2.5, 4, -2.5), (5, 5, 5), P)
-    return weapon(m, 'spear', P, T, y=10, L=16)
+    weapon(m, 'spear', P, T, y=10, L=16)
+    g = '50ffe8'; GL, R, FN, PE = G(g), M('a02c58', 'moss', 'ff80a0'), M('ff8098', 'membrane', '70f0e0'), M('fff0f4', 'crystal'); HA = [M('c03c78', 'fade', '50e0d0'), M('8a2c70', 'fade', '50e0d0')]
+    for i in range(9): r = -96 + i * 24; m.part(f'crest{i}', (0, 1, 3.4 + i % 2 * .6), (-14, 0, r), 'body').box(f'crest{i}', (-3, -19 + abs(i - 4), 0), (6, 17 - abs(i - 4), 1), FN if i % 2 else R).box(f'crest{i}', (-.5, -20 + abs(i - 4), -.4), (1, 19 - abs(i - 4), 1), P).box(f'crest{i}', (-1, -22 + abs(i - 4), -.6), (2, 2, 2), GL)  # gorguera de abanicos
+    for i, x in enumerate((-4, -2, 0, 2, 4)): m.part(f'hr{i}x0', (x, -6, 4), (12, 0, -x * 3), 'head').box(f'hr{i}x0', (-1, 0, -.5), (2, 10, 2), HA[i % 2]); m.part(f'hr{i}x1', (0, 9, 0), (-6, 0, 0), f'hr{i}x0').box(f'hr{i}x1', (-1, 0, -.4), (2, 9, 1), HA[i % 2])
+    m.box('head', (-5, -9, -5), (10, 2, 9), AU).box('head', (-1, -13, -5.4), (2, 5, 2), GL).box('head', (-5, -7, -4.4), (1, 7, 6), R).box('head', (4, -7, -4.4), (1, 7, 6), R)
+    m.box('body', (-5.5, 5, -3.5), (11, 2, 7), AU).box('body', (-1.5, 2, -5), (3, 3, 1), GL)
+    for a, t in (('right_arm', -1), ('left_arm', 1)):
+        m.box(a, (-3 + t, -4, -3.5), (6, 4, 7), R); [m.part(f'zh{t}{i}', (t * (1 + i * 1.2), -3, i * 2 - 2), (0, 0, t * (12 + i * 24)), a).box(f'zh{t}{i}', (-1, -8 + i, -1), (2, 8 - i, 2), P).box(f'zh{t}{i}', (-1, -10 + i, -1), (2, 2, 2), G('ff80b0')) for i in range(3)]
+        m.box(a, (-2, 9, -2), (4, 1, 4), AU)
+    for i in range(12): a = i * .524; m.box('skirt', (round(8 * math.cos(a) - 1, 1), 4.4 + i % 3 * 3.7, round(8 * math.sin(a) - 1, 1)), (2, 2, 2), (PE, GL)[i % 2], .1 * (i % 3))
+    m.box('weapon', (-.5, -5, -22), (1, 10, 2), AU); [m.box('weapon', (-.5, y, -28), (1, 1, 6), GL) for y in (-5, 4)]; m.part('orbit', (0, 2, 0))  # tridente y perlas
+    for i in range(6): a = i * 1.047; m.part(f'shard{i}', (round(17 * math.cos(a), 1), i % 3 * 7 - 9, round(17 * math.sin(a), 1)), (0, 0, 0), 'orbit').box(f'shard{i}', (-1.5, -1.5, -1.5), (3, 3, 3), PE if i % 2 else GL)
+    return m
 def geode_dragon():
     S, D, C, V = M('54446c', 'crackstone', 'e090ff'), M('3c3054', 'stone', 'c070f0'), G('f0a0ff'), M('a868dc', 'crystal'); g = 'ffd0ff'
     m = beast('geode_dragon', 8, (17, 14, 15), (13, 12, 13), S, D, 6, C); m.box('body', (-6, -7, -15.6), (12, 9, 1), D, face=art(['...vvvvvv...', '.vvgggggggv.', 'vggwwggwwggv', 'vgwwwwwwwwgv', 'vggwwggwwggv', '.vggggggggv.', '...vvvvvv...'], {'v': '8a40c0', 'g': ('f0a0ff', True), 'w': ('ffffff', True)}))
@@ -283,7 +384,18 @@ def headless_executioner():
     for a, s in (('right_arm', -1), ('left_arm', 1)): f = a[:-3] + 'forearm'; m.box(a, (-5 + s, -6, -5), (10, 6, 10), K).box(f, (-4, 2, -4), (8, 5, 8), K); [m.box(a, (x + s, -11, -1), (2, 5, 2), BL) for x in (-4, 0)]
     m.part('head', (0, m.hand, -1), (24, 0, 0), 'left_forearm').box('head', (-4, 2, -4), (8, 9, 8), SK, face=art(['rrrrrrrr', 'rrrrrrrr', 'kkk..kkk', 'kggkkggk', '.kk..kk.', '...dd...', '.kkkkkk.', 'kwkwwkwk', '.kkkkkk.'], {'r': '3a201c', 'k': '1a0808', 'g': (g, True), 'w': 'f0e0d0', 'd': '805040'})).box('head', (-4.5, 1, -4.5), (9, 4, 9), B).box('head', (-2, -2, -2), (4, 3, 4), M('2a1814', 'fur')); m.part('jaw', (0, 11, 0), parent='head').box('jaw', (-3.5, 0, -4), (7, 4, 6), M('2a1814', 'tatter'))
     m.part('weapon', (0, m.hand - 1, 0), (-38, 0, 0), 'right_forearm').box('weapon', (-1, -1, -28), (2, 2, 44), WD).box('weapon', (-1.5, -3, -24), (3, 6, 10), K); [m.box('weapon', (-1, y, z), (2, 3, w), BL) for y, z, w in ((3, -25, 11), (6, -27, 14), (9, -28, 17), (12, -28, 18))]; m.box('weapon', (-.5, 15, -28), (1, 2, 18), G(g)).box('weapon', (-1, -7, -22), (2, 4, 6), BL).box('weapon', (-1, -10, -20), (2, 3, 2), BL)
+    GL, CH = G(g), M('6a7080', 'metal', 'b0b8cc'); m.box('body', (-3.5, -14.5, -7), (7, 7, 1), K, face=art(['.g...g.', '.gg.gg.', '..ggg..', '..ggg..', '.gg.gg.', '.g...g.', '...g...'], {'g': (g, True)}))
+    cape(m, M('5a1018', 'tatter', 'ff5038'), 27, 20, 6, -19); child(m, 'cape'); m.box('body', (-10.5, -21, 1.5), (21, 5, 6), M('3a2a28', 'fur'))
+    for t in (-1, 1): curl(m, f'zc{t}', 'collar', (t * 4, 0, 2), (-10, 0, t * 34), [K, BL, GL], [(3, 6), (2, 6), (1, 4)], (10, 0, -t * 24)); curl(m, f'zh{t}', 'right_arm' if t < 0 else 'left_arm', (t * 5, -4, 0), (0, 0, t * 58), [K, BL], [(4, 5), (2, 6)], (0, 0, -t * 20))
+    for i in range(7): a = i * math.pi / 6; m.part(f'crown{i}', (round(-4.6 * math.cos(a), 1), -1, round(-4.6 * math.sin(a), 1)), (round(12 * math.sin(a)), 0, round(-12 * math.cos(a))), 'collar').box(f'crown{i}', (-.5, -5 - i % 2 * 2, -.5), (1, 5 + i % 2 * 2, 1), BL)
+    for i, (x, l) in enumerate(((-6.5, 5), (6.5, 6))):  # cadenas con grillete al cinto
+        m.part(f'sash{i}', (x, -2, -6), (-6, 0, 0), 'body'); [m.box(f'sash{i}', (-.5 - j % 2 * .5, j * 2, -.5 + j % 2 * .3), (1 + j % 2, 2, 1), CH) for j in range(l)]; m.box(f'sash{i}', (-1.5, l * 2, -1.5), (3, 3, 3), K if i else TH)
+    m.part('orbit', (0, -13, 0))
+    for i in range(4): a = i * 1.571 + .4; k = f'shard{i}'; m.part(k, (round(15 * math.cos(a), 1), i % 2 * 5, round(15 * math.sin(a), 1)), (0, 90 - math.degrees(a), 0), 'orbit').box(k, (-1.5, -1.5, -1.5), (3, 3, 3), TH, face=art(['r.r', '...', 'k.k'], {'r': (g, True), 'k': '1a1010'})).box(k, (-1, -4.5, -1), (2, 3, 2), Fl('8a0a18', 'ff7050'))
     return m
+import functools as _ft, modelkit as _mk
+def _pulido(f): return _ft.wraps(f)(lambda: _mk.desolapa(f()))
+for _n in 'moth_abbot drowned_admiral spore_king clockmaker harvest_king honey_empress puppeteer eel_queen dune_worm astronomer mirror_twin frozen_librarian ancient_mammoth jade_idol plumed_serpent oni_general lantern_angler coral_matriarch geode_dragon headless_executioner'.split(): globals()[_n] = _pulido(globals()[_n])
 def plague_doctor():
     K, D, g = M('20281e', 'cloth', '90e040'), M('141a16', 'tatter', '90e040'), 'a0ff50'; BN, BR, GL = M('dcd0b0', 'bone'), M('8a6a30', 'plate', 'e0c070'), G(g); BT = lambda c: G(c)
     m = robed('plague_doctor', 8, (10, 13, 8), K, K, M('30241c', 'cloth'), [(10, 6, 9, K), (13, 10, 12, D)], 15, 12, BR, 6); m.box('body', (-7, -15, -5), (14, 6, 10), K).box('body', (-5.5, -2, -4.6), (11, 2, 9), BR); [m.box('body', (x, -7, -5), (2, 5, 2), BT(c)) for x, c in ((-4.5, 'a0ff50'), (-1.5, 'ff60c0'), (1.5, 'ffb030'))]; m.box('body', (-5, -9, -4.5), (10, 1, 1), BR)
