@@ -37,6 +37,8 @@ public final class Worldgen {
 	/** Ruinas (0-49) y mitos (50-69), en el orden que guardan las estructuras. */
 	public static final List<String> DUNGEONS = Ruins.ALL.stream().map(Ruins.Site::id).toList();
 	static final int NETHER_FLOOR = 34;
+	/** Chunks libres de ruinas alrededor del origen del mundo. */
+	static final int HOME = 20;
 	public static StructureType<Dungeon> DUNGEON;
 	static StructurePieceType PIECE;
 
@@ -50,12 +52,14 @@ public final class Worldgen {
 
 	public static final class Dungeon extends Structure {
 		public static final MapCodec<Dungeon> CODEC = RecordCodecBuilder.mapCodec(i -> i.group(settingsCodec(i), Codec.intRange(0, 69).fieldOf("dungeon").forGetter(d -> d.index)).apply(i, Dungeon::new));
-		final int index;
+		final int index; public int index() { return this.index; }
 		Dungeon(StructureSettings settings, int index) { super(settings); this.index = index; }
 
 		@Override
 		protected Optional<GenerationStub> findGenerationPoint(GenerationContext c) {
 			Ruins.Site site = Ruins.get(this.index); Build.Meta b = Build.meta(site.id());
+			// alrededor del punto de aparición no hay ruinas: ahí se levanta la primera casa
+			if (site.dim() == 0 && Math.max(Math.abs(c.chunkPos().x()), Math.abs(c.chunkPos().z())) < HOME) return Optional.empty();
 			// descarta pronto los biomas ajenos: medir el terreno es lo caro
 			if (!c.couldStructureExistInColumn(c.chunkPos().getMiddleBlockX(), c.chunkPos().getMiddleBlockZ(), site.nether() ? NETHER_FLOOR : 50, site.nether() ? NETHER_FLOOR : 150)) return Optional.empty();
 			Rotation rot = Rotation.getRandom(c.random()); boolean turn = rot == Rotation.CLOCKWISE_90 || rot == Rotation.COUNTERCLOCKWISE_90; int w = turn ? b.d() : b.w(), d = turn ? b.w() : b.d();

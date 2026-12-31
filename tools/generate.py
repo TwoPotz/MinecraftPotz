@@ -168,11 +168,12 @@ def world():
         T(DT, 'worldgen/biome', 'has_structure/' + d, ['minecraft:' + b for b in BIOMES[i]]); T(DT, 'worldgen/structure', d, [d])
         J(DT + f'worldgen/structure/{d}.json', {'type': 'potz:dungeon', 'biomes': f'#potz:has_structure/{d}', 'dungeon': i, 'spawn_overrides': {'monster': {'bounding_box': 'piece', 'spawns': [{'type': 'potz:' + m, 'weight': 10, 'count': {'type': 'minecraft:uniform', 'min_inclusive': 1, 'max_inclusive': 3}} for m in ms]}}, 'step': 'surface_structures', 'terrain_adaptation': 'none'})
     T(DT, 'worldgen/structure', 'dungeons', SITES)
-    # pocos conjuntos compartidos: densidad estable aunque haya 70 lugares
+    # un solo conjunto por dimensión, mitos incluidos: así la separación mínima vale entre todos los lugares, no solo entre los de su lista
     dim = lambda i: 'nether' if KIND[i] == 'nether' else 'end' if KIND[i] == 'end' else 'over'
     def sset(name, ids, sp, sep, salt, **k): J(DT + f'worldgen/structure_set/{name}.json', {'structures': [{'structure': 'potz:' + SITES[i], 'weight': 1} for i in ids], 'placement': {'type': 'minecraft:random_spread', 'spacing': sp, 'separation': sep, 'salt': salt, **k}})
-    for q, (sp, sep) in dict(over=(16, 7), nether=(13, 6), end=(18, 8)).items(): sset('ruins_' + q, [i for i in range(50) if dim(i) == q], sp, sep, 74120011 + len(q) * 7919)
-    sset('myths_over', [i for i in range(50, 70) if dim(i) == 'over'], 20, 8, 90210077, exclusion_zone={'other_set': 'potz:ruins_over', 'chunk_count': 5}); sset('myths_nether', [i for i in range(50, 70) if dim(i) == 'nether'], 24, 9, 90210177, exclusion_zone={'other_set': 'potz:ruins_nether', 'chunk_count': 5})
+    for q, sp, sep, far in ('over', 34, 22, {'exclusion_zone': {'other_set': 'minecraft:villages', 'chunk_count': 6}}), ('nether', 24, 14, {}), ('end', 26, 16, {}): sset('ruins_' + q, [i for i in range(70) if dim(i) == q], sp, sep, 74120011 + len(q) * 7919, **far)
+    for old in ('myths_over', 'myths_nether'):
+        if os.path.exists(DT + f'worldgen/structure_set/{old}.json'): os.remove(DT + f'worldgen/structure_set/{old}.json')
     for i, (r, e, n) in enumerate(REALM):
         sky, fog, fend, amb, lt, part, prob, star, snd = SKY[i]; es[f'realm.potz.{i}'] = e; en[f'realm.potz.{i}'] = n
         at = {'minecraft:visual/sky_color': sky, 'minecraft:visual/fog_color': fog, 'minecraft:visual/fog_start_distance': 24.0, 'minecraft:visual/fog_end_distance': float(fend), 'minecraft:visual/ambient_light_color': amb, 'minecraft:visual/sky_light_color': lt, 'minecraft:visual/sky_light_factor': .75, 'minecraft:visual/star_brightness': star, 'minecraft:visual/cloud_color': '#00000000', 'minecraft:visual/sun_angle': 180.0, 'minecraft:visual/moon_angle': 180.0,

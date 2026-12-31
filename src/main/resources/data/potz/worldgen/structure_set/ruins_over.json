@@ -151,12 +151,92 @@
     {
       "structure": "potz:sun_tomb",
       "weight": 1
+    },
+    {
+      "structure": "potz:minotaur_labyrinth",
+      "weight": 1
+    },
+    {
+      "structure": "potz:gorgon_garden",
+      "weight": 1
+    },
+    {
+      "structure": "potz:lernaean_marsh",
+      "weight": 1
+    },
+    {
+      "structure": "potz:cyclops_cave",
+      "weight": 1
+    },
+    {
+      "structure": "potz:oracle_of_delphi",
+      "weight": 1
+    },
+    {
+      "structure": "potz:styx_ferry",
+      "weight": 1
+    },
+    {
+      "structure": "potz:icarus_tower",
+      "weight": 1
+    },
+    {
+      "structure": "potz:siren_reef",
+      "weight": 1
+    },
+    {
+      "structure": "potz:pandora_vault",
+      "weight": 1
+    },
+    {
+      "structure": "potz:olympus_stair",
+      "weight": 1
+    },
+    {
+      "structure": "potz:nemean_den",
+      "weight": 1
+    },
+    {
+      "structure": "potz:talos_foundry",
+      "weight": 1
+    },
+    {
+      "structure": "potz:arachne_loom",
+      "weight": 1
+    },
+    {
+      "structure": "potz:trojan_horse",
+      "weight": 1
+    },
+    {
+      "structure": "potz:atlas_shoulders",
+      "weight": 1
+    },
+    {
+      "structure": "potz:chiron_grove",
+      "weight": 1
+    },
+    {
+      "structure": "potz:chimera_peak",
+      "weight": 1
+    },
+    {
+      "structure": "potz:sphinx_riddle",
+      "weight": 1
+    },
+    {
+      "structure": "potz:poseidon_shrine",
+      "weight": 1
     }
   ],
   "placement": {
     "type": "minecraft:random_spread",
-    "spacing": 16,
-    "separation": 7,
-    "salt": 74151687
+    "spacing": 34,
+    "separation": 22,
+    "salt": 74151687,
+    "exclusion_zone": {
+      "other_set": "minecraft:villages",
+      "chunk_count": 6
+    }
   }
 }

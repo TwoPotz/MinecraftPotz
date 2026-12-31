@@ -27,12 +27,16 @@
     {
       "structure": "potz:ash_train",
       "weight": 1
+    },
+    {
+      "structure": "potz:tartarus_pit",
+      "weight": 1
     }
   ],
   "placement": {
     "type": "minecraft:random_spread",
-    "spacing": 13,
-    "separation": 6,
+    "spacing": 24,
+    "separation": 14,
     "salt": 74167525
   }
 }

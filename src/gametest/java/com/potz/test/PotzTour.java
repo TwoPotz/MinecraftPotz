@@ -48,6 +48,7 @@ public class PotzTour implements FabricClientGameTest {
 			w.getServer().runCommand("gamemode creative @a"); w.getServer().runCommand("difficulty hard"); w.getServer().runCommand("time set 16000"); c.waitTicks(500);
 			w.getServer().runOnServer(s -> { int[] n = {0, 0}; java.util.Map<String, Integer> k = new java.util.TreeMap<>(); for (var e : s.overworld().getAllEntities()) { if (e instanceof PotzMob m) { n[0]++; k.merge(m.spec.id(), 1, Integer::sum); } else if (e instanceof net.minecraft.world.entity.monster.Enemy) n[1]++; } Potz.LOG.info("RECORRIDO noche: propias={} vanilla={} {}", n[0], n[1], k); if (n[0] < 8) this.bad.add("aparecen pocas: " + n[0]); });
 		}
+		if (on("reparto")) try (TestSingleplayerContext w = c.worldBuilder().setUseConsistentSettings(false).adjustSettings(q -> q.setSeed("diezruinas")).create()) { w.getServer().runOnServer(s -> { this.reparto(s.overworld(), 64); this.reparto(s.getLevel(net.minecraft.world.level.Level.NETHER), 48); }); }
 		if (on("romper")) try (TestSingleplayerContext w = c.worldBuilder().create()) { c.waitTicks(20); this.romper(c, w); }
 		Potz.LOG.info("RECORRIDO fallos: {}", this.bad); if (!this.bad.isEmpty()) throw new AssertionError(String.join("; ", this.bad));
 	}
@@ -55,6 +56,15 @@ public class PotzTour implements FabricClientGameTest {
 	private void look(TestSingleplayerContext w, Vec3 eye, Vec3 at) { w.getServer().runOnServer(s -> { ServerPlayer p = me(s); Vec3 d = at.subtract(eye.add(0, 1.62, 0)); p.getAbilities().flying = true; p.onUpdateAbilities(); p.teleportTo(p.level(), eye.x, eye.y, eye.z, java.util.Set.of(), (float) Math.toDegrees(Math.atan2(-d.x, d.z)), (float) -Math.toDegrees(Math.atan2(d.y, d.horizontalDistance())), true); }); }
 
 	/** En los reinos se pica todo menos el altar y el suelo de llegada y del jefe; en una ruina del mundo, todo. */
+	/** Cuenta las ruinas y mitos que salen de verdad a menos de {@code r} chunks del origen y mide lo cerca que están. */
+	private void reparto(ServerLevel l, int r) {
+		var gs = l.getChunkSource().getGeneratorState(); List<BlockPos> at = new ArrayList<>(); List<String> who = new ArrayList<>();
+		for (var set : gs.possibleStructureSets()) { if (!set.unwrapKey().get().identifier().getNamespace().equals("potz")) continue;
+			for (int x = -r; x <= r; x++) for (int z = -r; z <= r; z++) if (set.value().placement().isStructureChunk(gs, x, z)) for (var e : l.getChunk(x, z, net.minecraft.world.level.chunk.status.ChunkStatus.STRUCTURE_STARTS).getAllStarts().entrySet()) if (e.getValue().isValid() && e.getKey() instanceof com.potz.Worldgen.Dungeon) { BlockPos q = e.getValue().getBoundingBox().getCenter(); if (!at.contains(q)) { at.add(q); who.add(Worldgen.DUNGEONS.get(((com.potz.Worldgen.Dungeon) e.getKey()).index())); } } }
+		double near = 1e9, home = 1e9; int close = 0; for (int i = 0; i < at.size(); i++) { double h = Math.hypot(at.get(i).getX(), at.get(i).getZ()); home = Math.min(home, h); if (h < 500) close++; for (int j = 0; j < i; j++) near = Math.min(near, Math.hypot(at.get(i).getX() - at.get(j).getX(), at.get(i).getZ() - at.get(j).getZ())); }
+		Potz.LOG.info("RECORRIDO reparto {}: {} lugares en {} bloques, {} a menos de 500 del centro, el más cercano a {}, separación mínima {} {}", l.dimension().identifier(), at.size(), r * 16, close, (int) home, (int) near, who); if (near < 250) this.bad.add("ruinas pegadas: " + (int) near);
+	}
+
 	private void romper(ClientGameTestContext c, TestSingleplayerContext w) {
 		for (String q : new String[] {"gamerule block_drops false", "gamerule spawn_mobs false", "gamemode survival @a", "effect give @a resistance infinite 5 true"}) w.getServer().runCommand(q); int[] n = {0, 0};
 		for (int r : range("POTZ_N", 50)) { w.getServer().runOnServer(s -> {
