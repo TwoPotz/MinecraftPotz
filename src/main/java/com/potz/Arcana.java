@@ -21,6 +21,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.phys.Vec3;
 
@@ -389,7 +390,7 @@ final class Arcana {
 		});
 		put("bastion_rod", 0x60ffa0, 0xf8ffd0, Vfx.ARCANE, Vfx.P_LIFT, (l, p, k, a, b) -> {
 			Vec3 c = p.position(); snd(l, c, SoundEvents.BEACON_ACTIVATE, 2, 1.3); Vfx.dome(l, c, 5.5, a, b, 120, null); Vfx.sigil(l, c, 5.5, Vfx.ARCANE, a, b, 120); area(l, p, c, 5.5, k, a, b, t -> Fx.shove(t, c, 1, .35));
-			Fx.repeat(l, p, 60, 2, i -> { var box = new net.minecraft.world.phys.AABB(c, c).inflate(6.5); for (Bolt q : l.getEntitiesOfClass(Bolt.class, box)) if (!(q.getOwner() instanceof Player)) { Vfx.blast(l, q.position(), .9, a, b); snd(l, q.position(), SoundEvents.SHIELD_BLOCK.value(), 1, 1.6); q.discard(); }
+			Fx.repeat(l, p, 60, 2, i -> { var box = new net.minecraft.world.phys.AABB(c, c).inflate(6.5); for (Projectile q : l.getEntitiesOfClass(Projectile.class, box)) if (!(q.getOwner() instanceof Player)) { Vfx.blast(l, q.position(), .9, a, b); snd(l, q.position(), SoundEvents.SHIELD_BLOCK.value(), 1, 1.6); q.discard(); }
 				if (i % 10 == 0) { for (Player q : l.getEntitiesOfClass(Player.class, box)) if (q.position().distanceTo(c) < 6) { Fx.effect(q, MobEffects.RESISTANCE, 30, 0); if (i == 0) Fx.effect(q, MobEffects.ABSORPTION, 160, 1); } if (i > 0) for (LivingEntity t : Fx.foes(l, p, c, 5.5)) { hit(p, t, k * .3); Fx.shove(t, c, .5, .15); } } });
 		});
 		put("flaw_arbalest", 0x80a8ff, 0xffffff, Vfx.EYE, Vfx.P_BOW, (l, p, k, a, b) -> {
@@ -398,8 +399,8 @@ final class Arcana {
 				boolean head = e.y > t.getY() + t.getBbHeight() * .7; hit(p, t, k * (head ? 2.8 : 1.4)); if (head) { poise(l, t, 30); Vfx.sigil(l, e, d.scale(-1), 1.4, Vfx.EYE, a, b, 20, null); Fx.burst(l, ParticleTypes.CRIT, e, 26, .3, .4); snd(l, e, SoundEvents.PLAYER_ATTACK_CRIT, 2, .8); } });
 		});
 		put("hourglass_orb", 0xfff0a0, 0x9ab0ff, Vfx.CLOCK, Vfx.P_LIFT, (l, p, k, a, b) -> {
-			snd(l, eye(p), SoundEvents.BELL_RESONATE, 2, 1.3); Vfx.dome(l, p.position(), 8, a, b, 120, p); Vfx.sigil(l, p.position(), 7, Vfx.CLOCK, a, b, 120); area(l, p, p.position(), 8, k, a, b, null); Set<Bolt> slow = new HashSet<>();
-			Fx.repeat(l, p, 120, 1, i -> { for (Bolt q : l.getEntitiesOfClass(Bolt.class, p.getBoundingBox().inflate(8))) if (!(q.getOwner() instanceof Player) && slow.add(q)) { q.setDeltaMovement(q.getDeltaMovement().scale(.3)); q.needsSync = true; Vfx.puff(l, q.position(), .7, 5, a, b, 14, DOT); } if (i % 20 == 0) for (LivingEntity t : Fx.foes(l, p, p.position(), 8)) { Fx.effect(t, MobEffects.SLOWNESS, 30, t instanceof PotzBoss ? 1 : 3); if (i > 0) hit(p, t, k * .25); } });
+			snd(l, eye(p), SoundEvents.BELL_RESONATE, 2, 1.3); Vfx.dome(l, p.position(), 8, a, b, 120, p); Vfx.sigil(l, p.position(), 7, Vfx.CLOCK, a, b, 120); area(l, p, p.position(), 8, k, a, b, null); Set<Projectile> slow = new HashSet<>();
+			Fx.repeat(l, p, 120, 1, i -> { for (Projectile q : l.getEntitiesOfClass(Projectile.class, p.getBoundingBox().inflate(8))) if (!(q.getOwner() instanceof Player) && slow.add(q)) { q.setDeltaMovement(q.getDeltaMovement().scale(.3)); q.needsSync = true; Vfx.puff(l, q.position(), .7, 5, a, b, 14, DOT); } if (i % 20 == 0) for (LivingEntity t : Fx.foes(l, p, p.position(), 8)) { Fx.effect(t, MobEffects.SLOWNESS, 30, t instanceof PotzBoss ? 1 : 3); if (i > 0) hit(p, t, k * .25); } });
 		});
 		put("reaper_moon", 0xff3058, 0xffd0d0, Vfx.BLOOD, Vfx.P_SWEEP, (l, p, k, a, b) -> {
 			snd(l, eye(p), SoundEvents.TRIDENT_THROW.value(), 1.4, .5); Vfx.ghost(l, p.position().add(0, 1, 0), flat(p), 4.2, .6, Vfx.SPIN, arm(p), a, b, 16, p, 1);
