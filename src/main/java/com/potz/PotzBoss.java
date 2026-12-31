@@ -79,7 +79,7 @@ public class PotzBoss extends PotzMob {
 	// ---------------------------------------------------------------- postura
 	/** Suma rotura de postura: 100 la rompe entera la primera vez. La llaman los golpes y las armas que quiebran la guardia. */
 	public void poise(ServerLevel level, double amount) {
-		if (amount <= 0 || this.shield > 0 || this.poiseRest > 0 || !this.isAlive()) return;
+		if (amount <= 0 || this.shield > 0 || this.poiseRest > 0 || !this.isAlive() || this.cast() == Powers.BURIED) return;
 		double was = this.poise / this.limit; this.poise += amount * (this.exposed > 0 ? 1.6 : 1); this.calm = 0; double now = this.poise / this.limit;
 		if (now >= 1) { this.shatter(level); return; }
 		if (was < .7 && now >= .7) { Vfx.crack(level, this.floor(), 1.5 + this.getBbWidth(), 0xffd040, 0xfff4c0, 40); Fx.burst(level, ParticleTypes.CRIT, this.getBoundingBox().getCenter(), 18, this.getBbWidth() * .4, .2); Fx.sound(level, this.position(), SoundEvents.ANVIL_LAND, .8f, .6f); } // ya se tambalea
