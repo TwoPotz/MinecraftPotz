@@ -407,7 +407,7 @@ public class PotzModel extends EntityModel<PotzState> {
 	private void transform(float u, Rig g) {
 		Traits k = this.traits; Plan f = k.plan; float open = sm((u - .4f) / .2f), fold = (sm(u / .22f) + .1f * bump((u - .18f) / .22f)) * (1 - open), burst = open * (1 - sm((u - .72f) / .28f)) * (1 + .12f * bump((u - .55f) / .25f)), shake = sin(u * 62) * fold * sm(u / .4f); boolean human = this.arm[0] != NONE, legged = this.thigh[0] != NONE && !k.air; int s = (int) (k.seed * 53) % 2 == 0 ? 1 : -1;
 		this.root.x += shake * .25f; this.head.zRot += shake * .03f + s * .12f * fold; this.nod(.45f * fold - .4f * burst); this.gape(1.05f * burst); this.bend(human ? .5f * fold - .26f * burst : .15f * fold - .4f * burst); size(this.body, 1 - .03f * fold + .06f * burst, 1, 1 - .03f * fold + .08f * burst);
-		if (legged) this.crouch(.95f * fold + .18f * burst); if (k.air || f == Plan.FLOATER) this.lift += -3 * fold + 5 * burst;
+		if (legged) this.crouch(.95f * fold + .18f * burst); if (k.air || f == Plan.FLOATER) this.lift += (k.air ? -3 * fold : 0) + 5 * burst;
 		if (human) switch ((int) (k.seed * 3 * .999f)) {
 			case 0 -> this.arms(-1f * fold - .35f * burst, .7f * fold, 1.1f * burst, 1.35f * fold + .35f * burst); // brazos en cruz
 			case 1 -> this.arms(-.9f * fold - 2.3f * burst, .6f * fold, .35f * burst, 1.3f * fold + .15f * burst); // clama al cielo
