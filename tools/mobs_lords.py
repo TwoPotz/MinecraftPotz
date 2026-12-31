@@ -784,6 +784,98 @@ def scylla():
         a = -80 + i * 32; nm = ('headr', 'headl', 'dog2', 'dog3', 'dog4', 'dog5')[i]; ra = math.radians(a); k = curl(m, f'nk{i}x', 'body', (round(8 * math.sin(ra), 1), 0, round(-7 * math.cos(ra), 1)), (44 + i % 2 * 12, -a, 0), S, [(5, 7), (5, 6), (4, 6 + i % 2 * 3)], (-14, 0, 0))
         maw(m, nm, k, (0, -5 - i % 2 * 3, 0), (-10 - i % 2 * 14, 0, 0), (7, 6, 6), (5, 3, 6), S, B, art(['.d...d.', 'kkk.kkk', 'kyk.kyk', '.......'], {'d': '0c3a50', 'k': '08202c', 'y': ('ffe060', True)}), TH, f'jaw{i}', 26, '60ffd8', True); [m.box(nm, (x, -7, -1), (1, 4, 3), FN) for x in (-3, 2)]
     m.part('weapon', (0, 9, 0), (-22, 0, 0), 'right_forearm').box('weapon', (-.5, -.5, -22), (1, 1, 38), GOLD).box('weapon', (-1, -6, -23), (2, 12, 2), GOLD); [m.box('weapon', (-.5, y, z), (1, 1, 12), G(g)) for y, z in ((-6, -32), (-.5, -36), (5, -32))]; m.box('weapon', (-.5, -5, -31), (1, 1, 3), G(g)).box('weapon', (-.5, 4, -31), (1, 1, 3), G(g)); return m
+# ---------------------------------------------------------------- acabado de los jefes finales y de silueta sencilla
+def rayfan(m, nm, part, pivot, L, mats, z=.35):
+    """Abanico simetrico de hojas de luz: L = [(largo, angulo)] del lado izquierdo; cada una en su plano."""
+    for i, (l, r) in enumerate(L):
+        for j, s in enumerate((-1, 1)): k = f'{nm}{i * 2 + j}'; m.part(k, (pivot[0] * s, pivot[1], pivot[2] + (i * 2 + j) * z), (0, 0, s * r), part).box(k, (-1.5, -l, 0), (3, l, 1), mats[0]).box(k, (-1, -l - 4, -.1), (2, 5, 1), mats[1])
+    return m
+def p_architect(m):
+    m.parts['skirt']['pivot'][1] = 7.9  # la tunica no se hunde
+    B, AU2, K, g = G('60a0ff'), M('d0b060', 'plate', 'fff0b0'), M('2050d0', 'cloth', 'ffffff'), '60a0ff'
+    rayfan(m, 'plume', 'body', (3, 4, 8), [(24, 34), (20, 58), (15, 82)], [M('f0f4ff', 'plate', '2050d0'), B])
+    m.part('crown', (0, -10, 0), parent='head').box('crown', (-5.5, -2.5, -5.5), (11, 3, 11), AU2)
+    for x, h in ((-5, 4), (-3, 6), (2, 6), (4, 4)): m.box('crown', (x, -2 - h, -5.8), (1, h, 1), AU2)
+    m.box('crown', (-1.5, -13, -6), (3, 11, 1), B).box('crown', (-2.5, -10, -5.7), (5, 1, 1), AU2)
+    R = art(['.gggg.', 'g....g', 'g.ww.g', 'g.ww.g', 'g....g', '.gggg.', '..gg..', 'gggggg', '..gg..', '.g..g.', 'g....g'], {'g': (g, True), 'w': ('ffffff', True)}, (0, 1))
+    m.part('sash0', (0, 9, -4.7), (-16, 0, 0), 'body').box('sash0', (-3, 0, -.5), (6, 13, 1), K, face=R)
+    for i, s in enumerate((-1, 1)):
+        m.part(f'banner{i}', (s * 9.5, 1, 3.6), (4, 0, -s * 7), 'body').box(f'banner{i}', (-2.5, 0, -.5), (5, 17, 1), K, face=R).box(f'banner{i}', (-3, -1, -1), (6, 2, 2), AU2)
+    m.box('body', (-4.6, .4, -3.4), (9, 2, 7), AU2).box('body', (-1.5, 3.5, -3.7), (3, 3, 1), G('c0e0ff'))
+def p_black_king(m):
+    AU2, R, V, K = M('d8a02c', 'plate', 'fff0a0'), G('ff3050'), M('3a1030', 'cloth', 'd0b050'), M('1c1c26', 'plate', '8a6a30'); g = 'ff3050'
+    m.part('crown', (0, -14, 0), parent='head')
+    for i in range(7): r = -54 + i * 18; k = f'crown{i}'; h = 13 - abs(i - 3) * 2; m.part(k, (r / 9, 0, 4 + i % 2 * .3), (-8, 0, r), 'crown').box(k, (-1, -h, 0), (2, h, 1), AU2).box(k, (-.5, -h - 3, .1), (1, 3, 1), R)
+    m.box('body', (-4, -26, -6.7), (8, 8, 1), K, face=art(['...gg...', '.g.gg.g.', '.gggggg.', '..gggg..', '...gg...', '..gggg..', '.gggggg.'], {'g': (g, True)}))
+    m.box('head', (-5, -8.3, -6.8), (4, 2, 2), AU2).box('head', (1, -8.3, -6.8), (4, 2, 2), AU2).box('head', (-1, -5, -7), (2, 4, 1), AU2)
+    for a, s in (('right_arm', -1), ('left_arm', 1)):
+        m.box(a, (-5 + s, -6.4, -5), (10, 5, 10), K).box(a, (-5.5 + s, -2, -5.5), (11, 1, 11), AU2).box(a, (-1 + s * 3, -11, -1), (2, 5, 2), R)
+    for i, x in enumerate((-9.5, 9.5)): m.part(f'banner{i}', (x, -1, -9.6), (-4, 0, 0)).box(f'banner{i}', (-2, 0, 0), (4, 15, 1), V, face=art(['.gg.', 'gggg', '.gg.', '.gg.', 'gggg'], {'g': (g, True)}, (0, 3)))
+    m.part('orbit', (0, 2, 0))
+    for i in range(4): a = i * math.pi / 2 + .78; k = f'shard{i}'; m.part(k, (round(24 * math.cos(a), 1), 0, round(24 * math.sin(a), 1)), parent='orbit').box(k, (-2.5, 3, -2.5), (5, 2, 5), AU2).box(k, (-1.5, -1, -1.5), (3, 4, 3), K).box(k, (-2, -5, -2), (4, 4, 4), K, face=art(['....', 'g..g'], {'g': (g, True)}))
+def p_echo_heart(m):
+    TB, C, S = M('d8e8d8', 'bone', '30ffff'), G('40ffff'), M('0a4650', 'void', '80ffff')
+    for i, y in enumerate((-9, -3, 3)): pair(m, f'rib{i}', 'body', (11 - i * .6, y, -1), (92 - i * 6, 0, 0), [TB, TB, C], [(2, 8), (2, 7), (1, 4)], (0, 0, -42 - i * 3))
+    aureole(m, 'body', (0, -5, 9), 17, S, 14, (2, 1), C, 6)
+    for s in (-1, 1): m.part(f'drip{s}', (s * 6, 10, -5), (-14, 0, -s * 10), 'body').box(f'drip{s}', (-1, 0, -1), (2, 6, 2), S).box(f'drip{s}', (-.5, 6, -.5), (1, 2, 1), C)
+def p_chronophage(m):
+    AU2, C, K = M('d8a02c', 'plate', 'fff0a0'), G('ffd070'), M('2a2438', 'tatter', 'ffe0a0')
+    aureole(m, 'body', (0, -6, 6), 15, AU2, 12, (2, 1), C, 5)
+    m.part('cape', (0, -9, 4.6), (8, 0, 0), 'body').box('cape', (-8, 0, 0), (16, 21, 1), K)
+    pair(m, 'horn', 'head', (4, -8, 1), (-24, 0, 34), [AU2, AU2, C], [(3, 5), (2, 5), (1, 3)], (18, 0, -28)); m.box('head', (-1, -14, .5), (2, 6, 2), C)
+    for a, s in (('right_arm', -1), ('left_arm', 1)): m.box(a, (-3 + s, -3.5, -3), (6, 5, 6), AU2).box(a, (-.5 + s * 2, -7, -.5), (1, 4, 1), C).box(a, (-.6, 9.4, -19), (1, 1, 17), C)
+    m.part('tent0', (0, 9, 0), (6, 0, 0), 'body').box('tent0', (-.5, 0, -.5), (1, 4, 1), AU2).box('tent0', (-2, 3, -.7), (4, 3, 1), C)
+def p_dead_sun(m):
+    OB, C, T = M('2a120a', 'crackstone', 'ff9020'), G('ffd860'), M('ffe8a0', 'bone')
+    aureole(m, 'head', (0, 0, 8.4), 20, M('c8801c', 'plate', 'fff0a0'), 16, (3, 1), None)
+    for s in (-1, 1):
+        k = f'crest{s}'; m.part(k, (s * 6, -5, -12.4), (0, 0, s * 16), 'head').box(k, (-4.5, -2, -1.4), (9, 3, 3), OB)
+        for i, (x, y, l, r) in enumerate(((9, -10, 13, 38), (4, -12, 10, 12))): q = f'horn{i}{"r" if s < 0 else "l"}'; m.part(q, (s * x, y, -7), (14, 0, s * r), 'head').box(q, (-2.5, -l // 2, -2.5), (5, l // 2 + 3, 5), OB).box(q, (-1.5, -l, -1.5), (3, l - l // 2, 3), C)
+    fangs(m, 'head', 0, 2.6, -13, 13, 5, T, 2); fangs(m, 'head', 0, 6.4, -12.9, 10, 4, T, 2)
+    for a in ('right_arm', 'left_arm'): m.box(a, (-4.5, -1.5, -4.5), (9, 3, 9), OB).box(a, (-1, -4, -1), (2, 3, 2), C)
+def p_nebula_manta(m):
+    V, C, B, F = M('302070', 'void', 'ff90e0'), G('ff90f0'), G('90a0ff'), M('7a40c8', 'membrane', 'ffb0f0')
+    for i, (z, h) in enumerate(((-7, 6), (0, 9), (7, 7))): k = f'fin{i}'; m.part(k, (0, -5, z), (-24, 0, 0), 'body').box(k, (-.5, -h, 0), (1, h, 7), F).box(k, (-1, -h - 1, -.6), (2, h + 1, 1), C)
+    pair(m, 'horn', 'head', (5, -2, -3), (48, 0, 30), [V, V, C], [(3, 6), (2, 6), (1, 4)], (-26, 0, -12)); aureole(m, 'body', (0, -14, 2), 11, B, 12, (2, 1), C, 4, 82)
+    for i in range(4):
+        s = -1 if i % 2 == 0 else 1; k = f'tent{i + 2}'; w = ('wing_r', 'wing_l')[i % 2] + ('1' if i > 1 else ''); z = 12 if i < 2 else 9
+        m.part(k, (s * 6, 0, z), (82, 0, 0), w).box(k, (-1, 0, -.5), (2, 9, 1), F); m.part(k + 'x1', (0, 9, 0), (6, 0, 0), k).box(k + 'x1', (-.5, 0, -.4), (1, 8, 1), B)
+def p_sky_whale(m):
+    ST, C, AU2, MO = M('d8dce4', 'stone', 'b0d8ff'), G('b0e8ff'), M('d8a02c', 'plate', 'fff0a0'), M('7aa060', 'moss')
+    for x, z, h in ((-5.5, -5.5, 9), (3.5, -5.5, 6), (-5.5, 3.5, 5), (3.5, 5.6, 10)): m.box('body', (x, -15.5 - h, z), (2, h, 2), ST).box('body', (x - .5, -16.5 - h, z - .5), (3, 1, 3), AU2)
+    m.box('body', (-1.5, -31, -1.5), (3, 4, 3), C); m.box('body', (-7, -12.5, 6.4), (14, 3, 6), MO)
+    pair(m, 'tusk', 'head', (9, 2, -10), (74, 0, 12), [TH, TH, C], [(3, 7), (2, 6), (1, 4)], (-20, 0, -8))
+    m.box('head', (-6, -8.4, -11), (12, 2, 9), M('3c5a90', 'plate', 'b0e8ff'), paint={'top': art(['....gg....', '...g..g...', '.gg....gg.', '...g..g...', '....gg....'], {'g': ('b0e8ff', True)}, (1, 2))}); m.box('head', (-1, -12, -8), (2, 4, 4), C)
+    for i, s in enumerate((-1, 1)):
+        m.part(f'tent{i}', (s * 8, 5, -9), (34, 0, -s * 10), 'jaw').box(f'tent{i}', (-.5, 0, -.5), (1, 7, 1), TH).box(f'tent{i}', (-1, 6, -1), (2, 2, 2), C)
+        m.part(f'lamp{i}', (s * 12.6, -8, 6), parent='body').box(f'lamp{i}', (-.5, 0, -.5), (1, 5, 1), AU2).box(f'lamp{i}', (-1.5, 5, -1.5), (3, 4, 3), C).box(f'lamp{i}', (-2, 4.4, -2), (4, 1, 4), AU2)
+    for i, (z, h) in enumerate(((16, 8), (21, 5))): m.part(f'fin{i}', (0, -7, z), (-30, 0, 0), 'body').box(f'fin{i}', (-1, -h, 0), (2, h, 5), M('3c5a90', 'membrane', 'b0e8ff'))
+def corona(m, mats, h=8, n=5, part='head', z=0, fan=24):
+    """Corona de puas en abanico justo encima de la pieza."""
+    y = min(c['o'][1] for c in m.parts[part]['cubes']); m.part('crown', (0, y + .6, z), (-8, 0, 0), part)
+    for i in range(n): r = (i - (n - 1) / 2) * fan; l = h - round(abs(i - (n - 1) / 2) * 1.5); k = f'crown{i}'; m.part(k, (r / 14, 0, i % 2 * .4), (0, 0, r), 'crown').box(k, (-1, -l, -1), (2, l, 2), mats[i % len(mats)])
+    return m
+def p_vampire_count(m): m.parts['skirt']['pivot'][1] = -1.1; aureole(m, 'body', (0, -19, 7.5), 14, M('8a1028', 'crystal'), 14, (2, 1), G('ff2030'), 5)
+def p_charon(m): corona(m, [M('d8a02c', 'plate', 'fff0a0'), G('50fff0')], 8, 5, z=-1); ring(m, M('d8a02c', 'plate', 'fff0a0'), 6, 18, -4, (4, 4, 1), 8)
+def p_python(m):
+    for i in range(3): m.part(f'crest{i}', (0, -5, 3.4), (-44, 0, 0), f'neck{i}').box(f'crest{i}', (-1, -8 + i, -1), (2, 9 - i, 2), G('c060ff')).box(f'crest{i}', (-2, -3, -1.6), (4, 4, 3), M('3a481c', 'scale'))
+    corona(m, [M('7a8a3c', 'plate', 'd890ff'), G('c060ff')], 8, 5, z=-1)
+def p_cyclops(m):
+    IR = M('5a5c68', 'plate', '9aa0b0'); pair(m, 'horn', 'head', (5, -5, -1), (0, 0, 74), [IR, TH, TH, G('ff9020')], [(5, 5), (4, 6), (3, 5), (1, 3)], (12, 0, -36)); rayfan(m, 'crest', 'body', (4, -19, 6.4), [(15, 26), (12, 52)], [TH, G('ff9020')])
+def p_hydra(m):
+    for i, (z, h) in enumerate(((-13, 7), (-7, 10), (-1, 9), (5, 6))): m.part(f'fin{i}', (0, -9, z), (-26, 0, 0), 'body').box(f'fin{i}', (-.5, -h, 0), (1, h + 1, 6), M('2a8a5a', 'membrane', 'c0ff60')).box(f'fin{i}', (-1, -h - 2, -1), (2, h + 3, 2), G('b0ff50') if i % 2 else TH)
+def p_talos(m): aureole(m, 'body', (0, -19, 9.4), 15, M('b87434', 'plate', 'ffd890'), 12, (4, 2), M('4a9a80', 'plate', 'b0f0d0'), 4); m.box('body', (-3, -21.5, 7.4), (6, 5, 2), G('ff9030'))
+def p_minotaur(m):
+    IR = M('5a5c68', 'plate', 'c8a050'); m.part('cape', (0, -20, 8.4), (0, 0, 0), 'body').box('cape', (-9, 0, 0), (18, 22, 1), M('7a1c18', 'tatter', 'c8a050')); m.box('cape', (-9.5, -1, -.5), (19, 2, 2), IR)
+    for a, s in (('right_arm', -1), ('left_arm', 1)): curl(m, 'spk' + a[0], a, (s * 3, -4, 0), (0, 0, s * 38), [IR, TH, G('ff5020')], [(5, 5), (3, 5), (1, 3)], (0, 0, -s * 14))
+def p_cerberus(m):
+    F = Fl('e83a10', 'ffd860')
+    for i, (z, h) in enumerate(((-11, 9), (-6, 11), (-1, 9), (4, 7))): m.part(f'crest{i}', (0, -8, z), (-30, 0, 0), 'body').box(f'crest{i}', (-4, -h, 0), (8, h, 1), F).box(f'crest{i}', (-.5, -h - 1, -2), (1, h, 5), F)
+def p_nemean_lion(m): corona(m, [M('d8a02c', 'plate', 'fff0a0'), G('ffe080')], 8, 5, z=-3); ring(m, G('ffe080'), 7, 18, -9, (2, 2, 2), 12)
+def pulir(f, extra):
+    def g(): m = f(); extra(m); return m
+    g.__name__ = f.__name__; return g
+for _k, _f in [(k[2:], v) for k, v in list(globals().items()) if k.startswith('p_')]: globals()[_k] = pulir(globals()[_k], _f)
 import ruins as _r
 _ids = [r['boss'] for r in _r.RUINS + _r.MYTHS]
 LORDS = [globals()[i] for i in _ids]
