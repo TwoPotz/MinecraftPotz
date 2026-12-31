@@ -207,6 +207,56 @@ def advancements():
     for i, r in enumerate(RU): kill(r['boss'], last.get(r['rank'], f"realm_{r['rank']}"), r['bes'], r['ben'], 'Vence al jefe en ' + r['res'], 'Defeat the boss in ' + r['ren'], 'sigil_' + r['boss'], 'challenge' if r['rank'] > 7 else 'goal'); last[r['rank']] = 'kill_' + r['boss']
     adv('myths', 'root', 'labrys', 'Mitos en pie', 'Living Myths', 'Consigue un arma de leyenda griega', 'Obtain a weapon of Greek legend', 'minecraft:inventory_changed', {'items': [{'items': 'potz:' + ARMOF[r['boss']]} for r in MY[:1]]})
     for i, r in enumerate(sorted(MY, key=lambda r: r['rank'])): kill(r['boss'], 'myths' if i % 5 == 0 else prev, r['bes'], r['ben'], r['es'], r['en'], ARMOF[r['boss']], 'challenge' if r['rank'] > 6 else 'goal'); prev = 'kill_' + r['boss']
+    retos()
+def retos():
+    """Ramas de colección y retos: jefes, Grecia, armaduras puestas, armas y hordas."""
+    B, T, KE = 'potz:', 'type', 'minecraft:player_killed_entity'; who = lambda **p: {T: 'minecraft:entity_properties', 'entity': 'this', 'predicate': {'minecraft:' + k: v for k, v in p.items()}}
+    def adv(id, parent, icon, te, tn, de, dn, crit, frame='task', xp=0, any=False):
+        J(DT + f'advancement/{id}.json', {'parent': B + parent, 'display': {'icon': {'id': icon if ':' in icon else B + icon}, 'title': {'translate': f'advancements.potz.{id}.title'}, 'description': {'translate': f'advancements.potz.{id}.description'}, 'frame': frame}, 'criteria': crit, 'requirements': [list(crit)] if any else [[c] for c in crit], **({'rewards': {'experience': xp}} if xp else {})})
+        for l, t, d in ((es, te, de), (en, tn, dn)): l[f'advancements.potz.{id}.title'] = t; l[f'advancements.potz.{id}.description'] = d
+    kill = lambda t, **more: {'trigger': KE, 'conditions': {'entity': who(entity_type=t), **more}}; each = lambda ids: {i: kill(B + i) for i in ids}; BO = '#potz:bosses'
+    has = lambda *ids: {i: {'trigger': 'minecraft:inventory_changed', 'conditions': {'items': [{'items': B + i}]}} for i in ids}
+    SL = (('head', 'helmet'), ('chest', 'chestplate'), ('legs', 'leggings'), ('feet', 'boots')); none = {'count': {'max': 0}}
+    worn = lambda *sets: {t: {'trigger': 'minecraft:location', 'conditions': {'player': who(equipment={s: {'items': f'potz:{t}_{p}'} for s, p in SL})}} for t in sets}; hand = lambda i: who(equipment={'mainhand': {'items': i}})
+    mod = lambda m: {'done': {'trigger': KE, 'conditions': {'entity': who(nbt='{attributes:[{modifiers:[{id:"potz:%s"}]}]}' % m)}}}; one = lambda c: {'done': c}
+    F10 = [b[0] for b in BOSSES]; G = [r['boss'] for r in MY]; R40 = [r['boss'] for r in RU]; SETS = TNAMES + [x[0] for x in arsenal.SETS]; ARMS = [a['id'] for a in arsenal.ARMS]; WAND = [a['id'] for a in arsenal.ARMS if a['kind'] == 'wand']; BASE = [w[0] for w in WEAPONS]
+    # preparativos
+    adv('compass', 'root', 'dungeon_compass', 'Norte magnético, sur maldito', 'Magnetic North, Cursed South', 'Consigue una Brújula de Ruinas', 'Obtain a Ruin Compass', has('dungeon_compass'))
+    adv('elixir', 'compass', 'vital_elixir', 'Receta de la abuela', "Grandma's Recipe", 'Consigue un Elixir Vital: lo vas a necesitar', 'Obtain a Vital Elixir: you will need it', has('vital_elixir'))
+    adv('essences', 'elixir', 'stardust_essence', 'El especiero', 'The Spice Rack', 'Reúne todas las esencias de las ruinas', 'Collect every essence of the ruins', has(*[x[0] + '_essence' for x in arsenal.SETS]), 'goal', 60)
+    # jefes
+    adv('first_boss', 'root', 'altar_core', 'Se acabó la siesta', 'Nap Time Is Over', 'Derrota a tu primer jefe de las ruinas', 'Defeat your first boss of the ruins', one(kill(BO)))
+    adv('boss_arrow', 'first_boss', 'minecraft:arrow', 'Desde la grada', 'From the Cheap Seats', 'Remata a un jefe con un proyectil', 'Finish off a boss with a projectile', one(kill(BO, killing_blow={'tags': [{'id': '#minecraft:is_projectile', 'expected': True}]})), 'goal', 50)
+    adv('boss_blind', 'boss_arrow', 'minecraft:ender_eye', 'Con los ojos cerrados', 'With My Eyes Closed', 'Derrota a un jefe mientras estás a ciegas o en la oscuridad', 'Defeat a boss while blinded or in darkness', {e: kill(BO, player=who(effects={'minecraft:' + e: {}})) for e in ('blindness', 'darkness')}, 'challenge', 100, True)
+    adv('boss_fist', 'first_boss', 'minecraft:rabbit_foot', 'A puño limpio', 'Bare-Knuckle Bout', 'Remata a un jefe con la mano vacía', 'Finish off a boss with an empty hand', one(kill(BO, player=who(equipment={'mainhand': none}))), 'challenge', 150)
+    adv('boss_bare', 'boss_fist', 'minecraft:leather_chestplate', 'El emperador va desnudo', 'The Emperor Has No Clothes', 'Derrota a un jefe sin llevar ni una pieza de armadura', 'Defeat a boss without wearing a single piece of armor', one(kill(BO, player=who(equipment={s: none for s, _ in SL}))), 'challenge', 250)
+    adv('bosses_ten', 'first_boss', 'sigil_void_devourer', 'Diez velos rasgados', 'Ten Torn Veils', 'Derrota a los diez señores de los primeros reinos', 'Defeat the ten lords of the first realms', each(F10), 'challenge', 500)
+    adv('bosses_last', 'bosses_ten', 'architect_quill', 'Se cierra el telón', 'Curtain Call', 'Derrota al Cronófago, al Sol Muerto y al Arquitecto', 'Defeat the Chronophage, the Dead Sun and the Architect', each(('chronophage', 'dead_sun', 'architect')), 'challenge', 800)
+    adv('bosses_fifty', 'bosses_last', 'sigil_architect', 'Cincuenta de cincuenta', 'Fifty out of Fifty', 'Derrota a los jefes de las cincuenta ruinas', 'Defeat the bosses of all fifty ruins', each(F10 + R40), 'challenge', 2000)
+    # Grecia
+    adv('greek_labours', 'myths', 'nemean_claws', 'Trabajos atrasados', 'Overdue Labours', 'Derrota al León de Nemea, a la Hidra y a Cerbero, como hizo Heracles', 'Defeat the Nemean Lion, the Hydra and Cerberus, as Heracles did', each(('nemean_lion', 'hydra', 'cerberus')), 'goal', 150)
+    adv('greek_sea', 'greek_labours', 'charon_oar', 'Mal de mar', 'Seasick', 'Derrota a Parténope, a Escila y a Caronte', 'Defeat Parthenope, Scylla and Charon', each(('parthenope', 'scylla', 'charon')), 'goal', 150)
+    adv('greek_mirror', 'myths', 'mirror_blade', 'Mírate bien', 'Take a Good Look', 'Derrota a Medusa empuñando la Hoja Espejo', 'Defeat Medusa while wielding the Mirror Blade', one(kill('potz:medusa', player=hand('potz:mirror_blade'))), 'challenge', 150)
+    adv('greek_nobody', 'greek_mirror', 'odysseus_bow', 'Ha sido Nadie', 'Nobody Did It', 'Derrota a Polifemo empuñando el arco de Odiseo', "Defeat Polyphemus while wielding Odysseus' bow", one(kill('potz:cyclops', player=hand('potz:odysseus_bow'))), 'challenge', 150)
+    adv('greek_all', 'greek_sea', 'zeus_bolt', 'El ocaso del Olimpo', 'Twilight of Olympus', 'Derrota a todos los jefes de los mitos griegos', 'Defeat every boss of the Greek myths', each(G), 'challenge', 1200)
+    # armaduras: hay que llevarlas puestas
+    adv('dressed', 'root', 'bone_chestplate', 'De punta en blanco', 'Dressed to Kill', 'Lleva puesto un conjunto completo de las ruinas', 'Wear a full armor set of the ruins', worn(*SETS), any=True)
+    adv('dressed_hoplite', 'dressed', 'bronze_helmet', 'Con el escudo o sobre él', 'With It or On It', 'Lleva puesto el conjunto de Hoplita', 'Wear the full Hoplite set', worn('bronze'), xp=30)
+    adv('dressed_mage', 'dressed', 'stardust_helmet', 'Llego cuando me lo propongo', 'Never Late, Never Early', 'Lleva puesto el conjunto Estelar', 'Wear the full Astral set', worn('stardust'), xp=50)
+    adv('dressed_sun', 'dressed_mage', 'sun_chestplate', 'Factor cincuenta', 'Factor Fifty Sunscreen', 'Lleva puesto el conjunto Solar', 'Wear the full Solar set', worn('sun'), 'goal', 80)
+    adv('dressed_void', 'dressed_hoplite', 'void_chestplate', 'Nada que ponerme', 'Nothing to Wear', 'Lleva puesto el conjunto del Vacío', 'Wear the full Void set', worn('void'), 'goal', 80)
+    adv('dressed_all', 'dressed_void', 'echo_helmet', 'Fondo de armario', 'Full Wardrobe', 'Estrena todos los conjuntos de armadura de las ruinas', 'Wear every armor set of the ruins at least once', worn(*SETS), 'challenge', 1000)
+    # armas
+    adv('arms_first', 'root', 'bone_sword', 'Tiene clic derecho', 'It Has a Right Click', 'Consigue un arma con habilidad', 'Obtain a weapon with an ability', has(*(BASE + ARMS)), any=True)
+    adv('arms_wands', 'arms_first', 'star_wand', 'Agítese antes de usar', 'Shake Before Use', 'Consigue todas las varitas', 'Obtain every wand', has(*WAND), 'goal', 120)
+    adv('arms_storm', 'arms_first', 'storm_spear', 'Pararrayos humano', 'Human Lightning Rod', 'Reúne la lanza y el martillo de la tormenta y el rayo de Zeus', "Gather the storm spear and hammer and Zeus' bolt", has('storm_spear', 'storm_hammer', 'zeus_bolt'), 'goal', 120)
+    adv('arms_greek', 'arms_storm', 'labrys', 'Prohibido tocar las piezas', 'Do Not Touch the Exhibits', 'Consigue todas las armas de leyenda griega', 'Obtain every weapon of Greek legend', has(*[ARMOF[b] for b in G]), 'challenge', 800)
+    adv('arms_all', 'arms_wands', 'devourer_edge', 'Arsenal con vistas al fin', 'Arsenal at the End of the World', 'Consigue todas las armas del mod', 'Obtain every weapon in the mod', has(*(BASE + ARMS)), 'challenge', 2000)
+    # hordas: las criaturas de una horda llevan el modificador potz:horde y sus capitanes potz:captain
+    adv('horde_horn', 'root', 'horde_horn', 'Llamada a cobro revertido', 'Collect Call', 'Consigue un Cuerno de Horda', 'Obtain a Horde Horn', has('horde_horn'))
+    adv('horde_kill', 'horde_horn', 'minecraft:iron_sword', 'Uno menos, quedan muchos', 'One Down, Many to Go', 'Derrota a una criatura de una horda', 'Defeat a creature from a horde', mod('horde'))
+    adv('horde_captain', 'horde_kill', 'minecraft:goat_horn', '¡Oh, capitán! ¡Mi capitán!', 'O Captain! My Captain!', 'Derrota al capitán de una horda', 'Defeat the captain of a horde', mod('captain'), 'goal', 80)
+    c = mod('captain'); c['done']['conditions']['player'] = who(equipment={s: none for s, _ in SL}); adv('horde_bare', 'horde_captain', 'minecraft:golden_chestplate', 'Motín en ropa interior', 'Mutiny in Underwear', 'Derrota al capitán de una horda sin armadura', 'Defeat a horde captain while wearing no armor', c, 'challenge', 200)
 def text():
     Q, a, b = quests.build(REALM[:10]); es.update(a); en.update(b); J(R + '/potz/quests.json', Q); J(R + '/potz/ruins.json', ruins.table()); J(R + '/potz/arsenal.json', arsenal.table())
     for k, e, n in TEXT: es[k] = e; en[k] = n
@@ -225,6 +275,7 @@ if __name__ == '__main__':
     shutil.rmtree(R + '/assets/minecraft', ignore_errors=True)
     for d in ('potz/models',): shutil.rmtree(R + '/' + d, ignore_errors=True)
     shutil.rmtree(DT, ignore_errors=True); shutil.rmtree(MC, ignore_errors=True)
+    import plaque_art; plaque_art.build(P, A + "textures/gui/sprites/plaque/")
     items(); adornos(); models(); icon(); vfx(); loot(); recipes(); tags(); world(); advancements(); print('misiones', text())
     if '--fast' not in sys.argv:
         with ProcessPoolExecutor(4) as ex:
