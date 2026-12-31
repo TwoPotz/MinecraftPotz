@@ -237,4 +237,21 @@ public class PotzTests {
 			b.discard(); Potz.LOG.info("PRUEBA ventaja:{} fallos {}", out, bad); l.getServer().getPlayerList().remove(p); h.assertTrue(bad.isEmpty(), "ventaja " + bad); h.succeed();
 		});
 	}
+
+	/** Toda criatura y jefe suelta experiencia si la mata un jugador, a golpes o con una habilidad; los esbirros no. */
+	@GameTest(maxTicks = 100, padding = 24)
+	public void experiencia(GameTestHelper h) {
+		ServerLevel l = h.getLevel(); Vec3 c = h.absoluteVec(new Vec3(2, 3, 2)); ServerPlayer p = player(h, c); List<String> bad = new ArrayList<>(); StringBuilder out = new StringBuilder(); var box = new net.minecraft.world.phys.AABB(c, c).inflate(24);
+		h.runAfterDelay(5, () -> {
+			for (String id : Content.MOBS.keySet()) for (boolean arte : new boolean[] {false, true}) {
+				l.getEntitiesOfClass(net.minecraft.world.entity.ExperienceOrb.class, box).forEach(net.minecraft.world.entity.Entity::discard);
+				PotzMob b = spawn(l, id, c.add(4, 0, 0)); b.setNoAi(true);
+				for (int i = 0; i < 400 && b.isAlive(); i++) { b.damageCooldownTime = 0; if (arte) Fx.hurt(p, b, 4000, 0); else b.hurtServer(l, l.damageSources().playerAttack(p), 4000); }
+				int xp = l.getEntitiesOfClass(net.minecraft.world.entity.ExperienceOrb.class, box).stream().mapToInt(net.minecraft.world.entity.ExperienceOrb::getValue).sum();
+				if (b.isAlive()) bad.add(id + " vivo"); else if (xp <= 0) bad.add(id + (arte ? " arte" : " golpe"));
+				if (!arte && (b.spec.boss() || out.length() < 200)) out.append(' ').append(id).append('=').append(xp); b.discard();
+			}
+			Potz.LOG.info("PRUEBA experiencia:{} fallos {}", out, bad); l.getServer().getPlayerList().remove(p); h.assertTrue(bad.isEmpty(), "experiencia " + bad.size()); h.succeed();
+		});
+	}
 }
