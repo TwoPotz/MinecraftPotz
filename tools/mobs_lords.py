@@ -679,6 +679,7 @@ def rayfan(m, nm, part, pivot, L, mats, z=.35):
         for j, s in enumerate((-1, 1)): k = f'{nm}{i * 2 + j}'; m.part(k, (pivot[0] * s, pivot[1], pivot[2] + (i * 2 + j) * z), (0, 0, s * r), part).box(k, (-1.5, -l, 0), (3, l, 1), mats[0]).box(k, (-1, -l - 4, -.1), (2, 5, 1), mats[1])
     return m
 def p_architect(m):
+    m.parts['skirt']['pivot'][1] = 7.9  # la tunica no se hunde
     B, AU2, K, g = G('60a0ff'), M('d0b060', 'plate', 'fff0b0'), M('2050d0', 'cloth', 'ffffff'), '60a0ff'
     rayfan(m, 'plume', 'body', (3, 4, 8), [(24, 34), (20, 58), (15, 82)], [M('f0f4ff', 'plate', '2050d0'), B])
     m.part('crown', (0, -10, 0), parent='head').box('crown', (-5.5, -2.5, -5.5), (11, 3, 11), AU2)
@@ -737,6 +738,28 @@ def p_sky_whale(m):
         m.part(f'tent{i}', (s * 8, 5, -9), (34, 0, -s * 10), 'jaw').box(f'tent{i}', (-.5, 0, -.5), (1, 7, 1), TH).box(f'tent{i}', (-1, 6, -1), (2, 2, 2), C)
         m.part(f'lamp{i}', (s * 12.6, -8, 6), parent='body').box(f'lamp{i}', (-.5, 0, -.5), (1, 5, 1), AU2).box(f'lamp{i}', (-1.5, 5, -1.5), (3, 4, 3), C).box(f'lamp{i}', (-2, 4.4, -2), (4, 1, 4), AU2)
     for i, (z, h) in enumerate(((16, 8), (21, 5))): m.part(f'fin{i}', (0, -7, z), (-30, 0, 0), 'body').box(f'fin{i}', (-1, -h, 0), (2, h, 5), M('3c5a90', 'membrane', 'b0e8ff'))
+def corona(m, mats, h=8, n=5, part='head', z=0, fan=24):
+    """Corona de puas en abanico justo encima de la pieza."""
+    y = min(c['o'][1] for c in m.parts[part]['cubes']); m.part('crown', (0, y + .6, z), (-8, 0, 0), part)
+    for i in range(n): r = (i - (n - 1) / 2) * fan; l = h - round(abs(i - (n - 1) / 2) * 1.5); k = f'crown{i}'; m.part(k, (r / 14, 0, i % 2 * .4), (0, 0, r), 'crown').box(k, (-1, -l, -1), (2, l, 2), mats[i % len(mats)])
+    return m
+def p_vampire_count(m): m.parts['skirt']['pivot'][1] = -1.1; aureole(m, 'body', (0, -19, 7.5), 14, M('8a1028', 'crystal'), 14, (2, 1), G('ff2030'), 5)
+def p_charon(m): corona(m, [M('d8a02c', 'plate', 'fff0a0'), G('50fff0')], 8, 5, z=-1); ring(m, M('d8a02c', 'plate', 'fff0a0'), 6, 18, -4, (4, 4, 1), 8)
+def p_python(m):
+    for i in range(3): m.part(f'crest{i}', (0, -5, 3.4), (-44, 0, 0), f'neck{i}').box(f'crest{i}', (-1, -8 + i, -1), (2, 9 - i, 2), G('c060ff')).box(f'crest{i}', (-2, -3, -1.6), (4, 4, 3), M('3a481c', 'scale'))
+    corona(m, [M('7a8a3c', 'plate', 'd890ff'), G('c060ff')], 8, 5, z=-1)
+def p_cyclops(m):
+    IR = M('5a5c68', 'plate', '9aa0b0'); pair(m, 'horn', 'head', (5, -5, -1), (0, 0, 74), [IR, TH, TH, G('ff9020')], [(5, 5), (4, 6), (3, 5), (1, 3)], (12, 0, -36)); rayfan(m, 'crest', 'body', (4, -19, 6.4), [(15, 26), (12, 52)], [TH, G('ff9020')])
+def p_hydra(m):
+    for i, (z, h) in enumerate(((-13, 7), (-7, 10), (-1, 9), (5, 6))): m.part(f'fin{i}', (0, -9, z), (-26, 0, 0), 'body').box(f'fin{i}', (-.5, -h, 0), (1, h + 1, 6), M('2a8a5a', 'membrane', 'c0ff60')).box(f'fin{i}', (-1, -h - 2, -1), (2, h + 3, 2), G('b0ff50') if i % 2 else TH)
+def p_talos(m): aureole(m, 'body', (0, -19, 9.4), 15, M('b87434', 'plate', 'ffd890'), 12, (4, 2), M('4a9a80', 'plate', 'b0f0d0'), 4); m.box('body', (-3, -21.5, 7.4), (6, 5, 2), G('ff9030'))
+def p_minotaur(m):
+    IR = M('5a5c68', 'plate', 'c8a050'); m.part('cape', (0, -20, 8.4), (0, 0, 0), 'body').box('cape', (-9, 0, 0), (18, 22, 1), M('7a1c18', 'tatter', 'c8a050')); m.box('cape', (-9.5, -1, -.5), (19, 2, 2), IR)
+    for a, s in (('right_arm', -1), ('left_arm', 1)): curl(m, 'spk' + a[0], a, (s * 3, -4, 0), (0, 0, s * 38), [IR, TH, G('ff5020')], [(5, 5), (3, 5), (1, 3)], (0, 0, -s * 14))
+def p_cerberus(m):
+    F = Fl('e83a10', 'ffd860')
+    for i, (z, h) in enumerate(((-11, 9), (-6, 11), (-1, 9), (4, 7))): m.part(f'crest{i}', (0, -8, z), (-30, 0, 0), 'body').box(f'crest{i}', (-4, -h, 0), (8, h, 1), F).box(f'crest{i}', (-.5, -h - 1, -2), (1, h, 5), F)
+def p_nemean_lion(m): corona(m, [M('d8a02c', 'plate', 'fff0a0'), G('ffe080')], 8, 5, z=-3); ring(m, G('ffe080'), 7, 18, -9, (2, 2, 2), 12)
 def pulir(f, extra):
     def g(): m = f(); extra(m); return m
     g.__name__ = f.__name__; return g
