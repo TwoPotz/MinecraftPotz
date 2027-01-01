@@ -1,0 +1,65 @@
+{
+  "parent": "potz:boss_fist",
+  "display": {
+    "icon": {
+      "id": "minecraft:leather_chestplate"
+    },
+    "title": {
+      "translate": "advancements.potz.boss_bare.title"
+    },
+    "description": {
+      "translate": "advancements.potz.boss_bare.description"
+    },
+    "frame": "challenge"
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "#potz:bosses"
+          }
+        },
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:equipment": {
+              "head": {
+                "count": {
+                  "max": 0
+                }
+              },
+              "chest": {
+                "count": {
+                  "max": 0
+                }
+              },
+              "legs": {
+                "count": {
+                  "max": 0
+                }
+              },
+              "feet": {
+                "count": {
+                  "max": 0
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ],
+  "rewards": {
+    "experience": 250
+  }
+}

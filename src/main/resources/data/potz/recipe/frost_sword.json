@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    " X ",
+    "RXR",
+    " S "
+  ],
+  "key": {
+    "X": "potz:frost_ingot",
+    "R": "potz:frost_shard",
+    "S": "minecraft:stick"
+  },
+  "result": {
+    "id": "potz:frost_sword"
+  }
+}

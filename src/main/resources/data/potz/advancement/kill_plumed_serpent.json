@@ -1,0 +1,34 @@
+{
+  "parent": "potz:kill_jade_idol",
+  "display": {
+    "icon": {
+      "id": "potz:sigil_plumed_serpent"
+    },
+    "title": {
+      "translate": "advancements.potz.kill_plumed_serpent.title"
+    },
+    "description": {
+      "translate": "advancements.potz.kill_plumed_serpent.description"
+    },
+    "frame": "goal"
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "potz:plumed_serpent"
+          }
+        }
+      }
+    }
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ]
+}

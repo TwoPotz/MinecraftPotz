@@ -1,0 +1,34 @@
+{
+  "parent": "potz:kill_honey_empress",
+  "display": {
+    "icon": {
+      "id": "potz:sigil_puppeteer"
+    },
+    "title": {
+      "translate": "advancements.potz.kill_puppeteer.title"
+    },
+    "description": {
+      "translate": "advancements.potz.kill_puppeteer.description"
+    },
+    "frame": "goal"
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "potz:puppeteer"
+          }
+        }
+      }
+    }
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ]
+}

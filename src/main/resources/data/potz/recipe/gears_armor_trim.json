@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "#S#",
+    "#C#",
+    "###"
+  ],
+  "key": {
+    "#": "#potz:raw_materials",
+    "S": "potz:gears_armor_trim",
+    "C": "minecraft:diamond"
+  },
+  "result": {
+    "id": "potz:gears_armor_trim",
+    "count": 2
+  }
+}

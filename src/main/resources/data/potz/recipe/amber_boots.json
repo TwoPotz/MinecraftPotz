@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "X X",
+    "X X"
+  ],
+  "key": {
+    "X": "potz:amber_essence"
+  },
+  "result": {
+    "id": "potz:amber_boots"
+  }
+}

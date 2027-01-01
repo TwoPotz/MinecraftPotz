@@ -1,0 +1,50 @@
+{
+  "parent": "potz:dressed",
+  "display": {
+    "icon": {
+      "id": "potz:stardust_helmet"
+    },
+    "title": {
+      "translate": "advancements.potz.dressed_mage.title"
+    },
+    "description": {
+      "translate": "advancements.potz.dressed_mage.description"
+    },
+    "frame": "task"
+  },
+  "criteria": {
+    "stardust": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:equipment": {
+              "head": {
+                "items": "potz:stardust_helmet"
+              },
+              "chest": {
+                "items": "potz:stardust_chestplate"
+              },
+              "legs": {
+                "items": "potz:stardust_leggings"
+              },
+              "feet": {
+                "items": "potz:stardust_boots"
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "requirements": [
+    [
+      "stardust"
+    ]
+  ],
+  "rewards": {
+    "experience": 50
+  }
+}

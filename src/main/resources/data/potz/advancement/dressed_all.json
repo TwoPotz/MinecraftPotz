@@ -1,0 +1,666 @@
+{
+  "parent": "potz:dressed_void",
+  "display": {
+    "icon": {
+      "id": "potz:echo_helmet"
+    },
+    "title": {
+      "translate": "advancements.potz.dressed_all.title"
+    },
+    "description": {
+      "translate": "advancements.potz.dressed_all.description"
+    },
+    "frame": "challenge"
+  },
+  "criteria": {
+    "bone": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:equipment": {
+              "head": {
+                "items": "potz:bone_helmet"
+              },
+              "chest": {
+                "items": "potz:bone_chestplate"
+              },
+              "legs": {
+                "items": "potz:bone_leggings"
+              },
+              "feet": {
+                "items": "potz:bone_boots"
+              }
+            }
+          }
+        }
+      }
+    },
+    "frost": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:equipment": {
+              "head": {
+                "items": "potz:frost_helmet"
+              },
+              "chest": {
+                "items": "potz:frost_chestplate"
+              },
+              "legs": {
+                "items": "potz:frost_leggings"
+              },
+              "feet": {
+                "items": "potz:frost_boots"
+              }
+            }
+          }
+        }
+      }
+    },
+    "storm": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:equipment": {
+              "head": {
+                "items": "potz:storm_helmet"
+              },
+              "chest": {
+                "items": "potz:storm_chestplate"
+              },
+              "legs": {
+                "items": "potz:storm_leggings"
+              },
+              "feet": {
+                "items": "potz:storm_boots"
+              }
+            }
+          }
+        }
+      }
+    },
+    "infernal": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:equipment": {
+              "head": {
+                "items": "potz:infernal_helmet"
+              },
+              "chest": {
+                "items": "potz:infernal_chestplate"
+              },
+              "legs": {
+                "items": "potz:infernal_leggings"
+              },
+              "feet": {
+                "items": "potz:infernal_boots"
+              }
+            }
+          }
+        }
+      }
+    },
+    "void": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:equipment": {
+              "head": {
+                "items": "potz:void_helmet"
+              },
+              "chest": {
+                "items": "potz:void_chestplate"
+              },
+              "legs": {
+                "items": "potz:void_leggings"
+              },
+              "feet": {
+                "items": "potz:void_boots"
+              }
+            }
+          }
+        }
+      }
+    },
+    "wax": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:equipment": {
+              "head": {
+                "items": "potz:wax_helmet"
+              },
+              "chest": {
+                "items": "potz:wax_chestplate"
+              },
+              "legs": {
+                "items": "potz:wax_leggings"
+              },
+              "feet": {
+                "items": "potz:wax_boots"
+              }
+            }
+          }
+        }
+      }
+    },
+    "amber": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:equipment": {
+              "head": {
+                "items": "potz:amber_helmet"
+              },
+              "chest": {
+                "items": "potz:amber_chestplate"
+              },
+              "legs": {
+                "items": "potz:amber_leggings"
+              },
+              "feet": {
+                "items": "potz:amber_boots"
+              }
+            }
+          }
+        }
+      }
+    },
+    "gear": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:equipment": {
+              "head": {
+                "items": "potz:gear_helmet"
+              },
+              "chest": {
+                "items": "potz:gear_chestplate"
+              },
+              "legs": {
+                "items": "potz:gear_leggings"
+              },
+              "feet": {
+                "items": "potz:gear_boots"
+              }
+            }
+          }
+        }
+      }
+    },
+    "ink": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:equipment": {
+              "head": {
+                "items": "potz:ink_helmet"
+              },
+              "chest": {
+                "items": "potz:ink_chestplate"
+              },
+              "legs": {
+                "items": "potz:ink_leggings"
+              },
+              "feet": {
+                "items": "potz:ink_boots"
+              }
+            }
+          }
+        }
+      }
+    },
+    "bronze": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:equipment": {
+              "head": {
+                "items": "potz:bronze_helmet"
+              },
+              "chest": {
+                "items": "potz:bronze_chestplate"
+              },
+              "legs": {
+                "items": "potz:bronze_leggings"
+              },
+              "feet": {
+                "items": "potz:bronze_boots"
+              }
+            }
+          }
+        }
+      }
+    },
+    "coral": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:equipment": {
+              "head": {
+                "items": "potz:coral_helmet"
+              },
+              "chest": {
+                "items": "potz:coral_chestplate"
+              },
+              "legs": {
+                "items": "potz:coral_leggings"
+              },
+              "feet": {
+                "items": "potz:coral_boots"
+              }
+            }
+          }
+        }
+      }
+    },
+    "jade": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:equipment": {
+              "head": {
+                "items": "potz:jade_helmet"
+              },
+              "chest": {
+                "items": "potz:jade_chestplate"
+              },
+              "legs": {
+                "items": "potz:jade_leggings"
+              },
+              "feet": {
+                "items": "potz:jade_boots"
+              }
+            }
+          }
+        }
+      }
+    },
+    "porcelain": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:equipment": {
+              "head": {
+                "items": "potz:porcelain_helmet"
+              },
+              "chest": {
+                "items": "potz:porcelain_chestplate"
+              },
+              "legs": {
+                "items": "potz:porcelain_leggings"
+              },
+              "feet": {
+                "items": "potz:porcelain_boots"
+              }
+            }
+          }
+        }
+      }
+    },
+    "plume": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:equipment": {
+              "head": {
+                "items": "potz:plume_helmet"
+              },
+              "chest": {
+                "items": "potz:plume_chestplate"
+              },
+              "legs": {
+                "items": "potz:plume_leggings"
+              },
+              "feet": {
+                "items": "potz:plume_boots"
+              }
+            }
+          }
+        }
+      }
+    },
+    "stardust": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:equipment": {
+              "head": {
+                "items": "potz:stardust_helmet"
+              },
+              "chest": {
+                "items": "potz:stardust_chestplate"
+              },
+              "legs": {
+                "items": "potz:stardust_leggings"
+              },
+              "feet": {
+                "items": "potz:stardust_boots"
+              }
+            }
+          }
+        }
+      }
+    },
+    "crimson": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:equipment": {
+              "head": {
+                "items": "potz:crimson_helmet"
+              },
+              "chest": {
+                "items": "potz:crimson_chestplate"
+              },
+              "legs": {
+                "items": "potz:crimson_leggings"
+              },
+              "feet": {
+                "items": "potz:crimson_boots"
+              }
+            }
+          }
+        }
+      }
+    },
+    "sun": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:equipment": {
+              "head": {
+                "items": "potz:sun_helmet"
+              },
+              "chest": {
+                "items": "potz:sun_chestplate"
+              },
+              "legs": {
+                "items": "potz:sun_leggings"
+              },
+              "feet": {
+                "items": "potz:sun_boots"
+              }
+            }
+          }
+        }
+      }
+    },
+    "echo": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:equipment": {
+              "head": {
+                "items": "potz:echo_helmet"
+              },
+              "chest": {
+                "items": "potz:echo_chestplate"
+              },
+              "legs": {
+                "items": "potz:echo_leggings"
+              },
+              "feet": {
+                "items": "potz:echo_boots"
+              }
+            }
+          }
+        }
+      }
+    },
+    "sentry": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:equipment": {
+              "head": {
+                "items": "potz:sentry_helmet"
+              },
+              "chest": {
+                "items": "potz:sentry_chestplate"
+              },
+              "legs": {
+                "items": "potz:sentry_leggings"
+              },
+              "feet": {
+                "items": "potz:sentry_boots"
+              }
+            }
+          }
+        }
+      }
+    },
+    "medic": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:equipment": {
+              "head": {
+                "items": "potz:medic_helmet"
+              },
+              "chest": {
+                "items": "potz:medic_chestplate"
+              },
+              "legs": {
+                "items": "potz:medic_leggings"
+              },
+              "feet": {
+                "items": "potz:medic_boots"
+              }
+            }
+          }
+        }
+      }
+    },
+    "duelist": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:equipment": {
+              "head": {
+                "items": "potz:duelist_helmet"
+              },
+              "chest": {
+                "items": "potz:duelist_chestplate"
+              },
+              "legs": {
+                "items": "potz:duelist_leggings"
+              },
+              "feet": {
+                "items": "potz:duelist_boots"
+              }
+            }
+          }
+        }
+      }
+    },
+    "bulwark": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:equipment": {
+              "head": {
+                "items": "potz:bulwark_helmet"
+              },
+              "chest": {
+                "items": "potz:bulwark_chestplate"
+              },
+              "legs": {
+                "items": "potz:bulwark_leggings"
+              },
+              "feet": {
+                "items": "potz:bulwark_boots"
+              }
+            }
+          }
+        }
+      }
+    },
+    "hunter": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:equipment": {
+              "head": {
+                "items": "potz:hunter_helmet"
+              },
+              "chest": {
+                "items": "potz:hunter_chestplate"
+              },
+              "legs": {
+                "items": "potz:hunter_leggings"
+              },
+              "feet": {
+                "items": "potz:hunter_boots"
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "requirements": [
+    [
+      "bone"
+    ],
+    [
+      "frost"
+    ],
+    [
+      "storm"
+    ],
+    [
+      "infernal"
+    ],
+    [
+      "void"
+    ],
+    [
+      "wax"
+    ],
+    [
+      "amber"
+    ],
+    [
+      "gear"
+    ],
+    [
+      "ink"
+    ],
+    [
+      "bronze"
+    ],
+    [
+      "coral"
+    ],
+    [
+      "jade"
+    ],
+    [
+      "porcelain"
+    ],
+    [
+      "plume"
+    ],
+    [
+      "stardust"
+    ],
+    [
+      "crimson"
+    ],
+    [
+      "sun"
+    ],
+    [
+      "echo"
+    ],
+    [
+      "sentry"
+    ],
+    [
+      "medic"
+    ],
+    [
+      "duelist"
+    ],
+    [
+      "bulwark"
+    ],
+    [
+      "hunter"
+    ]
+  ],
+  "rewards": {
+    "experience": 1000
+  }
+}

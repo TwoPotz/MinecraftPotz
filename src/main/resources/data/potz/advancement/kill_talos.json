@@ -1,0 +1,34 @@
+{
+  "parent": "potz:kill_pandora",
+  "display": {
+    "icon": {
+      "id": "potz:talos_hammer"
+    },
+    "title": {
+      "translate": "advancements.potz.kill_talos.title"
+    },
+    "description": {
+      "translate": "advancements.potz.kill_talos.description"
+    },
+    "frame": "goal"
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "potz:talos"
+          }
+        }
+      }
+    }
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ]
+}

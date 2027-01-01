@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "potz:storm_core",
+    "potz:storm_core",
+    "potz:storm_core",
+    "potz:storm_core",
+    "potz:frost_ingot",
+    "minecraft:diamond"
+  ],
+  "result": {
+    "id": "potz:storm_ingot"
+  }
+}

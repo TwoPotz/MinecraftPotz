@@ -1,0 +1,34 @@
+{
+  "parent": "potz:kill_chimera",
+  "display": {
+    "icon": {
+      "id": "potz:cerberus_chain"
+    },
+    "title": {
+      "translate": "advancements.potz.kill_cerberus.title"
+    },
+    "description": {
+      "translate": "advancements.potz.kill_cerberus.description"
+    },
+    "frame": "challenge"
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "potz:cerberus"
+          }
+        }
+      }
+    }
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ]
+}

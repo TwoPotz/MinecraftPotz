@@ -1,0 +1,18 @@
+{
+  "type": "potz:inverted_river",
+  "generator": {
+    "type": "minecraft:flat",
+    "settings": {
+      "biome": "potz:inverted_river",
+      "features": true,
+      "lakes": false,
+      "layers": [
+        {
+          "block": "minecraft:structure_void",
+          "height": 1
+        }
+      ],
+      "structure_overrides": []
+    }
+  }
+}

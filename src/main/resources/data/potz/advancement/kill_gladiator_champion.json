@@ -1,0 +1,34 @@
+{
+  "parent": "potz:kill_plague_doctor",
+  "display": {
+    "icon": {
+      "id": "potz:sigil_gladiator_champion"
+    },
+    "title": {
+      "translate": "advancements.potz.kill_gladiator_champion.title"
+    },
+    "description": {
+      "translate": "advancements.potz.kill_gladiator_champion.description"
+    },
+    "frame": "goal"
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "potz:gladiator_champion"
+          }
+        }
+      }
+    }
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ]
+}

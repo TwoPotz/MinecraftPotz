@@ -1,0 +1,18 @@
+{
+  "type": "potz:paper_storm",
+  "generator": {
+    "type": "minecraft:flat",
+    "settings": {
+      "biome": "potz:paper_storm",
+      "features": true,
+      "lakes": false,
+      "layers": [
+        {
+          "block": "minecraft:structure_void",
+          "height": 1
+        }
+      ],
+      "structure_overrides": []
+    }
+  }
+}

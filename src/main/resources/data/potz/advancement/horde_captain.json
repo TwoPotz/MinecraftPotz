@@ -1,0 +1,37 @@
+{
+  "parent": "potz:horde_kill",
+  "display": {
+    "icon": {
+      "id": "minecraft:goat_horn"
+    },
+    "title": {
+      "translate": "advancements.potz.horde_captain.title"
+    },
+    "description": {
+      "translate": "advancements.potz.horde_captain.description"
+    },
+    "frame": "goal"
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:nbt": "{attributes:[{modifiers:[{id:\"potz:captain\"}]}]}"
+          }
+        }
+      }
+    }
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ],
+  "rewards": {
+    "experience": 80
+  }
+}

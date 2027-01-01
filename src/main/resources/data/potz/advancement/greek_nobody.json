@@ -1,0 +1,48 @@
+{
+  "parent": "potz:greek_mirror",
+  "display": {
+    "icon": {
+      "id": "potz:odysseus_bow"
+    },
+    "title": {
+      "translate": "advancements.potz.greek_nobody.title"
+    },
+    "description": {
+      "translate": "advancements.potz.greek_nobody.description"
+    },
+    "frame": "challenge"
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "potz:cyclops"
+          }
+        },
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:equipment": {
+              "mainhand": {
+                "items": "potz:odysseus_bow"
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ],
+  "rewards": {
+    "experience": 150
+  }
+}

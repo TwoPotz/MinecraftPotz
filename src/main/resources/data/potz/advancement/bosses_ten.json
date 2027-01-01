@@ -1,0 +1,172 @@
+{
+  "parent": "potz:first_boss",
+  "display": {
+    "icon": {
+      "id": "potz:sigil_void_devourer"
+    },
+    "title": {
+      "translate": "advancements.potz.bosses_ten.title"
+    },
+    "description": {
+      "translate": "advancements.potz.bosses_ten.description"
+    },
+    "frame": "challenge"
+  },
+  "criteria": {
+    "crypt_warden": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "potz:crypt_warden"
+          }
+        }
+      }
+    },
+    "weaver_queen": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "potz:weaver_queen"
+          }
+        }
+      }
+    },
+    "crimson_pharaoh": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "potz:crimson_pharaoh"
+          }
+        }
+      }
+    },
+    "glacial_king": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "potz:glacial_king"
+          }
+        }
+      }
+    },
+    "mire_mother": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "potz:mire_mother"
+          }
+        }
+      }
+    },
+    "storm_lord": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "potz:storm_lord"
+          }
+        }
+      }
+    },
+    "obsidian_colossus": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "potz:obsidian_colossus"
+          }
+        }
+      }
+    },
+    "forge_lord": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "potz:forge_lord"
+          }
+        }
+      }
+    },
+    "archlich": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "potz:archlich"
+          }
+        }
+      }
+    },
+    "void_devourer": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "potz:void_devourer"
+          }
+        }
+      }
+    }
+  },
+  "requirements": [
+    [
+      "crypt_warden"
+    ],
+    [
+      "weaver_queen"
+    ],
+    [
+      "crimson_pharaoh"
+    ],
+    [
+      "glacial_king"
+    ],
+    [
+      "mire_mother"
+    ],
+    [
+      "storm_lord"
+    ],
+    [
+      "obsidian_colossus"
+    ],
+    [
+      "forge_lord"
+    ],
+    [
+      "archlich"
+    ],
+    [
+      "void_devourer"
+    ]
+  ],
+  "rewards": {
+    "experience": 500
+  }
+}

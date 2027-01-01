@@ -1,0 +1,18 @@
+{
+  "type": "potz:heartbeat",
+  "generator": {
+    "type": "minecraft:flat",
+    "settings": {
+      "biome": "potz:heartbeat",
+      "features": true,
+      "lakes": false,
+      "layers": [
+        {
+          "block": "minecraft:structure_void",
+          "height": 1
+        }
+      ],
+      "structure_overrides": []
+    }
+  }
+}

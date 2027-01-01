@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    " G ",
+    "I I",
+    " I "
+  ],
+  "key": {
+    "G": "minecraft:ender_eye",
+    "I": "potz:storm_ingot"
+  },
+  "result": {
+    "id": "potz:ring_seer"
+  }
+}

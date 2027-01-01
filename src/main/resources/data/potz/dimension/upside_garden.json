@@ -1,0 +1,18 @@
+{
+  "type": "potz:upside_garden",
+  "generator": {
+    "type": "minecraft:flat",
+    "settings": {
+      "biome": "potz:upside_garden",
+      "features": true,
+      "lakes": false,
+      "layers": [
+        {
+          "block": "minecraft:structure_void",
+          "height": 1
+        }
+      ],
+      "structure_overrides": []
+    }
+  }
+}

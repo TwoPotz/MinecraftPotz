@@ -1,0 +1,34 @@
+{
+  "parent": "potz:myths",
+  "display": {
+    "icon": {
+      "id": "potz:delphic_tripod"
+    },
+    "title": {
+      "translate": "advancements.potz.kill_python.title"
+    },
+    "description": {
+      "translate": "advancements.potz.kill_python.description"
+    },
+    "frame": "goal"
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "potz:python"
+          }
+        }
+      }
+    }
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ]
+}

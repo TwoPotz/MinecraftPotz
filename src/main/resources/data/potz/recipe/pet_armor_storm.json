@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "I I",
+    "ILI",
+    "I I"
+  ],
+  "key": {
+    "I": "potz:storm_ingot",
+    "L": "minecraft:leather"
+  },
+  "result": {
+    "id": "potz:pet_armor_storm"
+  }
+}

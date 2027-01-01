@@ -1,0 +1,34 @@
+{
+  "parent": "potz:kill_arachne",
+  "display": {
+    "icon": {
+      "id": "potz:hydra_fangs"
+    },
+    "title": {
+      "translate": "advancements.potz.kill_hydra.title"
+    },
+    "description": {
+      "translate": "advancements.potz.kill_hydra.description"
+    },
+    "frame": "goal"
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "potz:hydra"
+          }
+        }
+      }
+    }
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ]
+}

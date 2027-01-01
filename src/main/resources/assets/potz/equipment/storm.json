@@ -1,0 +1,14 @@
+{
+  "layers": {
+    "humanoid": [
+      {
+        "texture": "potz:storm"
+      }
+    ],
+    "humanoid_leggings": [
+      {
+        "texture": "potz:storm"
+      }
+    ]
+  }
+}

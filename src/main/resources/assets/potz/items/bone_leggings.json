@@ -1,0 +1,28 @@
+{
+  "model": {
+    "type": "minecraft:composite",
+    "models": [
+      {
+        "type": "minecraft:model",
+        "model": "potz:item/bone_leggings"
+      },
+      {
+        "type": "minecraft:condition",
+        "property": "minecraft:has_component",
+        "component": "minecraft:trim",
+        "on_true": {
+          "type": "minecraft:model",
+          "model": "potz:item/trim_leggings",
+          "tints": [
+            {
+              "type": "potz:trim"
+            }
+          ]
+        },
+        "on_false": {
+          "type": "minecraft:empty"
+        }
+      }
+    ]
+  }
+}

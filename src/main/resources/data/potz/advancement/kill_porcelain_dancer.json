@@ -1,0 +1,34 @@
+{
+  "parent": "potz:kill_sky_whale",
+  "display": {
+    "icon": {
+      "id": "potz:sigil_porcelain_dancer"
+    },
+    "title": {
+      "translate": "advancements.potz.kill_porcelain_dancer.title"
+    },
+    "description": {
+      "translate": "advancements.potz.kill_porcelain_dancer.description"
+    },
+    "frame": "goal"
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "potz:porcelain_dancer"
+          }
+        }
+      }
+    }
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ]
+}

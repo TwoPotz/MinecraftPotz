@@ -1,0 +1,68 @@
+{
+  "parent": "potz:boss_arrow",
+  "display": {
+    "icon": {
+      "id": "minecraft:ender_eye"
+    },
+    "title": {
+      "translate": "advancements.potz.boss_blind.title"
+    },
+    "description": {
+      "translate": "advancements.potz.boss_blind.description"
+    },
+    "frame": "challenge"
+  },
+  "criteria": {
+    "blindness": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "#potz:bosses"
+          }
+        },
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:effects": {
+              "minecraft:blindness": {}
+            }
+          }
+        }
+      }
+    },
+    "darkness": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "#potz:bosses"
+          }
+        },
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:effects": {
+              "minecraft:darkness": {}
+            }
+          }
+        }
+      }
+    }
+  },
+  "requirements": [
+    [
+      "blindness",
+      "darkness"
+    ]
+  ],
+  "rewards": {
+    "experience": 100
+  }
+}

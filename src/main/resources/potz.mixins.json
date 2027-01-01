@@ -1,0 +1,1 @@
+{"required": true, "package": "com.potz.mixin", "compatibilityLevel": "JAVA_25", "mixins": ["LivingEntityMixin", "PlayerMixin", "WardTickMixin", "WardLevelMixin", "WardExplosionMixin", "WardFireMixin", "WardSpawnMixin", "WardMobMixin", "WardEntityMixin", "WardEndermanMixin", "LeavesMixin"], "injectors": {"defaultRequire": 1}}

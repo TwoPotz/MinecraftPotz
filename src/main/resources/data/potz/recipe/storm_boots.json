@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "X X",
+    "X X"
+  ],
+  "key": {
+    "X": "potz:storm_ingot"
+  },
+  "result": {
+    "id": "potz:storm_boots"
+  }
+}

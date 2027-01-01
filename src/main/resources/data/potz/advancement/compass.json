@@ -1,0 +1,32 @@
+{
+  "parent": "potz:root",
+  "display": {
+    "icon": {
+      "id": "potz:dungeon_compass"
+    },
+    "title": {
+      "translate": "advancements.potz.compass.title"
+    },
+    "description": {
+      "translate": "advancements.potz.compass.description"
+    },
+    "frame": "task"
+  },
+  "criteria": {
+    "dungeon_compass": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "potz:dungeon_compass"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "dungeon_compass"
+    ]
+  ]
+}

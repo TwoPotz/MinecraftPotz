@@ -1,0 +1,50 @@
+{
+  "parent": "potz:dressed",
+  "display": {
+    "icon": {
+      "id": "potz:bronze_helmet"
+    },
+    "title": {
+      "translate": "advancements.potz.dressed_hoplite.title"
+    },
+    "description": {
+      "translate": "advancements.potz.dressed_hoplite.description"
+    },
+    "frame": "task"
+  },
+  "criteria": {
+    "bronze": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:equipment": {
+              "head": {
+                "items": "potz:bronze_helmet"
+              },
+              "chest": {
+                "items": "potz:bronze_chestplate"
+              },
+              "legs": {
+                "items": "potz:bronze_leggings"
+              },
+              "feet": {
+                "items": "potz:bronze_boots"
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "requirements": [
+    [
+      "bronze"
+    ]
+  ],
+  "rewards": {
+    "experience": 30
+  }
+}

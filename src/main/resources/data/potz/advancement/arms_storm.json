@@ -1,0 +1,61 @@
+{
+  "parent": "potz:arms_first",
+  "display": {
+    "icon": {
+      "id": "potz:storm_spear"
+    },
+    "title": {
+      "translate": "advancements.potz.arms_storm.title"
+    },
+    "description": {
+      "translate": "advancements.potz.arms_storm.description"
+    },
+    "frame": "goal"
+  },
+  "criteria": {
+    "storm_spear": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "potz:storm_spear"
+          }
+        ]
+      }
+    },
+    "storm_hammer": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "potz:storm_hammer"
+          }
+        ]
+      }
+    },
+    "zeus_bolt": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "potz:zeus_bolt"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "storm_spear"
+    ],
+    [
+      "storm_hammer"
+    ],
+    [
+      "zeus_bolt"
+    ]
+  ],
+  "rewards": {
+    "experience": 120
+  }
+}

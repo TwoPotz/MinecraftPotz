@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "SMS",
+    "MDM",
+    "SMS"
+  ],
+  "key": {
+    "S": "potz:star_fragment",
+    "M": "potz:hunter_mark",
+    "D": "minecraft:diamond_block"
+  },
+  "result": {
+    "id": "potz:ascension_core"
+  }
+}

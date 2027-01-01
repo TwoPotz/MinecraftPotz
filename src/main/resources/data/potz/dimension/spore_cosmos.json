@@ -1,0 +1,18 @@
+{
+  "type": "potz:spore_cosmos",
+  "generator": {
+    "type": "minecraft:flat",
+    "settings": {
+      "biome": "potz:spore_cosmos",
+      "features": true,
+      "lakes": false,
+      "layers": [
+        {
+          "block": "minecraft:structure_void",
+          "height": 1
+        }
+      ],
+      "structure_overrides": []
+    }
+  }
+}

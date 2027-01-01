@@ -1,0 +1,34 @@
+{
+  "parent": "potz:kill_scylla",
+  "display": {
+    "icon": {
+      "id": "potz:zeus_bolt"
+    },
+    "title": {
+      "translate": "advancements.potz.kill_zeus_echo.title"
+    },
+    "description": {
+      "translate": "advancements.potz.kill_zeus_echo.description"
+    },
+    "frame": "challenge"
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "potz:zeus_echo"
+          }
+        }
+      }
+    }
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ]
+}

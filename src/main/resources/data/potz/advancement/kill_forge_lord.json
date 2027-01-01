@@ -1,0 +1,34 @@
+{
+  "parent": "potz:realm_7",
+  "display": {
+    "icon": {
+      "id": "potz:sigil_forge_lord"
+    },
+    "title": {
+      "translate": "advancements.potz.kill_forge_lord.title"
+    },
+    "description": {
+      "translate": "advancements.potz.kill_forge_lord.description"
+    },
+    "frame": "challenge"
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "potz:forge_lord"
+          }
+        }
+      }
+    }
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ]
+}

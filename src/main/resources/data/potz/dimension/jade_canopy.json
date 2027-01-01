@@ -1,0 +1,18 @@
+{
+  "type": "potz:jade_canopy",
+  "generator": {
+    "type": "minecraft:flat",
+    "settings": {
+      "biome": "potz:jade_canopy",
+      "features": true,
+      "lakes": false,
+      "layers": [
+        {
+          "block": "minecraft:structure_void",
+          "height": 1
+        }
+      ],
+      "structure_overrides": []
+    }
+  }
+}
