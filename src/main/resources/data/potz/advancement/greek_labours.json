@@ -1,0 +1,67 @@
+{
+  "parent": "potz:myths",
+  "display": {
+    "icon": {
+      "id": "potz:nemean_claws"
+    },
+    "title": {
+      "translate": "advancements.potz.greek_labours.title"
+    },
+    "description": {
+      "translate": "advancements.potz.greek_labours.description"
+    },
+    "frame": "goal"
+  },
+  "criteria": {
+    "nemean_lion": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "potz:nemean_lion"
+          }
+        }
+      }
+    },
+    "hydra": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "potz:hydra"
+          }
+        }
+      }
+    },
+    "cerberus": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "potz:cerberus"
+          }
+        }
+      }
+    }
+  },
+  "requirements": [
+    [
+      "nemean_lion"
+    ],
+    [
+      "hydra"
+    ],
+    [
+      "cerberus"
+    ]
+  ],
+  "rewards": {
+    "experience": 150
+  }
+}

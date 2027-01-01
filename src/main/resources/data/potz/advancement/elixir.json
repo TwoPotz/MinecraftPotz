@@ -1,0 +1,32 @@
+{
+  "parent": "potz:compass",
+  "display": {
+    "icon": {
+      "id": "potz:vital_elixir"
+    },
+    "title": {
+      "translate": "advancements.potz.elixir.title"
+    },
+    "description": {
+      "translate": "advancements.potz.elixir.description"
+    },
+    "frame": "task"
+  },
+  "criteria": {
+    "vital_elixir": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "potz:vital_elixir"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "vital_elixir"
+    ]
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "parent": "potz:kill_mire_mother",
+  "display": {
+    "icon": {
+      "id": "potz:dungeon_altar"
+    },
+    "title": {
+      "translate": "advancements.potz.realm_5.title"
+    },
+    "description": {
+      "translate": "advancements.potz.realm_5.description"
+    },
+    "frame": "task"
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:changed_dimension",
+      "conditions": {
+        "to": "potz:hurricane_eye"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ]
+}

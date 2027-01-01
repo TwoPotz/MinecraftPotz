@@ -1,0 +1,34 @@
+{
+  "parent": "potz:horde_horn",
+  "display": {
+    "icon": {
+      "id": "minecraft:iron_sword"
+    },
+    "title": {
+      "translate": "advancements.potz.horde_kill.title"
+    },
+    "description": {
+      "translate": "advancements.potz.horde_kill.description"
+    },
+    "frame": "task"
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:nbt": "{attributes:[{modifiers:[{id:\"potz:horde\"}]}]}"
+          }
+        }
+      }
+    }
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ]
+}

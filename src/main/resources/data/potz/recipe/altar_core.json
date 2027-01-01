@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "OMO",
+    "MEM",
+    "OMO"
+  ],
+  "key": {
+    "O": "minecraft:obsidian",
+    "M": "#potz:raw_materials",
+    "E": "minecraft:ender_pearl"
+  },
+  "result": {
+    "id": "potz:altar_core"
+  }
+}

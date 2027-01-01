@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "lit=false": {
+      "model": "potz:block/ward_post"
+    },
+    "lit=true": {
+      "model": "potz:block/ward_post_on"
+    }
+  }
+}

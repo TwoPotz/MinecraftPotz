@@ -1,0 +1,7 @@
+{
+  "type": "minecraft:smithing_trim",
+  "template": "potz:thorns_armor_trim",
+  "base": "#minecraft:trimmable_armor",
+  "addition": "#minecraft:trim_materials",
+  "pattern": "potz:thorns"
+}

@@ -1,0 +1,34 @@
+{
+  "parent": "potz:kill_gilded_tyrant",
+  "display": {
+    "icon": {
+      "id": "potz:sigil_ash_conductor"
+    },
+    "title": {
+      "translate": "advancements.potz.kill_ash_conductor.title"
+    },
+    "description": {
+      "translate": "advancements.potz.kill_ash_conductor.description"
+    },
+    "frame": "goal"
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "potz:ash_conductor"
+          }
+        }
+      }
+    }
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ]
+}

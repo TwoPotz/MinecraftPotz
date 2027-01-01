@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "potz:item/fire_djinn_spawn_egg"
+  }
+}

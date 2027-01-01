@@ -1,0 +1,28 @@
+{
+  "parent": "potz:root",
+  "display": {
+    "icon": {
+      "id": "potz:dungeon_altar"
+    },
+    "title": {
+      "translate": "advancements.potz.realm_0.title"
+    },
+    "description": {
+      "translate": "advancements.potz.realm_0.description"
+    },
+    "frame": "task"
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:changed_dimension",
+      "conditions": {
+        "to": "potz:inverted_graveyard"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ]
+}

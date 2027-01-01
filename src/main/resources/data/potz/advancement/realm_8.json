@@ -1,0 +1,28 @@
+{
+  "parent": "potz:kill_forge_lord",
+  "display": {
+    "icon": {
+      "id": "potz:dungeon_altar"
+    },
+    "title": {
+      "translate": "advancements.potz.realm_8.title"
+    },
+    "description": {
+      "translate": "advancements.potz.realm_8.description"
+    },
+    "frame": "task"
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:changed_dimension",
+      "conditions": {
+        "to": "potz:shattered_choir"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ]
+}

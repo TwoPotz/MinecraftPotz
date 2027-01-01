@@ -1,0 +1,28 @@
+{
+  "parent": "potz:kill_obsidian_colossus",
+  "display": {
+    "icon": {
+      "id": "potz:dungeon_altar"
+    },
+    "title": {
+      "translate": "advancements.potz.realm_7.title"
+    },
+    "description": {
+      "translate": "advancements.potz.realm_7.description"
+    },
+    "frame": "task"
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:changed_dimension",
+      "conditions": {
+        "to": "potz:star_forge"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ]
+}

@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "potz:item/deep_crawler_spawn_egg"
+  }
+}

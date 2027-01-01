@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "potz:infernal_ember",
+    "potz:infernal_ember",
+    "potz:infernal_ember",
+    "potz:infernal_ember",
+    "potz:storm_ingot",
+    "minecraft:netherite_scrap"
+  ],
+  "result": {
+    "id": "potz:infernal_ingot"
+  }
+}

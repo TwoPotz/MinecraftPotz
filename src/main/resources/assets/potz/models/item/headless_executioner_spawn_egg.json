@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "potz:item/headless_executioner_spawn_egg"
+  }
+}

@@ -1,0 +1,34 @@
+{
+  "parent": "potz:kill_minotaur",
+  "display": {
+    "icon": {
+      "id": "potz:cyclops_club"
+    },
+    "title": {
+      "translate": "advancements.potz.kill_cyclops.title"
+    },
+    "description": {
+      "translate": "advancements.potz.kill_cyclops.description"
+    },
+    "frame": "goal"
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "potz:cyclops"
+          }
+        }
+      }
+    }
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ]
+}

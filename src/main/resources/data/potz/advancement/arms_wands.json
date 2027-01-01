@@ -1,0 +1,139 @@
+{
+  "parent": "potz:arms_first",
+  "display": {
+    "icon": {
+      "id": "potz:star_wand"
+    },
+    "title": {
+      "translate": "advancements.potz.arms_wands.title"
+    },
+    "description": {
+      "translate": "advancements.potz.arms_wands.description"
+    },
+    "frame": "goal"
+  },
+  "criteria": {
+    "ember_wand": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "potz:ember_wand"
+          }
+        ]
+      }
+    },
+    "honey_wand": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "potz:honey_wand"
+          }
+        ]
+      }
+    },
+    "gear_wand": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "potz:gear_wand"
+          }
+        ]
+      }
+    },
+    "tide_wand": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "potz:tide_wand"
+          }
+        ]
+      }
+    },
+    "jade_wand": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "potz:jade_wand"
+          }
+        ]
+      }
+    },
+    "porcelain_wand": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "potz:porcelain_wand"
+          }
+        ]
+      }
+    },
+    "star_wand": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "potz:star_wand"
+          }
+        ]
+      }
+    },
+    "blood_wand": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "potz:blood_wand"
+          }
+        ]
+      }
+    },
+    "crimson_baton": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "potz:crimson_baton"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "ember_wand"
+    ],
+    [
+      "honey_wand"
+    ],
+    [
+      "gear_wand"
+    ],
+    [
+      "tide_wand"
+    ],
+    [
+      "jade_wand"
+    ],
+    [
+      "porcelain_wand"
+    ],
+    [
+      "star_wand"
+    ],
+    [
+      "blood_wand"
+    ],
+    [
+      "crimson_baton"
+    ]
+  ],
+  "rewards": {
+    "experience": 120
+  }
+}

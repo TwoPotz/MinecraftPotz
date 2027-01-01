@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    " G ",
+    "I I",
+    " I "
+  ],
+  "key": {
+    "G": "potz:star_fragment",
+    "I": "potz:void_ingot"
+  },
+  "result": {
+    "id": "potz:ring_void"
+  }
+}

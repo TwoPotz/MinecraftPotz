@@ -1,0 +1,116 @@
+{
+  "model": {
+    "type": "minecraft:composite",
+    "models": [
+      {
+        "type": "minecraft:model",
+        "model": "potz:item/thousand_edges"
+      },
+      {
+        "type": "minecraft:select",
+        "property": "potz:trim_pattern",
+        "cases": [
+          {
+            "when": "potz:fang",
+            "model": {
+              "type": "minecraft:model",
+              "model": "potz:item/trim/thousand_edges_fang",
+              "tints": [
+                {
+                  "type": "potz:trim"
+                }
+              ]
+            }
+          },
+          {
+            "when": "potz:flame",
+            "model": {
+              "type": "minecraft:model",
+              "model": "potz:item/trim/thousand_edges_flame",
+              "tints": [
+                {
+                  "type": "potz:trim"
+                }
+              ]
+            }
+          },
+          {
+            "when": "potz:rime",
+            "model": {
+              "type": "minecraft:model",
+              "model": "potz:item/trim/thousand_edges_rime",
+              "tints": [
+                {
+                  "type": "potz:trim"
+                }
+              ]
+            }
+          },
+          {
+            "when": "potz:arc",
+            "model": {
+              "type": "minecraft:model",
+              "model": "potz:item/trim/thousand_edges_arc",
+              "tints": [
+                {
+                  "type": "potz:trim"
+                }
+              ]
+            }
+          },
+          {
+            "when": "potz:siphon",
+            "model": {
+              "type": "minecraft:model",
+              "model": "potz:item/trim/thousand_edges_siphon",
+              "tints": [
+                {
+                  "type": "potz:trim"
+                }
+              ]
+            }
+          },
+          {
+            "when": "potz:gravity",
+            "model": {
+              "type": "minecraft:model",
+              "model": "potz:item/trim/thousand_edges_gravity",
+              "tints": [
+                {
+                  "type": "potz:trim"
+                }
+              ]
+            }
+          },
+          {
+            "when": "potz:echo",
+            "model": {
+              "type": "minecraft:model",
+              "model": "potz:item/trim/thousand_edges_echo",
+              "tints": [
+                {
+                  "type": "potz:trim"
+                }
+              ]
+            }
+          },
+          {
+            "when": "potz:arcane",
+            "model": {
+              "type": "minecraft:model",
+              "model": "potz:item/trim/thousand_edges_arcane",
+              "tints": [
+                {
+                  "type": "potz:trim"
+                }
+              ]
+            }
+          }
+        ],
+        "fallback": {
+          "type": "minecraft:empty"
+        }
+      }
+    ]
+  }
+}

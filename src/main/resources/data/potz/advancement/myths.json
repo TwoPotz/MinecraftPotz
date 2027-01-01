@@ -1,0 +1,32 @@
+{
+  "parent": "potz:root",
+  "display": {
+    "icon": {
+      "id": "potz:labrys"
+    },
+    "title": {
+      "translate": "advancements.potz.myths.title"
+    },
+    "description": {
+      "translate": "advancements.potz.myths.description"
+    },
+    "frame": "task"
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "potz:labrys"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ]
+}

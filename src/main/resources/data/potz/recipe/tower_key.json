@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " C ",
+    "MEM",
+    " G "
+  ],
+  "key": {
+    "C": "potz:altar_core",
+    "M": "potz:hunter_mark",
+    "E": "minecraft:ender_eye",
+    "G": "minecraft:gold_ingot"
+  },
+  "result": {
+    "id": "potz:tower_key"
+  }
+}

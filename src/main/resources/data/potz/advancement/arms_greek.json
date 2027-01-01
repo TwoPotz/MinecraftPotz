@@ -1,0 +1,282 @@
+{
+  "parent": "potz:arms_storm",
+  "display": {
+    "icon": {
+      "id": "potz:labrys"
+    },
+    "title": {
+      "translate": "advancements.potz.arms_greek.title"
+    },
+    "description": {
+      "translate": "advancements.potz.arms_greek.description"
+    },
+    "frame": "challenge"
+  },
+  "criteria": {
+    "labrys": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "potz:labrys"
+          }
+        ]
+      }
+    },
+    "gorgon_head": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "potz:gorgon_head"
+          }
+        ]
+      }
+    },
+    "hydra_fangs": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "potz:hydra_fangs"
+          }
+        ]
+      }
+    },
+    "cyclops_club": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "potz:cyclops_club"
+          }
+        ]
+      }
+    },
+    "delphic_tripod": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "potz:delphic_tripod"
+          }
+        ]
+      }
+    },
+    "charon_oar": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "potz:charon_oar"
+          }
+        ]
+      }
+    },
+    "icarus_wings": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "potz:icarus_wings"
+          }
+        ]
+      }
+    },
+    "siren_lyre": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "potz:siren_lyre"
+          }
+        ]
+      }
+    },
+    "pandora_box": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "potz:pandora_box"
+          }
+        ]
+      }
+    },
+    "zeus_bolt": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "potz:zeus_bolt"
+          }
+        ]
+      }
+    },
+    "cerberus_chain": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "potz:cerberus_chain"
+          }
+        ]
+      }
+    },
+    "nemean_claws": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "potz:nemean_claws"
+          }
+        ]
+      }
+    },
+    "talos_hammer": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "potz:talos_hammer"
+          }
+        ]
+      }
+    },
+    "arachne_spindle": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "potz:arachne_spindle"
+          }
+        ]
+      }
+    },
+    "odysseus_bow": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "potz:odysseus_bow"
+          }
+        ]
+      }
+    },
+    "atlas_globe": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "potz:atlas_globe"
+          }
+        ]
+      }
+    },
+    "chiron_bow": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "potz:chiron_bow"
+          }
+        ]
+      }
+    },
+    "chimera_staff": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "potz:chimera_staff"
+          }
+        ]
+      }
+    },
+    "sphinx_tablet": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "potz:sphinx_tablet"
+          }
+        ]
+      }
+    },
+    "scylla_trident": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "potz:scylla_trident"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "labrys"
+    ],
+    [
+      "gorgon_head"
+    ],
+    [
+      "hydra_fangs"
+    ],
+    [
+      "cyclops_club"
+    ],
+    [
+      "delphic_tripod"
+    ],
+    [
+      "charon_oar"
+    ],
+    [
+      "icarus_wings"
+    ],
+    [
+      "siren_lyre"
+    ],
+    [
+      "pandora_box"
+    ],
+    [
+      "zeus_bolt"
+    ],
+    [
+      "cerberus_chain"
+    ],
+    [
+      "nemean_claws"
+    ],
+    [
+      "talos_hammer"
+    ],
+    [
+      "arachne_spindle"
+    ],
+    [
+      "odysseus_bow"
+    ],
+    [
+      "atlas_globe"
+    ],
+    [
+      "chiron_bow"
+    ],
+    [
+      "chimera_staff"
+    ],
+    [
+      "sphinx_tablet"
+    ],
+    [
+      "scylla_trident"
+    ]
+  ],
+  "rewards": {
+    "experience": 800
+  }
+}

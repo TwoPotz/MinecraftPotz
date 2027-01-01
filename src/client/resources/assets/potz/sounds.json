@@ -1,0 +1,570 @@
+{
+ "music.crypt_warden": {
+  "sounds": [
+   {
+    "name": "potz:music/crypt_warden",
+    "stream": true
+   }
+  ]
+ },
+ "music.weaver_queen": {
+  "sounds": [
+   {
+    "name": "potz:music/weaver_queen",
+    "stream": true
+   }
+  ]
+ },
+ "music.crimson_pharaoh": {
+  "sounds": [
+   {
+    "name": "potz:music/crimson_pharaoh",
+    "stream": true
+   }
+  ]
+ },
+ "music.glacial_king": {
+  "sounds": [
+   {
+    "name": "potz:music/glacial_king",
+    "stream": true
+   }
+  ]
+ },
+ "music.mire_mother": {
+  "sounds": [
+   {
+    "name": "potz:music/mire_mother",
+    "stream": true
+   }
+  ]
+ },
+ "music.storm_lord": {
+  "sounds": [
+   {
+    "name": "potz:music/storm_lord",
+    "stream": true
+   }
+  ]
+ },
+ "music.obsidian_colossus": {
+  "sounds": [
+   {
+    "name": "potz:music/obsidian_colossus",
+    "stream": true
+   }
+  ]
+ },
+ "music.forge_lord": {
+  "sounds": [
+   {
+    "name": "potz:music/forge_lord",
+    "stream": true
+   }
+  ]
+ },
+ "music.archlich": {
+  "sounds": [
+   {
+    "name": "potz:music/archlich",
+    "stream": true
+   }
+  ]
+ },
+ "music.void_devourer": {
+  "sounds": [
+   {
+    "name": "potz:music/void_devourer",
+    "stream": true
+   }
+  ]
+ },
+ "music.moth_abbot": {
+  "sounds": [
+   {
+    "name": "potz:music/moth_abbot",
+    "stream": true
+   }
+  ]
+ },
+ "music.drowned_admiral": {
+  "sounds": [
+   {
+    "name": "potz:music/drowned_admiral",
+    "stream": true
+   }
+  ]
+ },
+ "music.spore_king": {
+  "sounds": [
+   {
+    "name": "potz:music/spore_king",
+    "stream": true
+   }
+  ]
+ },
+ "music.clockmaker": {
+  "sounds": [
+   {
+    "name": "potz:music/clockmaker",
+    "stream": true
+   }
+  ]
+ },
+ "music.harvest_king": {
+  "sounds": [
+   {
+    "name": "potz:music/harvest_king",
+    "stream": true
+   }
+  ]
+ },
+ "music.honey_empress": {
+  "sounds": [
+   {
+    "name": "potz:music/honey_empress",
+    "stream": true
+   }
+  ]
+ },
+ "music.puppeteer": {
+  "sounds": [
+   {
+    "name": "potz:music/puppeteer",
+    "stream": true
+   }
+  ]
+ },
+ "music.eel_queen": {
+  "sounds": [
+   {
+    "name": "potz:music/eel_queen",
+    "stream": true
+   }
+  ]
+ },
+ "music.dune_worm": {
+  "sounds": [
+   {
+    "name": "potz:music/dune_worm",
+    "stream": true
+   }
+  ]
+ },
+ "music.astronomer": {
+  "sounds": [
+   {
+    "name": "potz:music/astronomer",
+    "stream": true
+   }
+  ]
+ },
+ "music.mirror_twin": {
+  "sounds": [
+   {
+    "name": "potz:music/mirror_twin",
+    "stream": true
+   }
+  ]
+ },
+ "music.frozen_librarian": {
+  "sounds": [
+   {
+    "name": "potz:music/frozen_librarian",
+    "stream": true
+   }
+  ]
+ },
+ "music.ancient_mammoth": {
+  "sounds": [
+   {
+    "name": "potz:music/ancient_mammoth",
+    "stream": true
+   }
+  ]
+ },
+ "music.jade_idol": {
+  "sounds": [
+   {
+    "name": "potz:music/jade_idol",
+    "stream": true
+   }
+  ]
+ },
+ "music.plumed_serpent": {
+  "sounds": [
+   {
+    "name": "potz:music/plumed_serpent",
+    "stream": true
+   }
+  ]
+ },
+ "music.oni_general": {
+  "sounds": [
+   {
+    "name": "potz:music/oni_general",
+    "stream": true
+   }
+  ]
+ },
+ "music.lantern_angler": {
+  "sounds": [
+   {
+    "name": "potz:music/lantern_angler",
+    "stream": true
+   }
+  ]
+ },
+ "music.coral_matriarch": {
+  "sounds": [
+   {
+    "name": "potz:music/coral_matriarch",
+    "stream": true
+   }
+  ]
+ },
+ "music.geode_dragon": {
+  "sounds": [
+   {
+    "name": "potz:music/geode_dragon",
+    "stream": true
+   }
+  ]
+ },
+ "music.headless_executioner": {
+  "sounds": [
+   {
+    "name": "potz:music/headless_executioner",
+    "stream": true
+   }
+  ]
+ },
+ "music.plague_doctor": {
+  "sounds": [
+   {
+    "name": "potz:music/plague_doctor",
+    "stream": true
+   }
+  ]
+ },
+ "music.gladiator_champion": {
+  "sounds": [
+   {
+    "name": "potz:music/gladiator_champion",
+    "stream": true
+   }
+  ]
+ },
+ "music.sky_whale": {
+  "sounds": [
+   {
+    "name": "potz:music/sky_whale",
+    "stream": true
+   }
+  ]
+ },
+ "music.porcelain_dancer": {
+  "sounds": [
+   {
+    "name": "potz:music/porcelain_dancer",
+    "stream": true
+   }
+  ]
+ },
+ "music.bone_dragon": {
+  "sounds": [
+   {
+    "name": "potz:music/bone_dragon",
+    "stream": true
+   }
+  ]
+ },
+ "music.crimson_diva": {
+  "sounds": [
+   {
+    "name": "potz:music/crimson_diva",
+    "stream": true
+   }
+  ]
+ },
+ "music.warped_gardener": {
+  "sounds": [
+   {
+    "name": "potz:music/warped_gardener",
+    "stream": true
+   }
+  ]
+ },
+ "music.basalt_organist": {
+  "sounds": [
+   {
+    "name": "potz:music/basalt_organist",
+    "stream": true
+   }
+  ]
+ },
+ "music.vampire_count": {
+  "sounds": [
+   {
+    "name": "potz:music/vampire_count",
+    "stream": true
+   }
+  ]
+ },
+ "music.gilded_tyrant": {
+  "sounds": [
+   {
+    "name": "potz:music/gilded_tyrant",
+    "stream": true
+   }
+  ]
+ },
+ "music.ash_conductor": {
+  "sounds": [
+   {
+    "name": "potz:music/ash_conductor",
+    "stream": true
+   }
+  ]
+ },
+ "music.gate_titan": {
+  "sounds": [
+   {
+    "name": "potz:music/gate_titan",
+    "stream": true
+   }
+  ]
+ },
+ "music.nebula_manta": {
+  "sounds": [
+   {
+    "name": "potz:music/nebula_manta",
+    "stream": true
+   }
+  ]
+ },
+ "music.geometer": {
+  "sounds": [
+   {
+    "name": "potz:music/geometer",
+    "stream": true
+   }
+  ]
+ },
+ "music.faceless_queen": {
+  "sounds": [
+   {
+    "name": "potz:music/faceless_queen",
+    "stream": true
+   }
+  ]
+ },
+ "music.black_king": {
+  "sounds": [
+   {
+    "name": "potz:music/black_king",
+    "stream": true
+   }
+  ]
+ },
+ "music.echo_heart": {
+  "sounds": [
+   {
+    "name": "potz:music/echo_heart",
+    "stream": true
+   }
+  ]
+ },
+ "music.chronophage": {
+  "sounds": [
+   {
+    "name": "potz:music/chronophage",
+    "stream": true
+   }
+  ]
+ },
+ "music.dead_sun": {
+  "sounds": [
+   {
+    "name": "potz:music/dead_sun",
+    "stream": true
+   }
+  ]
+ },
+ "music.architect": {
+  "sounds": [
+   {
+    "name": "potz:music/architect",
+    "stream": true
+   }
+  ]
+ },
+ "music.minotaur": {
+  "sounds": [
+   {
+    "name": "potz:music/minotaur",
+    "stream": true
+   }
+  ]
+ },
+ "music.medusa": {
+  "sounds": [
+   {
+    "name": "potz:music/medusa",
+    "stream": true
+   }
+  ]
+ },
+ "music.hydra": {
+  "sounds": [
+   {
+    "name": "potz:music/hydra",
+    "stream": true
+   }
+  ]
+ },
+ "music.cyclops": {
+  "sounds": [
+   {
+    "name": "potz:music/cyclops",
+    "stream": true
+   }
+  ]
+ },
+ "music.python": {
+  "sounds": [
+   {
+    "name": "potz:music/python",
+    "stream": true
+   }
+  ]
+ },
+ "music.charon": {
+  "sounds": [
+   {
+    "name": "potz:music/charon",
+    "stream": true
+   }
+  ]
+ },
+ "music.icarus": {
+  "sounds": [
+   {
+    "name": "potz:music/icarus",
+    "stream": true
+   }
+  ]
+ },
+ "music.parthenope": {
+  "sounds": [
+   {
+    "name": "potz:music/parthenope",
+    "stream": true
+   }
+  ]
+ },
+ "music.pandora": {
+  "sounds": [
+   {
+    "name": "potz:music/pandora",
+    "stream": true
+   }
+  ]
+ },
+ "music.zeus_echo": {
+  "sounds": [
+   {
+    "name": "potz:music/zeus_echo",
+    "stream": true
+   }
+  ]
+ },
+ "music.cerberus": {
+  "sounds": [
+   {
+    "name": "potz:music/cerberus",
+    "stream": true
+   }
+  ]
+ },
+ "music.nemean_lion": {
+  "sounds": [
+   {
+    "name": "potz:music/nemean_lion",
+    "stream": true
+   }
+  ]
+ },
+ "music.talos": {
+  "sounds": [
+   {
+    "name": "potz:music/talos",
+    "stream": true
+   }
+  ]
+ },
+ "music.arachne": {
+  "sounds": [
+   {
+    "name": "potz:music/arachne",
+    "stream": true
+   }
+  ]
+ },
+ "music.odysseus_shade": {
+  "sounds": [
+   {
+    "name": "potz:music/odysseus_shade",
+    "stream": true
+   }
+  ]
+ },
+ "music.atlas": {
+  "sounds": [
+   {
+    "name": "potz:music/atlas",
+    "stream": true
+   }
+  ]
+ },
+ "music.chiron": {
+  "sounds": [
+   {
+    "name": "potz:music/chiron",
+    "stream": true
+   }
+  ]
+ },
+ "music.chimera": {
+  "sounds": [
+   {
+    "name": "potz:music/chimera",
+    "stream": true
+   }
+  ]
+ },
+ "music.sphinx": {
+  "sounds": [
+   {
+    "name": "potz:music/sphinx",
+    "stream": true
+   }
+  ]
+ },
+ "music.scylla": {
+  "sounds": [
+   {
+    "name": "potz:music/scylla",
+    "stream": true
+   }
+  ]
+ },
+ "music.origin": {
+  "sounds": [
+   {
+    "name": "potz:music/origin",
+    "stream": true
+   }
+  ]
+ }
+}

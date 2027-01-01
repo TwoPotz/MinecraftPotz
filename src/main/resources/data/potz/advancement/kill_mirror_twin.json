@@ -1,0 +1,34 @@
+{
+  "parent": "potz:kill_astronomer",
+  "display": {
+    "icon": {
+      "id": "potz:sigil_mirror_twin"
+    },
+    "title": {
+      "translate": "advancements.potz.kill_mirror_twin.title"
+    },
+    "description": {
+      "translate": "advancements.potz.kill_mirror_twin.description"
+    },
+    "frame": "goal"
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "potz:mirror_twin"
+          }
+        }
+      }
+    }
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ]
+}

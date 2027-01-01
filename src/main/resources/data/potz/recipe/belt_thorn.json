@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "LLL",
+    "IGI"
+  ],
+  "key": {
+    "G": "potz:jade_essence",
+    "I": "potz:storm_ingot",
+    "L": "minecraft:leather"
+  },
+  "result": {
+    "id": "potz:belt_thorn"
+  }
+}

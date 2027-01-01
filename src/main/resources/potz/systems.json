@@ -1,0 +1,905 @@
+{
+  "jewels": [
+    {
+      "id": "ring_ember",
+      "slot": "ring",
+      "tier": 0,
+      "stats": {
+        "damage": 6,
+        "crit": 3
+      }
+    },
+    {
+      "id": "ring_bone",
+      "slot": "ring",
+      "tier": 0,
+      "stats": {
+        "health": 4,
+        "armor": 1
+      }
+    },
+    {
+      "id": "ring_leech",
+      "slot": "ring",
+      "tier": 1,
+      "stats": {
+        "steal": 3,
+        "health": 2
+      }
+    },
+    {
+      "id": "ring_gale",
+      "slot": "ring",
+      "tier": 1,
+      "stats": {
+        "swing": 8,
+        "speed": 4
+      }
+    },
+    {
+      "id": "ring_duel",
+      "slot": "ring",
+      "tier": 2,
+      "stats": {
+        "crit": 8,
+        "dodge": 3
+      }
+    },
+    {
+      "id": "ring_seer",
+      "slot": "ring",
+      "tier": 2,
+      "stats": {
+        "magic": 10,
+        "haste": 4
+      }
+    },
+    {
+      "id": "ring_slayer",
+      "slot": "ring",
+      "tier": 3,
+      "stats": {
+        "boss": 12,
+        "poise": 10
+      }
+    },
+    {
+      "id": "ring_void",
+      "slot": "ring",
+      "tier": 4,
+      "stats": {
+        "damage": 10,
+        "boss": 10,
+        "crit": 5
+      }
+    },
+    {
+      "id": "amulet_ward",
+      "slot": "amulet",
+      "tier": 0,
+      "stats": {
+        "guard": 4,
+        "health": 2
+      }
+    },
+    {
+      "id": "amulet_dawn",
+      "slot": "amulet",
+      "tier": 1,
+      "stats": {
+        "regen": 2,
+        "health": 4
+      }
+    },
+    {
+      "id": "amulet_mage",
+      "slot": "amulet",
+      "tier": 2,
+      "stats": {
+        "magic": 12,
+        "haste": 6
+      }
+    },
+    {
+      "id": "amulet_wall",
+      "slot": "amulet",
+      "tier": 3,
+      "stats": {
+        "bguard": 10,
+        "tough": 3
+      }
+    },
+    {
+      "id": "amulet_beast",
+      "slot": "amulet",
+      "tier": 2,
+      "stats": {
+        "pet": 25,
+        "health": 4
+      }
+    },
+    {
+      "id": "amulet_star",
+      "slot": "amulet",
+      "tier": 4,
+      "stats": {
+        "guard": 8,
+        "magic": 12,
+        "health": 6
+      }
+    },
+    {
+      "id": "belt_hunter",
+      "slot": "belt",
+      "tier": 1,
+      "stats": {
+        "luck": 6,
+        "xp": 10
+      }
+    },
+    {
+      "id": "belt_thorn",
+      "slot": "belt",
+      "tier": 2,
+      "stats": {
+        "thorns": 20,
+        "armor": 2
+      }
+    },
+    {
+      "id": "belt_titan",
+      "slot": "belt",
+      "tier": 3,
+      "stats": {
+        "health": 10,
+        "tough": 2
+      }
+    },
+    {
+      "id": "belt_void",
+      "slot": "belt",
+      "tier": 4,
+      "stats": {
+        "health": 8,
+        "bguard": 8,
+        "regen": 2
+      }
+    }
+  ],
+  "relics": [
+    {
+      "boss": "crypt_warden",
+      "special": "reap",
+      "stats": {
+        "health": 4,
+        "armor": 1
+      }
+    },
+    {
+      "boss": "weaver_queen",
+      "special": "venom",
+      "stats": {
+        "crit": 4,
+        "swing": 4
+      }
+    },
+    {
+      "boss": "crimson_pharaoh",
+      "special": "ember",
+      "stats": {
+        "magic": 6,
+        "health": 4
+      }
+    },
+    {
+      "boss": "glacial_king",
+      "special": "frost",
+      "stats": {
+        "guard": 3,
+        "armor": 2
+      }
+    },
+    {
+      "boss": "mire_mother",
+      "special": "venom",
+      "stats": {
+        "regen": 1.5,
+        "health": 4
+      }
+    },
+    {
+      "boss": "storm_lord",
+      "special": "storm",
+      "stats": {
+        "speed": 4,
+        "magic": 6
+      }
+    },
+    {
+      "boss": "obsidian_colossus",
+      "special": "quake",
+      "stats": {
+        "tough": 2,
+        "guard": 4
+      }
+    },
+    {
+      "boss": "forge_lord",
+      "special": "ember",
+      "stats": {
+        "damage": 7,
+        "armor": 2
+      }
+    },
+    {
+      "boss": "archlich",
+      "special": "reap",
+      "stats": {
+        "magic": 9,
+        "haste": 5
+      }
+    },
+    {
+      "boss": "void_devourer",
+      "special": "veil",
+      "stats": {
+        "boss": 10,
+        "steal": 3
+      }
+    },
+    {
+      "boss": "moth_abbot",
+      "special": "lantern",
+      "stats": {
+        "dodge": 2,
+        "speed": 3
+      }
+    },
+    {
+      "boss": "drowned_admiral",
+      "special": "tide",
+      "stats": {
+        "armor": 1,
+        "luck": 3
+      }
+    },
+    {
+      "boss": "spore_king",
+      "special": "venom",
+      "stats": {
+        "regen": 1,
+        "health": 3
+      }
+    },
+    {
+      "boss": "clockmaker",
+      "special": "veil",
+      "stats": {
+        "haste": 4,
+        "swing": 4
+      }
+    },
+    {
+      "boss": "harvest_king",
+      "special": "reap",
+      "stats": {
+        "damage": 4,
+        "luck": 3
+      }
+    },
+    {
+      "boss": "honey_empress",
+      "special": "venom",
+      "stats": {
+        "regen": 1.5,
+        "health": 3
+      }
+    },
+    {
+      "boss": "puppeteer",
+      "special": "veil",
+      "stats": {
+        "pet": 12,
+        "dodge": 2
+      }
+    },
+    {
+      "boss": "eel_queen",
+      "special": "tide",
+      "stats": {
+        "magic": 4,
+        "swing": 4
+      }
+    },
+    {
+      "boss": "dune_worm",
+      "special": "quake",
+      "stats": {
+        "damage": 5,
+        "health": 4
+      }
+    },
+    {
+      "boss": "astronomer",
+      "special": "lantern",
+      "stats": {
+        "magic": 6,
+        "xp": 8
+      }
+    },
+    {
+      "boss": "mirror_twin",
+      "special": "mirror",
+      "stats": {
+        "dodge": 3,
+        "crit": 4
+      }
+    },
+    {
+      "boss": "frozen_librarian",
+      "special": "frost",
+      "stats": {
+        "xp": 10,
+        "magic": 5
+      }
+    },
+    {
+      "boss": "ancient_mammoth",
+      "special": "quake",
+      "stats": {
+        "health": 6,
+        "armor": 2
+      }
+    },
+    {
+      "boss": "jade_idol",
+      "special": "mirror",
+      "stats": {
+        "tough": 2,
+        "guard": 3
+      }
+    },
+    {
+      "boss": "plumed_serpent",
+      "special": "feather",
+      "stats": {
+        "speed": 4,
+        "swing": 5
+      }
+    },
+    {
+      "boss": "oni_general",
+      "special": "ember",
+      "stats": {
+        "damage": 6,
+        "crit": 4
+      }
+    },
+    {
+      "boss": "lantern_angler",
+      "special": "lantern",
+      "stats": {
+        "luck": 4,
+        "health": 4
+      }
+    },
+    {
+      "boss": "coral_matriarch",
+      "special": "tide",
+      "stats": {
+        "thorns": 10,
+        "health": 4
+      }
+    },
+    {
+      "boss": "geode_dragon",
+      "special": "mirror",
+      "stats": {
+        "armor": 2,
+        "magic": 6
+      }
+    },
+    {
+      "boss": "headless_executioner",
+      "special": "reap",
+      "stats": {
+        "crit": 6,
+        "damage": 5
+      }
+    },
+    {
+      "boss": "plague_doctor",
+      "special": "venom",
+      "stats": {
+        "regen": 2,
+        "guard": 4
+      }
+    },
+    {
+      "boss": "gladiator_champion",
+      "special": "reap",
+      "stats": {
+        "damage": 7,
+        "swing": 5
+      }
+    },
+    {
+      "boss": "sky_whale",
+      "special": "feather",
+      "stats": {
+        "health": 8,
+        "regen": 1
+      }
+    },
+    {
+      "boss": "porcelain_dancer",
+      "special": "mirror",
+      "stats": {
+        "dodge": 5,
+        "speed": 4
+      }
+    },
+    {
+      "boss": "bone_dragon",
+      "special": "reap",
+      "stats": {
+        "boss": 6,
+        "armor": 2
+      }
+    },
+    {
+      "boss": "crimson_diva",
+      "special": "veil",
+      "stats": {
+        "magic": 8,
+        "steal": 2
+      }
+    },
+    {
+      "boss": "warped_gardener",
+      "special": "venom",
+      "stats": {
+        "regen": 2,
+        "thorns": 12
+      }
+    },
+    {
+      "boss": "basalt_organist",
+      "special": "quake",
+      "stats": {
+        "magic": 7,
+        "tough": 2
+      }
+    },
+    {
+      "boss": "vampire_count",
+      "special": "veil",
+      "stats": {
+        "steal": 4,
+        "speed": 4
+      }
+    },
+    {
+      "boss": "gilded_tyrant",
+      "special": "reap",
+      "stats": {
+        "luck": 7,
+        "armor": 3
+      }
+    },
+    {
+      "boss": "ash_conductor",
+      "special": "ember",
+      "stats": {
+        "speed": 5,
+        "poise": 10
+      }
+    },
+    {
+      "boss": "gate_titan",
+      "special": "quake",
+      "stats": {
+        "health": 8,
+        "bguard": 5
+      }
+    },
+    {
+      "boss": "nebula_manta",
+      "special": "feather",
+      "stats": {
+        "magic": 9,
+        "dodge": 3
+      }
+    },
+    {
+      "boss": "geometer",
+      "special": "mirror",
+      "stats": {
+        "haste": 6,
+        "crit": 5
+      }
+    },
+    {
+      "boss": "faceless_queen",
+      "special": "veil",
+      "stats": {
+        "dodge": 4,
+        "boss": 7
+      }
+    },
+    {
+      "boss": "black_king",
+      "special": "quake",
+      "stats": {
+        "bguard": 7,
+        "damage": 6
+      }
+    },
+    {
+      "boss": "echo_heart",
+      "special": "quake",
+      "stats": {
+        "health": 8,
+        "magic": 7
+      }
+    },
+    {
+      "boss": "chronophage",
+      "special": "veil",
+      "stats": {
+        "haste": 8,
+        "swing": 7
+      }
+    },
+    {
+      "boss": "dead_sun",
+      "special": "ember",
+      "stats": {
+        "damage": 9,
+        "boss": 8
+      }
+    },
+    {
+      "boss": "architect",
+      "special": "mirror",
+      "stats": {
+        "boss": 10,
+        "bguard": 8
+      }
+    },
+    {
+      "boss": "minotaur",
+      "special": "quake",
+      "stats": {
+        "damage": 5,
+        "poise": 8
+      }
+    },
+    {
+      "boss": "medusa",
+      "special": "gaze",
+      "stats": {
+        "guard": 4,
+        "crit": 4
+      }
+    },
+    {
+      "boss": "hydra",
+      "special": "venom",
+      "stats": {
+        "regen": 2,
+        "health": 5
+      }
+    },
+    {
+      "boss": "cyclops",
+      "special": "quake",
+      "stats": {
+        "health": 5,
+        "damage": 5
+      }
+    },
+    {
+      "boss": "python",
+      "special": "venom",
+      "stats": {
+        "crit": 5,
+        "magic": 5
+      }
+    },
+    {
+      "boss": "charon",
+      "special": "veil",
+      "stats": {
+        "health": 5,
+        "steal": 3
+      }
+    },
+    {
+      "boss": "icarus",
+      "special": "feather",
+      "stats": {
+        "speed": 5,
+        "damage": 5
+      }
+    },
+    {
+      "boss": "parthenope",
+      "special": "tide",
+      "stats": {
+        "magic": 6,
+        "dodge": 2
+      }
+    },
+    {
+      "boss": "pandora",
+      "special": "storm",
+      "stats": {
+        "luck": 6,
+        "magic": 7
+      }
+    },
+    {
+      "boss": "zeus_echo",
+      "special": "storm",
+      "stats": {
+        "magic": 10,
+        "boss": 7
+      }
+    },
+    {
+      "boss": "cerberus",
+      "special": "ember",
+      "stats": {
+        "pet": 25,
+        "damage": 7
+      }
+    },
+    {
+      "boss": "nemean_lion",
+      "special": "mirror",
+      "stats": {
+        "armor": 3,
+        "guard": 3
+      }
+    },
+    {
+      "boss": "talos",
+      "special": "ember",
+      "stats": {
+        "tough": 3,
+        "armor": 2
+      }
+    },
+    {
+      "boss": "arachne",
+      "special": "gaze",
+      "stats": {
+        "swing": 7,
+        "crit": 4
+      }
+    },
+    {
+      "boss": "odysseus_shade",
+      "special": "tide",
+      "stats": {
+        "luck": 5,
+        "dodge": 4
+      }
+    },
+    {
+      "boss": "atlas",
+      "special": "quake",
+      "stats": {
+        "health": 10,
+        "tough": 2
+      }
+    },
+    {
+      "boss": "chiron",
+      "special": "feather",
+      "stats": {
+        "pet": 15,
+        "speed": 4
+      }
+    },
+    {
+      "boss": "chimera",
+      "special": "ember",
+      "stats": {
+        "damage": 6,
+        "steal": 3
+      }
+    },
+    {
+      "boss": "sphinx",
+      "special": "gaze",
+      "stats": {
+        "xp": 15,
+        "magic": 6
+      }
+    },
+    {
+      "boss": "scylla",
+      "special": "tide",
+      "stats": {
+        "steal": 3,
+        "boss": 6
+      }
+    },
+    {
+      "boss": "origin",
+      "special": "storm",
+      "stats": {
+        "boss": 15,
+        "bguard": 12
+      }
+    }
+  ],
+  "talents": [
+    {
+      "id": "warrior",
+      "icon": "minecraft:netherite_sword",
+      "nodes": [
+        {
+          "id": "edge",
+          "stat": "damage",
+          "per": 3
+        },
+        {
+          "id": "fury",
+          "stat": "swing",
+          "per": 3
+        },
+        {
+          "id": "mark",
+          "stat": "crit",
+          "per": 2
+        },
+        {
+          "id": "breaker",
+          "stat": "poise",
+          "per": 6
+        },
+        {
+          "id": "thirst",
+          "stat": "steal",
+          "per": 1
+        },
+        {
+          "id": "slayer",
+          "stat": "boss",
+          "per": 4
+        }
+      ]
+    },
+    {
+      "id": "mage",
+      "icon": "minecraft:amethyst_shard",
+      "nodes": [
+        {
+          "id": "focus",
+          "stat": "magic",
+          "per": 4
+        },
+        {
+          "id": "flow",
+          "stat": "haste",
+          "per": 2.5
+        },
+        {
+          "id": "study",
+          "stat": "xp",
+          "per": 6
+        },
+        {
+          "id": "blur",
+          "stat": "dodge",
+          "per": 1.2
+        },
+        {
+          "id": "mend",
+          "stat": "regen",
+          "per": 0.6
+        },
+        {
+          "id": "ruin",
+          "stat": "boss",
+          "per": 4
+        }
+      ]
+    },
+    {
+      "id": "guardian",
+      "icon": "minecraft:shield",
+      "nodes": [
+        {
+          "id": "vigor",
+          "stat": "health",
+          "per": 2
+        },
+        {
+          "id": "plate",
+          "stat": "armor",
+          "per": 0.8
+        },
+        {
+          "id": "stone",
+          "stat": "tough",
+          "per": 0.6
+        },
+        {
+          "id": "spikes",
+          "stat": "thorns",
+          "per": 6
+        },
+        {
+          "id": "bond",
+          "stat": "pet",
+          "per": 10
+        },
+        {
+          "id": "bastion",
+          "stat": "bguard",
+          "per": 3
+        }
+      ]
+    }
+  ],
+  "pets": [
+    {
+      "id": "dire_wolf",
+      "boss": "cerberus"
+    },
+    {
+      "id": "ember_hound",
+      "boss": "forge_lord"
+    },
+    {
+      "id": "plumed_raptor",
+      "boss": "plumed_serpent"
+    },
+    {
+      "id": "ice_mammoth",
+      "boss": "ancient_mammoth"
+    },
+    {
+      "id": "bone_wyvern",
+      "boss": "bone_dragon"
+    },
+    {
+      "id": "griffin",
+      "boss": "sphinx"
+    },
+    {
+      "id": "lantern_moth",
+      "boss": "moth_abbot"
+    },
+    {
+      "id": "geode_beetle",
+      "boss": "geode_dragon"
+    }
+  ],
+  "stats": {
+    "health": 0,
+    "armor": 0,
+    "tough": 0,
+    "damage": 1,
+    "swing": 1,
+    "crit": 1,
+    "steal": 1,
+    "boss": 1,
+    "guard": -1,
+    "bguard": -1,
+    "thorns": 1,
+    "regen": 0,
+    "magic": 1,
+    "haste": -1,
+    "xp": 1,
+    "dodge": 1,
+    "speed": 1,
+    "pet": 1,
+    "luck": 1,
+    "poise": 1
+  }
+}

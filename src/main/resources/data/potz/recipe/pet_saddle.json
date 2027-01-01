@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "LLL",
+    "RSR"
+  ],
+  "key": {
+    "L": "minecraft:leather",
+    "R": "#potz:raw_materials",
+    "S": "minecraft:saddle"
+  },
+  "result": {
+    "id": "potz:pet_saddle"
+  }
+}

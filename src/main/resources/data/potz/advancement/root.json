@@ -1,0 +1,32 @@
+{
+  "display": {
+    "icon": {
+      "id": "potz:quest_book"
+    },
+    "title": {
+      "translate": "advancements.potz.root.title"
+    },
+    "description": {
+      "translate": "advancements.potz.root.description"
+    },
+    "frame": "task",
+    "background": "minecraft:gui/advancements/backgrounds/stone"
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "potz:quest_book"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ]
+}

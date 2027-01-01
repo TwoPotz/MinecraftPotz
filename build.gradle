@@ -1,0 +1,41 @@
+plugins {
+	id 'net.fabricmc.fabric-loom' version "${loom_version}"
+}
+version = project.mod_version
+group = project.maven_group
+base { archivesName = project.archives_base_name }
+
+loom {
+	splitEnvironmentSourceSets()
+	mods { potz { sourceSet sourceSets.main; sourceSet sourceSets.client } }
+}
+fabricApi {
+	configureTests {
+		createSourceSet = true
+		modId = 'potz-test'
+		eula = true
+	}
+}
+dependencies {
+	minecraft "com.mojang:minecraft:${project.minecraft_version}"
+	implementation "net.fabricmc:fabric-loader:${project.loader_version}"
+	implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
+}
+processResources {
+	def v = project.version
+	inputs.property 'version', v
+	filesMatching('fabric.mod.json') { expand 'version': v }
+}
+tasks.withType(JavaCompile).configureEach { it.options.release = 25; it.options.encoding = 'UTF-8' }
+java {
+	withSourcesJar()
+	sourceCompatibility = JavaVersion.VERSION_25
+	targetCompatibility = JavaVersion.VERSION_25
+}
+// Recorridos de cliente en paralelo: -Ptour=nombre usa su propia carpeta de juego
+if (project.hasProperty('tour')) loom.runs.named('clientGameTest') { runDir = "build/run/tour_${project.property('tour')}" }
+// Pruebas de servidor en paralelo: -Pshard=nombre -Ptests=patrón
+if (project.hasProperty('shard')) loom.runs.named('gameTest') {
+	runDir = "build/run/shard_${project.property('shard')}"
+	vmArg "-Dfabric-api.gametest.filter=${project.property('tests')}"
+}

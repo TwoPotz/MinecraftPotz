@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "LLL",
+    "IGI"
+  ],
+  "key": {
+    "G": "potz:star_fragment",
+    "I": "potz:void_ingot",
+    "L": "minecraft:leather"
+  },
+  "result": {
+    "id": "potz:belt_void"
+  }
+}

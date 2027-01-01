@@ -1,0 +1,34 @@
+{
+  "parent": "potz:kill_nemean_lion",
+  "display": {
+    "icon": {
+      "id": "potz:chiron_bow"
+    },
+    "title": {
+      "translate": "advancements.potz.kill_chiron.title"
+    },
+    "description": {
+      "translate": "advancements.potz.kill_chiron.description"
+    },
+    "frame": "goal"
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "potz:chiron"
+          }
+        }
+      }
+    }
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ]
+}

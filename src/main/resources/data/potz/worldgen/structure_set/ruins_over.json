@@ -1,0 +1,242 @@
+{
+  "structures": [
+    {
+      "structure": "potz:forgotten_crypt",
+      "weight": 1
+    },
+    {
+      "structure": "potz:weaver_hive",
+      "weight": 1
+    },
+    {
+      "structure": "potz:buried_temple",
+      "weight": 1
+    },
+    {
+      "structure": "potz:frost_citadel",
+      "weight": 1
+    },
+    {
+      "structure": "potz:mire_sanctum",
+      "weight": 1
+    },
+    {
+      "structure": "potz:storm_spire",
+      "weight": 1
+    },
+    {
+      "structure": "potz:obsidian_mines",
+      "weight": 1
+    },
+    {
+      "structure": "potz:lantern_abbey",
+      "weight": 1
+    },
+    {
+      "structure": "potz:sunken_galleon",
+      "weight": 1
+    },
+    {
+      "structure": "potz:mushroom_court",
+      "weight": 1
+    },
+    {
+      "structure": "potz:clockwork_mill",
+      "weight": 1
+    },
+    {
+      "structure": "potz:scarecrow_fields",
+      "weight": 1
+    },
+    {
+      "structure": "potz:amber_palace",
+      "weight": 1
+    },
+    {
+      "structure": "potz:puppet_theater",
+      "weight": 1
+    },
+    {
+      "structure": "potz:broken_aqueduct",
+      "weight": 1
+    },
+    {
+      "structure": "potz:worm_maw",
+      "weight": 1
+    },
+    {
+      "structure": "potz:star_dome",
+      "weight": 1
+    },
+    {
+      "structure": "potz:glass_pyramid",
+      "weight": 1
+    },
+    {
+      "structure": "potz:frozen_library",
+      "weight": 1
+    },
+    {
+      "structure": "potz:mammoth_graveyard",
+      "weight": 1
+    },
+    {
+      "structure": "potz:jade_head",
+      "weight": 1
+    },
+    {
+      "structure": "potz:serpent_temple",
+      "weight": 1
+    },
+    {
+      "structure": "potz:blade_pagoda",
+      "weight": 1
+    },
+    {
+      "structure": "potz:abyss_lighthouse",
+      "weight": 1
+    },
+    {
+      "structure": "potz:coral_citadel",
+      "weight": 1
+    },
+    {
+      "structure": "potz:geode_rift",
+      "weight": 1
+    },
+    {
+      "structure": "potz:gallows_hill",
+      "weight": 1
+    },
+    {
+      "structure": "potz:plague_hospital",
+      "weight": 1
+    },
+    {
+      "structure": "potz:iron_colosseum",
+      "weight": 1
+    },
+    {
+      "structure": "potz:sky_anchor",
+      "weight": 1
+    },
+    {
+      "structure": "potz:music_box",
+      "weight": 1
+    },
+    {
+      "structure": "potz:dragon_ossuary",
+      "weight": 1
+    },
+    {
+      "structure": "potz:blood_keep",
+      "weight": 1
+    },
+    {
+      "structure": "potz:titan_gate",
+      "weight": 1
+    },
+    {
+      "structure": "potz:chess_board",
+      "weight": 1
+    },
+    {
+      "structure": "potz:sculk_heart",
+      "weight": 1
+    },
+    {
+      "structure": "potz:last_minute",
+      "weight": 1
+    },
+    {
+      "structure": "potz:sun_tomb",
+      "weight": 1
+    },
+    {
+      "structure": "potz:minotaur_labyrinth",
+      "weight": 1
+    },
+    {
+      "structure": "potz:gorgon_garden",
+      "weight": 1
+    },
+    {
+      "structure": "potz:lernaean_marsh",
+      "weight": 1
+    },
+    {
+      "structure": "potz:cyclops_cave",
+      "weight": 1
+    },
+    {
+      "structure": "potz:oracle_of_delphi",
+      "weight": 1
+    },
+    {
+      "structure": "potz:styx_ferry",
+      "weight": 1
+    },
+    {
+      "structure": "potz:icarus_tower",
+      "weight": 1
+    },
+    {
+      "structure": "potz:siren_reef",
+      "weight": 1
+    },
+    {
+      "structure": "potz:pandora_vault",
+      "weight": 1
+    },
+    {
+      "structure": "potz:olympus_stair",
+      "weight": 1
+    },
+    {
+      "structure": "potz:nemean_den",
+      "weight": 1
+    },
+    {
+      "structure": "potz:talos_foundry",
+      "weight": 1
+    },
+    {
+      "structure": "potz:arachne_loom",
+      "weight": 1
+    },
+    {
+      "structure": "potz:trojan_horse",
+      "weight": 1
+    },
+    {
+      "structure": "potz:atlas_shoulders",
+      "weight": 1
+    },
+    {
+      "structure": "potz:chiron_grove",
+      "weight": 1
+    },
+    {
+      "structure": "potz:chimera_peak",
+      "weight": 1
+    },
+    {
+      "structure": "potz:sphinx_riddle",
+      "weight": 1
+    },
+    {
+      "structure": "potz:poseidon_shrine",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "spacing": 34,
+    "separation": 22,
+    "salt": 74151687,
+    "exclusion_zone": {
+      "other_set": "minecraft:villages",
+      "chunk_count": 6
+    }
+  }
+}
