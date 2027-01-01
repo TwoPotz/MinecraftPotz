@@ -9,6 +9,7 @@ import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.DamageTypeTags;
@@ -144,6 +145,12 @@ public class PotzMob extends Monster {
 		super.tick();
 		if (this.cast() != 0) this.castTicks++; else this.castTicks = 0;
 		if (this.level().isClientSide()) this.trailParticles(); else this.entityData.set(MOOD, (byte) (this.phase() | (this.still ? 4 : 0) | (this.guard > 0 && this.cast() != Powers.BURIED ? 8 : 0)));
+		if (this.tickCount % 20 == 7 && this.level() instanceof ServerLevel l) this.noticed(l);
+	}
+	/** Apunta en el bestiario de quien la tiene delante que ya la ha visto: a menos de 32 bloques, mirando hacia ella y sin nada en medio. Un mímico cerrado o algo enterrado no cuenta. */
+	private void noticed(ServerLevel l) {
+		if (!this.isAlive() || this.isInvisible() || this.cast() == Powers.BURIED || this.spec.is("mimic") && !this.awake) return; String key = "seen:" + this.spec.id(); Vec3 c = this.getBoundingBox().getCenter();
+		for (ServerPlayer p : l.players()) { if (p.isSpectator() || p.distanceToSqr(this) > 32 * 32 || Quests.count(p, key) > 0) continue; if (c.subtract(p.getEyePosition()).normalize().dot(p.getLookAngle()) > .7 && p.hasLineOfSight(this)) Quests.set(p, key, 1); }
 	}
 
 	/** Flotar, flamear, chispear: cada tema deja su rastro. */

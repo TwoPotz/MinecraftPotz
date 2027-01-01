@@ -103,7 +103,7 @@ abstract class Veil extends Screen {
 	}
 	/** La dibuja centrada y de modo que quepa en esa caja; gira despacio. */
 	void pose(GuiGraphicsExtractor g, String id, float x, float y, float halfW, float halfH) {
-		var m = this.figure(id); if (m == null || this.turn < .6f) return; float f = this.k, size = Math.min(halfH * 1.5f / m.getType().getHeight(), halfW * 1.15f / m.getType().getWidth());
+		var m = this.figure(id); if (m == null || this.turn < .6f) return; float f = this.k, size = Math.min(halfH * 1.15f / m.getType().getHeight(), halfW * 1.15f / m.getType().getWidth());
 		InventoryScreen.extractEntityInInventoryFollowsMouse(g, (int) ((x - halfW) * f), (int) ((y - halfH) * f), (int) ((x + halfW) * f), (int) ((y + halfH) * f), Math.max(4, (int) (size * f)), .03f, (x - 26 + 52 * (float) Math.sin(this.clock * .5f)) * f, (y - 4) * f, m);
 	}
 	/** Cinco estrellas; {@code n} va en medias. Las encendidas laten apenas. */

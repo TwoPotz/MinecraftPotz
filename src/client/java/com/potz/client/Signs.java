@@ -76,7 +76,7 @@ final class Signs {
 		float al = (argb >>> 24) / 255f; if (al <= 0) al = 1; int rgb = argb & 0xFFFFFF;
 		for (int i = 0; i < 5; i++) { float q = Mth.clamp(fell - i, 0, 1), cx = x + (i - 2) * size * 1.1f; int part = Mth.clamp(n - i * 2, 0, 2); star(g, RIM, cx, y, size, 64, a(al * .8, 0x6A6478)); if (part == 0 || q <= 0) continue; float z = size * (1 + 1.4f * (1 - q)); if (q < 1) Veil.shine(g, Veil.FLARE, cx, y, size * 4 * (1 - q) + size, 0, rgb, q); Veil.shine(g, Veil.GLOW, cx, y, size * 2.2f, 0, rgb, (.28 + .1 * Math.sin(clock * 3 + i)) * al); star(g, FULL, cx, y, z, part * 32, a(al * q, rgb)); }
 	}
-	private static void star(GuiGraphicsExtractor g, Identifier t, float x, float y, float size, int wide, int argb) { if ((argb >>> 24) < 8) return; g.pose().pushMatrix(); g.pose().translate(x, y); g.pose().scale(size / 64, size / 64); g.blit(RenderPipelines.GUI_TEXTURED, t, -32, -32, 0, 0, wide, 64, 64, 64, argb); g.pose().popMatrix(); }
+	static void star(GuiGraphicsExtractor g, Identifier t, float x, float y, float size, int wide, int argb) { if ((argb >>> 24) < 8) return; g.pose().pushMatrix(); g.pose().translate(x, y); g.pose().scale(size / 64, size / 64); g.blit(RenderPipelines.GUI_TEXTURED, t, -32, -32, 0, 0, wide, 64, 64, 64, argb); g.pose().popMatrix(); }
 	/** Mayúsculas separadas; {@code gap}: hueco entre letras. */
 	static void spaced(GuiGraphicsExtractor g, Font f, String s, float x, float y, float size, float gap, int argb, int max) {
 		if ((argb >>> 24) < 8) return; s = s.toUpperCase(Locale.ROOT); int n = s.codePointCount(0, s.length()); float full = f.width(s) + (n - 1) * gap; size = Math.min(size, max / Math.max(1, f.width(s) + n - 1f)); g.pose().pushMatrix(); g.pose().translate(x, y); g.pose().scale(size, size); float at = -full / 2;

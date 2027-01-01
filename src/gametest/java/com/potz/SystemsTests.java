@@ -35,6 +35,15 @@ public class SystemsTests {
 		is(h, !Herald.emblem(Origin.ID).isEmpty(), "sin emblema origen"); for (Spec m : Spec.ALL.values()) is(h, Content.item(m.id() + "_spawn_egg") != null, "sin huevo " + m.id()); h.succeed();
 	}
 
+	/** El bestiario apunta lo que tienes delante; lo que queda a la espalda, tras un muro o un mímico cerrado, no. */
+	@GameTest(maxTicks = 120, padding = 40) public void vistos(GameTestHelper h) {
+		ServerLevel l = h.getLevel(); Vec3 c = floor(h, 80, 16); ServerPlayer p = PotzTests.fake(l, c); p.setYRot(0); p.setYHeadRot(0); p.setXRot(0); BlockPos o = BlockPos.containing(c); for (int y = 0; y < 6; y++) for (int z = -2; z <= 10; z++) l.setBlock(o.offset(7, y, z), Blocks.STONE.defaultBlockState(), 2);
+		int cx = o.getX() >> 4, cz = o.getZ() >> 4; for (int i = 0; i < 9; i++) l.setChunkForced(cx + i % 3 - 1, cz + i / 3 - 1, true);
+		Spec mimic = Spec.ALL.values().stream().filter(s -> s.is("mimic")).findFirst().orElseThrow(); spawn(l, "ember_hound", c.add(-1, 0, 9)).setNoAi(true); spawn(l, "hell_knight", c.add(0, 0, -9)).setNoAi(true); spawn(l, "blood_bat", c.add(11, 0, 9)).setNoAi(true); spawn(l, mimic.id(), c.add(2, 0, 9)).setNoAi(true);
+		h.runAfterDelay(60, () -> { is(h, Quests.count(p, "seen:ember_hound") == 1, "no apunta lo que ve"); is(h, Quests.count(p, "seen:hell_knight") == 0, "apunta lo de atrás"); is(h, Quests.count(p, "seen:blood_bat") == 0, "apunta tras el muro"); is(h, Quests.count(p, "seen:" + mimic.id()) == 0, "delata al mímico"); is(h, Quests.count(p, "kill:ember_hound") == 0, "verlo no es vencerlo"); p.setYRot(180); p.setYHeadRot(180); });
+		h.runAfterDelay(100, () -> { is(h, Quests.count(p, "seen:hell_knight") == 1, "no apunta al girarse"); bye(p); for (int i = 0; i < 9; i++) l.setChunkForced(cx + i % 3 - 1, cz + i / 3 - 1, false); h.succeed(); });
+	}
+
 	@GameTest(maxTicks = 60) public void niveles(GameTestHelper h) {
 		Vec3 c = floor(h, 40, 6); ServerPlayer p = PotzTests.fake(h.getLevel(), c); ItemStack s = new ItemStack(Items.DIAMOND_SWORD); is(h, Gear.kind(s) == Gear.Kind.WEAPON && Gear.kind(new ItemStack(Items.DIAMOND_CHESTPLATE)) == Gear.Kind.ARMOR && Gear.kind(new ItemStack(Items.BOW)) == Gear.Kind.RANGED && Gear.kind(new ItemStack(Items.DIAMOND_PICKAXE)) == Gear.Kind.WEAPON && Gear.kind(new ItemStack(Items.STICK)) == Gear.Kind.NONE, "tipos");
 		is(h, !Gear.upgrade(p, s) && Gear.level(s) == 0, "gratis no"); p.giveExperienceLevels(400); for (String i : List.of("cursed_bone", "frost_shard", "storm_core", "infernal_ember", "void_fragment", "hunter_mark", "ascension_core")) for (int k = 0; k < 3; k++) p.addItem(new ItemStack(Content.item(i), 64)); for (String t : Content.TIERS) p.addItem(new ItemStack(Content.item(t + "_ingot"), 64));

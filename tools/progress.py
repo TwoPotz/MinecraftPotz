@@ -172,7 +172,10 @@ potz.hud.unpin.short|Soltar|Unpin
 potz.hud.ready|¡Listo para cobrar!|Ready to claim!
 potz.hud.use|Lista: clic derecho|Ready: right click
 potz.beast.title|Bestiario|Bestiary
-potz.beast.count|%s de %s descubiertos|%s of %s discovered
+potz.beast.count|Vencidos: %s de %s · Solo vistos: %s|Defeated: %s of %s · Only seen: %s
+potz.beast.state.0|Sin encontrar|Not found
+potz.beast.state.1|Visto|Seen
+potz.beast.state.2|¡Vencido!|Defeated!
 potz.beast.tab.0|Criaturas|Creatures
 potz.beast.tab.1|Jefes|Bosses
 potz.beast.tab.2|Mitos|Myths
@@ -186,7 +189,6 @@ potz.beast.power|Poder:|Power:
 potz.beast.stats|%s de vida, %s de daño|%s health, %s damage
 potz.beast.drops|Suelta:|Drops:
 potz.beast.origin|El Trono, con la Llave del Origen|The Throne, with the Origin Key
-potz.beast.locked|Véncelo una vez para completar su página.|Defeat it once to complete its page.
 potz.desk.keys|ESC: cerrar|ESC: close
 potz.desk.close|Cerrar|Close
 potz.desk.wheel|Rueda: ver más|Wheel: see more

@@ -40,6 +40,10 @@ def build(P, J, base):
     im = Image.new('RGBA', (n, n)); D = ImageDraw.Draw(im); D.polygon(tip, fill=(20, 12, 24, 255)); inn = [at2(math.tau * i / 10 - math.pi / 2, c, 206 if i % 2 == 0 else 86) for i in range(10)]
     for i in range(10): D.polygon([(c, c), inn[i], inn[(i + 1) % 10]], fill=((255,) * 3 if i % 2 else (196,) * 3) + (255,))
     put('star', im.resize((64, 64), Image.LANCZOS)); im = Image.new('RGBA', (n, n)); D = ImageDraw.Draw(im); D.polygon(tip, fill=(255, 255, 255, 255)); D.polygon(inn, fill=(40, 34, 50, 255)); put('star_rim', im.resize((64, 64), Image.LANCZOS))
+    # marcas del bestiario: vencido y visto
+    def disc(ink): im = Image.new('RGBA', (n, n)); D = ImageDraw.Draw(im); D.ellipse((16, 16, 496, 496), fill=(14, 10, 20, 255)); D.ellipse((56, 56, 456, 456), fill=ink); return im, D
+    im, D = disc((46, 168, 74, 255)); D.line([(150, 262), (228, 342), (368, 172)], fill=(255, 255, 255, 255), width=66, joint='curve'); [D.ellipse((x - 33, y - 33, x + 33, y + 33), fill=(255, 255, 255, 255)) for x, y in ((150, 262), (368, 172))]; put('done', im.resize((64, 64), Image.LANCZOS))
+    im, D = disc((44, 118, 200, 255)); D.polygon([(96 + i * 10, 256 - math.sin(i / 32 * math.pi) * 116) for i in range(33)] + [(416 - i * 10, 256 + math.sin(i / 32 * math.pi) * 116) for i in range(33)], fill=(255, 255, 255, 255)); D.ellipse((192, 192, 320, 320), fill=(16, 30, 60, 255)); put('seen', im.resize((64, 64), Image.LANCZOS))
     # horizonte: montañas con ruinas
     def ridge(seed, h, ruins):
         r = np.random.default_rng(seed); w = 1024; x = np.arange(w); y = np.zeros(w)
