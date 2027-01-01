@@ -111,11 +111,20 @@ potz.pet.saddle|Necesita una silla de montar: agáchate y púlsala|It needs a sa
 potz.pet.use|Clic derecho: llamar o guardar|Right click: call or dismiss
 potz.pet.use2|Agachado: silla, barda y collar|Sneaking: saddle, barding and collar
 potz.pet.armor|Barda: más vida y armadura para tu mascota|Barding: more health and armor for your pet
-potz.revive.friend|%s ha caído. Agáchate a su lado: quedan %s s|%s is down. Sneak next to them: %s s left
+potz.revive.friend|¡%s ha caído! Tienes %s s para levantarle|%s is down! You have %s s to raise them
 potz.revive.title|Has caído|You are down
-potz.revive.wait|Un compañero puede levantarte agachándose a tu lado|A teammate can raise you by sneaking next to you
-potz.revive.left|Te quedan %s s|%s s left
+potz.revive.wait|Un compañero puede levantarte: que mantenga %s a tu lado|A teammate can raise you: have them hold %s next to you
+potz.revive.near|Más cerca: %s, a %s m|Closest: %s, %s m away
+potz.revive.up|¡Aguanta!|Hold on!
+potz.revive.by|%s te está levantando|%s is raising you
+potz.revive.raise|Levanta a %s|Raise %s
+potz.revive.hold|Mantén para levantar|Hold to raise
+potz.revive.hold.on|¡No sueltes!|Don't let go!
+potz.revive.sec|segundos|seconds
+potz.revive.far|A %s m|%s m away
 potz.revive.raising|Levantando|Raising
+potz.revive.back|¡De vuelta a la lucha!|Back in the fight!
+potz.revive.saved|Has salvado a %s|You saved %s
 potz.siege.already|Ya hay un asedio cerca|There is already a siege nearby
 potz.siege.no|Aquí nadie vendrá a pelear|Nobody will come to fight here
 potz.siege.ward|Planta el estandarte fuera de la zona segura|Plant the banner outside the safe zone

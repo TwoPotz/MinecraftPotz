@@ -31,7 +31,7 @@ Entras al mundo con la **Crónica de las Ruinas** (libro de misiones, 53 capítu
 - **Zona segura**: cuatro Postes Guardianes en las esquinas protegen un terreno de cualquier tamaño. Dentro nada ataca y solo los jugadores rompen bloques.
 - **Eventos del cielo**: Luna de Sangre, Eclipse y Lluvia de Estrellas.
 - **Campamentos** con herrero, mercader, cronista y domadora. **Trofeos** y **música** propia de cada jefe.
-- **Jugar con amigos**: un compañero puede levantarte antes de que mueras.
+- **Jugar con amigos**: un compañero puede levantarte antes de que mueras: a tu lado, manteniendo agacharse (Shift) tres segundos.
 - **Un jefe secreto** para quien venza a los otros setenta.
 
 Se ajusta en `config/potz.json` y se aplica con `/potz reload`.
