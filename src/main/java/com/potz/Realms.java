@@ -72,7 +72,7 @@ public final class Realms {
 	// ---------------------------------------------------------------- cruzar el velo
 	static void open(ServerLevel from, BlockPos pos, BlockState state, ServerPlayer who) { open(from, pos, state, who, 0); }
 	static void open(ServerLevel from, BlockPos pos, BlockState state, ServerPlayer who, int rank) {
-		int r = state.getValue(Altar.REALM); if (r >= Ruins.COUNT) { Myths.challenge(from, pos, state, who, rank); return; } ServerLevel realm = level(from.getServer(), r); if (realm == null) return;
+		int r = state.getValue(Altar.REALM); if (r >= Ruins.COUNT) { Myths.challenge(from, pos, state, who, rank); return; } ServerLevel realm = level(from.getServer(), r); if (realm == null) { Potz.LOG.error("Falta la dimensión del reino {}", r); who.sendOverlayMessage(Component.translatable("potz.altar.missing")); return; }
 		if (!who.isCreative()) { int left = missing(who, r); if (left > 0) { who.sendOverlayMessage(Component.translatable(r == Ruins.ARCHITECT ? "potz.altar.locked_architect" : "potz.altar.locked", left)); return; } }
 		boolean fighting = realm.getAttachedOrElse(STATE, SEALED) == ALIVE, empty = realm.players().isEmpty();
 		if (!fighting && !state.getValue(Altar.CHARGED)) { who.sendOverlayMessage(Component.translatable("potz.altar.uncharged")); return; }

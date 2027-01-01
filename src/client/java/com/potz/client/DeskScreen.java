@@ -55,7 +55,7 @@ public final class DeskScreen extends Veil {
 		this.title(g, this.v.title().getString(), this.v.note().getString().isEmpty() ? null : this.v.note().getString());
 		switch (this.v.kind()) { case Desk.FORGE -> this.forge(g, rx, ry); case Desk.ALTAR -> this.altar(g); case Desk.SHOP -> this.shop(g, rx, ry); case Desk.PET -> this.pet(g, rx, ry); default -> this.cards(g); }
 	}
-	@Override void rim(GuiGraphicsExtractor g) { text(g, this.font, this.foot != null ? this.foot : tr("potz.desk.keys"), this.w / 2f, this.h - 8, 1, this.foot != null ? a(1, GOLD) : a(.75, DIM), this.w - 130); this.foot = null; this.button(g, "close", "< " + tr("potz.desk.close"), 6, 6, 56, this.tint, false, this::onClose); }
+	@Override void rim(GuiGraphicsExtractor g) { text(g, this.font, this.foot != null ? this.foot : tr(this.v.kind() == Desk.ALTAR ? "potz.desk.keys.altar" : "potz.desk.keys"), this.w / 2f, this.h - 8, 1, this.foot != null ? a(1, GOLD) : a(.75, DIM), this.w - 130); this.foot = null; this.button(g, "close", "< " + tr("potz.desk.close"), 6, 6, 56, this.tint, false, this::onClose); }
 	private void tip(GuiGraphicsExtractor g, ItemStack s, int rx, int ry) { g.setTooltipForNextFrame(this.font, s, rx, ry); }
 
 	// ---------------------------------------------------------------- forja
@@ -100,7 +100,7 @@ public final class DeskScreen extends Veil {
 		List<Component> say = new ArrayList<>(); String e = "boss.potz." + id; say.add(Component.translatableWithFallback(e + ".epithet", "").withStyle(net.minecraft.ChatFormatting.ITALIC)); say.add(point("potz.beast.tip", Component.translatable(e + ".tip"))); this.say(g, say, x + 9, y + high - 62, lw - 18, 56, PALE);
 		int rx = x + lw + 10, rw = this.w - 8 - rx, rh = (high - 12) / 3;
 		for (int i = 0; i < this.v.list().size(); i++) { Desk.Entry r = this.v.list().get(i); int ry = y + i * (rh + 6), hot = Signs.HEAT[Herald.word(r.stars())]; boolean on = r.on() && this.in(rx, ry, rw, rh); if (on) { this.spot("rank" + i, () -> this.send(r.key())); shine(g, GLOW, rx + rw / 2f, ry + rh / 2f, rw, 0, hot, .3); } this.box(g, rx, ry, rw, rh, r.on() ? hot : 0x605A70, on ? .34 : .16);
-			item(g, r.icon(), rx + 20, ry + rh / 2f, 24); int tx = rx + 38, tw = rw - 46; this.caps(g, r.name().getString(), tx + 40, ry + 11, 1.3f, a(1, r.on() ? 0xFFFFFF : DIM), 80); this.stars(g, rx + rw - 36, ry + 10, r.stars(), 10, a(r.on() ? 1 : .5, hot)); List<Component> say2 = new ArrayList<>(r.lines()); if (!r.on()) say2.add(r.act().copy().withStyle(z -> z.withColor(BAD))); this.say(g, say2, tx, ry + 20, tw, rh - 23, r.on() ? PALE : DIM); if (on) this.foot = r.act().getString(); }
+			item(g, r.icon(), rx + 20, ry + rh / 2f, 24); int tx = rx + 38, tw = rw - 46; this.caps(g, r.name().getString(), tx + 40, ry + 11, 1.3f, a(1, r.on() ? 0xFFFFFF : DIM), 80); this.stars(g, rx + rw - 36, ry + 10, r.stars(), 10, a(r.on() ? 1 : .5, hot)); List<Component> say2 = new ArrayList<>(r.lines()); if (!r.on()) say2.add(r.act().copy().withStyle(z -> z.withColor(BAD))); this.say(g, say2, tx, ry + 20, tw, rh - 23, r.on() ? PALE : DIM); if (on) this.foot = r.act().getString(); if (r.on()) this.button(g, "go" + i, tr("potz.desk.enter") + " [" + (i + 1) + "]", rx + rw - 134, ry + 3, 64, hot, true, () -> this.send(r.key())); }
 	}
 
 	// ---------------------------------------------------------------- tienda
@@ -137,5 +137,5 @@ public final class DeskScreen extends Veil {
 	}
 
 	@Override public boolean mouseScrolled(double x, double y, double dx, double dy) { this.scroll -= (int) Math.signum(dy); return true; }
-	@Override public boolean keyPressed(KeyEvent e) { if (e.isEscape() || this.minecraft_().options.keyInventory.matches(e)) { this.onClose(); return true; } return true; }
+	@Override public boolean keyPressed(KeyEvent e) { if (e.isEscape() || this.minecraft_().options.keyInventory.matches(e)) { this.onClose(); return true; } int n = e.key() - com.mojang.blaze3d.platform.InputConstants.KEY_1; if (this.v.kind() == Desk.ALTAR && n >= 0 && n < this.v.list().size() && this.v.list().get(n).on()) this.send(this.v.list().get(n).key()); return true; }
 }

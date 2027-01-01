@@ -31,7 +31,7 @@ public class SystemsTour implements FabricClientGameTest {
 
 	@Override public void runTest(ClientGameTestContext c) {
 		if (!on("sis_")) return; c.runOnClient(mc -> { mc.options.renderDistance().set(8); mc.options.enableVsync().set(false); mc.options.framerateLimit().set(260); });
-		try (TestSingleplayerContext w = c.worldBuilder().create()) { c.waitTicks(20); w.getServer().runCommand("gamerule spawn_mobs false"); w.getServer().runCommand("gamemode creative @a"); if (on("sis_guia")) this.guide(c); if (on("sis_menus")) this.menus(c, w); if (on("sis_ventanas")) this.panels(c, w); if (on("sis_mundo")) this.world(c, w); if (on("sis_torre")) this.tower(c, w); if (on("sis_origen")) this.origin(c, w); if (on("sis_zona")) this.ward(c, w); if (on("sis_rescate")) this.rescue(c, w); if (on("sis_cine")) this.film(c, w); if (on("sis_paso")) this.gait(c, w); }
+		try (TestSingleplayerContext w = c.worldBuilder().create()) { c.waitTicks(20); w.getServer().runCommand("gamerule spawn_mobs false"); w.getServer().runCommand("gamemode creative @a"); if (on("sis_guia")) this.guide(c); if (on("sis_altar")) this.altar(c, w); if (on("sis_menus")) this.menus(c, w); if (on("sis_ventanas")) this.panels(c, w); if (on("sis_mundo")) this.world(c, w); if (on("sis_torre")) this.tower(c, w); if (on("sis_origen")) this.origin(c, w); if (on("sis_zona")) this.ward(c, w); if (on("sis_rescate")) this.rescue(c, w); if (on("sis_cine")) this.film(c, w); if (on("sis_paso")) this.gait(c, w); }
 		Potz.LOG.info("RECORRIDO sistemas fallos: {}", this.bad); if (!this.bad.isEmpty()) throw new AssertionError(String.join("; ", this.bad));
 	}
 	private static void spanish(ClientGameTestContext c) { c.runOnClient(mc -> { mc.getWindow().setGuiScale(2); mc.options.guiScale().set(2); mc.getLanguageManager().setSelected("es_es"); mc.options.languageCode = "es_es"; mc.reloadResourcePacks(); }); c.waitTicks(200); }
@@ -108,6 +108,16 @@ public class SystemsTour implements FabricClientGameTest {
 
 	/** Andar de verdad: mide cuántos ticks dura un paso completo y saca una tira de fotos. */
 	/** Un fotograma por tick de tres criaturas a la carrera, para comparar el ritmo. */
+	/** Entrar a la sala de un jefe como lo hace un jugador: clic de verdad en la dificultad, en su botón o la tecla 1. */
+	private void altar(ClientGameTestContext c, TestSingleplayerContext w) {
+		spanish(c); w.getServer().runCommand("gamemode survival @a"); w.getServer().runCommand("effect give @a minecraft:resistance 9999 4 true"); BlockPos at = new BlockPos(3, -60, 3); int go = 0;
+		for (String how : new String[] {"boton", "tarjeta", "tecla"}) { int r = 10 + go++;
+			w.getServer().runOnServer(s -> { ServerPlayer p = me(s); s.overworld().setBlockAndUpdate(at, Content.ALTAR.defaultBlockState().setValue(Altar.REALM, r).setValue(Altar.CHARGED, true)); p.setHealth(p.getMaxHealth()); }); w.getServer().runCommand("execute in minecraft:overworld run tp @a 3.5 -60 6.0 180 35"); c.waitTicks(40);
+			w.getServer().runOnServer(s -> s.overworld().getBlockState(at).useWithoutItem(s.overworld(), me(s), new net.minecraft.world.phys.BlockHitResult(Vec3.atCenterOf(at), net.minecraft.core.Direction.UP, at, false))); c.waitTicks(30); c.takeScreenshot("altar_" + how); is(c.computeOnClient(mc -> mc.gui.screen() instanceof com.potz.client.DeskScreen), "no abre el altar " + how);
+			if (how.equals("tecla")) c.getInput().pressKey(com.mojang.blaze3d.platform.InputConstants.KEY_1); else { this.point(c, how.equals("boton") ? .745 : .6, how.equals("boton") ? .225 : .32); c.waitTicks(4); c.takeScreenshot("altar_" + how + "_encima"); c.getInput().pressMouse(0); }
+			c.waitTicks(110); c.takeScreenshot("altar_" + how + "_dentro"); w.getServer().runOnServer(s -> { ServerPlayer p = me(s); Potz.LOG.info("RECORRIDO altar {}: {}", how, p.level().dimension().identifier()); if (p.level() != Realms.level(s, r)) this.bad.add("no entra con " + how); });
+			c.setScreen(() -> null); }
+	}
 	private void film(ClientGameTestContext c, TestSingleplayerContext w) {
 		c.runOnClient(mc -> { if (!mc.gui.hud.isHidden()) mc.gui.hud.toggle(); }); w.getServer().runCommand("time set 6000"); w.getServer().runCommand("gamemode spectator @a"); w.getServer().runOnServer(s -> { ServerLevel l = s.overworld(); String[] id = {"hoplite", "dire_wolf", "crypt_warden"}; for (int i = 0; i < 3; i++) { PotzMob m = (PotzMob) Content.MOBS.get(id[i]).create(l, EntitySpawnReason.COMMAND); m.snapTo(new double[] {-10, -5.5, -3}[i], -60, i == 2 ? 3 : 0, 270, 0); l.addFreshEntity(m); var v = net.minecraft.world.entity.EntityTypes.VILLAGER.create(l, EntitySpawnReason.COMMAND); v.setNoAi(true); v.snapTo(26 - i * 2, -60, i == 2 ? 3 : 0, 0, 0); l.addFreshEntity(v); m.pause(400); m.setTarget(v); } });
 		look(w, new Vec3(0, -60, -5.5), new Vec3(0, -58.6, 3)); c.waitTicks(20); for (int i = 0; i < 60; i++) { c.waitTicks(1); c.takeScreenshot("cine_" + (i < 10 ? "0" : "") + i); }
