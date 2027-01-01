@@ -147,6 +147,6 @@ abstract class Veil extends Screen {
 	boolean cell(GuiGraphicsExtractor g, String id, ItemStack s, int x, int y, int size, int rgb, boolean lit, Runnable r) { boolean on = this.in(x, y, size, size); if (on && r != null) this.spot(id, r); if (lit) shine(g, GLOW, x + size / 2f, y + size / 2f, size * 2.2f, 0, rgb, .6); g.fill(x, y, x + size, y + size, a(on ? .55 : .6, on ? rgb : NIGHT)); g.outline(x, y, size, size, a(lit || on ? 1 : .35, lit ? GOLD : rgb)); int p = (size - 16) / 2; g.item(s, x + p, y + p); g.itemDecorations(this.font, s, x + p, y + p); return on; }
 
 	void press(SoundEvent s) { this.sound(s, .5f, 1); }
-	@Override public boolean mouseClicked(MouseButtonEvent e, boolean twice) { if (this.hit != null && e.button() == 0) { this.hit.run(); return true; } return super.mouseClicked(e, twice); }
+	@Override public boolean mouseClicked(MouseButtonEvent e, boolean twice) { if (this.hit != null && e.button() == com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT) { this.hit.run(); return true; } return super.mouseClicked(e, twice); }
 	@Override public boolean isPauseScreen() { return false; }
 }
