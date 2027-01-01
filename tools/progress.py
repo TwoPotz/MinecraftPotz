@@ -191,7 +191,7 @@ potz.beast.drops|Suelta:|Drops:
 potz.beast.origin|El Trono, con la Llave del Origen|The Throne, with the Origin Key
 potz.desk.keys|ESC: cerrar|ESC: close
 potz.altar.missing|Falta el reino de este jefe: el servidor no lo cargó. Revisa el registro|This boss realm is missing: the server did not load it. Check the log
-potz.desk.keys.altar|Haz clic en una dificultad o pulsa 1, 2 o 3 · ESC: cerrar|Click a difficulty or press 1, 2 or 3 · ESC: close
+potz.desk.keys.altar|Enter: entrar · 1, 2, 3 o clic: elegir dificultad · ESC: cerrar|Enter: go in · 1, 2, 3 or click: choose difficulty · ESC: close
 potz.desk.close|Cerrar|Close
 potz.desk.wheel|Rueda: ver más|Wheel: see more
 potz.desk.see|Ver encargos|See contracts

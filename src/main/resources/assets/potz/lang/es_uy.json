@@ -292,7 +292,7 @@
   "potz.beast.origin": "El Trono, con la Llave del Origen",
   "potz.desk.keys": "ESC: cerrar",
   "potz.altar.missing": "Falta el reino de este jefe: el servidor no lo cargó. Revisa el registro",
-  "potz.desk.keys.altar": "Haz clic en una dificultad o pulsa 1, 2 o 3 · ESC: cerrar",
+  "potz.desk.keys.altar": "Enter: entrar · 1, 2, 3 o clic: elegir dificultad · ESC: cerrar",
   "potz.desk.close": "Cerrar",
   "potz.desk.wheel": "Rueda: ver más",
   "potz.desk.see": "Ver encargos",

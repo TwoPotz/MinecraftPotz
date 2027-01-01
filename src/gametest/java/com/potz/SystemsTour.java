@@ -108,14 +108,14 @@ public class SystemsTour implements FabricClientGameTest {
 
 	/** Andar de verdad: mide cuántos ticks dura un paso completo y saca una tira de fotos. */
 	/** Un fotograma por tick de tres criaturas a la carrera, para comparar el ritmo. */
-	/** Entrar a la sala de un jefe como lo hace un jugador: clic de verdad en la dificultad, en su botón o la tecla 1. */
+	/** Entrar a la sala de un jefe como lo hace un jugador: clic de verdad en la dificultad, en su botón o las teclas 1 e Intro. */
 	private void altar(ClientGameTestContext c, TestSingleplayerContext w) {
 		spanish(c); w.getServer().runCommand("gamemode survival @a"); w.getServer().runCommand("effect give @a minecraft:resistance 9999 4 true"); BlockPos at = new BlockPos(3, -60, 3); int go = 0;
-		for (String how : new String[] {"boton", "tarjeta", "tecla"}) { int r = 10 + go++;
-			w.getServer().runOnServer(s -> { ServerPlayer p = me(s); s.overworld().setBlockAndUpdate(at, Content.ALTAR.defaultBlockState().setValue(Altar.REALM, r).setValue(Altar.CHARGED, true)); p.setHealth(p.getMaxHealth()); }); w.getServer().runCommand("execute in minecraft:overworld run tp @a 3.5 -60 6.0 180 35"); c.waitTicks(40);
+		for (String how : new String[] {"boton", "tarjeta", "tecla", "intro", "intro_heroico"}) { int r = 10 + go++;
+			w.getServer().runOnServer(s -> { ServerPlayer p = me(s); s.overworld().setBlockAndUpdate(at, Content.ALTAR.defaultBlockState().setValue(Altar.REALM, r).setValue(Altar.CHARGED, true)); p.setHealth(p.getMaxHealth()); if (how.equals("intro_heroico")) Quests.atLeast(p, "kill:" + Ruins.get(r).boss(), 1); }); this.point(c, .5, .99); w.getServer().runCommand("execute in minecraft:overworld run tp @a 3.5 -60 6.0 180 35"); c.waitTicks(40);
 			w.getServer().runOnServer(s -> s.overworld().getBlockState(at).useWithoutItem(s.overworld(), me(s), new net.minecraft.world.phys.BlockHitResult(Vec3.atCenterOf(at), net.minecraft.core.Direction.UP, at, false))); c.waitTicks(30); c.takeScreenshot("altar_" + how); is(c.computeOnClient(mc -> mc.gui.screen() instanceof com.potz.client.DeskScreen), "no abre el altar " + how);
-			if (how.equals("tecla")) c.getInput().pressKey(com.mojang.blaze3d.platform.InputConstants.KEY_1); else { this.point(c, how.equals("boton") ? .745 : .6, how.equals("boton") ? .225 : .32); c.waitTicks(4); c.takeScreenshot("altar_" + how + "_encima"); c.getInput().pressMouse(0); }
-			c.waitTicks(110); c.takeScreenshot("altar_" + how + "_dentro"); w.getServer().runOnServer(s -> { ServerPlayer p = me(s); Potz.LOG.info("RECORRIDO altar {}: {}", how, p.level().dimension().identifier()); if (p.level() != Realms.level(s, r)) this.bad.add("no entra con " + how); });
+			if (how.equals("tecla")) c.getInput().pressKey(com.mojang.blaze3d.platform.InputConstants.KEY_1); else if (how.startsWith("intro")) { if (how.endsWith("heroico")) { this.point(c, .6, .56); c.waitTicks(4); c.takeScreenshot("altar_" + how + "_encima"); } c.getInput().pressKey(com.mojang.blaze3d.platform.InputConstants.KEY_RETURN); } else { this.point(c, how.equals("boton") ? .745 : .6, how.equals("boton") ? .225 : .32); c.waitTicks(4); c.takeScreenshot("altar_" + how + "_encima"); c.getInput().pressMouse(0); }
+			c.waitTicks(110); c.takeScreenshot("altar_" + how + "_dentro"); w.getServer().runOnServer(s -> { ServerPlayer p = me(s); Potz.LOG.info("RECORRIDO altar {}: {}", how, p.level().dimension().identifier()); if (p.level() != Realms.level(s, r)) this.bad.add("no entra con " + how); else { int want = how.endsWith("heroico") ? 1 : 0; var b = p.level().getEntitiesOfClass(PotzBoss.class, new AABB(-80, 0, -80, 80, 256, 80)); Potz.LOG.info("RECORRIDO altar {} rango {}", how, b.stream().map(x -> x.rank).toList()); if (b.size() != 1 || b.getFirst().rank != want) this.bad.add("dificultad equivocada con " + how); } });
 			c.setScreen(() -> null); }
 	}
 	private void film(ClientGameTestContext c, TestSingleplayerContext w) {

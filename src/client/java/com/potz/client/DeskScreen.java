@@ -29,7 +29,7 @@ import net.minecraft.world.item.component.ItemAttributeModifiers;
 
 /** Forja, altar, tiendas, cronista, Torre y mascotas. Solo dibuja lo que manda {@link Desk} y avisa de lo que se pulsa. */
 public final class DeskScreen extends Veil {
-	private Desk.View v; private String sel = ""; private int tick, scroll; private boolean told; private String foot;
+	private Desk.View v; private String sel = ""; private int tick, scroll; private boolean told; private int aim; private String foot;
 	private DeskScreen(Desk.View v) { super(v.title()); this.v = v; this.tone = mix(v.rgb() & 0xFFFFFF, 0xFFFFFF, .15f); this.lookX = v.kind() == Desk.SHOP ? .5f : v.kind() == Desk.ALTAR ? 1.5f : 0; this.lookY = 1; this.settle(); this.pick(); }
 	static void register() {
 		ClientPlayNetworking.registerGlobalReceiver(Desk.View.TYPE, (o, c) -> {
@@ -98,9 +98,9 @@ public final class DeskScreen extends Veil {
 	private void altar(GuiGraphicsExtractor g) {
 		int rgb = this.tone, x = 8, y = 44, high = this.h - 44 - 24, lw = Math.min(170, this.w * 34 / 100); String id = this.v.figure(); this.box(g, x, y, lw, high, rgb, .12); int cx = x + lw / 2, fh = high - 74; shine(g, GLOW, cx, y + 8 + fh / 2f, 200, 0, rgb, .4); shine(g, SEAL, cx, y + 8 + fh / 2f, fh * 1.05f, this.clock * .08f, rgb, .5); this.pose(g, id, cx, y + 6 + fh / 2f, lw / 2f - 8, fh / 2f);
 		List<Component> say = new ArrayList<>(); String e = "boss.potz." + id; say.add(Component.translatableWithFallback(e + ".epithet", "").withStyle(net.minecraft.ChatFormatting.ITALIC)); say.add(point("potz.beast.tip", Component.translatable(e + ".tip"))); this.say(g, say, x + 9, y + high - 62, lw - 18, 56, PALE);
-		int rx = x + lw + 10, rw = this.w - 8 - rx, rh = (high - 12) / 3;
+		int rx = x + lw + 10, rw = this.w - 8 - rx, rh = (high - 12) / 3; this.aim = 0; for (int i = 0; i < this.v.list().size(); i++) if (this.v.list().get(i).on() && this.in(rx, y + i * (rh + 6), rw, rh)) this.aim = i; // Intro entra en la que se señala o, si no hay ninguna, en Normal
 		for (int i = 0; i < this.v.list().size(); i++) { Desk.Entry r = this.v.list().get(i); int ry = y + i * (rh + 6), hot = Signs.HEAT[Herald.word(r.stars())]; boolean on = r.on() && this.in(rx, ry, rw, rh); if (on) { this.spot("rank" + i, () -> this.send(r.key())); shine(g, GLOW, rx + rw / 2f, ry + rh / 2f, rw, 0, hot, .3); } this.box(g, rx, ry, rw, rh, r.on() ? hot : 0x605A70, on ? .34 : .16);
-			item(g, r.icon(), rx + 20, ry + rh / 2f, 24); int tx = rx + 38, tw = rw - 46; this.caps(g, r.name().getString(), tx + 40, ry + 11, 1.3f, a(1, r.on() ? 0xFFFFFF : DIM), 80); this.stars(g, rx + rw - 36, ry + 10, r.stars(), 10, a(r.on() ? 1 : .5, hot)); List<Component> say2 = new ArrayList<>(r.lines()); if (!r.on()) say2.add(r.act().copy().withStyle(z -> z.withColor(BAD))); this.say(g, say2, tx, ry + 20, tw, rh - 23, r.on() ? PALE : DIM); if (on) this.foot = r.act().getString(); if (r.on()) this.button(g, "go" + i, tr("potz.desk.enter") + " [" + (i + 1) + "]", rx + rw - 134, ry + 3, 64, hot, true, () -> this.send(r.key())); }
+			item(g, r.icon(), rx + 20, ry + rh / 2f, 24); int tx = rx + 38, tw = rw - 46; this.caps(g, r.name().getString(), tx + 40, ry + 11, 1.3f, a(1, r.on() ? 0xFFFFFF : DIM), 80); this.stars(g, rx + rw - 36, ry + 10, r.stars(), 10, a(r.on() ? 1 : .5, hot)); List<Component> say2 = new ArrayList<>(r.lines()); if (!r.on()) say2.add(r.act().copy().withStyle(z -> z.withColor(BAD))); this.say(g, say2, tx, ry + 20, tw, rh - 23, r.on() ? PALE : DIM); if (on) this.foot = r.act().getString(); if (r.on()) this.button(g, "go" + i, tr("potz.desk.enter") + (i == this.aim ? " [Enter]" : " [" + (i + 1) + "]"), rx + rw - 146, ry + 3, 78, hot, i == this.aim, () -> this.send(r.key())); }
 	}
 
 	// ---------------------------------------------------------------- tienda
@@ -137,5 +137,5 @@ public final class DeskScreen extends Veil {
 	}
 
 	@Override public boolean mouseScrolled(double x, double y, double dx, double dy) { this.scroll -= (int) Math.signum(dy); return true; }
-	@Override public boolean keyPressed(KeyEvent e) { if (e.isEscape() || this.minecraft_().options.keyInventory.matches(e)) { this.onClose(); return true; } int n = e.key() - com.mojang.blaze3d.platform.InputConstants.KEY_1; if (this.v.kind() == Desk.ALTAR && n >= 0 && n < this.v.list().size() && this.v.list().get(n).on()) this.send(this.v.list().get(n).key()); return true; }
+	@Override public boolean keyPressed(KeyEvent e) { if (e.isEscape() || this.minecraft_().options.keyInventory.matches(e)) { this.onClose(); return true; } int k = e.key(), n = k == com.mojang.blaze3d.platform.InputConstants.KEY_RETURN || k == com.mojang.blaze3d.platform.InputConstants.KEY_NUMPADENTER ? this.aim : k - com.mojang.blaze3d.platform.InputConstants.KEY_1; if (this.v.kind() == Desk.ALTAR && n >= 0 && n < this.v.list().size() && this.v.list().get(n).on()) this.send(this.v.list().get(n).key()); return true; }
 }

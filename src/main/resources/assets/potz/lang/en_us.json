@@ -292,7 +292,7 @@
   "potz.beast.origin": "The Throne, with the Origin Key",
   "potz.desk.keys": "ESC: close",
   "potz.altar.missing": "This boss realm is missing: the server did not load it. Check the log",
-  "potz.desk.keys.altar": "Click a difficulty or press 1, 2 or 3 · ESC: close",
+  "potz.desk.keys.altar": "Enter: go in · 1, 2, 3 or click: choose difficulty · ESC: close",
   "potz.desk.close": "Close",
   "potz.desk.wheel": "Wheel: see more",
   "potz.desk.see": "See contracts",
