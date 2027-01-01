@@ -66,6 +66,9 @@
         "p": "guide.potz.11"
       },
       {
+        "p": "guide.potz.12"
+      },
+      {
         "r": [
           {
             "v": [
@@ -158,28 +161,31 @@
     "color": "b45cff",
     "blocks": [
       {
-        "p": "guide.potz.12"
+        "p": "guide.potz.13"
+      },
+      {
+        "p": "guide.potz.14"
       },
       {
         "i": [
           "minecraft:spawner"
         ],
-        "p": "guide.potz.13"
+        "p": "guide.potz.15"
       },
       {
         "i": [
           "potz:dungeon_altar"
         ],
-        "p": "guide.potz.14"
+        "p": "guide.potz.16"
       },
       {
         "i": [
           "potz:altar_core"
         ],
-        "p": "guide.potz.15"
+        "p": "guide.potz.17"
       },
       {
-        "p": "guide.potz.16"
+        "p": "guide.potz.18"
       },
       {
         "r": [
@@ -271,31 +277,34 @@
     "color": "ff6a5a",
     "blocks": [
       {
-        "p": "guide.potz.17"
+        "p": "guide.potz.19"
       },
       {
-        "p": "guide.potz.18"
+        "p": "guide.potz.20"
+      },
+      {
+        "p": "guide.potz.21"
       },
       {
         "i": [
           "minecraft:iron_sword"
         ],
-        "p": "guide.potz.19"
+        "p": "guide.potz.22"
       },
       {
         "i": [
           "minecraft:diamond_sword"
         ],
-        "p": "guide.potz.20"
+        "p": "guide.potz.23"
       },
       {
         "i": [
           "minecraft:netherite_sword"
         ],
-        "p": "guide.potz.21"
+        "p": "guide.potz.24"
       },
       {
-        "p": "guide.potz.22"
+        "p": "guide.potz.25"
       }
     ]
   },
@@ -305,7 +314,7 @@
     "color": "f0e0a0",
     "blocks": [
       {
-        "p": "guide.potz.23"
+        "p": "guide.potz.26"
       },
       {
         "i": [
@@ -313,7 +322,7 @@
           "potz:zeus_bolt",
           "potz:charon_oar"
         ],
-        "p": "guide.potz.24"
+        "p": "guide.potz.27"
       }
     ]
   },
@@ -323,13 +332,13 @@
     "color": "ff7a18",
     "blocks": [
       {
-        "p": "guide.potz.25"
+        "p": "guide.potz.28"
       },
       {
         "i": [
           "potz:horde_horn"
         ],
-        "p": "guide.potz.26"
+        "p": "guide.potz.29"
       },
       {
         "r": [
@@ -378,42 +387,42 @@
     "color": "8fd4f2",
     "blocks": [
       {
-        "p": "guide.potz.27"
+        "p": "guide.potz.30"
       },
       {
         "i": [
           "potz:cursed_bone",
           "potz:bone_ingot"
         ],
-        "p": "guide.potz.28"
+        "p": "guide.potz.31"
       },
       {
         "i": [
           "potz:frost_shard",
           "potz:frost_ingot"
         ],
-        "p": "guide.potz.29"
+        "p": "guide.potz.32"
       },
       {
         "i": [
           "potz:storm_core",
           "potz:storm_ingot"
         ],
-        "p": "guide.potz.30"
+        "p": "guide.potz.33"
       },
       {
         "i": [
           "potz:infernal_ember",
           "potz:infernal_ingot"
         ],
-        "p": "guide.potz.31"
+        "p": "guide.potz.34"
       },
       {
         "i": [
           "potz:void_fragment",
           "potz:void_ingot"
         ],
-        "p": "guide.potz.32"
+        "p": "guide.potz.35"
       },
       {
         "r": [
@@ -586,17 +595,17 @@
     "color": "d070ff",
     "blocks": [
       {
-        "p": "guide.potz.33"
+        "p": "guide.potz.36"
       },
       {
         "i": [
           "potz:devourer_edge",
           "potz:architect_quill"
         ],
-        "p": "guide.potz.34"
+        "p": "guide.potz.37"
       },
       {
-        "h": "guide.potz.35"
+        "h": "guide.potz.38"
       },
       {
         "r": [
@@ -996,7 +1005,7 @@
         ]
       },
       {
-        "h": "guide.potz.36"
+        "h": "guide.potz.39"
       },
       {
         "r": [
@@ -1783,10 +1792,10 @@
     "color": "ffa030",
     "blocks": [
       {
-        "p": "guide.potz.37"
+        "p": "guide.potz.40"
       },
       {
-        "h": "guide.potz.38"
+        "h": "guide.potz.41"
       },
       {
         "r": [
@@ -2349,7 +2358,7 @@
         ]
       },
       {
-        "h": "guide.potz.39"
+        "h": "guide.potz.42"
       },
       {
         "r": [
@@ -4320,7 +4329,7 @@
           "potz:bulwark_chestplate",
           "potz:hunter_chestplate"
         ],
-        "p": "guide.potz.40"
+        "p": "guide.potz.43"
       }
     ]
   },
@@ -4330,10 +4339,10 @@
     "color": "c8b080",
     "blocks": [
       {
-        "p": "guide.potz.41"
+        "p": "guide.potz.44"
       },
       {
-        "p": "guide.potz.42"
+        "p": "guide.potz.45"
       },
       {
         "r": [
@@ -5453,38 +5462,38 @@
     "color": "ff8a18",
     "blocks": [
       {
-        "p": "guide.potz.43"
+        "p": "guide.potz.46"
       },
       {
         "i": [
           "minecraft:diamond_sword"
         ],
-        "p": "guide.potz.44"
+        "p": "guide.potz.47"
       },
       {
         "i": [
           "minecraft:diamond_chestplate"
         ],
-        "p": "guide.potz.45"
+        "p": "guide.potz.48"
       },
       {
         "i": [
           "potz:ring_slayer",
           "potz:relic_architect"
         ],
-        "p": "guide.potz.46"
+        "p": "guide.potz.49"
       },
       {
-        "h": "guide.potz.47"
+        "h": "guide.potz.50"
       },
       {
-        "p": "guide.potz.48"
+        "p": "guide.potz.51"
       },
       {
         "i": [
           "potz:ascension_core"
         ],
-        "p": "guide.potz.49"
+        "p": "guide.potz.52"
       },
       {
         "r": [
@@ -5580,10 +5589,10 @@
     "color": "60f0ff",
     "blocks": [
       {
-        "p": "guide.potz.50"
+        "p": "guide.potz.53"
       },
       {
-        "h": "guide.potz.51"
+        "h": "guide.potz.54"
       },
       {
         "r": [
@@ -5806,7 +5815,7 @@
         ]
       },
       {
-        "h": "guide.potz.52"
+        "h": "guide.potz.55"
       },
       {
         "r": [
@@ -5999,7 +6008,7 @@
         ]
       },
       {
-        "h": "guide.potz.53"
+        "h": "guide.potz.56"
       },
       {
         "r": [
@@ -6137,7 +6146,7 @@
     "color": "ff60d0",
     "blocks": [
       {
-        "p": "guide.potz.54"
+        "p": "guide.potz.57"
       },
       {
         "i": [
@@ -6145,7 +6154,7 @@
           "potz:relic_arachne",
           "potz:relic_sphinx"
         ],
-        "p": "guide.potz.55"
+        "p": "guide.potz.58"
       },
       {
         "i": [
@@ -6153,14 +6162,14 @@
           "potz:relic_pandora",
           "potz:relic_zeus_echo"
         ],
-        "p": "guide.potz.56"
+        "p": "guide.potz.59"
       },
       {
         "i": [
           "potz:relic_glacial_king",
           "potz:relic_frozen_librarian"
         ],
-        "p": "guide.potz.57"
+        "p": "guide.potz.60"
       },
       {
         "i": [
@@ -6168,7 +6177,7 @@
           "potz:relic_forge_lord",
           "potz:relic_oni_general"
         ],
-        "p": "guide.potz.58"
+        "p": "guide.potz.61"
       },
       {
         "i": [
@@ -6176,7 +6185,7 @@
           "potz:relic_mire_mother",
           "potz:relic_spore_king"
         ],
-        "p": "guide.potz.59"
+        "p": "guide.potz.62"
       },
       {
         "i": [
@@ -6184,7 +6193,7 @@
           "potz:relic_eel_queen",
           "potz:relic_coral_matriarch"
         ],
-        "p": "guide.potz.60"
+        "p": "guide.potz.63"
       },
       {
         "i": [
@@ -6192,7 +6201,7 @@
           "potz:relic_sky_whale",
           "potz:relic_nebula_manta"
         ],
-        "p": "guide.potz.61"
+        "p": "guide.potz.64"
       },
       {
         "i": [
@@ -6200,7 +6209,7 @@
           "potz:relic_astronomer",
           "potz:relic_lantern_angler"
         ],
-        "p": "guide.potz.62"
+        "p": "guide.potz.65"
       },
       {
         "i": [
@@ -6208,7 +6217,7 @@
           "potz:relic_dune_worm",
           "potz:relic_ancient_mammoth"
         ],
-        "p": "guide.potz.63"
+        "p": "guide.potz.66"
       },
       {
         "i": [
@@ -6216,7 +6225,7 @@
           "potz:relic_archlich",
           "potz:relic_harvest_king"
         ],
-        "p": "guide.potz.64"
+        "p": "guide.potz.67"
       },
       {
         "i": [
@@ -6224,7 +6233,7 @@
           "potz:relic_clockmaker",
           "potz:relic_puppeteer"
         ],
-        "p": "guide.potz.65"
+        "p": "guide.potz.68"
       },
       {
         "i": [
@@ -6232,7 +6241,7 @@
           "potz:relic_jade_idol",
           "potz:relic_geode_dragon"
         ],
-        "p": "guide.potz.66"
+        "p": "guide.potz.69"
       }
     ]
   },
@@ -6242,28 +6251,28 @@
     "color": "7ce38b",
     "blocks": [
       {
-        "p": "guide.potz.67"
+        "p": "guide.potz.70"
       },
       {
         "i": [
           "minecraft:netherite_sword"
         ],
-        "p": "guide.potz.68"
+        "p": "guide.potz.71"
       },
       {
         "i": [
           "minecraft:amethyst_shard"
         ],
-        "p": "guide.potz.69"
+        "p": "guide.potz.72"
       },
       {
         "i": [
           "minecraft:shield"
         ],
-        "p": "guide.potz.70"
+        "p": "guide.potz.73"
       },
       {
-        "p": "guide.potz.71"
+        "p": "guide.potz.74"
       }
     ]
   },
@@ -6273,19 +6282,22 @@
     "color": "d8a030",
     "blocks": [
       {
-        "p": "guide.potz.72"
+        "p": "guide.potz.75"
+      },
+      {
+        "p": "guide.potz.76"
       },
       {
         "i": [
           "potz:hunter_mark"
         ],
-        "p": "guide.potz.73"
+        "p": "guide.potz.77"
       },
       {
         "i": [
           "potz:ascension_core"
         ],
-        "p": "guide.potz.74"
+        "p": "guide.potz.78"
       }
     ]
   },
@@ -6295,34 +6307,34 @@
     "color": "e08040",
     "blocks": [
       {
-        "p": "guide.potz.75"
+        "p": "guide.potz.79"
       },
       {
         "i": [
           "minecraft:orange_wool"
         ],
-        "p": "guide.potz.76"
+        "p": "guide.potz.80"
       },
       {
         "i": [
           "minecraft:blue_wool"
         ],
-        "p": "guide.potz.77"
+        "p": "guide.potz.81"
       },
       {
         "i": [
           "minecraft:purple_wool"
         ],
-        "p": "guide.potz.78"
+        "p": "guide.potz.82"
       },
       {
         "i": [
           "minecraft:green_wool"
         ],
-        "p": "guide.potz.79"
+        "p": "guide.potz.83"
       },
       {
-        "p": "guide.potz.80"
+        "p": "guide.potz.84"
       }
     ]
   },
@@ -6332,58 +6344,58 @@
     "color": "80ff80",
     "blocks": [
       {
-        "p": "guide.potz.81"
+        "p": "guide.potz.85"
       },
       {
         "i": [
           "potz:whistle_dire_wolf"
         ],
-        "p": "guide.potz.82"
+        "p": "guide.potz.86"
       },
       {
         "i": [
           "potz:whistle_ember_hound"
         ],
-        "p": "guide.potz.83"
+        "p": "guide.potz.87"
       },
       {
         "i": [
           "potz:whistle_plumed_raptor"
         ],
-        "p": "guide.potz.84"
+        "p": "guide.potz.88"
       },
       {
         "i": [
           "potz:whistle_ice_mammoth"
         ],
-        "p": "guide.potz.85"
+        "p": "guide.potz.89"
       },
       {
         "i": [
           "potz:whistle_bone_wyvern"
         ],
-        "p": "guide.potz.86"
+        "p": "guide.potz.90"
       },
       {
         "i": [
           "potz:whistle_griffin"
         ],
-        "p": "guide.potz.87"
+        "p": "guide.potz.91"
       },
       {
         "i": [
           "potz:whistle_lantern_moth"
         ],
-        "p": "guide.potz.88"
+        "p": "guide.potz.92"
       },
       {
         "i": [
           "potz:whistle_geode_beetle"
         ],
-        "p": "guide.potz.89"
+        "p": "guide.potz.93"
       },
       {
-        "p": "guide.potz.90"
+        "p": "guide.potz.94"
       },
       {
         "i": [
@@ -6391,10 +6403,10 @@
           "potz:pet_armor_storm",
           "potz:pet_collar_fang"
         ],
-        "p": "guide.potz.91"
+        "p": "guide.potz.95"
       },
       {
-        "p": "guide.potz.92"
+        "p": "guide.potz.96"
       },
       {
         "r": [
@@ -6701,10 +6713,10 @@
     "color": "9a6cf0",
     "blocks": [
       {
-        "p": "guide.potz.93"
+        "p": "guide.potz.97"
       },
       {
-        "p": "guide.potz.94"
+        "p": "guide.potz.98"
       },
       {
         "r": [
@@ -6747,19 +6759,19 @@
     "color": "50f0e0",
     "blocks": [
       {
-        "p": "guide.potz.95"
+        "p": "guide.potz.99"
       },
       {
-        "p": "guide.potz.96"
+        "p": "guide.potz.100"
       },
       {
         "i": [
           "potz:ward_post"
         ],
-        "p": "guide.potz.97"
+        "p": "guide.potz.101"
       },
       {
-        "p": "guide.potz.98"
+        "p": "guide.potz.102"
       },
       {
         "r": [
@@ -6814,13 +6826,13 @@
     "color": "e04040",
     "blocks": [
       {
-        "p": "guide.potz.99"
+        "p": "guide.potz.103"
       },
       {
-        "p": "guide.potz.100"
+        "p": "guide.potz.104"
       },
       {
-        "p": "guide.potz.101"
+        "p": "guide.potz.105"
       },
       {
         "r": [
@@ -6875,25 +6887,25 @@
     "color": "a0d0ff",
     "blocks": [
       {
-        "p": "guide.potz.102"
+        "p": "guide.potz.106"
       },
       {
         "i": [
           "minecraft:redstone"
         ],
-        "p": "guide.potz.103"
+        "p": "guide.potz.107"
       },
       {
         "i": [
           "minecraft:coal"
         ],
-        "p": "guide.potz.104"
+        "p": "guide.potz.108"
       },
       {
         "i": [
           "potz:star_fragment"
         ],
-        "p": "guide.potz.105"
+        "p": "guide.potz.109"
       },
       {
         "r": [
@@ -6944,10 +6956,10 @@
     "color": "ffa0c0",
     "blocks": [
       {
-        "p": "guide.potz.106"
+        "p": "guide.potz.110"
       },
       {
-        "p": "guide.potz.107"
+        "p": "guide.potz.111"
       }
     ]
   },
@@ -6957,7 +6969,7 @@
     "color": "f0c850",
     "blocks": [
       {
-        "p": "guide.potz.108"
+        "p": "guide.potz.112"
       }
     ]
   },
@@ -6967,10 +6979,10 @@
     "color": "90a0b0",
     "blocks": [
       {
-        "p": "guide.potz.109"
+        "p": "guide.potz.113"
       },
       {
-        "p": "guide.potz.110"
+        "p": "guide.potz.114"
       }
     ]
   },
@@ -6980,13 +6992,13 @@
     "color": "fff0c8",
     "blocks": [
       {
-        "q": "guide.potz.111"
+        "q": "guide.potz.115"
       },
       {
-        "p": "guide.potz.112"
+        "p": "guide.potz.116"
       },
       {
-        "p": "guide.potz.113"
+        "p": "guide.potz.117"
       }
     ]
   }

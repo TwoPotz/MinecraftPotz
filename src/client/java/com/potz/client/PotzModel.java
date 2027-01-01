@@ -133,7 +133,7 @@ public class PotzModel extends EntityModel<PotzState> {
 		float block = Math.max(g.guard, g.cast == Powers.GUARD ? (this.traits.boss ? sm(g.castT / 8) * sm(g.castW) * (1 + .12f * bump((g.castT - 5) / 10)) : sm(g.castT / 5) * g.castW) : 0) * live; if (block > .01f) this.guard(block, g);
 		if (g.hurt > .01f) { float h = g.hurt * Mth.lerp(this.traits.weight, 1, .35f); this.bend(-.22f * h); rot(this.spine, 0, .25f * h * g.hurtSide, .12f * h * g.hurtSide); this.nod(-.3f * h); this.head.zRot += .25f * h * g.hurtSide; this.arms(-.35f * h, 0, .3f * h, .3f * h); this.gape(.4f * h); }
 		if (g.stun > .01f && d == 0) this.slump(g.stun, g);
-		if (this.traits.boss && d == 0) { this.poise(g, live); if (g.arrive > 0) this.arrive(1 - g.arrive, g); } else if (s.birth > 0) this.wake(sm(s.birth * 1.25f));
+		if (d == 0 && g.asleep < .1f) this.poise(g, live); if (this.traits.boss && d == 0) { if (g.arrive > 0) this.arrive(1 - g.arrive, g); } else if (s.birth > 0) this.wake(sm(s.birth * 1.25f));
 		this.limits(); this.plant(); if (d > 0) this.die(d); else if (!this.traits.air && g.cast != Powers.BURIED) this.clear();
 	}
 
@@ -141,14 +141,14 @@ public class PotzModel extends EntityModel<PotzState> {
 	private void move(Rig g, float live) {
 		Traits k = this.traits; float t = g.t, a = g.walk * live, w = k.weight, ph = g.step - .25f * w * sin(2 * g.step), c = cos(ph), n = sin(ph), rage = g.rage, fight = g.combat * live, breath = sin(t * Mth.lerp(w, .11f, .06f)) * (1 + rage) * live;
 		float yaw = Mth.clamp(g.look, -65, 65) * Mth.DEG_TO_RAD * live, pitch = Mth.clamp(g.nod, -45, 50) * Mth.DEG_TO_RAD * live;
-		float land = Mth.frac(ph / PI) / .13f, thump = a * w * land * (float) Math.exp(1 - land), tn = k.boss ? g.trailT : g.turn, idle = 1 - a; // el pisotón de los pesados
+		float land = Mth.frac(ph / PI) / .13f, thump = a * w * land * (float) Math.exp(1 - land), tn = g.trailT, idle = 1 - a; // el pisotón de los pesados
 		size(this.body, 1 + breath * .012f, 1, 1 + breath * .02f); this.gape(.12f + Math.max(0, sin(t * .05f)) * .08f + rage * .15f); this.abdomen.xRot += breath * .05f; this.torso.xRot += breath * .02f;
 		switch (k.plan) {
 			case BIPED -> this.biped(g, ph, c, n, a, idle, thump, breath, fight);
 			case QUAD -> this.quad(g, a, breath, fight);
 			case MIMIC -> { float hop = Math.abs(n) * a, z = g.asleep; this.lift += hop * 5; this.spine.xRot -= .12f * hop; this.head.xRot -= .25f * hop + (.08f + breath * .05f) * (1 - z); this.head.xRot += .49f * z; this.jaw.visible = z < .8f; this.jaw.yRot += sin(t * .17f) * .2f; for (ModelPart l : this.legs) { l.y -= 2.5f * z; l.xRot += c * .7f * a; } }
 			case SPIDER -> {
-				for (int i = 0; i < this.legs.length; i++) { int s = i % 2 == 0 ? 1 : -1, q = i / 2; float f = ph * 1.15f + ((q + i) % 2) * PI + q * .35f, up = Math.max(0, sin(f)); float idl = sin(t * .06f + i * 2.3f) > .96f ? .12f * idle : 0; rot(this.legs[i], 0, s * cos(f) * -.34f * a, s * (up * .32f * a + idl)); this.legb[i].zRot -= s * (up * .3f * a + idl); }
+				for (int i = 0; i < this.legs.length; i++) { int s = i % 2 == 0 ? 1 : -1, q = i / 2; float f = ph + ((q + i) % 2) * PI + q * .35f, up = Math.max(0, sin(f)); float idl = sin(t * .06f + i * 2.3f) > .96f ? .12f * idle : 0; rot(this.legs[i], 0, s * cos(f) * -.34f * a, s * (up * .32f * a + idl)); this.legb[i].zRot -= s * (up * .3f * a + idl); }
 				if (this.legs.length > 1) for (int i = 0; i < 2; i++) { int s = i == 0 ? 1 : -1; float r = fight * (.55f + sin(t * .12f + i * 1.7f) * .12f) * (1 - a); rot(this.legs[i], 0, -s * .3f * r, s * r); this.legb[i].zRot -= s * .35f * r; } // amenaza con las delanteras
 				this.lift += breath * .35f + .4f; this.spine.zRot += c * .03f * a; this.abdomen.xRot += .1f * fight; this.abdomen.yRot += sin(t * .07f) * .05f - g.turn * .25f + c * .07f * a; this.waist.xRot += .06f * a + .08f * fight; this.gun.xRot += breath * .02f;
 				this.arms(sin(t * .08f) * .06f - .35f * fight, 0, .1f + .1f * fight, .25f + .3f * fight); if (k.air) { this.lift += 3 + breath * 1.5f; rot(this.root, g.fwd * .5f, 0, -g.turn * .2f); }
@@ -157,7 +157,7 @@ public class PotzModel extends EntityModel<PotzState> {
 				float u = k.air ? .24f : .13f + .3f * a, f = (k.air ? t * .14f : t * .05f) + g.step; for (int i = 0; i < this.segs.length; i++) { rot(this.segs[i], k.air ? cos(f * .8f - i * .7f) * .1f + g.vert * .25f : 0, sin(f - i * .95f) * u * (.55f + i * .12f) - g.turn * .12f, 0); } this.head.yRot -= sin(f) * u * .5f; if (this.necks.length > 0) for (int i = 0; i < this.necks.length; i++) { this.necks[i].zRot += sin(f * .8f + i * .7f) * .07f; this.necks[i].xRot += cos(t * .06f + i) * .03f; } else if (this.segs.length > 0) { this.head.x += sin(f + .6f) * u * 2.5f; this.segs[0].x += sin(f + .6f) * u * 2.5f; }
 				if (k.air) { this.lift += sin(f * .5f) * 2 + 2; this.root.xRot += Mth.clamp(-g.vert * 1.4f, -.5f, .5f); this.root.zRot -= g.turn * .3f; } else this.rear((.22f + breath * .03f) * fight * (1 - .5f * a) + rage * .12f);
 			}
-			case WORM, PLANT -> { float amp = k.plan == Plan.PLANT ? .07f : .05f + .06f * a; for (int i = 0; i < this.chain.length; i++) { rot(this.chain[i], sin(t * .07f - i * .8f) * amp + .05f * a, sin(t * .05f - i) * .04f, cos(t * .055f - i * .8f) * amp * 1.2f); float e = 1 + sin((k.rooted ? t * .06f : g.step * 1.4f + t * .07f) - i * 1.1f) * (.015f + .035f * a); size(this.chain[i], e, 2 - e, e); } this.bend(-.12f * fight + .1f * a); for (ModelPart f : this.fangs) f.zRot += breath * .02f; this.nod(-.06f + .06f * breath); }
+			case WORM, PLANT -> { float amp = k.plan == Plan.PLANT ? .07f : .05f + .06f * a; for (int i = 0; i < this.chain.length; i++) { rot(this.chain[i], sin(t * .07f - i * .8f) * amp + .05f * a, sin(t * .05f - i) * .04f, cos(t * .055f - i * .8f) * amp * 1.2f); float e = 1 + sin((k.rooted ? t * .06f : g.step + t * .07f) - i * 1.1f) * (.015f + .035f * a); size(this.chain[i], e, 2 - e, e); } this.bend(-.12f * fight + .1f * a); for (ModelPart f : this.fangs) f.zRot += breath * .02f; this.nod(-.06f + .06f * breath); }
 			case CHESS -> { float h = Math.max(0, sin(g.step)); h = Mth.sqrt(h); this.lift += h * 6 * a; this.spine.xRot += (.12f * cos(g.step)) * a; rot(this.spine, 0, c * .06f * a, 0); this.arms(-.08f * breath - .35f * fight, .15f * fight, .08f, .3f + .4f * fight); } // salta de casilla en casilla
 			case IDOL -> { this.spine.zRot += sin(g.step) * .11f * a; this.root.yRot += cos(g.step) * .13f * a; for (int i = 0; i < 2; i++) { this.arm[i].y += sin(t * .06f + i * 1.8f) * 1.4f - 1 - fight * 2; this.arm[i].z -= fight * 3; } this.arms(-.25f * fight, .12f * fight, .05f, 0); }
 			case FLOATER -> this.floater(g, breath, fight);
@@ -169,7 +169,7 @@ public class PotzModel extends EntityModel<PotzState> {
 		boolean trunk = this.spine != NONE && (k.plan == Plan.BIPED || k.plan == Plan.FLOATER || this.waist != NONE); if (trunk) { float back = k.boss ? Mth.clamp(g.trunk, -65, 65) * Mth.DEG_TO_RAD * live * .3f : yaw * .22f; (this.waist != NONE ? this.waist : this.spine).yRot += back; yaw -= back; } if (k.plan == Plan.WORM || k.plan == Plan.PLANT) { this.spine.yRot += yaw * .6f; yaw *= .3f; pitch *= .7f; } this.turn(yaw + g.dart); this.nod(pitch + rage * .06f);
 		if (g.dart != 0) this.head.zRot += g.dart * .35f;
 		// ---- alas, colas, telas y colgantes
-		if (this.wing[0] != NONE) this.fly(g, live); float drag = Mth.clamp((k.boss ? g.trailF : g.fwd) * 2.2f, -.35f, .75f);
+		if (this.wing[0] != NONE) this.fly(g, live); float drag = Mth.clamp(g.trailF * 2.2f, -.35f, .75f); if (!k.air && !k.rooted) this.root.xRot += Mth.clamp((g.fwd - g.trailF) * 1.6f, -.12f, .16f) * live; // se echa adelante al arrancar y atrás al frenar
 		boolean fish = !k.beast && k.plan == Plan.FLOATER; for (int i = 0; i < this.tails.length; i++) { float up = this.traits.plan == Plan.QUAD || k.plan == Plan.FLYER ? 1 : .6f; if (fish) rot(this.tails[i], sin(t * .1f - i * .9f) * (.09f + .1f * a) + drag * .3f, 0, 0); else rot(this.tails[i], sin(t * .06f - i * .7f) * .05f * up - drag * .12f, sin(g.tailP - i * .85f) * (.13f + .12f * a + .08f * fight) - tn * (.22f + i * .07f), -tn * .1f); }
 		this.sting.xRot += sin(t * .1f) * .15f + .3f * fight; this.cape.xRot += .07f + drag * 1.1f + Math.max(0, -g.vert) * 1.5f + sin(t * .06f) * .04f + sin(t * .13f) * drag * .12f + this.spine.xRot * -.3f; rot(this.cape, 0, 0, tn * .18f + sin(t * .045f) * .03f); this.cape.xRot = Math.max(this.cape.xRot, .02f);
 		if (k.plan != Plan.FLOATER) { rot(this.skirt, drag * .3f + sin(t * .08f) * .03f, -c * .05f * a, sin(t * .06f) * .02f + n * .05f * a); }
@@ -178,7 +178,7 @@ public class PotzModel extends EntityModel<PotzState> {
 		for (int i = 0; i < this.bigs.length; i++) { this.bigs[i].y += sin(t * .07f + i * 1.7f) * 2 - fight * 1.5f; rot(this.bigs[i], sin(t * .06f + i) * .15f - .4f * fight, 0, (i % 2 == 0 ? 1 : -1) * (.1f + sin(t * .05f + i * 2) * .1f)); }
 		// ---- órbitas y mecanismos
 		float o = g.spin; if (this.gear) this.orbit.zRot += o * 3; else this.orbit.yRot += o; for (int i = 0; i < this.shards.length; i++) { this.shards[i].y += sin(t * .11f + i * 1.05f) * 1.3f; this.shards[i].yRot += t * .04f; float r = 1 + .14f * rage + .06f * sin(t * .05f) - .25f * sin(Math.min(1, g.castT / g.wind) * PI) * g.castW; this.shards[i].x *= r; this.shards[i].z *= r; }
-		for (int i = 0; i < this.crawl.length; i++) this.crawl[i].yRot += sin(g.step * 1.4f - i / 2 * .9f + i % 2 * PI) * .45f * a; this.wheel.zRot += sin(t * .03f) * .5f; if (this.sideKey) this.key.xRot += t * .05f; else this.key.zRot += t * .05f; this.tilt.yRot += t * .03f; this.globe.yRot += t * .012f;
+		for (int i = 0; i < this.crawl.length; i++) this.crawl[i].yRot += sin(g.step - i / 2 * .9f + i % 2 * PI) * .45f * a; this.wheel.zRot += sin(t * .03f) * .5f; if (this.sideKey) this.key.xRot += t * .05f; else this.key.zRot += t * .05f; this.tilt.yRot += t * .03f; this.globe.yRot += t * .012f;
 	}
 	private static float pulse(float u, float at) { float x = (u - at) / .09f; return (float) Math.exp(-x * x); }
 
@@ -190,7 +190,7 @@ public class PotzModel extends EntityModel<PotzState> {
 			for (int i = 0; i < 2; i++) { rot(this.thigh[i], .1f + i * .16f + sin(t * .07f + i * 1.3f) * .07f + Math.max(0, g.fwd) * .8f, 0, (i == 0 ? 1 : -1) * .05f); this.shin[i].xRot += .35f + i * .15f + sin(t * .07f + i * 1.3f - .8f) * .08f; }
 			this.nod(-this.root.xRot * .6f);
 		} else for (int i = 0; i < 2; i++) {
-			float s = i == 0 ? 1 : -1, limp = k.shamble && i == 1 ? .45f : 1; this.thigh[i].xRot += s * c * k.reach * a * limp; float up = Math.max(0, s * n) * a; this.shin[i].xRot += (up * (k.skittish ? 1.25f : .95f) + .06f * a) * limp; if (this.shin[i] == NONE) this.thigh[i].y -= up * 1.3f * limp;
+			float s = i == 0 ? 1 : -1, limp = k.shamble && i == 1 ? .45f : 1; this.thigh[i].xRot += s * c * k.reach * g.span * a * limp; float up = Math.max(0, s * n) * a; this.shin[i].xRot += (up * (k.skittish ? 1.25f : .95f) + .06f * a) * limp; if (this.shin[i] == NONE) this.thigh[i].y -= up * 1.3f * limp;
 			if (fight > 0 && !k.shamble) { float st = fight * idle * (k.knight ? .3f : k.weight > .5f ? .16f : .2f); this.thigh[i].xRot += s * st - (this.shin[i] == NONE ? 0 : st * .5f); this.shin[i].xRot += st * 1.1f; this.thigh[i].zRot += s * .07f * fight * idle; }
 			if (k.weight > .4f) this.thigh[i].zRot += s * .04f; if (k.boss) { float load = Math.max(0, -s * n) * a * (.35f + .65f * w); this.thigh[i].xRot -= .1f * load; this.shin[i].xRot += .2f * load; this.thigh[i].zRot -= .05f * n * a; } // la pierna que carga cede un poco
 		}
@@ -211,7 +211,7 @@ public class PotzModel extends EntityModel<PotzState> {
 		Traits k = this.traits; float t = g.t, w = k.weight, ph = g.step, run = sm(g.gallop) * a * (1 - .6f * w), rage = g.rage;
 		if (k.air) { this.lift += 2 + sin(t * .07f) * 1.5f; rot(this.root, Mth.clamp(g.fwd * .35f - g.vert * 1.2f, -.45f, .5f), 0, Mth.clamp(-g.turn * .55f, -.45f, .45f)); for (int i = 0; i < 4; i++) this.legs[i].xRot += (i < 2 ? .35f : .75f) + sin(t * .07f + i) * .06f; }
 		else for (int i = 0; i < 4; i++) { // al paso, cuatro tiempos; al galope, traseras juntas y luego delanteras
-			float at = Mth.lerp(run, i == 3 ? 0 : i == 1 ? .25f : i == 2 ? .5f : .75f, i == 3 ? 0 : i == 2 ? .12f : i == 1 ? .5f : .62f) * TAU, f = ph + at - .2f * w * sin(2 * (ph + at)), up = Math.max(0, sin(f)) * a; this.legs[i].xRot += cos(f) * k.reach * a; this.legs[i].y -= up * (1.4f + run); this.legs[i].zRot += (i % 2 == 0 ? 1 : -1) * .06f * fight * (1 - a); this.legb[i].xRot += up * .8f;
+			float at = Mth.lerp(run, i == 3 ? 0 : i == 1 ? .25f : i == 2 ? .5f : .75f, i == 3 ? 0 : i == 2 ? .12f : i == 1 ? .5f : .62f) * TAU, f = ph + at - .2f * w * sin(2 * (ph + at)), up = Math.max(0, sin(f)) * a; this.legs[i].xRot += cos(f) * k.reach * g.span * a; this.legs[i].y -= up * (1.4f + run); this.legs[i].zRot += (i % 2 == 0 ? 1 : -1) * .06f * fight * (1 - a); this.legb[i].xRot += up * .8f;
 		}
 		float rock = sin(ph + .6f); this.lift += run * Math.max(0, -rock) * 3; this.spine.xRot -= run * .07f * (1 + rock); rot(this.spine, 0, cos(ph) * .035f * a, sin(ph) * .035f * a * (1 + w)); this.nod(run * .07f * (1 + rock) + sin(2 * ph - .5f) * .06f * a * (1 - run)); this.head.zRot -= sin(ph) * .035f * a;
 		boolean rider = this.waist != NONE; if (rider) { this.waist.xRot += .06f * a + breath * .015f - this.spine.xRot; this.waist.yRot -= cos(ph) * .06f * a; }
@@ -220,7 +220,7 @@ public class PotzModel extends EntityModel<PotzState> {
 	}
 
 	private void floater(Rig g, float breath, float fight) {
-		Traits k = this.traits; float t = g.t, rage = g.rage, drag = Mth.clamp((k.boss ? g.trailF : g.fwd) * 2.2f, -.35f, .8f), tn = k.boss ? g.trailT : g.turn; boolean hover = k.air || this.skirt2 != NONE;
+		Traits k = this.traits; float t = g.t, rage = g.rage, drag = Mth.clamp(g.trailF * 2.2f, -.35f, .8f), tn = g.trailT; boolean hover = k.air || this.skirt2 != NONE;
 		if (hover) { this.lift += 1.6f + sin(t * .075f) * 1.3f + rage; rot(this.root, Mth.clamp(g.fwd * .7f, -.25f, .4f), 0, Mth.clamp(-g.turn * .35f + g.side * .6f, -.3f, .3f) + sin(t * .043f) * .025f); } else this.spine.xRot += .06f * drag;
 		// la túnica llega tarde a todo
 		rot(this.skirt, drag * .35f + sin(t * .07f) * .045f, 0, tn * .15f + cos(t * .055f) * .035f - g.side * .8f); rot(this.skirt2, drag * .55f + sin(t * .07f - 1) * .09f, 0, tn * .25f + cos(t * .055f - .9f) * .06f - g.side * 1.1f); if (!hover) { this.skirt.xRot *= .3f; this.skirt.zRot *= .3f; }

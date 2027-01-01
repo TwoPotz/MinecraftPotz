@@ -23,6 +23,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.RandomizableContainer;
 import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -79,15 +80,16 @@ public final class Realms {
 		if (!fighting) { from.setBlockAndUpdate(pos, state.setValue(Altar.CHARGED, false)); realm.setAttached(STATE, ALIVE); }
 		Vec3 c = Vec3.atCenterOf(pos); Fx.sound(from, c, SoundEvents.END_PORTAL_SPAWN, 1.5f, .7f);
 		Fx.repeat(from, null, 20, 2, i -> { for (int a = 0; a < 5; a++) { double q = i * .35 + a * 1.2566, rr = 6 - i * .28; from.sendParticles(ParticleTypes.REVERSE_PORTAL, c.x + Math.cos(q) * rr, c.y + i * .12, c.z + Math.sin(q) * rr, 4, .05, .05, .05, .01); } });
-		Fx.later(from, 40, () -> { List<ServerPlayer> party = from.getPlayers(p -> p.isAlive() && !p.isSpectator() && p.position().distanceTo(c) < 12); int n = 0; for (ServerPlayer p : party) enter(p, realm, r, n++); if (!party.isEmpty()) awaken(realm, r, party.size(), rank, empty); });
+		Fx.later(from, 40, () -> { List<ServerPlayer> party = from.getPlayers(p -> p.isAlive() && !p.isSpectator() && p.position().distanceTo(c) < 12); int n = 0; for (ServerPlayer p : party) enter(p, realm, r, n++, rank); if (!party.isEmpty()) awaken(realm, r, party.size(), rank, empty); });
 	}
 
 	/** Apunta a dónde volver al salir de un reino, de la Torre o del Trono. */
 	static void remember(ServerPlayer p) { if (of(p.level()) < 0 && !Tower.in(p.level())) p.setAttached(RETURN, new Return(p.level().dimension().identifier().toString(), p.position())); }
-	public static void enter(ServerPlayer p, ServerLevel realm, int r, int slot) {
+	public static void enter(ServerPlayer p, ServerLevel realm, int r, int slot) { enter(p, realm, r, slot, 0); }
+	static void enter(ServerPlayer p, ServerLevel realm, int r, int slot, int rank) {
 		remember(p);
 		p.stopRiding(); p.teleport(new TeleportTransition(realm, entry(r).add((slot + 1) / 2 * (slot % 2 == 0 ? 1.2 : -1.2), 0, 0), Vec3.ZERO, 0, 0, TeleportTransition.PLAY_PORTAL_SOUND)); p.resetFallDistance(); Fx.effect(p, MobEffects.RESISTANCE, 60, 4);
-		Quests.bump(p, "realm:" + r, 1); title(p, Component.translatable("realm.potz." + r), Component.translatable("entity.potz." + Spec.BOSSES.get(r)), 15, 70, 25);
+		Quests.bump(p, "realm:" + r, 1); Herald.place(p, Ruins.get(r), Component.translatable("potz.sign.realm"), Component.translatable("realm.potz." + r), Component.translatable("potz.sign.boss", Component.translatable("entity.potz." + Spec.BOSSES.get(r))), rank);
 	}
 	/** Lo único que no se pica: el suelo donde se llega y se reaparece, y el del centro, donde vuelve el jefe. Sin ellos se caería al vacío en bucle. Lo que guarda cosas (cofres, mochilas de otros mods) se rompe siempre. */
 	static boolean sealed(int r, BlockPos q) { int x = Math.abs(q.getX()); return q.getY() < floor(r) && (x <= 5 && Math.abs(q.getZ()) <= 5 || x <= 6 && Math.abs(q.getZ() + 17) <= 3); }
@@ -130,7 +132,7 @@ public final class Realms {
 		if (r >= 0) l.setAttached(STATE, CLEARED); BlockPos pos = r >= 0 ? new BlockPos(0, floor(r), 0) : BlockPos.containing(b.arena()); int n = Math.min(4, Math.max(1, l.getPlayers(p -> p.position().distanceTo(b.arena()) < 80).size())) + b.rank; // más dificultad, más cofres
 		for (int i = 0; i < n; i++) { BlockPos at0 = pos.offset(i * 2 - n + 1, 0, 0), q = l.getBlockState(at0).is(Content.ALTAR) ? at0.above() : at0; l.setBlockAndUpdate(q, Blocks.AIR.defaultBlockState()); l.setBlockAndUpdate(q, Blocks.CHEST.defaultBlockState().setValue(ChestBlock.FACING, Direction.NORTH)); RandomizableContainer.setBlockEntityLootTable(l, l.getRandom(), q, ResourceKey.create(Registries.LOOT_TABLE, Potz.id("chests/realm_" + b.spec.id()))); }
 		Vec3 c = Vec3.atCenterOf(pos); Fx.sound(l, c, SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, 2, .8f); Fx.repeat(l, null, 30, 3, i -> { Fx.ring(l, ParticleTypes.TOTEM_OF_UNDYING, c.add(0, i * .3, 0), 3 + i * .2, i * .2); Fx.burst(l, ParticleTypes.END_ROD, c.add(0, i * .5, 0), 6, .3, .05); });
-		for (ServerPlayer p : l.getPlayers(p -> p.position().distanceTo(c) < 80)) title(p, Component.translatable("entity.potz." + b.spec.id()), Component.translatable(r >= 0 ? "potz.realm.cleared" : "potz.myth.cleared"), 10, 90, 30);
+		for (ServerPlayer p : l.getPlayers(p -> p.position().distanceTo(c) < 80)) Herald.show(p, Herald.WON, Component.translatable("potz.sign.fallen"), Component.translatable("entity.potz." + b.spec.id()), Component.translatable(r >= 0 ? "potz.realm.cleared" : "potz.myth.cleared"), Herald.stars(b.spec, b.rank), b.spec.index() < 0 ? 0xFFD868 : Ruins.get(b.spec.index()).color(), Herald.emblem(b.spec.id()));
 	}
 
 	// ---------------------------------------------------------------- cada reino pelea a su manera

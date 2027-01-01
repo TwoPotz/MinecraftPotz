@@ -1,17 +1,21 @@
 package com.potz.client.mixin;
 
+import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.potz.client.BossHud;
+import java.util.Collection;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.BossHealthOverlay;
-import net.minecraft.world.BossEvent;
+import net.minecraft.client.gui.components.LerpingBossEvent;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-/** Marco propio para las barras de los jefes del mod. */
+/** Las barras del mod las pinta BossHud; las de los demás siguen igual. */
 @Mixin(BossHealthOverlay.class)
 abstract class BossBarMixin {
-	@Inject(method = "extractBar(Lnet/minecraft/client/gui/GuiGraphicsExtractor;IILnet/minecraft/world/BossEvent;)V", at = @At("HEAD"), cancellable = true, require = 0)
-	private void potz$bar(GuiGraphicsExtractor g, int x, int y, BossEvent e, CallbackInfo ci) { if (BossHud.draw(g, x, y, e)) ci.cancel(); }
+	@ModifyExpressionValue(method = "extractRenderState(Lnet/minecraft/client/gui/GuiGraphicsExtractor;)V", at = @At(value = "INVOKE", target = "Ljava/util/Map;values()Ljava/util/Collection;"), require = 0)
+	private Collection<LerpingBossEvent> potz$sift(Collection<LerpingBossEvent> all) { return BossHud.sift(all); }
+	@Inject(method = "extractRenderState(Lnet/minecraft/client/gui/GuiGraphicsExtractor;)V", at = @At("RETURN"), require = 0)
+	private void potz$bars(GuiGraphicsExtractor g, CallbackInfo ci) { BossHud.draw(g); }
 }

@@ -58,12 +58,20 @@ public class PotzBoss extends PotzMob {
 	private static final int BROKEN = 80;
 	private static final double FRAIL = 1.35;
 	private double poise, limit = 100;
-	private int staggered, exposed, poiseRest, calm, pips = -1, finale, opening;
+	private int staggered, exposed, poiseRest, calm, finale, opening;
 	/** Último recurso ya gastado. */
 	private boolean spent, busy;
 	private Powers.Power last;
 	/** Ticks que lleva cada jugador en el combate: a los pocos segundos se le presenta el jefe. */
 	private final java.util.Map<UUID, Integer> met = new java.util.HashMap<>();
+
+	/** Para la barra: centésimas de postura y, en centenas, qué le pasa: 1 vendido, 2 aturdido, 3 cambiando de fase. */
+	private static final net.minecraft.network.syncher.EntityDataAccessor<Integer> MEND = net.minecraft.network.syncher.SynchedEntityData.defineId(PotzBoss.class, net.minecraft.network.syncher.EntityDataSerializers.INT);
+	public static final int SOLD = 1, DAZED = 2, WARDED = 3;
+	@Override protected void defineSynchedData(net.minecraft.network.syncher.SynchedEntityData.Builder b) { super.defineSynchedData(b); b.define(MEND, 0); }
+	public float poised() { return this.entityData.get(MEND) % 1000 / 100f; }
+	public int plight() { return this.entityData.get(MEND) / 1000; }
+	private void mend() { int n = (int) Math.round(this.poise / this.limit * 50) * 2 + 1000 * (this.staggered > 0 ? DAZED : this.shield > 0 ? WARDED : this.exposed > 0 ? SOLD : 0); if (n != this.entityData.get(MEND)) this.entityData.set(MEND, n); }
 
 	public PotzBoss(EntityType<? extends PotzBoss> type, Level level) {
 		super(type, level); this.setPersistenceRequired(); this.bar.setColor(color(Ruins.get(this.spec.index()).color())); this.bar.setDarkenScreen(true); this.bar.setPlayBossMusic(true); this.bar.setName(this.getType().getDescription());
@@ -77,7 +85,7 @@ public class PotzBoss extends PotzMob {
 	@Override
 	protected void customServerAiStep(ServerLevel level) {
 		if (this.home == null) this.home = this.position();
-		if (this.shield > 0) { this.shield--; return; }
+		this.mend(); if (this.shield > 0) { this.shield--; return; }
 		super.customServerAiStep(level);
 		List<ServerPlayer> near = this.fighters(level); this.balance(level); this.greet(near);
 		long now = level.getGameTime(); if (this.seen >= 0 && now - this.seen > 100 && (this.age > 0 || this.getHealth() < this.getMaxHealth())) { this.setHealth(this.getMaxHealth()); this.phase = 0; this.age = 0; this.removeEffect(MobEffects.SPEED); this.poise = 0; this.limit = 100; this.spent = false; this.finale = 0; this.met.clear(); }
@@ -115,8 +123,6 @@ public class PotzBoss extends PotzMob {
 		if (this.staggered > 0) { this.staggered--; if (this.spec.is("fly")) this.setDeltaMovement(0, this.onGround() ? 0 : -.16, 0); if (this.staggered == 0) { this.pause(24); Fx.sound(level, this.position(), SoundEvents.RAVAGER_ROAR, 1.6f, .7f); } } // quien vuela baja planeando
 		else if (this.busy && this.idle()) { this.busy = false; if (this.opening > 0) { this.exposed = this.opening; this.opening = 0; Vfx.aura(level, this, this.getBbWidth() * .7 + .2, this.getBbHeight(), 0xffd040, 0xfff4c0, this.exposed); Fx.sound(level, this.position(), SoundEvents.AMETHYST_BLOCK_CHIME, 1.6f, .6f); } }
 		else if (this.exposed > 0) { this.exposed--; this.getNavigation().stop(); if (this.spec.is("fly")) this.setDeltaMovement(this.getDeltaMovement().scale(.75)); }
-		int n = this.staggered > 0 ? 6 : Math.min(5, (int) (this.poise / this.limit * 6)); if (n == this.pips) return; this.pips = n; var name = this.label();
-		if (n == 6) name.append("  ").append(Component.translatable("potz.boss.broken").withStyle(net.minecraft.ChatFormatting.GOLD)); else if (n > 0) name.append("  ").append(Component.literal("◆".repeat(n)).withStyle(net.minecraft.ChatFormatting.GOLD)).append(Component.literal("◇".repeat(5 - n)).withStyle(net.minecraft.ChatFormatting.DARK_GRAY)); this.bar.setName(name);
 	}
 	/** Tras un mazazo o un giro largo queda vendido un momento. */
 	private static int recovery(Powers.Power p) { return p.style() == Powers.SLAM ? 28 : p.style() == Powers.SPIN && p.windup() >= 18 ? 34 : 0; }

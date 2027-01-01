@@ -269,6 +269,7 @@ def text():
     import lore; lore.check(); [d.update({k: v[j] for k, *v in lore.TEXT}) for j, d in enumerate((es, en))]  # epítetos y consejos de jefes
     for w, e, n in ABIL: es[f'item.potz.{w}.ability'] = e; en[f'item.potz.{w}.ability'] = n
     for t, e, n in SETB: es[f'set.potz.{t}'] = e; en[f'set.potz.{t}'] = n
+    for d in (es, en): d.update({'beast.potz.' + k[16:-5]: re.sub(r'^\D+\d+\. ', '', v) for k, v in list(d.items()) if k.startswith('quest.potz.hunt_') and k.endswith('.desc')})  # el bestiario usa el mismo consejo que la misión de caza
     for l in ('es_es', 'es_mx', 'es_ar', 'es_cl', 'es_uy', 'es_ve', 'es_ec'): J(A + f'lang/{l}.json', es)
     J(A + 'lang/en_us.json', en); return len(Q)
 PLACES = dungeons.ALL + dungeons2.FIRST + dungeons3.SECOND + myths.SHRINES; WORLDS = realms.REALMS + realms2.NEW

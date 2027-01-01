@@ -30,6 +30,7 @@ import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
@@ -61,15 +62,15 @@ public final class Tower {
 		public Key(Properties p) { super(p); }
 		@Override public InteractionResult use(Level level, Player who, InteractionHand hand) {
 			if (!(who instanceof ServerPlayer p)) return InteractionResult.SUCCESS; if (Realms.of(level) >= 0 || in(level)) return InteractionResult.FAIL; int best = Quests.count(p, "tower:best") / 10 * 10;
-			Panel.open(p, Component.translatable("potz.ui.tower"), 3, m -> { m.set(4, Panel.icon(Content.item("tower_key"), Panel.t("potz.ui.tower.best", Quests.count(p, "tower:best")), Panel.t("potz.tower.rules1"), Panel.t("potz.tower.rules2"), Panel.t("potz.tower.rules3")));
-				int n = 0; for (int f = Math.max(0, best - 60); f <= best; f += 10) { int from = f; m.set(10 + n++, Panel.icon(f == 0 ? Items.OAK_DOOR : Items.IRON_DOOR, Panel.t("potz.tower.from", f + 1), Panel.t("potz.rank.party")), (q, r) -> { if (!Gear.pay(q, Map.of(Content.item("tower_key"), 1))) { Panel.deny(q); return; } q.closeContainer(); start(q, from); }); } }); return InteractionResult.SUCCESS;
+			Desk.open(p, Desk.CARDS, Component.translatable("potz.ui.tower"), "", 0xA070F0, d -> { d.note = Component.empty().append(Desk.t("potz.ui.tower.best", Quests.count(p, "tower:best"))).append(" · ").append(Desk.t("potz.rank.party"));
+				for (int f = Math.max(0, best - 60); f <= best; f += 10) { int from = f; d.add(new Desk.Entry("f" + f, new ItemStack(f == 0 ? Items.OAK_DOOR : Items.IRON_DOOR), Desk.t("potz.tower.floor", f + 1), best > 0 ? List.of() : List.of(Desk.t("potz.tower.rules1"), Desk.t("potz.tower.rules2"), Desk.t("potz.tower.rules3")), Desk.t("potz.desk.enter"), 0, Herald.floor(f + 1), true), q -> { if (!Gear.pay(q, Map.of(Content.item("tower_key"), 1))) { Desk.deny(q); return; } Desk.close(q); start(q, from); }); } }); return InteractionResult.SUCCESS;
 		}
 	}
 	/** Umbral entre pisos. */
 	public static final class Gate extends Block {
 		public Gate(BlockBehaviour.Properties p) { super(p); }
 		@Override protected InteractionResult useWithoutItem(BlockState s, Level l, BlockPos pos, Player who, BlockHitResult h) {
-			if (who instanceof ServerPlayer p && in(l)) { Run r = of(p); if (r == null) Realms.leave(p, false); else Panel.open(p, Component.translatable("potz.tower.floor", r.floor), 3, m -> { m.set(11, Panel.icon(Items.LADDER, Panel.t("potz.tower.up", r.floor + 1), Panel.t("potz.tower.up.hint")), (q, x) -> { q.closeContainer(); if (!r.fighting) r.climb(); }); m.set(15, Panel.icon(Items.OAK_DOOR, Panel.t("potz.tower.out"), Panel.t("potz.tower.out.hint")), (q, x) -> { q.closeContainer(); r.drop(q); }); }); } return InteractionResult.SUCCESS;
+			if (who instanceof ServerPlayer p && in(l)) { Run r = of(p); if (r == null) Realms.leave(p, false); else Desk.open(p, Desk.CARDS, Component.translatable("potz.tower.clear", r.floor), "", 0xA070F0, d -> { d.add(new Desk.Entry("up", new ItemStack(Items.LADDER), Desk.t("potz.tower.up", r.floor + 1), List.of(Desk.t("potz.tower.up.hint")), Desk.t("potz.desk.climb"), 0, Herald.floor(r.floor + 1), true), q -> { Desk.close(q); if (!r.fighting) r.climb(); }); d.add(new Desk.Entry("out", new ItemStack(Items.OAK_DOOR), Desk.t("potz.tower.out"), List.of(Desk.t("potz.tower.out.hint")), Desk.t("potz.desk.leave"), 0, 0, true), q -> { Desk.close(q); r.drop(q); }); }); } return InteractionResult.SUCCESS;
 		}
 	}
 
@@ -106,7 +107,7 @@ public final class Tower {
 			if (lord) { int rank = Math.min(9, f / 5 - 1); List<Ruins.Site> ok = Ruins.ALL.stream().filter(s -> s.rank() == rank).toList(); this.boss = Siege.event(this.l, ok.get(rnd.nextInt(ok.size())).boss(), this.c.add(0, .1, 8), this.c); if (this.boss != null) { this.boss.over = Math.max(0, f - 50) * .02; this.alive.add(this.boss); } }
 			else { List<Horde.Band> ok = Horde.BANDS.stream().filter(b -> b.tier() <= tier && b.tier() >= tier - 1).toList(); Horde.Band b = ok.get(rnd.nextInt(ok.size())); int q = Math.min(16, 5 + f / 6 + 2 * (n - 1)); if (this.rule == Rule.SWARM) q = q * 8 / 5; if (this.rule == Rule.GIANTS) q = Math.max(2, q / 3);
 				for (int i = 0; i < q; i++) { double a = i * 6.283 / q; PotzMob m = Horde.make(this.l, b.mobs().get(rnd.nextInt(b.mobs().size())), this.c.add(Math.cos(a) * 12, .1, Math.sin(a) * 12), false); if (m == null) continue; tune(m, Attributes.MAX_HEALTH, hp); tune(m, Attributes.ATTACK_DAMAGE, dmg); if (this.rule == Rule.GIANTS) tune(m, Attributes.SCALE, .5); m.setHealth(m.getMaxHealth()); this.alive.add(m); } }
-			this.total = Math.max(1, this.alive.size()); this.bar.setName(Component.translatable("potz.horde.tower", this.floor)); for (ServerPlayer p : this.players()) { this.bar.addPlayer(p); Realms.title(p, Component.translatable("potz.tower.floor", f), Component.translatable("potz.tower.rule." + this.rule.name().toLowerCase(java.util.Locale.ROOT)), 5, 50, 15); } Fx.sound(this.l, this.c, lord ? SoundEvents.WITHER_SPAWN : SoundEvents.RAID_HORN.value(), 3, .8f);
+			this.total = Math.max(1, this.alive.size()); this.bar.setName(Component.translatable("potz.horde.tower", this.floor, Herald.floor(this.floor))); for (ServerPlayer p : this.players()) { this.bar.addPlayer(p); Herald.show(p, lord ? Herald.HORDE : Herald.PLACE, Component.translatable("potz.ui.tower"), Component.translatable("potz.tower.floor", f), this.rule == Rule.NONE && this.boss != null ? Component.translatable("potz.sign.boss", this.boss.getType().getDescription()) : Component.translatable("potz.tower.rule." + this.rule.name().toLowerCase(java.util.Locale.ROOT)), Herald.floor(f), lord ? 0xFF4A38 : 0xA070F0, new ItemStack(Content.item("tower_key"))); } Fx.sound(this.l, this.c, lord ? SoundEvents.WITHER_SPAWN : SoundEvents.RAID_HORN.value(), 3, .8f);
 		}
 		private static void tune(PotzMob m, net.minecraft.core.Holder<net.minecraft.world.entity.ai.attributes.Attribute> a, double v) { var i = m.getAttribute(a); if (i != null && v != 0) i.addPermanentModifier(new AttributeModifier(Potz.id("tower"), Math.max(-.8, v), AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL)); }
 
@@ -129,7 +130,7 @@ public final class Tower {
 		private void won(List<ServerPlayer> ps) {
 			this.fighting = false; this.boss = null; this.bar.removeAllPlayers(); int f = this.floor, tier = Math.min(4, f / 8); this.l.setBlockAndUpdate(this.o, Content.block("tower_gate").defaultBlockState()); Fx.sound(this.l, this.c, SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, 2, 1.1f); Vfx.pillar(this.l, this.c, 1.2, 24, 0xc080ff, 0xffffff, 60);
 			for (ServerPlayer p : ps) { if (!p.isAlive()) continue; Quests.atLeast(p, "tower:best", f); Quests.bump(p, "floors:*", 1); p.heal(p.getMaxHealth() * .35f); p.setTicksFrozen(0); p.giveExperiencePoints(30 + 14 * f); Gear.give(p, "hunter_mark", 1 + f / 6); if (f % 2 == 0) Gear.give(p, Content.RAW[tier], 3 + tier);
-				if (f % 5 == 0) { Gear.give(p, "hunter_mark", 4); Gear.give(p, Content.TIERS[tier] + "_ingot", 3 + tier); Gear.give(p, "vital_elixir", 2); } if (f % 10 == 0) { Gear.give(p, "ascension_core", 1 + f / 30); p.sendSystemMessage(Component.translatable("potz.tower.check", f).withStyle(ChatFormatting.GOLD)); } Realms.title(p, Component.translatable("potz.tower.clear", f), Component.translatable("potz.tower.gate"), 5, 50, 15); }
+				if (f % 5 == 0) { Gear.give(p, "hunter_mark", 4); Gear.give(p, Content.TIERS[tier] + "_ingot", 3 + tier); Gear.give(p, "vital_elixir", 2); } if (f % 10 == 0) { Gear.give(p, "ascension_core", 1 + f / 30); p.sendSystemMessage(Component.translatable("potz.tower.check", f).withStyle(ChatFormatting.GOLD)); } Herald.show(p, Herald.WON, Component.translatable("potz.ui.tower"), Component.translatable("potz.tower.clear", f), Component.translatable("potz.tower.gate"), 0, 0xFFD868, new ItemStack(Content.item("tower_key"))); }
 		}
 		/** Saca a un jugador de la Torre. */
 		void drop(ServerPlayer p) { this.party.remove(p.getUUID()); this.bar.removePlayer(p); if (in(p.level())) Realms.leave(p, false); if (this.party.isEmpty()) { this.close(); RUNS.remove(this); } }

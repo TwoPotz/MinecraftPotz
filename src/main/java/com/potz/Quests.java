@@ -55,6 +55,15 @@ public final class Quests {
 		static final StreamCodec<RegistryFriendlyByteBuf, Progress> STREAM = StreamCodec.composite(ByteBufCodecs.map(HashMap::new, ByteBufCodecs.STRING_UTF8, ByteBufCodecs.VAR_INT), p -> new HashMap<>(p.counters), ByteBufCodecs.collection(HashSet::new, ByteBufCodecs.STRING_UTF8), p -> new HashSet<>(p.claimed), Progress::new);
 		public int get(String key) { return this.counters.getOrDefault(key, 0); }
 	}
+	/** Fija o suelta una misión en pantalla. */
+	public record Pin(String id) implements CustomPacketPayload {
+		public static final Type<Pin> TYPE = new Type<>(Potz.id("pin"));
+		static final StreamCodec<RegistryFriendlyByteBuf, Pin> CODEC = StreamCodec.composite(ByteBufCodecs.stringUtf8(64), Pin::id, Pin::new);
+		@Override public Type<Pin> type() { return TYPE; }
+	}
+	/** Cuántas misiones se pueden llevar fijadas, encargos aparte. */
+	public static final int PINS = 3;
+	static boolean pin(ServerPlayer p, String id) { if (!ALL.containsKey(id)) return false; boolean on = count(p, "pin:" + id) > 0; if (!on && (of(p).claimed().contains(id) || ALL.keySet().stream().filter(k -> count(p, "pin:" + k) > 0).count() >= PINS)) return false; set(p, "pin:" + id, on ? 0 : 1); return true; }
 	/** Petición de reclamar una misión; "*" reclama todas las listas. */
 	public record Claim(String id) implements CustomPacketPayload {
 		public static final Type<Claim> TYPE = new Type<>(Potz.id("claim"));
@@ -105,7 +114,7 @@ public final class Quests {
 	public static boolean claim(ServerPlayer p, String id) {
 		if (id.equals("*")) { boolean any = false; for (Quest q : List.copyOf(ALL.values())) if (ready(of(p), q)) any |= claim(p, q.id()); return any; }
 		Quest q = ALL.get(id); Progress o = of(p); if (q == null || !ready(o, q)) return false;
-		Set<String> c = new HashSet<>(o.claimed); c.add(id); p.setAttached(PROGRESS, new Progress(o.counters, Set.copyOf(c)));
+		Set<String> c = new HashSet<>(o.claimed); c.add(id); p.setAttached(PROGRESS, new Progress(o.counters, Set.copyOf(c))); set(p, "pin:" + id, 0);
 		for (Reward r : q.rewards()) { int left = r.count(); var item = BuiltInRegistries.ITEM.getValue(r.item()); while (left > 0) { ItemStack s = new ItemStack(item, Math.min(left, item.getDefaultMaxStackSize())); left -= s.getCount(); if (!p.addItem(s)) p.drop(s, false, net.minecraft.util.Prediction.SERVER_ONLY); } }
 		p.giveExperiencePoints(q.xp()); p.level().playSound(null, p.blockPosition(), SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, SoundSource.PLAYERS, .5f, 1.3f);
 		if (q.type().equals("kill") && q.count() == 1 && q.chapter() < 9 && id.startsWith("boss_")) p.sendSystemMessage(Component.translatable("potz.quest.new", Component.translatable("chapter.potz." + (q.chapter() + 1))).withStyle(net.minecraft.ChatFormatting.LIGHT_PURPLE));
@@ -126,7 +135,7 @@ public final class Quests {
 	}
 
 	static void register() {
-		PayloadTypeRegistry.serverboundPlay().register(Claim.TYPE, Claim.CODEC); ServerPlayNetworking.registerGlobalReceiver(Claim.TYPE, (c, ctx) -> claim(ctx.player(), c.id()));
+		PayloadTypeRegistry.serverboundPlay().register(Pin.TYPE, Pin.CODEC); ServerPlayNetworking.registerGlobalReceiver(Pin.TYPE, (c, ctx) -> { if (!pin(ctx.player(), c.id())) Desk.deny(ctx.player()); }); PayloadTypeRegistry.serverboundPlay().register(Claim.TYPE, Claim.CODEC); ServerPlayNetworking.registerGlobalReceiver(Claim.TYPE, (c, ctx) -> claim(ctx.player(), c.id()));
 		ServerPlayerEvents.JOIN.register(p -> { if (count(p, "joined") == 0) { set(p, "joined", 1); p.addItem(new ItemStack(Content.item("quest_book"))); } });
 		ServerLivingEntityEvents.AFTER_DEATH.register((e, src) -> {
 			if (!(e instanceof PotzMob m) || e instanceof PotzBoss || e instanceof Companion || e instanceof Townsfolk) return; ServerPlayer p = src.getEntity() instanceof ServerPlayer q ? q : src.getEntity() instanceof Companion c ? c.owner() : null; if (p == null) return; if (p != src.getEntity()) bump(p, "pet_kill:*", 1);
@@ -138,7 +147,7 @@ public final class Quests {
 		ServerTickEvents.END_SERVER_TICK.register(server -> { for (ServerPlayer p : server.getPlayerList().getPlayers()) if ((p.tickCount + p.getId()) % 20 == 0 && p.isAlive()) {
 			Map<Identifier, Integer> have = new HashMap<>(); var inv = p.getInventory(); for (int i = 0; i < inv.getContainerSize(); i++) { ItemStack s = inv.getItem(i); if (s.isEmpty()) continue; Identifier id = BuiltInRegistries.ITEM.getKey(s.getItem()); if (wanted.contains(id)) have.merge(id, s.getCount(), Integer::sum); }
 			have.forEach((id, n) -> atLeast(p, "item:" + id, n));
-			int d = Realms.of(p.level()) >= 0 ? -1 : dungeonAt(p.level(), p.blockPosition()); Integer was = INSIDE.put(p, d); if (d >= 0 && (was == null || was != d)) { atLeast(p, "visit:" + Ruins.get(d).id(), 1); Horde.ambush(p, d); Realms.title(p, Component.translatable("dungeon.potz." + d), Component.translatable("entity.potz." + Ruins.get(d).boss()), 10, 50, 20); p.level().playSound(null, p.blockPosition(), SoundEvents.AMBIENT_CAVE.value(), SoundSource.AMBIENT, 2, .6f); }
+			int d = Realms.of(p.level()) >= 0 ? -1 : dungeonAt(p.level(), p.blockPosition()); Integer was = INSIDE.put(p, d); if (d >= 0 && (was == null || was != d)) { atLeast(p, "visit:" + Ruins.get(d).id(), 1); Horde.ambush(p, d); Ruins.Site at = Ruins.get(d); Herald.place(p, at, Component.translatable(at.myth() ? "potz.sign.myth" : "potz.sign.ruin"), Component.translatable("dungeon.potz." + d), Component.translatable("potz.sign.boss", Component.translatable("entity.potz." + at.boss())), 0); p.level().playSound(null, p.blockPosition(), SoundEvents.AMBIENT_CAVE.value(), SoundSource.AMBIENT, 2, .6f); }
 			for (var c : EACH_SECOND) c.accept(p);
 		} });
 	}

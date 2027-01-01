@@ -97,7 +97,7 @@ public class QuestScreen extends Screen {
 		int by = lt + lh - 18, ry = by - 40; g.fill(dx, ry - 3, dx + dw, ry - 2, LINE); g.text(this.font, Component.translatable("potz.quest.rewards"), dx, ry + 1, GOLD); Component xp = Component.translatable("potz.quest.xp", q.xp()); if (this.font.width(xp) + this.font.width(Component.translatable("potz.quest.rewards")) + 8 < dw) g.text(this.font, xp, dx + dw - this.font.width(xp), ry + 1, OK);
 		for (int i = 0; i < q.rewards().size(); i++) { ItemStack s = icon(q.rewards().get(i).item()); s.setCount(q.rewards().get(i).count()); int ix = dx + i * 24; g.fill(ix, ry + 13, ix + 20, ry + 33, INK); g.item(s, ix + 2, ry + 15); g.itemDecorations(this.font, s, ix + 2, ry + 15); if (in(mx, my, ix, ry + 13, 20, 20)) g.setTooltipForNextFrame(this.font, s, mx, my); }
 		if (Quests.ready(p, q)) this.button(g, dx, by, dw, 14, Component.translatable("potz.quest.claim"), mx, my);
-		else { g.fill(dx, by, dx + dw, by + 14, INK); float f = p.claimed().contains(q.id()) ? 1 : q.type().equals("boss_time") ? 0 : Mth.clamp((float) p.get(Quests.key(q)) / q.count(), 0, 1); g.fill(dx + 1, by + 1, dx + 1 + (int) ((dw - 2) * f), by + 13, 0xFF3F6B48); g.centeredText(this.font, this.status(p, q), dx + dw / 2, by + 3, TEXT); }
+		else { int full = dw; if (this.pinnable(p, q)) { dw -= 48; this.button(g, dx + dw + 4, by, 44, 14, Component.translatable(p.get("pin:" + q.id()) > 0 ? "potz.hud.unpin.short" : "potz.hud.pin.short"), mx, my); } g.fill(dx, by, dx + dw, by + 14, INK); float f = p.claimed().contains(q.id()) ? 1 : q.type().equals("boss_time") ? 0 : Mth.clamp((float) p.get(Quests.key(q)) / q.count(), 0, 1); g.fill(dx + 1, by + 1, dx + 1 + (int) ((dw - 2) * f), by + 13, 0xFF3F6B48); g.centeredText(this.font, this.status(p, q), dx + dw / 2, by + 3, TEXT); dw = full; }
 	}
 
 	/** Escribe el detalle de una misión y devuelve dónde acaba; con g nulo solo mide. */
@@ -136,8 +136,10 @@ public class QuestScreen extends Screen {
 		if (in(mx, my, this.px + 4, this.listTop(), this.left - 6, this.listHeight())) { chapter = Mth.clamp((int) ((my - this.listTop() + side) / RH), 0, CHAPTERS - 1); this.scroll = 0; picked = null; this.click(); return true; }
 		int lx = this.px + this.left; if (in(mx, my, lx, this.listTop(), this.mid - 6, this.listHeight())) { List<Quest> l = this.sorted(p); int i = (int) ((my - this.listTop() + this.scroll) / 24); if (i < l.size()) { picked = l.get(i).id(); this.click(); return true; } }
 		int dx = lx + this.mid + 5, dw = this.px + this.pw - lx - this.mid - 14; if (picked != null && in(mx, my, dx, this.listTop() + this.listHeight() - 18, dw, 14) && Quests.ready(p, Quests.ALL.get(picked))) { this.send(picked); return true; }
+		if (picked != null && this.pinnable(p, Quests.ALL.get(picked)) && in(mx, my, dx + dw - 44, this.listTop() + this.listHeight() - 18, 44, 14)) { ClientPlayNetworking.send(new Quests.Pin(picked)); this.click(); return true; }
 		return super.mouseClicked(e, twice);
 	}
+	private boolean pinnable(Progress p, Quest q) { return !p.claimed().contains(q.id()) && Quests.unlocked(p, q) && !Quests.ready(p, q); }
 	private void send(String id) { ClientPlayNetworking.send(new Quests.Claim(id)); this.click(); }
 	private void click() { this.minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1)); }
 	@Override public boolean mouseScrolled(double x, double y, double dx, double dy) { if (guide) { this.pages.wheel(x < this.px + this.left, dy); return true; } if (x < this.px + this.left) side = Mth.clamp(side - dy * RH * 2, 0, this.sideMax()); else if (x >= this.px + this.left + this.mid) this.read -= dy * 10; else this.scroll -= dy * 24; return true; }

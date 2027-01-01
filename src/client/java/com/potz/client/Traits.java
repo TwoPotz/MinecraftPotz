@@ -19,6 +19,8 @@ final class Traits {
 	final Plan plan; final End end; final boolean air, shamble, knight, skittish, grace, armed, shield, bow, insect, mage, beast, folded, rooted, boss, pound;
 	/** weight: 0 ligero, 1 coloso. flap: radianes por tick. */
 	final float weight, size, flap, stride, leg, reach;
+	/** Lo más deprisa que mueve las patas, en radianes por tick: una pierna es un péndulo, y cuanto más larga, más tarda en volver. */
+	final float cadence;
 	/** Carácter propio de cada jefe, de 0 a 1: reparte ritmos y gestos para que dos cuerpos iguales no se muevan igual. */
 	final float seed;
 
@@ -31,10 +33,11 @@ final class Traits {
 		float broad = body != null && body.solid() ? (body.hi[0] - body.lo[0]) / 20 : .5f; this.weight = this.skittish || this.grace ? .05f : Mth.clamp((this.size - 1.4f) / 6 + (broad - .5f) * .8f, 0, 1);
 		this.armed = k.has("weapon") && k.get("weapon").up != null && k.get("weapon").up.name.startsWith("right"); this.shield = k.has("shield"); this.bow = k.has("weapon") && !this.armed && (id.equals("centaur") || id.equals("chiron") || id.equals("medusa")); this.mage = s.is("kite") && !this.bow;
 		this.insect = id.contains("wasp") || id.contains("honey"); this.beast = !k.has("right_arm"); this.folded = k.has("wing_r") && !this.air; this.pound = this.plan == Plan.BIPED && !this.armed && this.weight > .4f;
-		this.flap = this.insect ? 1.05f : id.contains("moth") ? .48f : id.contains("bat") ? .62f : Mth.clamp(.5f / Mth.sqrt(Math.max(.6f, s.w() * s.scale())), .1f, .55f);
+		this.flap = this.insect ? .7f : id.contains("moth") ? .32f : id.contains("bat") ? .4f : Mth.clamp(.36f / Mth.sqrt(Math.max(.6f, s.w() * s.scale())), .075f, .36f);
 		Skeleton.Node l = k.get(legs ? "right_leg" : "leg0"); this.leg = l == null ? 12 : Math.max(4, Math.min(24, 24 - l.y())); float px = s.scale() / 16;
 		this.reach = this.plan == Plan.QUAD ? Mth.lerp(this.weight, .75f, .42f) : this.plan == Plan.BIPED ? Mth.lerp(this.weight, .82f, .55f) : .5f;
 		this.stride = px * switch (this.plan) { case BIPED, QUAD, MIMIC -> 4 * this.leg * Mth.sin(this.reach); case SPIDER -> 26; case SERPENT -> 40; case CHESS, IDOL -> 34; default -> 60; };
+		this.cadence = Mth.clamp(.25f / Mth.sqrt(Math.max(.2f, this.leg * px) / .75f), .15f, .26f) * (this.plan == Plan.SERPENT || this.plan == Plan.CHESS || this.plan == Plan.IDOL || this.plan == Plan.MIMIC ? .75f : 1);
 		this.end = this.plan == Plan.SPIDER ? End.CURL : HARD.contains(id) ? End.CRUMBLE : this.plan == Plan.QUAD || this.plan == Plan.MIMIC ? this.air ? End.TUMBLE : End.BUCKLE : this.plan == Plan.FLYER ? End.TUMBLE : this.plan == Plan.CORE || this.plan == Plan.JELLY || s.is("burst") ? End.BURST : this.plan == Plan.SERPENT || this.plan == Plan.WORM || this.plan == Plan.PLANT ? End.WILT
 			: this.plan == Plan.FLOATER || this.air || this.grace ? End.DISSOLVE : this.plan == Plan.BIPED ? End.FALL : End.CRUMBLE;
 	}

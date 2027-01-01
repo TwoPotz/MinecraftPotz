@@ -236,7 +236,7 @@ public class PotzMob extends Monster {
 	private int blow, ready; private LivingEntity aim;
 	/** Empieza un golpe si no hay otro gesto en marcha. El daño llega a los {@link Spec#beat} ticks y solo si la presa sigue a mano. */
 	boolean strike(LivingEntity t) {
-		if (this.blow > 0 || this.castLeft > 0 || this.stunned > 0 || this.tickCount < this.ready) return false; this.aim = t; this.blow = this.spec.beat(); this.ready = this.tickCount + Math.max(20, this.blow * 2 + 6);
+		if (this.blow > 0 || this.castLeft > 0 || this.stunned > 0 || this.tickCount < this.ready) return false; this.aim = t; this.blow = this.spec.beat(); this.ready = this.tickCount + Math.max(20, Math.round(this.blow * 2.6f));
 		this.swing(net.minecraft.world.InteractionHand.MAIN_HAND, net.minecraft.world.item.component.SwingAnimation.DEFAULT); return true;
 	}
 	private void land(ServerLevel level) {

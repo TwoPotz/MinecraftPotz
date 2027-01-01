@@ -146,7 +146,7 @@ public class PotzTour implements FabricClientGameTest {
 		for (int r : range("POTZ_N", 50)) {
 			w.getServer().runCommand("gamemode survival @a"); w.getServer().runCommand("effect give @a minecraft:resistance 9999 4 true"); w.getServer().runCommand("effect give @a minecraft:regeneration 9999 9 true");
 			w.getServer().runOnServer(s -> { ServerPlayer p = me(s); ServerLevel l = s.overworld(); if (p.level() != l) this.bad.add("no volvió antes de " + r); if (r % 10 == 9) for (String b : Spec.BOSSES) Quests.atLeast(p, "kill:" + b, 1);
-				l.setBlockAndUpdate(altar, Content.ALTAR.defaultBlockState().setValue(Altar.REALM, r).setValue(Altar.CHARGED, true)); p.teleportTo(3.5, -60, 5.5); l.getBlockState(altar).useWithoutItem(l, p, new BlockHitResult(Vec3.atCenterOf(altar), Direction.UP, altar, false)); if (p.containerMenu instanceof com.potz.Panel m) m.press(11, false); });
+				l.setBlockAndUpdate(altar, Content.ALTAR.defaultBlockState().setValue(Altar.REALM, r).setValue(Altar.CHARGED, true)); p.teleportTo(3.5, -60, 5.5); l.getBlockState(altar).useWithoutItem(l, p, new BlockHitResult(Vec3.atCenterOf(altar), Direction.UP, altar, false)); com.potz.Desk.press(p, "r0"); });
 			c.waitTicks(150);
 			w.getServer().runOnServer(s -> {
 				ServerPlayer p = me(s); ServerLevel realm = Realms.level(s, r); if (p.level() != realm) { this.bad.add("no cruzó a " + r); return; } if (s.overworld().getBlockState(altar).getValue(Altar.CHARGED)) this.bad.add("altar sin gastar " + r);

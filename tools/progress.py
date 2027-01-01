@@ -115,6 +115,124 @@ potz.where.weavers|Bosques, bosques oscuros y selvas|Forests, dark forests and j
 potz.where.blood|Cualquier bioma, y sobre todo el Bosque Carmesí del Nether|Any biome, and above all the Nether's Crimson Forest
 potz.where.nether|El Nether|The Nether
 potz.where.end|El End|The End
+potz.where.damp|Bosques oscuros, pantanos y taigas|Dark forests, swamps and taigas
+potz.where.banks|Playas, ríos y pantanos|Beaches, rivers and swamps
+potz.where.dunes|Desiertos y badlands|Deserts and badlands
+potz.where.vines|Selvas, pantanos y cuevas frondosas|Jungles, swamps and lush caves
+potz.where.arena|Llanuras, badlands y sabanas|Plains, badlands and savannas
+potz.where.groves|Bosques y arboledas de cerezos|Forests and cherry groves
+potz.where.stone|Montañas, costas de piedra y desiertos|Mountains, stony shores and deserts
+potz.where.wilds|Bosques, selvas, taigas y pantanos|Forests, jungles, taigas and swamps
+potz.where.marsh|Pantanos y manglares|Swamps and mangroves
+potz.where.warped|El Bosque Distorsionado del Nether|The Nether's Warped Forest
+potz.where.basalt|Los Deltas de Basalto del Nether|The Nether's Basalt Deltas
+potz.sign.ruin|Entras en una ruina|You enter a ruin
+potz.sign.myth|Entras en un santuario griego|You enter a Greek shrine
+potz.sign.realm|Cruzas el velo|You cross the veil
+potz.sign.boss|Jefe: %s|Boss: %s
+potz.sign.wakes|Despierta para enfrentarte|It wakes to face you
+potz.sign.fallen|Ha caído|Has fallen
+potz.sign.horde|Una horda viene a por ti|A horde is coming for you
+potz.sign.waves|%s oleadas · Capitán: %s|%s waves · Captain: %s
+potz.sign.spoils|Has aguantado. El botín es tuyo|You held out. The spoils are yours
+potz.sign.siege|Asedio|Siege
+potz.sign.level.0|Fácil|Easy
+potz.sign.level.1|Media|Medium
+potz.sign.level.2|Difícil|Hard
+potz.sign.level.3|Mortal|Deadly
+potz.sign.level.4|Pesadilla|Nightmare
+potz.bar.phase|Fase %s de 3|Phase %s of 3
+potz.bar.poise|Postura|Poise
+potz.bar.dazed|¡Aturdido! Golpea ahora|Dazed! Strike now
+potz.bar.sold|Está vendido: pégale|It is open: hit it
+potz.bar.warded|Cambia de fase: no recibe daño|Changing phase: takes no damage
+potz.bar.style.1|¡Golpe al suelo! Aléjate|Ground slam! Get away
+potz.bar.style.2|¡Hechizo! No te quedes quieto|Spell! Keep moving
+potz.bar.style.3|¡Giro! Retrocede|Spin! Back off
+potz.bar.style.4|¡Embestida! Hazte a un lado|Charge! Sidestep
+potz.bar.style.5|¡Rugido! Prepárate|Roar! Brace yourself
+potz.bar.style.6|En guardia: pégale por la espalda|On guard: hit its back
+potz.bar.style.7|Bajo tierra: no te pares|Underground: keep moving
+potz.hud.title|Interfaz|Interface
+potz.hud.boss|Barra de jefe y horda|Boss and horde bar
+potz.hud.sign|Rótulos de ruina y horda|Ruin and horde titles
+potz.hud.track|Encargos y misiones fijadas|Pinned contracts and quests
+potz.hud.skill|Habilidad del arma|Weapon ability
+potz.hud.rescue|Rescate de compañeros|Teammate rescue
+potz.hud.off|Oculto|Hidden
+potz.hud.how|Arrástralo a su sitio · Rueda: tamaño|Drag it into place · Wheel: size
+potz.hud.hide|Ocultar|Hide
+potz.hud.show|Mostrar|Show
+potz.hud.reset|Restablecer|Reset
+potz.hud.done|Listo|Done
+potz.hud.pin|Fijar en pantalla|Pin to screen
+potz.hud.unpin|Quitar de la pantalla|Unpin from screen
+potz.hud.pin.short|Fijar|Pin
+potz.hud.unpin.short|Soltar|Unpin
+potz.hud.ready|¡Listo para cobrar!|Ready to claim!
+potz.hud.use|Lista: clic derecho|Ready: right click
+potz.beast.title|Bestiario|Bestiary
+potz.beast.count|%s de %s descubiertos|%s of %s discovered
+potz.beast.tab.0|Criaturas|Creatures
+potz.beast.tab.1|Jefes|Bosses
+potz.beast.tab.2|Mitos|Myths
+potz.beast.keys|WASD o clic: elegir · Rueda: bajar · ESC: volver|WASD or click: choose · Wheel: scroll · ESC: back
+potz.beast.tip|Consejo:|Tip:
+potz.beast.ruins|Ruinas:|Ruins:
+potz.beast.won|Vencido:|Defeated:
+potz.beast.ranks|%s (en heroico %s, en mítico %s)|%s (heroic %s, mythic %s)
+potz.beast.best|Mejor tiempo:|Best time:
+potz.beast.power|Poder:|Power:
+potz.beast.stats|%s de vida, %s de daño|%s health, %s damage
+potz.beast.drops|Suelta:|Drops:
+potz.beast.origin|El Trono, con la Llave del Origen|The Throne, with the Origin Key
+potz.beast.locked|Véncelo una vez para completar su página.|Defeat it once to complete its page.
+potz.desk.keys|ESC: cerrar|ESC: close
+potz.desk.close|Cerrar|Close
+potz.desk.wheel|Rueda: ver más|Wheel: see more
+potz.desk.see|Ver encargos|See contracts
+potz.desk.heard|Entendido|Understood
+potz.desk.enter|Entrar|Enter
+potz.desk.climb|Subir|Climb
+potz.desk.leave|Salir|Leave
+potz.desk.take|Quitar|Take off
+potz.desk.put|Poner|Put on
+potz.forge.yours|Tu equipo|Your gear
+potz.forge.none|No llevas armas, armaduras, joyas ni silbatos.|You carry no weapons, armor, jewels or whistles.
+potz.forge.level|Nivel %s de %s|Level %s of %s
+potz.forge.now|Da ahora|Gives now
+potz.forge.gain|Al mejorar|When upgraded
+potz.forge.cost|Cuesta|Costs
+potz.forge.up|Mejorar a +%s|Upgrade to +%s
+potz.forge.lack|Te falta lo que sale en rojo|You lack what is shown in red
+potz.forge.damage|Daño del golpe y la habilidad|Hit and ability damage
+potz.forge.shot|Daño a distancia|Ranged damage
+potz.forge.petlife|Vida de la mascota|Pet health
+potz.forge.pethit|Daño de la mascota|Pet damage
+potz.forge.tack|Efecto de la pieza|Piece effect
+potz.pet.worn|Lleva puesto|Wearing
+potz.pet.bag|En tu bolsa|In your bag
+potz.pet.nobag|No llevas sillas, bardas ni collares. Los vende la Domadora.|You carry no saddles, barding or collars. The Tamer sells them.
+potz.pet.puthow|Clic para ponérselo|Click to put it on
+potz.shop.buy|Comprar|Buy
+potz.shop.buyfor|Comprar por %s|Buy for %s
+potz.shop.lack|Te faltan %s marcas|You need %s more marks
+potz.shop.vital_elixir|Cura al momento. Llévalo siempre a un jefe.|Heals at once. Always bring some to a boss.
+potz.shop.altar_core|Carga el altar de una ruina para llamar a su jefe.|Charges a ruin's altar to call its boss.
+potz.shop.horde_horn|Llama a una horda cuando tú quieras.|Calls a horde whenever you want.
+potz.shop.siege_banner|Plántalo en tu base para empezar un asedio: seis oleadas y mucho botín.|Plant it at your base to start a siege: six waves and plenty of loot.
+potz.shop.tower_key|Abre la Torre sin Fin. Se gasta al entrar.|Opens the Endless Tower. Used up on entry.
+potz.shop.ascension_core|Hace falta en la forja para pasar de +7.|Needed at the forge to go beyond +7.
+potz.shop.raw|Material para lingotes y para mejorar equipo de su nivel en la forja.|Material for ingots and for upgrading gear of its tier at the forge.
+potz.shop.golden_apple|La de siempre: regeneración y corazones extra.|The usual one: regeneration and extra hearts.
+potz.shop.enchanted_golden_apple|Resistencia, regeneración y muchos corazones extra.|Resistance, regeneration and many extra hearts.
+potz.shop.totem_of_undying|Te salva de morir una vez.|Saves you from death once.
+potz.shop.pet_saddle|Para montar a las mascotas grandes.|To ride large pets.
+potz.shop.pet_collar_fang|Tu mascota pega más fuerte.|Your pet hits harder.
+potz.shop.pet_collar_heart|Tu mascota se cura más deprisa.|Your pet heals faster.
+potz.shop.pet_collar_swift|Tu mascota corre más.|Your pet runs faster.
+potz.shop.pet_armor|Más vida y armadura para tu mascota. Cuanto mejor el material, más da.|More health and armor for your pet. The better the material, the more it gives.
+potz.shop.whistle|Llama a esta mascota para siempre: pelea a tu lado y se puede montar.|Calls this pet forever: it fights beside you and can be ridden.
 potz.contract.done|Encargo cumplido: %s. Pulsa %s para cobrarlo|Contract done: %s. Press %s to claim it
 potz.lodge.next|Tu siguiente ruina|Your next ruin
 potz.lodge.see|Ver misiones|See quests

@@ -95,13 +95,17 @@ public final class Pets {
 	/** Ventana del equipo: silla, barda y collar. */
 	static void equip(ServerPlayer p, ItemStack given) {
 		String id = id(given), pet = ((Whistle) given.getItem()).pet;
-		Panel.open(p, Component.translatable("entity.potz.pet_" + pet), 3, m -> {
-			ItemStack w = whistle(p, id); if (w.isEmpty()) return; NonNullList<ItemStack> l = tack(w); String[] n = {"saddle", "barding", "collar"}; int lv = Gear.level(w);
-			for (int i = 0; i < 3; i++) { int k = i; ItemStack s = l.get(i); boolean no = i == SADDLE && !MOUNTS.contains(pet); if (s.isEmpty()) m.set(12 + i, Panel.icon(net.minecraft.world.item.Items.STAINED_GLASS_PANE.gray(), Panel.t("potz.slot." + n[i]), Panel.t(no ? "potz.pet.nomount" : "potz.ui.empty"))); else m.set(12 + i, Panel.icon(s, null, List.of(Panel.t("potz.ui.takeoff"))), (q, r) -> { ItemStack x = whistle(q, id); NonNullList<ItemStack> o = tack(x); ItemStack was = o.get(k).copy(); if (was.isEmpty()) return; o.set(k, ItemStack.EMPTY); tack(x, o); Gear.give(q, was); refresh(q); m.redraw(); }); }
-			m.set(10, Panel.icon(w, null, List.of(Panel.t("potz.pet.info", lv, lv >= Gear.MAX ? "-" : w.getOrDefault(XP, 0) + "/" + need(lv)), Panel.t("potz.pet.forge"))));
-			m.set(16, Panel.icon(net.minecraft.world.item.Items.GOAT_HORN, Panel.t("potz.pet.call")), (q, r) -> { q.closeContainer(); call(q, whistle(q, id)); });
-			m.pick = (q, slot, s) -> { ItemStack x = whistle(q, id); if (!(s.getItem() instanceof Tack t) || t.slot == SADDLE && !MOUNTS.contains(pet) || x.isEmpty()) { Panel.deny(q); return; } NonNullList<ItemStack> o = tack(x); ItemStack old = o.get(t.slot).copy(); o.set(t.slot, s.copyWithCount(1)); s.shrink(1); tack(x, o); if (!old.isEmpty()) Gear.give(q, old); refresh(q); m.redraw(); };
+		Desk.open(p, Desk.PET, Component.translatable("entity.potz.pet_" + pet), "pet_" + pet, 0x80FF98, d -> {
+			ItemStack w = whistle(p, id); if (w.isEmpty()) return; NonNullList<ItemStack> l = tack(w); String[] n = {"saddle", "barding", "collar"}; int lv = Gear.level(w); d.note = Component.empty().append(Desk.t("potz.pet.info", lv, lv >= Gear.MAX ? "-" : w.getOrDefault(XP, 0) + "/" + need(lv))).append(" · ").append(Desk.t("potz.pet.forge"));
+			for (int i = 0; i < 3; i++) { int k = i; ItemStack s = l.get(i); boolean no = i == SADDLE && !MOUNTS.contains(pet); d.add(new Desk.Entry("s" + i, s.copy(), Desk.t("potz.slot." + n[i]), List.of(no ? Desk.t("potz.pet.nomount") : s.isEmpty() ? Desk.t("potz.ui.empty") : s.getHoverName()), Desk.t("potz.desk.take"), 0, 0, !s.isEmpty()), q -> { ItemStack x = whistle(q, id); NonNullList<ItemStack> o = tack(x); ItemStack was = o.get(k).copy(); if (was.isEmpty()) return; o.set(k, ItemStack.EMPTY); tack(x, o); Gear.give(q, was); refresh(q); }); }
+			for (int i = 0; i < p.getInventory().getContainerSize(); i++) { int k = i; ItemStack s = p.getInventory().getItem(i); if (s.getItem() instanceof Tack t && (t.slot != SADDLE || MOUNTS.contains(pet))) d.add(new Desk.Entry("i" + i, s.copy(), s.getHoverName(), List.of(Desk.t("potz.slot." + n[t.slot])), Desk.t("potz.desk.put"), 0, 0, true), q -> fit(q, id, q.getInventory().getItem(k))); }
+			d.add(new Desk.Entry("call", new ItemStack(net.minecraft.world.item.Items.GOAT_HORN), Desk.t("potz.pet.call"), List.of(), Desk.t("potz.pet.call"), 0, 0, true), q -> { Desk.close(q); call(q, whistle(q, id)); });
 		});
+	}
+	/** Le pone esa pieza y devuelve la que llevara. */
+	static boolean fit(ServerPlayer q, String id, ItemStack s) {
+		ItemStack x = whistle(q, id); if (!(s.getItem() instanceof Tack t) || x.isEmpty() || t.slot == SADDLE && !MOUNTS.contains(((Whistle) x.getItem()).pet)) { Desk.deny(q); return false; }
+		NonNullList<ItemStack> o = tack(x); ItemStack old = o.get(t.slot).copy(); o.set(t.slot, s.copyWithCount(1)); s.shrink(1); tack(x, o); if (!old.isEmpty()) Gear.give(q, old); refresh(q); return true;
 	}
 
 	static void register() {

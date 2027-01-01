@@ -21,7 +21,8 @@ import net.minecraft.world.phys.Vec3;
 /** El Origen: jefe secreto que solo responde a quien venció a los setenta. Pelea con los ataques de varios de ellos. */
 public final class Origin {
 	public static final String ID = "origin";
-	static final int INDEX = 70, COLOR = 0xfff0c8;
+	public static final int INDEX = 70;
+	static final int COLOR = 0xfff0c8;
 	private static final BlockPos THRONE = new BlockPos(8, Tower.Y, 100008);
 	private static final Vec3 C = Vec3.atBottomCenterOf(THRONE);
 	/** Sitio ficticio: le da color, rango y nivel sin contar entre las ruinas. */
@@ -48,7 +49,7 @@ public final class Origin {
 	/** Cruza con quien esté cerca. Si ya hay combate, se suma a él. */
 	public static boolean open(ServerPlayer p) {
 		ServerLevel l = p.level().getServer().getLevel(Tower.DIM); if (l == null) return false; boolean busy = !l.getEntitiesOfClass(PotzBoss.class, AABB.ofSize(C, 120, 90, 120), PotzBoss::isAlive).isEmpty() && !l.getPlayers(Origin::guest).isEmpty(); if (!busy) { for (PotzBoss b : l.getEntitiesOfClass(PotzBoss.class, AABB.ofSize(C, 120, 90, 120))) b.discard(); Tower.arena(l, THRONE, 8); }
-		int k = 0; for (ServerPlayer q : p.level().getPlayers(q -> q.isAlive() && !q.isSpectator() && q.distanceTo(p) < 12)) { Realms.remember(q); q.stopRiding(); q.teleport(new TeleportTransition(l, C.add(k++ * 1.4 - 2, 0, -13), Vec3.ZERO, 0, 0, TeleportTransition.PLAY_PORTAL_SOUND)); q.resetFallDistance(); Realms.title(q, Component.translatable("entity.potz.origin"), Component.translatable("boss.potz.origin.epithet"), 20, 80, 30); }
+		int k = 0; for (ServerPlayer q : p.level().getPlayers(q -> q.isAlive() && !q.isSpectator() && q.distanceTo(p) < 12)) { Realms.remember(q); q.stopRiding(); q.teleport(new TeleportTransition(l, C.add(k++ * 1.4 - 2, 0, -13), Vec3.ZERO, 0, 0, TeleportTransition.PLAY_PORTAL_SOUND)); q.resetFallDistance(); Herald.place(q, SITE, Component.translatable("boss.potz.origin.epithet"), Component.translatable("entity.potz.origin"), Component.translatable("potz.sign.wakes"), 0); }
 		if (busy) return true; Fx.sound(l, C, SoundEvents.END_PORTAL_SPAWN, 4, .5f); Fx.later(l, 80, () -> { if (l.getPlayers(Origin::guest).isEmpty()) return; Powers.bolt(l, C); Siege.event(l, ID, C.add(0, 3, 0), C); }); return true;
 	}
 	/** Al caer: cofre de la historia. El último acto se cuenta en el chat. */

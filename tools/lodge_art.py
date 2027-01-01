@@ -13,6 +13,7 @@ def _noise(n, seed):
         g = r.random((f, f)); q = np.arange(n) * f / n; i = q.astype(int); t = q - i; t = t * t * (3 - 2 * t); j = (i + 1) % f
         a = g[np.ix_(i, i)] * (1 - t)[None] + g[np.ix_(i, j)] * t[None]; b = g[np.ix_(j, i)] * (1 - t)[None] + g[np.ix_(j, j)] * t[None]; out += amp * (a * (1 - t)[:, None] + b * t[:, None]); amp *= .55
     return (out - out.min()) / (out.max() - out.min())
+def at2(a, c, k): return c + math.cos(a) * k, c + math.sin(a) * k
 def build(P, J, base):
     meta = {'texture': {'blur': True, 'clamp': False}}
     def put(name, im): P(base + name + '.png', im); J(base + name + '.png.mcmeta', meta)
@@ -34,6 +35,11 @@ def build(P, J, base):
     for i in range(4): a = i * math.pi / 2; D.polygon([at(a, 511), at(a + .035, 488), at(a, 462), at(a - .035, 488)], fill=255)
     s = im.resize((128, 128), Image.LANCZOS); put('mark', _img(np.asarray(s) / 255. * 1.5))
     im = im.resize((512, 512), Image.LANCZOS); v = np.asarray(im) / 255.; put('seal', _img(v + .35 * np.asarray(im.filter(ImageFilter.GaussianBlur(5))) / 255.))
+    # estrella de dificultad: llena con dos caras por punta, y su hueco
+    n = 512; c = n / 2; tip = [at2(math.tau * i / 10 - math.pi / 2, c, 236 if i % 2 == 0 else 100) for i in range(10)]
+    im = Image.new('RGBA', (n, n)); D = ImageDraw.Draw(im); D.polygon(tip, fill=(20, 12, 24, 255)); inn = [at2(math.tau * i / 10 - math.pi / 2, c, 206 if i % 2 == 0 else 86) for i in range(10)]
+    for i in range(10): D.polygon([(c, c), inn[i], inn[(i + 1) % 10]], fill=((255,) * 3 if i % 2 else (196,) * 3) + (255,))
+    put('star', im.resize((64, 64), Image.LANCZOS)); im = Image.new('RGBA', (n, n)); D = ImageDraw.Draw(im); D.polygon(tip, fill=(255, 255, 255, 255)); D.polygon(inn, fill=(40, 34, 50, 255)); put('star_rim', im.resize((64, 64), Image.LANCZOS))
     # horizonte: montañas con ruinas
     def ridge(seed, h, ruins):
         r = np.random.default_rng(seed); w = 1024; x = np.arange(w); y = np.zeros(w)

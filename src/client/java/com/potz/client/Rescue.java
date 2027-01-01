@@ -34,7 +34,8 @@ public final class Rescue {
 			else if (was != null) { LAST.remove(p.getUUID()); if (p.isAlive() && was.s.help() >= Revive.RAISE - 6 && (p == me || was.s.helper() == me.getId())) { flash = ms; cheer = p == me ? I18n.get("potz.revive.back") : I18n.get("potz.revive.saved", was.name); } } }
 		if (ms - flash < 1800) cheer(g, f, w, h, (ms - flash) / 1800f);
 		if (mine != null) { fallen(g, f, w, h, mc, me, mine, part, ms); return; } if (me.isSpectator() || !me.isAlive()) return;
-		for (Player p : mc.level.players()) { Revive.State s = p == me ? null : Revive.state(p); if (s != null && p != near) marker(g, f, w, h, mc, me, p, s, part, ms); } if (near != null) panel(g, f, w, h, mc, near, Revive.state(near), part, ms);
+		if (!Hud.Piece.RESCUE.on) return;
+		for (Player p : mc.level.players()) { Revive.State s = p == me ? null : Revive.state(p); if (s != null && p != near) marker(g, f, w, h, mc, me, p, s, part, ms); } if (near != null) { Player who = near; Hud.Piece.RESCUE.at(g, () -> panel(g, f, mc, who, Revive.state(who), part, ms)); }
 	}
 
 	// ---------------------------------------------------------------- piezas
@@ -59,6 +60,7 @@ public final class Rescue {
 	}
 	static void bar(GuiGraphicsExtractor g, int x, int y, int w, int h, float k, int rgb, long ms) { g.fill(x - 1, y - 1, x + w + 1, y + h + 1, 0xE0120C18); int q = Math.round(w * k); if (q <= 0) return; g.fillGradient(x, y, x + q, y + h, a(1, mix(rgb, 0xFFFFFF, .45f)), a(1, rgb)); int s = (int) (ms / 6 % (w + 30)) - 15; for (int i = -7; i <= 7; i++) if (s + i >= 0 && s + i < q) g.fill(x + s + i, y, x + s + i + 1, y + h, a(.55 * (1 - Math.abs(i) / 8.0), 0xFFFFFF)); g.fill(x + q - 1, y - 1, x + q + 1, y + h + 1, 0xFFFFFFFF); }
 
+	static Revive.State sample() { return new Revive.State(260, 400, 24, -1); }
 	// ---------------------------------------------------------------- escenas
 	/** Sobre el caído; si no se le ve, pegado al borde de la pantalla en su dirección. */
 	private static void marker(GuiGraphicsExtractor g, Font f, int w, int h, Minecraft mc, LocalPlayer me, Player p, Revive.State s, float part, long ms) {
@@ -70,8 +72,8 @@ public final class Rescue {
 	}
 
 	/** A su lado: quién es, qué tecla y cuánto queda. */
-	private static void panel(GuiGraphicsExtractor g, Font f, int w, int h, Minecraft mc, Player p, Revive.State s, float part, long ms) {
-		boolean help = s.help() > 0; float left = left(s, part), beat = beat(left, ms), k = Mth.clamp((s.help() + (help ? part : 0)) / Revive.RAISE, 0, 1); int rgb = help ? GOLD : mix(RED, AMBER, left / s.total()), x = w / 2, y = Math.max(BossHud.bottom(ms) + 6, h / 2 - 82), half = Math.min(170, w / 2 - 4);
+	static void panel(GuiGraphicsExtractor g, Font f, Minecraft mc, Player p, Revive.State s, float part, long ms) {
+		boolean help = s.help() > 0; float left = left(s, part), beat = beat(left, ms), k = Mth.clamp((s.help() + (help ? part : 0)) / Revive.RAISE, 0, 1); int rgb = help ? GOLD : mix(RED, AMBER, left / s.total()), x = 0, y = 0, half = Math.min(170, g.guiWidth() / 2 - 4);
 		band(g, x, y, half, 56, .78, 0x0E0812); band(g, x, y, half, 1, 1, rgb); band(g, x, y + 55, half, 1, 1, rgb); if (help) band(g, x, y + 1, (int) (half * k), 54, .22 + beat * .1, GOLD);
 		int cx = x - 76; ring(g, cx, y + 28, 21, 5, left / s.total(), mix(RED, AMBER, left / s.total()), help ? 0 : beat); text(g, f, String.valueOf(Mth.ceil(left / 20)), cx, y + 26, 2 + (help ? 0 : beat * .35f), a(1, PALE), 34); text(g, f, I18n.get("potz.revive.sec"), cx, y + 38, .6f, a(.8, PALE), 30);
 		int tx = x + 26; text(g, f, I18n.get("potz.revive.raise", p.getName().getString()).toUpperCase(Locale.ROOT), tx, y + 11, 1.3f, a(1, help ? GOLD : 0xFFFFFF), 150);

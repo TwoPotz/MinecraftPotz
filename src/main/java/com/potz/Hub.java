@@ -27,7 +27,7 @@ public final class Hub {
 	/** Páginas: la cruz de entrada y una en cada dirección. */
 	public static final int HOME = 0, TALENTS = 1, GEAR = 2, PATH = 3, CONTRACTS = 4;
 	/** Lo que pide el cliente. */
-	public static final int OPEN = 0, REFRESH = 1, LEARN = 2, FORGET = 3, CLAIM = 4, TAKE = 5, WEAR = 6;
+	public static final int OPEN = 0, REFRESH = 1, LEARN = 2, FORGET = 3, CLAIM = 4, TAKE = 5, WEAR = 6, PIN = 7;
 	public record Act(int what, int a, int b) implements CustomPacketPayload {
 		public static final Type<Act> TYPE = new Type<>(Potz.id("hub")); static final StreamCodec<RegistryFriendlyByteBuf, Act> CODEC = StreamCodec.composite(ByteBufCodecs.VAR_INT, Act::what, ByteBufCodecs.VAR_INT, Act::a, ByteBufCodecs.VAR_INT, Act::b, Act::new); @Override public Type<Act> type() { return TYPE; }
 	}
@@ -66,6 +66,7 @@ public final class Hub {
 			case CLAIM -> { return a >= 0 && a < 3 && Contracts.claim(p, a); }
 			case TAKE -> { if (a < 0 || a >= Trinkets.SLOTS.size()) return false; ItemStack was = Trinkets.worn(p).get(a); if (was.isEmpty()) return false; Trinkets.put(p, a, ItemStack.EMPTY); Gear.give(p, was.copy()); return true; }
 			case WEAR -> { if (a < 0 || a >= p.getInventory().getContainerSize()) return false; ItemStack s = p.getInventory().getItem(a); if (s.isEmpty()) return false; ItemStack old = Trinkets.wear(p, s.copyWithCount(1)); if (old == null) return false; s.shrink(1); if (!old.isEmpty()) Gear.give(p, old.copy()); return true; }
+			case PIN -> { if (a < 0 || a > 2 || Contracts.paid(p, a)) return false; Quests.set(p, "pin:" + a, Quests.count(p, "pin:" + a) > 0 ? 0 : 1); return true; }
 			default -> { return false; }
 		}
 	}
@@ -78,7 +79,7 @@ public final class Hub {
 
 	static void register() {
 		PayloadTypeRegistry.clientboundPlay().register(View.TYPE, View.CODEC); PayloadTypeRegistry.serverboundPlay().register(Act.TYPE, Act.CODEC);
-		ServerPlayNetworking.registerGlobalReceiver(Act.TYPE, (o, c) -> { boolean ok = act(c.player(), o.what, o.a, o.b); if (!ok && o.what > REFRESH) Panel.deny(c.player()); if (ok || o.what > REFRESH) show(c.player(), o.what == OPEN ? HOME : -1); });
+		ServerPlayNetworking.registerGlobalReceiver(Act.TYPE, (o, c) -> { boolean ok = act(c.player(), o.what, o.a, o.b); if (!ok && o.what > REFRESH) Desk.deny(c.player()); if (ok || o.what > REFRESH) show(c.player(), o.what == OPEN ? HOME : -1); });
 		CommandRegistrationCallback.EVENT.register((d, ctx, env) -> d.register(Commands.literal("potz")
 			.then(Commands.literal("menu").executes(c -> { show(c.getSource().getPlayerOrException(), HOME); return 1; }))
 			.then(Commands.literal("reload").requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS)).executes(c -> { String e = Config.load(); if (e != null) { c.getSource().sendFailure(Component.translatable("potz.reload.bad", e)); return 0; } c.getSource().sendSuccess(() -> Component.translatable("potz.reload.ok"), true); return 1; }))

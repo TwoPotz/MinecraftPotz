@@ -29,6 +29,12 @@ public class SystemsTests {
 	private static void bye(ServerPlayer p) { p.level().getServer().getPlayerList().remove(p); }
 	private static Vec3 floor(GameTestHelper h, int y, int r) { Vec3 c = h.absoluteVec(new Vec3(4, y, 4)); for (int x = -r; x <= r; x++) for (int z = -r; z <= r; z++) h.getLevel().setBlock(BlockPos.containing(c).offset(x, -1, z), Blocks.STONE.defaultBlockState(), 2); return c; }
 
+	/** Todo lugar tiene emblema y estrellas: un rótulo sin objeto tiraba el juego al entrar en un santuario griego. */
+	@GameTest(maxTicks = 20) public void rotulos(GameTestHelper h) {
+		for (Ruins.Site r : Ruins.ALL) { is(h, !Herald.emblem(r.boss()).isEmpty(), "sin emblema " + r.boss()); for (int k = 0; k < 3; k++) { int n = Herald.stars(r, k); is(h, n >= 2 && n <= 10, "estrellas " + r.boss() + " " + n); } }
+		is(h, !Herald.emblem(Origin.ID).isEmpty(), "sin emblema origen"); for (Spec m : Spec.ALL.values()) is(h, Content.item(m.id() + "_spawn_egg") != null, "sin huevo " + m.id()); h.succeed();
+	}
+
 	@GameTest(maxTicks = 60) public void niveles(GameTestHelper h) {
 		Vec3 c = floor(h, 40, 6); ServerPlayer p = PotzTests.fake(h.getLevel(), c); ItemStack s = new ItemStack(Items.DIAMOND_SWORD); is(h, Gear.kind(s) == Gear.Kind.WEAPON && Gear.kind(new ItemStack(Items.DIAMOND_CHESTPLATE)) == Gear.Kind.ARMOR && Gear.kind(new ItemStack(Items.BOW)) == Gear.Kind.RANGED && Gear.kind(new ItemStack(Items.DIAMOND_PICKAXE)) == Gear.Kind.WEAPON && Gear.kind(new ItemStack(Items.STICK)) == Gear.Kind.NONE, "tipos");
 		is(h, !Gear.upgrade(p, s) && Gear.level(s) == 0, "gratis no"); p.giveExperienceLevels(400); for (String i : List.of("cursed_bone", "frost_shard", "storm_core", "infernal_ember", "void_fragment", "hunter_mark", "ascension_core")) for (int k = 0; k < 3; k++) p.addItem(new ItemStack(Content.item(i), 64)); for (String t : Content.TIERS) p.addItem(new ItemStack(Content.item(t + "_ingot"), 64));
@@ -54,7 +60,7 @@ public class SystemsTests {
 		for (String id : ids) h.runAfterDelay(5 + 60L * i[0]++, () -> {
 			for (LivingEntity e : l.getEntitiesOfClass(LivingEntity.class, AABB.ofSize(c, 60, 30, 60), e -> !(e instanceof ServerPlayer))) e.discard(); p.setHealth(p.getMaxHealth()); p.teleportTo(c.x, c.y, c.z);
 			ItemStack w = new ItemStack(Content.item("whistle_" + id)); p.setItemInHand(InteractionHand.MAIN_HAND, w); is(h, Pets.call(p, w), "llamar " + id); Companion k = Pets.out(p); is(h, k != null && k.owned(p), "fuera " + id); float hp = k.getMaxHealth(); Pets.equip(p, w);
-			((Panel) p.containerMenu).pick.run(p, 0, new ItemStack(Content.item("pet_armor_void"))); ((Panel) p.containerMenu).pick.run(p, 0, new ItemStack(Content.item("pet_collar_fang"))); ((Panel) p.containerMenu).pick.run(p, 0, new ItemStack(Content.item("pet_saddle"))); is(h, !Pets.tack(w).get(Pets.ARMOR).isEmpty(), "barda " + id); is(h, k.getMaxHealth() > hp, "la barda da vida " + id);
+			for (String tack : List.of("pet_armor_void", "pet_collar_fang", "pet_saddle")) { p.getInventory().setItem(20, new ItemStack(Content.item(tack))); Desk.press(p, ""); Desk.press(p, "i20"); p.getInventory().setItem(20, ItemStack.EMPTY); } is(h, !Pets.tack(w).get(Pets.ARMOR).isEmpty(), "barda " + id); is(h, k.getMaxHealth() > hp, "la barda da vida " + id);
 			boolean mount = Pets.MOUNTS.contains(id); is(h, mount == !Pets.tack(w).get(Pets.SADDLE).isEmpty(), "silla " + id); float bare = k.getMaxHealth(); Gear.set(w, 5); Pets.refresh(p); is(h, k.getMaxHealth() > bare, "nivel " + id);
 			PotzMob foe = spawn(l, "crypt_warden", c.add(4, 0, 0)); foe.setNoAi(true); float a = foe.getHealth(), b = k.getHealth(); k.doHurtTarget(l, foe); is(h, foe.getHealth() < a, "la mascota pega " + id); is(h, k.getTarget() != p && !k.canAttack(p), "no ataca a su dueño " + id); k.damageCooldownTime = 0; k.hurtServer(l, l.damageSources().mobAttack(foe), 5); is(h, k.getHealth() < b, "el jefe la hiere " + id); foe.discard();
 			float mine = k.getHealth(); k.damageCooldownTime = 0; k.hurtServer(l, l.damageSources().playerAttack(p), 5); is(h, k.getHealth() == mine, "su dueño no la hiere " + id);

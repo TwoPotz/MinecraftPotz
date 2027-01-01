@@ -59,16 +59,16 @@ public final class Horde {
 
 	public static boolean start(ServerPlayer p, int band) {
 		ServerLevel l = p.level(); if (l.getDifficulty() == Difficulty.PEACEFUL) return false; for (Horde h : ACTIVE) if (h.level == l && h.home.distanceTo(p.position()) < 120) return false;
-		int t = reach(p); List<Band> ok = BANDS.stream().filter(x -> x.tier <= t && x.tier >= t - 1).toList(); Band b = band >= 0 ? BANDS.get(band) : ok.get(l.getRandom().nextInt(ok.size())); ACTIVE.add(new Horde(l, p, b, t, 3 + t / 2)); announce(l, p, b); return true;
+		int t = reach(p); List<Band> ok = BANDS.stream().filter(x -> x.tier <= t && x.tier >= t - 1).toList(); Band b = band >= 0 ? BANDS.get(band) : ok.get(l.getRandom().nextInt(ok.size())); ACTIVE.add(new Horde(l, p, b, t, 3 + t / 2)); announce(l, p, b, t, 3 + t / 2); return true;
 	}
 
 	/** Primera entrada de la sesión a una ruina: sus habitantes salen en tromba. */
 	static void ambush(ServerPlayer p, int site) {
 		ServerLevel l = p.level(); if (p.isCreative() || l.getDifficulty() == Difficulty.PEACEFUL || !ready(p, Ruins.get(site).tier()) || !AMBUSHED.add(p.getUUID() + ":" + site)) return; Ruins.Site s = Ruins.get(site); if (s.mobs().isEmpty()) return;
-		Fx.later(l, 200, () -> { if (!p.isAlive() || p.level() != l || ACTIVE.stream().anyMatch(h -> h.prey == p)) return; Band b = new Band("ambush", s.tier(), s.mobs(), s.mobs().getLast()); ACTIVE.add(new Horde(l, p, b, s.tier(), 2)); announce(l, p, b); });
+		Fx.later(l, 200, () -> { if (!p.isAlive() || p.level() != l || ACTIVE.stream().anyMatch(h -> h.prey == p)) return; Band b = new Band("ambush", s.tier(), s.mobs(), s.mobs().getLast()); ACTIVE.add(new Horde(l, p, b, s.tier(), 2)); announce(l, p, b, s.tier(), 2); });
 	}
 
-	private static void announce(ServerLevel l, ServerPlayer p, Band b) { for (ServerPlayer q : l.getPlayers(q -> q.distanceTo(p) < 64)) { Realms.title(q, Component.translatable("horde.potz." + b.id), Component.translatable("potz.horde.start"), 10, 50, 20); l.playSound(null, q.blockPosition(), SoundEvents.RAID_HORN.value(), net.minecraft.sounds.SoundSource.HOSTILE, 8, .7f); } }
+	private static void announce(ServerLevel l, ServerPlayer p, Band b, int tier, int waves) { for (ServerPlayer q : l.getPlayers(q -> q.distanceTo(p) < 64)) { Herald.show(q, Herald.HORDE, Component.translatable("potz.sign.horde"), Component.translatable("horde.potz." + b.id), Component.translatable("potz.sign.waves", waves, Component.translatable("entity.potz." + b.captain)), Herald.tier(tier), 0xFF4A38, new ItemStack(Content.item(b.captain + "_spawn_egg"))); l.playSound(null, q.blockPosition(), SoundEvents.RAID_HORN.value(), net.minecraft.sounds.SoundSource.HOSTILE, 8, .7f); } }
 
 	private boolean tick() {
 		if (this.prey.isRemoved() || !this.prey.isAlive() || this.prey.level() != this.level || this.level.getDifficulty() == Difficulty.PEACEFUL || ++this.idle > 20 * 240) return this.end(false);
@@ -77,7 +77,7 @@ public final class Horde {
 		this.bar.setProgress(this.total == 0 ? 1 : Math.clamp((float) this.alive.size() / this.total, 0, 1));
 		if (this.alive.size() > this.total / 5 || this.pause-- > 0) return false;
 		if (this.wave >= this.waves) return this.alive.isEmpty() && this.end(true);
-		this.wave++; this.pause = 80; this.bar.setName(Component.translatable("potz.horde.bar", Component.translatable("horde.potz." + this.band.id), this.wave, this.waves));
+		this.wave++; this.pause = 80; this.bar.setName(Component.translatable("potz.horde.bar", Component.translatable("horde.potz." + this.band.id), this.wave, this.waves, Herald.tier(this.tier)));
 		int party = Math.max(1, this.level.getPlayers(p -> p.distanceTo(this.prey) < 64).size()), n = 4 + this.wave * 2 + this.tier + (party - 1) * 3;
 		for (int i = 0; i < n; i++) this.spawn(this.band.mobs.get(this.level.getRandom().nextInt(this.band.mobs.size())), false); if (this.wave == this.waves) this.spawn(this.band.captain, true);
 		this.total = this.alive.size(); if (this.total == 0) { this.wave--; this.pause = 100; return false; } // sin sitio donde salir la oleada no cuenta: nada de ganar gratis en alta mar
@@ -104,7 +104,7 @@ public final class Horde {
 	private boolean end(boolean won) {
 		this.bar.removeAllPlayers(); for (PotzMob m : this.alive) m.horde = false; if (!won) return true;
 		for (ServerPlayer p : this.level.getPlayers(p -> p.distanceTo(this.prey) < 64)) {
-			Quests.bump(p, "horde:*", 1); Realms.title(p, Component.translatable("potz.horde.won"), Component.translatable("horde.potz." + this.band.id), 10, 60, 20); p.giveExperiencePoints(120 + 90 * this.tier); this.level.playSound(null, p.blockPosition(), SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, net.minecraft.sounds.SoundSource.PLAYERS, 1, 1);
+			Quests.bump(p, "horde:*", 1); Herald.show(p, Herald.WON, Component.translatable("horde.potz." + this.band.id), Component.translatable("potz.horde.won"), Component.translatable("potz.sign.spoils"), 0, 0xFFD868, new ItemStack(Content.item("horde_horn"))); p.giveExperiencePoints(120 + 90 * this.tier); this.level.playSound(null, p.blockPosition(), SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, net.minecraft.sounds.SoundSource.PLAYERS, 1, 1);
 			for (ItemStack s : List.of(new ItemStack(Content.item(Content.RAW[this.tier]), 6 + 2 * this.tier), new ItemStack(Content.item("vital_elixir"), 2), new ItemStack(net.minecraft.world.item.Items.DIAMOND, 1 + this.tier), new ItemStack(essence(this.tier), 4 + this.tier))) if (!p.addItem(s)) p.drop(s, false, net.minecraft.util.Prediction.SERVER_ONLY);
 		}
 		return true;

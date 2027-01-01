@@ -36,6 +36,8 @@ public final class Plaque {
 	public static void remember(Object toast, AdvancementHolder a) { if (a.id().getNamespace().equals(Potz.ID)) TOASTS.put(toast, a); }
 	/** Verdadero si el aviso es del mod y pasa a ser placa. */
 	public static boolean take(Object toast) { AdvancementHolder a = TOASTS.remove(toast); if (a == null || a.value().display().isEmpty()) return false; QUEUE.add(a.value().display().get()); return true; }
+	/** Hasta dónde llega la placa, o 0 si no hay ninguna. */
+	static int bottom(long ms) { return now == null ? 0 : Math.round(top) + H; }
 	public static void clear() { QUEUE.clear(); now = null; }
 
 	private static String kind(DisplayInfo d) { return d.type() == AdvancementType.CHALLENGE ? "challenge" : d.type() == AdvancementType.GOAL ? "goal" : "task"; }
