@@ -59,7 +59,7 @@ public final class Lodge extends Screen {
 	private final List<Mote> motes = new ArrayList<>();
 	private final Random rnd = new Random();
 
-	Lodge(Hub.View v) { super(Component.translatable("potz.ui.hub")); this.v = v; this.page = v.page(); this.skyX = WAY[this.page][0]; this.skyY = WAY[this.page][1]; for (int b = 1; b < BRANCH.length; b++) if (v.spent(b) > v.spent(this.branch)) this.branch = b; this.cam = this.branch; }
+	Lodge(Hub.View v) { super(Component.translatable("potz.ui.hub")); this.v = v; this.page = v.page(); this.skyX = WAY[this.page][0]; this.skyY = WAY[this.page][1]; for (int b = 1; b < BRANCH.length; b++) if (v.spent(b) > v.spent(this.branch)) this.branch = b; this.cam = this.branch; this.pickJob(); }
 
 	static void register() {
 		ClientPlayNetworking.registerGlobalReceiver(Hub.View.TYPE, (o, c) -> {
@@ -77,10 +77,10 @@ public final class Lodge extends Screen {
 	private void update(Hub.View n) {
 		Hub.View o = this.v; this.v = n; if (n.page() > 0) this.go(n.page());
 		for (int b = 0; b < STAR.length; b++) for (int i = 0; i < 6; i++) if (n.level(b, i) > o.level(b, i)) { float[] p = this.star(b, i); this.burst(p[0], p[1], BRANCH[b], n.level(b, i) == 5 ? 70 : 38); this.sound(SoundEvents.AMETHYST_CLUSTER_BREAK, .9f, .8f + n.level(b, i) * .12f); this.sound(SoundEvents.BEACON_POWER_SELECT, .5f, 1.5f); }
-		for (int i = 0; i < 3; i++) if (n.jobs().get(i).paid() && !o.jobs().get(i).paid()) this.burst(this.card(i) + 62, this.h / 2f, GOLD, 60);
+		for (int i = 0; i < 3; i++) if (n.jobs().get(i).paid() && !o.jobs().get(i).paid()) this.burst(this.jobsLeft() + 220, this.h - 48, GOLD, 60);
 		for (int i = 0; i < 6; i++) if (!n.worn().get(i).isEmpty() && !ItemStack.matches(n.worn().get(i), o.worn().get(i))) { int[] p = this.slot(i); this.burst(p[0] + 12, p[1] + 12, TINT[Hub.GEAR], 26); }
 	}
-	private void go(int p) { if (p == this.page) return; this.page = p; this.turn = 0; this.sure = 0; this.was = this.over = ""; this.sound(p == 0 ? SoundEvents.BOOK_PAGE_TURN : SoundEvents.AMETHYST_BLOCK_RESONATE, .6f, p == 0 ? .9f : 1.1f); }
+	private void go(int p) { if (p == this.page) return; this.page = p; this.turn = 0; this.pickJob(); this.sure = 0; this.was = this.over = ""; this.sound(p == 0 ? SoundEvents.BOOK_PAGE_TURN : SoundEvents.AMETHYST_BLOCK_RESONATE, .6f, p == 0 ? .9f : 1.1f); }
 	private void burst(float x, float y, int rgb, int n) { for (int i = 0; i < n; i++) { double a = this.rnd.nextDouble() * Math.PI * 2, s = 15 + 95 * Math.pow(this.rnd.nextDouble(), 1.5); this.mote(x, y, (float) (Math.cos(a) * s), (float) (Math.sin(a) * s), .5f + this.rnd.nextFloat() * .9f, 4 + this.rnd.nextFloat() * 7, this.rnd.nextInt(3) == 0 ? 0xFFFFFF : rgb); } this.mote(x, y, 0, 0, .55f, 150, rgb); }
 	private void mote(float x, float y, float vx, float vy, float life, float size, int rgb) { Mote m = new Mote(); m.x = x; m.y = y; m.vx = vx; m.vy = vy; m.life = life; m.size = size; m.rgb = rgb; this.motes.add(m); }
 
@@ -144,7 +144,7 @@ public final class Lodge extends Screen {
 	private void ridge(GuiGraphicsExtractor g, Identifier t, float y, float u, int rgb, double alpha) { if (y > this.h) return; g.pose().pushMatrix(); g.pose().translate(0, y); g.blit(RenderPipelines.GUI_TEXTURED, t, 0, 0, u, 0, this.w + 1, 128, 512, 128, a(alpha, rgb)); g.pose().popMatrix(); }
 	private void sparks(GuiGraphicsExtractor g, float dt) { this.motes.removeIf(m -> (m.age += dt) >= m.life); float drag = (float) Math.exp(-dt * (1.6f)); for (Mote m : this.motes) { m.x += m.vx * dt; m.y += m.vy * dt; if (m.life < 2) { m.vx *= drag; m.vy *= drag; } float q = m.age / m.life; shine(g, GLOW, m.x + (m.life > 2 ? (float) Math.sin(m.age * 1.3f + m.size * 9) * 5 : 0), m.y, m.size * (m.life < 2 ? 1.3f - q * .6f : 1), 0, m.rgb, Math.min(1, Math.min(q * 12, (1 - q) * 2.2))); } }
 	private void hints(GuiGraphicsExtractor g) {
-		String s = this.tip != null ? this.tip : this.page == 0 ? tr("potz.lodge.keys.home") : this.page == Hub.TALENTS ? tr("potz.lodge.keys.talents") : tr("potz.lodge.keys.back"); text(g, this.font, s, this.w / 2f, this.h - 8, 1, a(this.tip != null ? 1 : .75, this.tip != null ? GOLD : DIM), this.w - 130); this.tip = null; int half = 56;
+		String s = this.tip != null ? this.tip : this.page == 0 ? tr("potz.lodge.keys.home") : this.page == Hub.TALENTS ? tr("potz.lodge.keys.talents") : this.page == Hub.CONTRACTS ? tr("potz.lodge.keys.jobs") : tr("potz.lodge.keys.back"); text(g, this.font, s, this.w / 2f, this.h - 8, 1, a(this.tip != null ? 1 : .75, this.tip != null ? GOLD : DIM), this.w - 130); this.tip = null; int half = 56;
 		if (this.page == 0) { this.button(g, "quests", tr("potz.quest.tab"), 6, this.h - 19, half, 0xC8A0FF, false, () -> this.book(false, -1, null)); this.button(g, "guide", tr("potz.guide.tab"), this.w - 6 - half, this.h - 19, half, 0xC8A0FF, false, () -> this.book(true, -1, null)); }
 		else this.button(g, "back", "< " + tr("potz.ui.back"), 6, 6, half, this.tint, false, () -> this.go(0));
 	}
@@ -233,16 +233,39 @@ public final class Lodge extends Screen {
 		int x = this.card(i); boolean on = this.in(x, y, 124, high); shine(g, GLOW, x + 62, y + high / 2f, 230, 0, rgb, glow + (on ? .12 : 0)); g.fillGradient(x, y, x + 124, y + high, a(.82, mix(NIGHT, rgb, .16f)), a(.88, NIGHT)); frame(g, x, y, 124, high, rgb, on ? 1 : .75);
 		shine(g, SEAL, x + 62, y + 25, 46, this.clock * .2f + i, rgb, .5); shine(g, GLOW, x + 62, y + 25, 60, 0, rgb, .5); item(g, icon, x + 62, y + 25, 24); return y + 50;
 	}
-	private void jobs(GuiGraphicsExtractor g) {
-		var v = this.v; int min = Math.max(1, Math.round((v.dawn() - this.tick % 40) / 1200f)), done = 0; this.title(g, tr("potz.ui.contracts"), tr("potz.lodge.dawn", min)); int top = 46, high = Math.min(150, this.h - 46 - 44);
-		for (int i = 0; i < 3; i++) {
-			Hub.Job j = v.jobs().get(i); int x = this.card(i), rgb = j.paid() ? 0x8C86A0 : j.ready() ? GOLD : TINT[Hub.CONTRACTS], q = i; if (j.paid()) done++; int y = this.plate(g, i, top, high, rgb, j.icon(), j.ready() ? .25 + .2 * this.pulse(3) : .1); this.wrap(g, j.text().getString(), x + 62, y + 2, 112, a(1, j.paid() ? DIM : PALE), 3);
-			int by = top + high - 56; text(g, this.font, j.have() + " / " + j.need(), x + 62, by, 1, a(1, j.ready() || j.paid() ? OK : PALE), 100); bar(g, x + 12, by + 7, 100, 5, j.have() / (float) j.need(), rgb, Util.getMillis());
-			String pay = tr("potz.lodge.pay", j.marks()); int pw = this.font.width(pay) + 14; float s = Math.min(1, 114f / pw); g.pose().pushMatrix(); g.pose().translate(x + 62 - pw * s / 2, by + 17); g.pose().scale(s, s); item(g, new ItemStack(Content.item("hunter_mark")), 5, 4, 11); g.text(this.font, pay, 14, 0, a(1, GOLD)); g.pose().popMatrix();
-			if (j.ready()) this.button(g, "claim" + i, tr("potz.lodge.claim"), x + 12, top + high - 23, 100, GOLD, true, () -> this.send(Hub.CLAIM, q, 0)); else text(g, this.font, tr(j.paid() ? "potz.ui.contracts.paid" : "potz.ui.contracts.going"), x + 62, top + high - 15, 1, a(1, j.paid() ? OK : DIM), 110);
-		}
-		int y = this.h - 27; band(g, this.w / 2, y - 7, 200, 14, .6, NIGHT); String s = tr("potz.ui.contracts.bonus"); text(g, this.font, s, this.w / 2f + 14, y, 1, a(1, done == 3 ? OK : PALE), this.w - 60); float l = this.w / 2f + 14 - Math.min(this.w - 60, this.font.width(s)) / 2f; for (int i = 0; i < 3; i++) gem(g, l - 28 + i * 9, y, 3, a(1, i < done ? GOLD : 0x625C7C));
+	/** Encargo abierto en el diario y figura de su presa. */
+	private int job; private net.minecraft.world.entity.LivingEntity prey; private String preyId = "";
+	private void pickJob() { this.job = 0; for (int i = 2; i >= 0; i--) if (!this.v.jobs().get(i).paid()) this.job = i; for (int i = 2; i >= 0; i--) if (this.v.jobs().get(i).ready()) this.job = i; }
+	private int jobsLeft() { return this.w / 2 - Math.min(230, this.w / 2 - 8); }
+	private net.minecraft.world.entity.LivingEntity prey(String id) {
+		if (!id.equals(this.preyId)) { this.preyId = id; this.prey = null; if (Content.MOBS.containsKey(id) && Content.MOBS.get(id).create(this.minecraft_().level, net.minecraft.world.entity.EntitySpawnReason.LOAD) instanceof com.potz.PotzMob m) { m.setId(-7700000); m.setNoAi(true); m.setSilent(true); this.prey = m; } }
+		if (this.prey != null) this.prey.tickCount = 100 + (int) (this.clock * 20); return this.prey;
 	}
+	/** Diario: los tres encargos a la izquierda y, del elegido, qué hacer, dónde, qué cuenta y qué paga. */
+	private void jobs(GuiGraphicsExtractor g) {
+		var v = this.v; int min = Math.max(1, Math.round(v.dawn() / 1200f)), done = 0, x = this.jobsLeft(), y = 44, lw = 142, full = this.w - 2 * x, high = Math.min(170, this.h - 44 - 36), rh = (high - 8) / 3; this.title(g, tr("potz.ui.contracts"), tr("potz.lodge.dawn", min));
+		for (int i = 0; i < 3; i++) {
+			Hub.Job j = v.jobs().get(i); int ry = y + i * (rh + 4), q = i, rgb = j.paid() ? 0x8C86A0 : j.ready() ? GOLD : TINT[Hub.CONTRACTS]; boolean on = i == this.job, hot = this.in(x, ry, lw, rh); if (j.paid()) done++; if (hot) this.spot("job" + i, () -> this.job = q);
+			if (on || j.ready()) shine(g, GLOW, x + lw / 2f, ry + rh / 2f, 190, 0, rgb, (on ? .18 : 0) + (j.ready() ? .15 * this.pulse(4) : 0)); g.fillGradient(x, ry, x + lw, ry + rh, a(.86, mix(NIGHT, rgb, on ? .3f : hot ? .2f : .1f)), a(.86, NIGHT)); if (on) { frame(g, x, ry, lw, rh, rgb, 1); gem(g, x + lw + 5, ry + rh / 2f, 3, a(1, rgb)); } else g.outline(x, ry, lw, rh, a(hot ? .8 : .35, rgb));
+			shine(g, GLOW, x + 16, ry + rh / 2f - 3, 34, 0, rgb, .5); item(g, j.icon(), x + 16, ry + rh / 2f - 3, 18); int ty = ry + 5; var l = this.font.split(Component.translatable("potz.lodge.job." + j.kind()).append(j.mob().isEmpty() ? Component.empty() : Component.literal(": ").append(Component.translatable("entity.potz." + j.mob()))), lw - 38); for (int k = 0; k < Math.min(2, l.size()); k++) g.text(this.font, l.get(k), x + 32, ty + k * 10 + (l.size() == 1 ? 4 : 0), a(1, j.paid() ? DIM : on ? 0xFFFFFF : PALE));
+			bar(g, x + 32, ry + rh - 18, lw - 40, 3, j.have() / (float) j.need(), rgb, Util.getMillis()); String st = j.paid() ? tr("potz.ui.contracts.paid") : j.ready() ? tr("potz.lodge.claim") : j.have() + " / " + j.need(); float s = Math.min(1, (lw - 40) / (float) this.font.width(st)); g.pose().pushMatrix(); g.pose().translate(x + 32, ry + rh - 11); g.pose().scale(s, s); g.text(this.font, st, 0, 0, a(1, j.paid() ? OK : j.ready() ? GOLD : DIM)); g.pose().popMatrix();
+		}
+		Hub.Job j = v.jobs().get(this.job); int px = x + lw + 10, pw = full - lw - 10, rgb = j.paid() ? 0x8C86A0 : j.ready() ? GOLD : TINT[Hub.CONTRACTS]; g.fillGradient(px, y, px + pw, y + high, a(.86, mix(NIGHT, rgb, .14f)), a(.9, NIGHT)); frame(g, px, y, pw, high, rgb, .9);
+		// la figura, o el icono en grande
+		int fw = j.mob().isEmpty() ? 52 : 78, fx = px + pw - fw / 2 - 5, fy = y + (j.mob().isEmpty() ? 46 : 50); shine(g, GLOW, fx, fy, fw * 1.9f, 0, rgb, .4); shine(g, SEAL, fx, fy, fw - 4, this.clock * .15f, rgb, .55); var m = j.mob().isEmpty() ? null : this.prey(j.mob());
+		if (m == null) item(g, j.icon(), fx, fy, 26); else if (this.turn > .6f) { float f = this.k, size = Math.min(66 * m.getScale() / m.getBbHeight(), 48 * m.getScale() / m.getBbWidth()); InventoryScreen.extractEntityInInventoryFollowsMouse(g, (int) ((fx - 38) * f), (int) ((fy - 40) * f), (int) ((fx + 38) * f), (int) ((fy + 42) * f), Math.max(4, (int) (size * f)), .03f, (fx - 26 + 52 * (float) Math.sin(this.clock * .5f)) * f, (fy - 4) * f, m); }
+		int tw = pw - fw - 20, tx = px + 9; String base = "potz.job." + j.kind(); List<Component> say = new ArrayList<>(); say.add(this.point("potz.lodge.what", j.mob().isEmpty() ? Component.translatable(base + ".do", j.need()) : Component.translatable(base + ".do", j.need(), Component.translatable("entity.potz." + j.mob()))));
+		say.add(j.mob().isEmpty() ? this.point("potz.lodge.howto", Component.translatable(base + ".how")) : this.point("potz.lodge.where", Component.translatable("potz.where." + j.where()).append(". ").append(Component.translatable("potz.when." + j.when())))); say.add(this.point("potz.lodge.note", Component.translatable(base + ".tip")));
+		int room = high - 62, need = 0; for (Component c : say) need += this.font.split(c, tw).size() * 9 + 5; float fit = Math.min(1, room / (float) need); if (fit < 1) { need = 0; for (Component c : say) need += this.font.split(c, (int) (tw / fit)).size() * 9 + 5; fit = Math.min(fit, room / (float) need * 1.02f); }
+		g.pose().pushMatrix(); g.pose().translate(tx, y + 8); g.pose().scale(fit, fit); int ly = 0; for (Component c : say) { for (var l : this.font.split(c, (int) (tw / fit))) { g.text(this.font, l, 0, ly, a(1, PALE)); ly += 9; } ly += 5; } g.pose().popMatrix();
+		// paga exacta
+		int by = y + high - 46; band(g, px + pw / 2, by - 5, pw / 2 - 6, 1, .6, rgb); String pay = tr("potz.lodge.pays"); g.text(this.font, pay, tx, by + 5, a(1, GOLD)); int ix = tx + this.font.width(pay) + 6; for (ItemStack s : new ItemStack[] {new ItemStack(Content.item("hunter_mark"), j.marks()), j.raw()}) { boolean on = this.in(ix, by, 18, 18); g.fill(ix, by, ix + 18, by + 18, a(on ? .6 : .6, on ? rgb : 0)); g.outline(ix, by, 18, 18, a(.5, rgb)); g.item(s, ix + 1, by + 1); g.itemDecorations(this.font, s, ix + 1, by + 1); if (on) g.setTooltipForNextFrame(this.font, s, Math.round(this.mx * this.k), Math.round(this.my * this.k)); ix += 22; } g.text(this.font, tr("potz.quest.xp", j.xp()), ix + 2, by + 5, a(1, OK));
+		int cy = y + high - 21, half = (pw - 24) / 2, q = this.job; if (j.ready()) this.button(g, "claim" + q, tr("potz.lodge.claim"), px + 9, cy, half, GOLD, true, () -> this.send(Hub.CLAIM, q, 0)); else text(g, this.font, j.paid() ? tr("potz.ui.contracts.paid") : tr("potz.lodge.going", j.have(), j.need()), px + 9 + half / 2f, cy + 7, 1, a(1, j.paid() ? OK : PALE), half);
+		this.button(g, "learn" + q, tr("potz.lodge.guide"), px + 15 + half, cy, half, rgb, false, () -> this.book(true, -1, switch (j.kind()) { case "boss" -> "bosses"; case "spawner" -> "ruins"; case "forge" -> "forge"; case "tower" -> "tower"; default -> "hordes"; }));
+		int ny = this.h - 24; String s = tr("potz.ui.contracts.bonus"); text(g, this.font, s, this.w / 2f + 14, ny, 1, a(1, done == 3 ? OK : PALE), this.w - 60); float l = this.w / 2f + 14 - Math.min(this.w - 60, this.font.width(s)) / 2f; for (int i = 0; i < 3; i++) gem(g, l - 28 + i * 9, ny, 3, a(1, i < done ? GOLD : 0x625C7C));
+	}
+	/** "Dónde: …", con la etiqueta en dorado. */
+	private Component point(String label, Component body) { return Component.empty().append(Component.translatable(label).withStyle(z -> z.withColor(GOLD))).append(" ").append(body); }
 	private void path(GuiGraphicsExtractor g) {
 		var v = this.v; this.title(g, tr("potz.lodge.path"), tr("potz.lodge.won", v.won(), 50)); bar(g, this.w / 2 - 100, 41, 200, 4, v.won() / 50f, TINT[Hub.PATH], Util.getMillis()); int top = 54, high = Math.min(156, this.h - 54 - 30); Ruins.Site s = v.next() < 0 ? null : Ruins.get(v.next());
 		String[] head = {s == null ? tr("potz.ui.scribe.end") : tr("dungeon.potz." + s.index()), tr("potz.ui.tower"), tr("potz.ui.forge")}, sub = {s == null ? "" : tr("entity.potz." + s.boss()), tr("potz.ui.tower.best", v.tower()), tr("potz.ui.shop.have", v.marks())}, body = {s == null ? tr("potz.ui.scribe.end.hint") : tr("boss.potz." + s.boss() + ".tip"), tr("potz.lodge.tower"), tr("potz.lodge.forge")}, go = {tr("potz.lodge.see"), tr("potz.lodge.how"), tr("potz.lodge.how")};
@@ -257,7 +280,7 @@ public final class Lodge extends Screen {
 	@Override public boolean keyPressed(KeyEvent e) {
 		var o = this.minecraft_().options; int key = e.key(); if (PotzClient.hub.matches(e) || o.keyInventory.matches(e)) { this.onClose(); return true; } if (e.isEscape()) { if (this.page == 0) this.onClose(); else this.go(0); return true; }
 		int dx = o.keyRight.matches(e) || e.isRight() ? 1 : o.keyLeft.matches(e) || e.isLeft() ? -1 : 0, dy = o.keyDown.matches(e) || e.isDown() ? 1 : o.keyUp.matches(e) || e.isUp() ? -1 : 0;
-		if (this.page == 0) { for (int i = 1; i < 5; i++) if ((dx != 0 || dy != 0) && WAY[i][0] == dx && WAY[i][1] == dy) { this.go(i); return true; } } else if (this.page == Hub.TALENTS && dx != 0) { this.look(this.branch + dx); return true; } else if (WAY[this.page][0] * dx < 0 || WAY[this.page][1] * dy < 0) { this.go(0); return true; } return true;
+		if (this.page == 0) { for (int i = 1; i < 5; i++) if ((dx != 0 || dy != 0) && WAY[i][0] == dx && WAY[i][1] == dy) { this.go(i); return true; } } else if (this.page == Hub.TALENTS && dx != 0) { this.look(this.branch + dx); return true; } else if (this.page == Hub.CONTRACTS && dy != 0) { this.job = Mth.clamp(this.job + dy, 0, 2); this.sound(SoundEvents.AMETHYST_BLOCK_CHIME, .35f, 1.2f); return true; } else if (WAY[this.page][0] * dx < 0 || WAY[this.page][1] * dy < 0) { this.go(0); return true; } return true;
 	}
 	@Override public boolean isPauseScreen() { return false; }
 }

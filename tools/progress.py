@@ -57,9 +57,65 @@ potz.lodge.nobag|No llevas joyas encima. Se fabrican o las sueltan los jefes|You
 potz.lodge.wear|Clic para ponértela|Click to wear it
 potz.lodge.empty|Hueco libre: pulsa una joya de tu bolsa|Free slot: click a jewel in your bag
 potz.lodge.stats|Bonificaciones|Bonuses
-potz.lodge.dawn|Encargos nuevos en %s min|New contracts in %s min
-potz.lodge.pay|%s marcas y materiales|%s marks and materials
+potz.lodge.dawn|Cóbralos antes del amanecer, en %s min: luego cambian|Claim them before dawn, in %s min: then they change
 potz.lodge.claim|¡Cobrar!|Claim!
+potz.lodge.keys.jobs|W y S o clic: otro encargo · ESC: volver|W and S or click: other contract · ESC: back
+potz.lodge.what|Qué hacer:|What to do:
+potz.lodge.where|Dónde:|Where:
+potz.lodge.howto|Cómo:|How:
+potz.lodge.note|Ojo:|Note:
+potz.lodge.pays|Te pagan:|You get:
+potz.lodge.going|Llevas %s de %s|%s of %s done
+potz.lodge.guide|Más en la guía|More in the guide
+potz.lodge.job.hunt|Caza|Hunt
+potz.lodge.job.any|Limpieza de criaturas|Creature Cleanup
+potz.lodge.job.boss|Vencer a un jefe|Defeat a Boss
+potz.lodge.job.horde|Resistir una horda|Withstand a Horde
+potz.lodge.job.spawner|Romper generadores|Break Spawners
+potz.lodge.job.forge|Mejorar en la forja|Upgrade at the Forge
+potz.lodge.job.tower|Subir la Torre|Climb the Tower
+potz.job.hunt.do|Mata %s de estas: %s.|Kill %s of these: %s.
+potz.job.hunt.tip|También cuentan las de hordas y ruinas, y las que mate tu mascota.|Those from hordes and ruins count too, and the ones your pet kills.
+potz.job.any.do|Mata %s criaturas del mod, de la clase que sea.|Kill %s creatures from the mod, of any kind.
+potz.job.any.how|Salen en todos los biomas, de noche o en cuevas. En ruinas y hordas hay muchas juntas.|They appear in every biome, at night or in caves. Ruins and hordes hold many at once.
+potz.job.any.tip|Los monstruos normales de Minecraft no cuentan.|Regular Minecraft monsters do not count.
+potz.job.boss.do|Vence a %s jefe del mod, el que quieras.|Defeat %s boss from the mod, any of them.
+potz.job.boss.how|Busca una ruina con la Brújula, carga su altar con un Núcleo de Altar y entra. En "Tu camino" ves cuál te toca.|Find a ruin with the Compass, charge its altar with an Altar Core and go in. "Your Path" shows which one is next.
+potz.job.boss.tip|También valen el jefe de un asedio y los de la Torre.|Siege and Tower bosses count too.
+potz.job.horde.do|Aguanta vivo todas las oleadas de %s horda.|Stay alive through every wave of %s horde.
+potz.job.horde.how|Usa un Cuerno de Horda para llamarla. De noche, a cielo abierto, también puede venir sola.|Use a Horde Horn to call it. At night, under open sky, one may also come on its own.
+potz.job.horde.tip|Si mueres, no cuenta. Rechazar un asedio también vale.|If you die, it does not count. Repelling a siege counts too.
+potz.job.spawner.do|Rompe %s generadores dentro de una ruina.|Break %s spawners inside a ruin.
+potz.job.spawner.how|Son las jaulas de las que salen criaturas. Pícalas con un pico.|They are the cages creatures come out of. Mine them with a pickaxe.
+potz.job.spawner.tip|Los de las mazmorras normales de Minecraft no cuentan.|Those in regular Minecraft dungeons do not count.
+potz.job.forge.do|Sube de nivel %s objeto en una Forja de las Ruinas.|Level up %s item at a Ruin Forge.
+potz.job.forge.how|Clic derecho en la Forja, elige arma, armadura, joya o silbato y pulsa mejorar. Gasta materiales y experiencia.|Right click the Forge, choose a weapon, armor, jewel or whistle and upgrade it. It costs materials and experience.
+potz.job.forge.tip|Si no tienes Forja, usa la de la Herrera de un campamento.|If you have no Forge, use the Smith's at a hunter camp.
+potz.job.tower.do|Supera %s pisos de la Torre sin Fin.|Clear %s floors of the Endless Tower.
+potz.job.tower.how|Usa una Llave de la Torre para entrar. Al limpiar cada piso eliges si subir o salir.|Use a Tower Key to enter. After each floor you choose to climb or leave.
+potz.job.tower.tip|No tienen que ser seguidos: suman todos los de hoy.|They need not be in a row: every floor today counts.
+potz.when.dark|De noche o en cuevas.|At night or in caves.
+potz.when.night|Solo de noche.|Only at night.
+potz.when.blood|Allí a cualquier hora; en lo demás, solo de noche.|There at any time; elsewhere, only at night.
+potz.when.always|A cualquier hora.|At any time.
+potz.where.any|Cualquier bioma del mundo normal|Any Overworld biome
+potz.where.flowers|Praderas, cerezos y bosques de flores o abedules|Meadows, cherry groves, flower and birch forests
+potz.where.shore|Playas, costas y océanos|Beaches, shores and oceans
+potz.where.bog|Pantanos, manglares y ríos|Swamps, mangroves and rivers
+potz.where.sand|Desiertos, badlands y sabanas|Deserts, badlands and savannas
+potz.where.snow|Tierras nevadas y heladas|Snowy and frozen lands
+potz.where.jungle|Selvas y bosques de bambú|Jungles and bamboo forests
+potz.where.woods|Bosques y praderas|Forests and meadows
+potz.where.farms|Llanuras, bosques y sabanas|Plains, forests and savannas
+potz.where.fields|Llanuras, praderas y sabanas|Plains, meadows and savannas
+potz.where.wolves|Bosques, llanuras, taigas y tierras nevadas|Forests, plains, taigas and snowy lands
+potz.where.ronin|Cerezos, bambú, taigas y colinas ventosas|Cherry groves, bamboo, taigas and windswept hills
+potz.where.peaks|Montañas y colinas ventosas|Mountains and windswept hills
+potz.where.weavers|Bosques, bosques oscuros y selvas|Forests, dark forests and jungles
+potz.where.blood|Cualquier bioma, y sobre todo el Bosque Carmesí del Nether|Any biome, and above all the Nether's Crimson Forest
+potz.where.nether|El Nether|The Nether
+potz.where.end|El End|The End
+potz.contract.done|Encargo cumplido: %s. Pulsa %s para cobrarlo|Contract done: %s. Press %s to claim it
 potz.lodge.next|Tu siguiente ruina|Your next ruin
 potz.lodge.see|Ver misiones|See quests
 potz.lodge.how|Cómo funciona|How it works
@@ -75,7 +131,7 @@ potz.ui.contracts|Encargos del día|Daily Contracts
 potz.ui.contracts.hint|Tres trabajos nuevos cada día|Three new jobs every day
 potz.ui.contracts.paid|Cobrado|Paid
 potz.ui.contracts.going|En curso|In progress
-potz.ui.contracts.bonus|Los tres en un día: 1 Núcleo de Ascensión extra|All three in a day: 1 extra Ascension Core
+potz.ui.contracts.bonus|Si cobras los tres hoy: 1 Núcleo de Ascensión de regalo|Claim all three today: 1 free Ascension Core
 potz.ui.tower|La Torre sin Fin|The Endless Tower
 potz.ui.tower.best|Tu mejor piso: %s|Your best floor: %s
 potz.ui.stats.none|Aún nada: ponte joyas o aprende talentos|Nothing yet: wear jewels or learn talents

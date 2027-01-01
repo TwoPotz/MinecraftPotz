@@ -31,8 +31,9 @@ public final class Hub {
 	public record Act(int what, int a, int b) implements CustomPacketPayload {
 		public static final Type<Act> TYPE = new Type<>(Potz.id("hub")); static final StreamCodec<RegistryFriendlyByteBuf, Act> CODEC = StreamCodec.composite(ByteBufCodecs.VAR_INT, Act::what, ByteBufCodecs.VAR_INT, Act::a, ByteBufCodecs.VAR_INT, Act::b, Act::new); @Override public Type<Act> type() { return TYPE; }
 	}
-	public record Job(Component text, ItemStack icon, int have, int need, int marks, boolean paid) {
-		static final StreamCodec<RegistryFriendlyByteBuf, Job> CODEC = StreamCodec.composite(ComponentSerialization.STREAM_CODEC, Job::text, ItemStack.OPTIONAL_STREAM_CODEC, Job::icon, ByteBufCodecs.VAR_INT, Job::have, ByteBufCodecs.VAR_INT, Job::need, ByteBufCodecs.VAR_INT, Job::marks, ByteBufCodecs.BOOL, Job::paid, Job::new);
+	/** {@code mob}: la presa, o vacío; {@code where} y {@code when}: claves de dónde y cuándo sale; {@code raw} y {@code xp}: lo que paga aparte de las marcas. */
+	public record Job(String kind, Component text, ItemStack icon, int have, int need, int marks, boolean paid, String mob, String where, String when, ItemStack raw, int xp) {
+		static final StreamCodec<RegistryFriendlyByteBuf, Job> CODEC = StreamCodec.composite(ByteBufCodecs.STRING_UTF8, Job::kind, ComponentSerialization.STREAM_CODEC, Job::text, ItemStack.OPTIONAL_STREAM_CODEC, Job::icon, ByteBufCodecs.VAR_INT, Job::have, ByteBufCodecs.VAR_INT, Job::need, ByteBufCodecs.VAR_INT, Job::marks, ByteBufCodecs.BOOL, Job::paid, ByteBufCodecs.STRING_UTF8, Job::mob, ByteBufCodecs.STRING_UTF8, Job::where, ByteBufCodecs.STRING_UTF8, Job::when, ItemStack.OPTIONAL_STREAM_CODEC, Job::raw, ByteBufCodecs.VAR_INT, Job::xp, Job::new);
 		public boolean ready() { return !this.paid && this.have >= this.need; }
 	}
 	/** Todo lo que pinta el Refugio. {@code page}: la que se abre, o -1 si solo se actualiza. {@code dawn}: ticks hasta los encargos nuevos. {@code next}: siguiente ruina, o -1. */
@@ -49,7 +50,7 @@ public final class Hub {
 
 	static View view(ServerPlayer p, int page) {
 		List<Integer> lv = new ArrayList<>(); for (Systems.Branch b : Systems.TALENTS) for (Systems.Node n : b.nodes()) lv.add(Talents.level(p, n)); List<Job> jobs = new ArrayList<>(); List<Contracts.Task> l = Contracts.today(p);
-		for (int i = 0; i < l.size(); i++) { Contracts.Task c = l.get(i); jobs.add(new Job(c.text(), new ItemStack(switch (c.kind()) { case "hunt" -> Content.item(c.key().substring(5) + "_spawn_egg"); case "boss" -> Content.item("altar_core"); case "horde" -> Content.item("horde_horn"); case "spawner" -> Items.SPAWNER; case "forge" -> Content.item("ruin_forge"); case "tower" -> Content.item("tower_key"); default -> Items.IRON_SWORD; }), Contracts.progress(p, i), c.n(), c.marks(), Contracts.paid(p, i))); }
+		for (int i = 0; i < l.size(); i++) { Contracts.Task c = l.get(i); String mob = c.kind().equals("hunt") ? c.key().substring(5) : ""; jobs.add(new Job(c.kind(), c.text(), new ItemStack(switch (c.kind()) { case "hunt" -> Content.item(c.key().substring(5) + "_spawn_egg"); case "boss" -> Content.item("altar_core"); case "horde" -> Content.item("horde_horn"); case "spawner" -> Items.SPAWNER; case "forge" -> Content.item("ruin_forge"); case "tower" -> Content.item("tower_key"); default -> Items.IRON_SWORD; }), Contracts.progress(p, i), c.n(), c.marks(), Contracts.paid(p, i), mob, mob.isEmpty() ? "" : Contracts.where(mob), mob.isEmpty() ? "" : Contracts.when(mob), Contracts.raw(p), Contracts.xp(p))); }
 		int won = 0; for (Ruins.Site s : Ruins.ruins()) if (Quests.count(p, "kill:" + s.boss()) > 0) won++; int next = Ruins.ruins().stream().filter(s -> Quests.count(p, "kill:" + s.boss()) == 0).min(java.util.Comparator.comparingInt(Ruins.Site::rank)).map(Ruins.Site::index).orElse(-1);
 		int dawn = 24000 - (int) (p.level().getServer().overworld().getOverworldClockTime() % 24000); return new View(page, Talents.earned(p) - Talents.spent(p), lv, Trinkets.worn(p), Stats.all(p), jobs, dawn, Quests.count(p, "tower:best"), won, next, Gear.have(p, Content.item("hunter_mark")));
 	}
