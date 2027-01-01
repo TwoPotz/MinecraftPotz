@@ -1,5 +1,7 @@
 # Cincuenta Ruinas
 
+
+Este repositorio incluye además un proyecto aparte: el [port de Furniture Mod: Refurbished a 26.3](port/GUIA.md), en `port/`.
 Mod de Fabric para **Minecraft 26.3**: 150 criaturas (70 jefes, más uno secreto), 50 ruinas con 50 reinos, 20 santuarios griegos, 99 armas y varitas, 23 armaduras, 18 adornos y 693 misiones. Está pensado para que el netherite completo no baste.
 
 ## Instalación
