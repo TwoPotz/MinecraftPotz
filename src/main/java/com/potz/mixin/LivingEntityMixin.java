@@ -13,4 +13,6 @@ import org.spongepowered.asm.mixin.injection.ModifyVariable;
 abstract class LivingEntityMixin {
 	@ModifyVariable(method = "hurtServer", at = @At("HEAD"), argsOnly = true)
 	private float potz$scale(float damage, ServerLevel level, DamageSource source) { return Stats.scale((LivingEntity) (Object) this, source, damage); }
+	@org.spongepowered.asm.mixin.injection.Inject(method = "addEffect(Lnet/minecraft/world/effect/MobEffectInstance;Lnet/minecraft/world/entity/Entity;)Z", at = @At("HEAD"), cancellable = true)
+	private void potz$ward(net.minecraft.world.effect.MobEffectInstance e, net.minecraft.world.entity.Entity by, org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable<Boolean> ci) { if (by != null && com.potz.Ward.shields((LivingEntity) (Object) this, by)) ci.setReturnValue(false); }
 }

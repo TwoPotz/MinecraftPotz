@@ -45,7 +45,7 @@ final class Arts {
 
 	/** Salto gigante sobre la posición marcada. */
 	static Act leap(double r, int color, double k, Act hit) {
-		return (m, l, t) -> { Vec3 a = m.position(), b = Fx.ground(l, t.position().add(0, 1, 0)); Fx.zone(l, m, b, r, 26, color, m.dmg(k), m.ruin(k), on(m, l, hit)); m.setNoGravity(true); Vfx.shock(l, a, 2 + m.getBbWidth(), 1.2, color, Fx.light(color), 12); Vfx.aura(l, m, m.getBbWidth() * .7 + .3, m.getBbHeight(), color, Fx.light(color), 26); Fx.sound(l, a, SoundEvents.GOAT_LONG_JUMP, 1.5f, .6f);
+		return (m, l, t) -> { m.hold(Powers.SLAM, Fx.slow(26) + 6); Vec3 a = m.position(), b = Fx.ground(l, t.position().add(0, 1, 0)); Fx.zone(l, m, b, r, 26, color, m.dmg(k), m.ruin(k), on(m, l, hit)); m.setNoGravity(true); Vfx.shock(l, a, 2 + m.getBbWidth(), 1.2, color, Fx.light(color), 12); Vfx.aura(l, m, m.getBbWidth() * .7 + .3, m.getBbHeight(), color, Fx.light(color), 26); Fx.sound(l, a, SoundEvents.GOAT_LONG_JUMP, 1.5f, .6f);
 			Fx.repeat(l, m, 25, 1, i -> { double u = (i + 1) / 25.0; Vec3 q = a.lerp(b, u).add(0, Math.sin(u * Math.PI) * (4 + a.distanceTo(b) * .25), 0); m.setDeltaMovement(q.subtract(m.position())); m.needsSync = true; m.resetFallDistance(); });
 			Fx.later(l, 26, () -> { if (Fx.here(l, m)) { m.setNoGravity(m.spec.is("fly")); m.setDeltaMovement(Vec3.ZERO); Vfx.blast(l, m.position().add(0, .5, 0), Math.min(5, r * .5), color, Fx.light(color)); Fx.sound(l, m.position(), SoundEvents.MACE_SMASH_GROUND_HEAVY, 1.6f, .7f); } }); };
 	}

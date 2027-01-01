@@ -30,7 +30,7 @@ public class SystemsTour implements FabricClientGameTest {
 
 	@Override public void runTest(ClientGameTestContext c) {
 		if (!on("sis_")) return; c.runOnClient(mc -> { mc.options.renderDistance().set(8); mc.options.enableVsync().set(false); mc.options.framerateLimit().set(260); });
-		try (TestSingleplayerContext w = c.worldBuilder().create()) { c.waitTicks(20); w.getServer().runCommand("gamerule spawn_mobs false"); w.getServer().runCommand("gamemode creative @a"); if (on("sis_guia")) this.guide(c); if (on("sis_menus")) this.menus(c, w); if (on("sis_mundo")) this.world(c, w); if (on("sis_torre")) this.tower(c, w); if (on("sis_origen")) this.origin(c, w); if (on("sis_paso")) this.gait(c, w); }
+		try (TestSingleplayerContext w = c.worldBuilder().create()) { c.waitTicks(20); w.getServer().runCommand("gamerule spawn_mobs false"); w.getServer().runCommand("gamemode creative @a"); if (on("sis_guia")) this.guide(c); if (on("sis_menus")) this.menus(c, w); if (on("sis_mundo")) this.world(c, w); if (on("sis_torre")) this.tower(c, w); if (on("sis_origen")) this.origin(c, w); if (on("sis_zona")) this.ward(c, w); if (on("sis_paso")) this.gait(c, w); }
 		Potz.LOG.info("RECORRIDO sistemas fallos: {}", this.bad); if (!this.bad.isEmpty()) throw new AssertionError(String.join("; ", this.bad));
 	}
 	private static void spanish(ClientGameTestContext c) { c.runOnClient(mc -> { mc.getWindow().setGuiScale(2); mc.options.guiScale().set(2); mc.getLanguageManager().setSelected("es_es"); mc.options.languageCode = "es_es"; mc.reloadResourcePacks(); }); c.waitTicks(200); }
@@ -86,5 +86,14 @@ public class SystemsTour implements FabricClientGameTest {
 			look(w, new Vec3(-3, -58.5, -11), new Vec3(-3, -58.5, 0)); c.waitTicks(20); float[] a = c.computeOnClient(mc -> new float[] {com.potz.client.PotzRenderer.step(mc.level.getEntity(m[0].getId())), (float) mc.level.getEntity(m[0].getId()).getX()}); for (int i = 0; i < 6; i++) { c.waitTicks(5); if (i < 4) c.takeScreenshot("paso_" + id + "_" + i); }
 			float[] b = c.computeOnClient(mc -> new float[] {com.potz.client.PotzRenderer.step(mc.level.getEntity(m[0].getId())), (float) mc.level.getEntity(m[0].getId()).getX()}); double turns = (b[0] - a[0]) / 6.283; out.append(String.format(" %s: %.1f ticks por paso, %.1f b/s;", id, turns <= 0 ? 0 : 30 / turns, (b[1] - a[1]) / 1.5)); if (turns > 30 / 12.0) is(false, id + " patalea"); }
 		Potz.LOG.info("RECORRIDO paso{}", out);
+	}
+
+	/** Coloca los postes con clic, como un jugador, y retrata el borde y a quien rebota en él. */
+	private void ward(ClientGameTestContext c, TestSingleplayerContext w) {
+		w.getServer().runCommand("time set 6000"); BlockPos[] q = {new BlockPos(0, -60, 0), new BlockPos(14, -60, 12), new BlockPos(14, -60, 0), new BlockPos(0, -60, 12)}; w.getServer().runOnServer(s -> me(s).setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Content.item("ward_post"), 8)));
+		for (BlockPos b : q) { look(w, new Vec3(b.getX() + .5, -60, b.getZ() - 2), new Vec3(b.getX() + .5, -60, b.getZ() + .5)); c.waitTicks(5); c.getInput().pressKey(x -> x.keyUse); c.waitTicks(6); } w.getServer().runOnServer(s -> { ServerLevel l = s.overworld(); is(Ward.zones(l).size() == 1 && Ward.safe(l, new BlockPos(7, -60, 6)), "no se cierra colocando " + Ward.zones(l).stream().map(z -> z.posts.toString()).toList()); is(l.getBlockState(q[0]).getValue(Ward.Post.LIT), "apagado"); });
+		look(w, new Vec3(-4, -56, -7), new Vec3(8, -60, 7)); c.waitTicks(20); c.takeScreenshot("zona_0"); look(w, new Vec3(1.9, -59.6, -2), new Vec3(.5, -59.3, .5)); c.waitTicks(40); c.takeScreenshot("zona_1");
+		w.getServer().runOnServer(s -> { ServerLevel l = s.overworld(); for (int i = 0; i < 5; i++) { PotzMob m = (PotzMob) Content.MOBS.get(List.of("crypt_stalker", "dire_wolf", "hoplite", "grave_brute", "plague_rat").get(i)).create(l, EntitySpawnReason.COMMAND); m.snapTo(2 + i * 2.4, -60, -7, 0, 0); l.addFreshEntity(m); m.setPersistenceRequired(); } }); look(w, new Vec3(-6, -57, -6), new Vec3(7, -60, 0)); double[] in = {-99};
+		for (int i = 0; i < 60; i++) { w.getServer().runOnServer(s -> { for (PotzMob m : s.overworld().getEntitiesOfClass(PotzMob.class, new AABB(-30, -64, -30, 40, -40, 40))) { m.getNavigation().moveTo(m.getX(), -60, 8, 1); in[0] = Math.max(in[0], m.getZ()); } }); c.waitTicks(3); if (i % 20 == 15) c.takeScreenshot("zona_m" + i); } Potz.LOG.info("RECORRIDO zona: lo más adentro z={}", in[0]); is(in[0] < 2.5 && in[0] > -2, "entran " + in[0]);
 	}
 }

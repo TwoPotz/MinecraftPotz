@@ -67,7 +67,7 @@ public class PotzTests {
 		}
 		List<String> tables = new ArrayList<>(); for (String m : Content.MOBS.keySet()) tables.add("entities/" + m); for (String d : Worldgen.DUNGEONS) tables.add("chests/" + d); for (var r : Ruins.ALL) tables.add("chests/realm_" + r.boss());
 		for (String t : tables) if (server.reloadableRegistries().getLootTable(ResourceKey.create(Registries.LOOT_TABLE, Potz.id(t))) == LootTable.EMPTY) bad.add("botín " + t);
-		long recipes = server.getRecipeManager().getRecipes().stream().filter(r -> r.id().identifier().getNamespace().equals("potz")).count(); if (recipes != 5 + 20 + 13 + 4 + 13 * 5 + 5 * 4 + 12 + 1 + 18 * 2 + 31) bad.add("recetas " + recipes);
+		long recipes = server.getRecipeManager().getRecipes().stream().filter(r -> r.id().identifier().getNamespace().equals("potz")).count(); if (recipes != 5 + 20 + 13 + 4 + 13 * 5 + 5 * 4 + 12 + 1 + 18 * 2 + 32) bad.add("recetas " + recipes);
 		for (String b : Worldgen.DUNGEONS) if (server.registryAccess().lookupOrThrow(Registries.STRUCTURE).get(ResourceKey.create(Registries.STRUCTURE, Potz.id(b))).isEmpty()) bad.add("estructura " + b);
 		h.assertTrue(Ruins.ruins().size() == 50 && Ruins.myths().size() == 20, "lugares"); lang(bad);
 		for (String b : java.util.stream.Stream.concat(Worldgen.DUNGEONS.stream(), Realms.NAMES.stream()).toList()) try { com.potz.Build.get(b); } catch (Exception e) { bad.add(e.getMessage()); }

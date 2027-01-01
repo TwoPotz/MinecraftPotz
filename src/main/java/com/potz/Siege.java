@@ -50,6 +50,7 @@ public final class Siege {
 	public static boolean begin(ServerLevel l, BlockPos pos, ServerPlayer p) {
 		if (near(l, pos)) { p.sendOverlayMessage(Component.translatable("potz.siege.already")); return false; }
 		if (Realms.of(l) >= 0 || Tower.in(l) || l.getDifficulty() == Difficulty.PEACEFUL) { p.sendOverlayMessage(Component.translatable("potz.siege.no")); return false; }
+		if (Ward.safe(l, pos)) { p.sendOverlayMessage(Component.translatable("potz.siege.ward")); return false; }
 		Siege s = new Siege(l, pos, Horde.reach(p)); ACTIVE.add(s); for (ServerPlayer q : s.crowd()) Realms.title(q, Component.translatable("potz.siege.title"), Component.translatable("potz.siege.soon", COUNTDOWN / 20), 10, 70, 20); Fx.sound(l, s.c, SoundEvents.RAID_HORN.value(), 6, .6f); return true;
 	}
 	/** Zona protegida: ninguna habilidad abre cráteres cerca de un asedio. */

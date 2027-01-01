@@ -6742,9 +6742,9 @@
     ]
   },
   {
-    "id": "siege",
-    "icon": "potz:siege_banner",
-    "color": "e04040",
+    "id": "ward",
+    "icon": "potz:ward_post",
+    "color": "50f0e0",
     "blocks": [
       {
         "p": "guide.potz.95"
@@ -6753,7 +6753,74 @@
         "p": "guide.potz.96"
       },
       {
+        "i": [
+          "potz:ward_post"
+        ],
         "p": "guide.potz.97"
+      },
+      {
+        "p": "guide.potz.98"
+      },
+      {
+        "r": [
+          {
+            "v": [
+              {
+                "grid": [
+                  [
+                    "minecraft:gold_ingot"
+                  ],
+                  [
+                    "potz:cursed_bone",
+                    "potz:frost_shard",
+                    "potz:storm_core",
+                    "potz:infernal_ember",
+                    "potz:void_fragment"
+                  ],
+                  [
+                    "minecraft:gold_ingot"
+                  ],
+                  [
+                    "minecraft:diamond"
+                  ],
+                  [
+                    "minecraft:ender_pearl"
+                  ],
+                  [
+                    "minecraft:diamond"
+                  ],
+                  [
+                    "minecraft:obsidian"
+                  ],
+                  [
+                    "minecraft:obsidian"
+                  ],
+                  [
+                    "minecraft:obsidian"
+                  ]
+                ],
+                "out": "potz:ward_post",
+                "n": 4
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "siege",
+    "icon": "potz:siege_banner",
+    "color": "e04040",
+    "blocks": [
+      {
+        "p": "guide.potz.99"
+      },
+      {
+        "p": "guide.potz.100"
+      },
+      {
+        "p": "guide.potz.101"
       },
       {
         "r": [
@@ -6808,25 +6875,25 @@
     "color": "a0d0ff",
     "blocks": [
       {
-        "p": "guide.potz.98"
+        "p": "guide.potz.102"
       },
       {
         "i": [
           "minecraft:redstone"
         ],
-        "p": "guide.potz.99"
+        "p": "guide.potz.103"
       },
       {
         "i": [
           "minecraft:coal"
         ],
-        "p": "guide.potz.100"
+        "p": "guide.potz.104"
       },
       {
         "i": [
           "potz:star_fragment"
         ],
-        "p": "guide.potz.101"
+        "p": "guide.potz.105"
       },
       {
         "r": [
@@ -6877,10 +6944,10 @@
     "color": "ffa0c0",
     "blocks": [
       {
-        "p": "guide.potz.102"
+        "p": "guide.potz.106"
       },
       {
-        "p": "guide.potz.103"
+        "p": "guide.potz.107"
       }
     ]
   },
@@ -6890,7 +6957,7 @@
     "color": "f0c850",
     "blocks": [
       {
-        "p": "guide.potz.104"
+        "p": "guide.potz.108"
       }
     ]
   },
@@ -6900,10 +6967,10 @@
     "color": "90a0b0",
     "blocks": [
       {
-        "p": "guide.potz.105"
+        "p": "guide.potz.109"
       },
       {
-        "p": "guide.potz.106"
+        "p": "guide.potz.110"
       }
     ]
   },
@@ -6913,13 +6980,13 @@
     "color": "fff0c8",
     "blocks": [
       {
-        "q": "guide.potz.107"
+        "q": "guide.potz.111"
       },
       {
-        "p": "guide.potz.108"
+        "p": "guide.potz.112"
       },
       {
-        "p": "guide.potz.109"
+        "p": "guide.potz.113"
       }
     ]
   }

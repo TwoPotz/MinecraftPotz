@@ -217,11 +217,14 @@ public class PotzMob extends Monster {
 	boolean stale(Powers.Power p) { return false; }
 	void pause(int ticks) { this.rest = Math.max(this.rest, ticks); }
 	/** Postura rota: corta lo que estuviera haciendo y lo deja vendido sin el tope de las paradas normales. */
+	private int gesture;
+	/** Una embestida o un salto encadenados más tarde también llevan su gesto: el cuerpo nunca se desliza sin animación. */
+	void hold(int style, int ticks) { if (this.stunned > 0) return; this.castLeft = Math.max(this.castLeft, ticks); if (this.cast() == 0) { this.castTicks = 0; this.blow = 0; this.setCast(style | this.gesture << 4); } }
 	void stagger(int ticks) { this.castLeft = 0; this.setCast(0); this.setInvisible(false); this.guard = 0; this.stunned = ticks; this.stunRest = 200; }
 
 	/** Lanza una habilidad ahora mismo (también la usan las pruebas). */
 	public void use(ServerLevel level, Powers.Power p, LivingEntity target) {
-		this.setCast(p.style() | Math.max(0, this.spec.powers().indexOf(p)) << 4); this.castTicks = 0; this.blow = 0; this.castLeft = this.windup(p) + 9 + (int) (6 * this.spec.heft()); if (p.style() == Powers.BURIED) this.setInvisible(true);
+		this.gesture = Math.max(0, this.spec.powers().indexOf(p)); this.setCast(p.style() | this.gesture << 4); this.castTicks = 0; this.blow = 0; this.castLeft = this.windup(p) + 9 + (int) (6 * this.spec.heft()); if (p.style() == Powers.BURIED) this.setInvisible(true);
 		if (p.style() == Powers.CAST) this.playSound(SoundEvents.EVOKER_CAST_SPELL, .8f, .7f + this.spec.tier() * .1f); else if (p.style() == Powers.ROAR) this.playSound(this.voice("ambient"), 2, .6f);
 		if (p.windup() >= 8 && (p.style() == Powers.CAST || p.style() == Powers.ROAR)) { int c = this.tint(), b = Fx.light(c); Vfx.sigil(level, this.floor(), new Vec3(0, 1, 0), (this.spec.boss() ? 1.8 : 1) + this.getBbWidth() * .7, this.crest(), c, b, this.windup(p) + 8, this); if (p.style() == Powers.ROAR) Vfx.shock(level, this.floor(), 2.5 + this.getBbWidth(), 1, c, b, 14); }
 		double was = Fx.tempo; Fx.latest = 0; Fx.tempo = this.spec.tempo(p); try { p.act().run(this, level, target); } finally { Fx.tempo = was; } if (p.style() == Powers.DASH) this.castLeft = Math.clamp(Fx.latest + 10, this.castLeft, 140); // varias embestidas seguidas son un solo gesto

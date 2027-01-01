@@ -32,7 +32,7 @@ final class Crater {
 		List<Integer> bits = new ArrayList<>(); if (p instanceof ServerPlayer sp && p.mayBuild() && l.getGameRules().get(RULE) && Realms.of(l) < 0 && !Tower.in(l) && !Siege.near(l, BlockPos.containing(c))) {
 			int n = (int) Math.ceil(r); BlockPos o = BlockPos.containing(c.x, c.y - .5, c.z); List<BlockPos> dig = new ArrayList<>();
 			for (int y = 2; y >= -n; y--) for (int x = -n; x <= n; x++) for (int z = -n; z <= n; z++) { double k = Math.sqrt(x * x + z * z + (y > 0 ? 0 : y * y * 3.2)) + l.getRandom().nextDouble() * .9; if (k > r) continue; BlockPos q = o.offset(x, y, z); if (breakable(l, sp, q)) dig.add(q); }
-			for (BlockPos q : dig) { BlockState s = l.getBlockState(q); if (s.isAir() || held(l, q)) continue; if (bits.size() < 26 && !s.canBeReplaced()) bits.add(Block.getId(s)); if (l.getRandom().nextInt(3) == 0) Block.dropResources(s, l, q); l.setBlock(q, Blocks.AIR.defaultBlockState(), 3); }
+			for (BlockPos q : dig) { BlockState s = l.getBlockState(q); if (s.isAir() || held(l, q)) continue; if (Ward.safe(l, q)) continue; if (bits.size() < 26 && !s.canBeReplaced()) bits.add(Block.getId(s)); if (l.getRandom().nextInt(3) == 0) Block.dropResources(s, l, q); l.setBlock(q, Blocks.AIR.defaultBlockState(), 3); }
 		}
 		if (bits.size() < 6) rubble(l, c, r); else Vfx.debris(l, c.add(0, .3, 0), .55 + r * .16, bits.stream().mapToInt(i -> i).toArray());
 	}

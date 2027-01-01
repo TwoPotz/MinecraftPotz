@@ -61,7 +61,7 @@ PETS = [('dire_wolf', 'cerberus', 'Lobo Terrible', 'Dire Wolf', 'Muerde, salta y
 COLLARS = [('fang', 'ff6040', dict(dmg=20), 'Collar de Colmillo', 'Fang Collar', '+20 % de daño', '+20% damage'), ('heart', 'ff70a0', dict(regen=1), 'Collar de Corazón', 'Heart Collar', 'Se cura sola', 'Heals over time'), ('swift', '70e0ff', dict(speed=15), 'Collar Veloz', 'Swift Collar', '+15 % de velocidad', '+15% speed')]
 FACTIONS = [('smith', 'Herrera del campamento', 'Camp Smith'), ('trader', 'Mercader del campamento', 'Camp Trader'), ('scribe', 'Cronista del campamento', 'Camp Chronicler'), ('tamer', 'Domadora del campamento', 'Camp Tamer')]
 CURIOS = [('hunter_mark', 'Marca de Cazador', 'Hunter Mark'), ('ascension_core', 'Núcleo de Ascensión', 'Ascension Core'), ('star_fragment', 'Fragmento de Estrella', 'Star Fragment'), ('tower_key', 'Llave de la Torre', 'Tower Key'), ('origin_key', 'Llave del Origen', 'Origin Key'), ('pet_saddle', 'Silla de Montar de Ruina', 'Ruin Saddle')]
-BLOCKS = [('ruin_forge', 'Forja de las Ruinas', 'Ruin Forge'), ('siege_banner', 'Estandarte de Asedio', 'Siege Banner'), ('trophy', 'Trofeo', 'Trophy'), ('tower_gate', 'Umbral de la Torre', 'Tower Gate')]
+BLOCKS = [('ruin_forge', 'Forja de las Ruinas', 'Ruin Forge'), ('siege_banner', 'Estandarte de Asedio', 'Siege Banner'), ('trophy', 'Trofeo', 'Trophy'), ('ward_post', 'Poste Guardián', 'Ward Post'), ('tower_gate', 'Umbral de la Torre', 'Tower Gate')]
 OMENS = [('blood', 'Luna de Sangre', 'Blood Moon'), ('eclipse', 'Eclipse', 'Eclipse'), ('stars', 'Lluvia de Estrellas', 'Star Shower')]
 def table():
     return {'jewels': [dict(id=j[0], slot=j[1], tier=j[2], stats=j[5]) for j in JEWELS], 'relics': [dict(boss=b, special=r[1], stats={r[2]: r[3], r[4]: r[5]}) for b, r in RELICS.items()],

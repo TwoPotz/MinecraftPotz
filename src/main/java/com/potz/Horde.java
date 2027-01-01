@@ -47,7 +47,7 @@ public final class Horde {
 
 	/** De noche, cada jugador expuesto corre un 2% de riesgo cada 10 s: más o menos una horda cada noche y media. Las tres primeras noches son tranquilas. */
 	private static void roll(ServerPlayer p) {
-		ServerLevel l = p.level(); if (l.dimension() != Level.OVERWORLD || !l.isDarkOutside() || l.getOverworldClockTime() < 60000 || p.isCreative() || p.isSpectator() || !l.canSeeSky(p.blockPosition()) || l.getRandom().nextInt(50) != 0) return;
+		ServerLevel l = p.level(); if (l.dimension() != Level.OVERWORLD || !l.isDarkOutside() || l.getOverworldClockTime() < 60000 || p.isCreative() || p.isSpectator() || !l.canSeeSky(p.blockPosition()) || l.getRandom().nextInt(50) != 0 || Ward.safe(p)) return;
 		if (l.getRandom().nextDouble() < Config.get().horde_frequency) start(p, -1);
 	}
 
@@ -88,7 +88,7 @@ public final class Horde {
 	/** Suelo firme y despejado a esa distancia, o null. */
 	static Vec3 spot(ServerLevel l, Vec3 c, double min, double max) {
 		for (int k = 0; k < 24; k++) { double a = l.getRandom().nextDouble() * 6.283, r = min + l.getRandom().nextDouble() * (max - min); BlockPos.MutableBlockPos q = BlockPos.containing(c.x + Math.cos(a) * r, c.y + 6, c.z + Math.sin(a) * r).mutable();
-			for (int y = 0; y < 14; y++, q.move(0, -1, 0)) if (l.isLoaded(q) && l.getBlockState(q.below()).isFaceSturdy(l, q.below(), net.minecraft.core.Direction.UP) && l.getBlockState(q).getCollisionShape(l, q).isEmpty() && l.getBlockState(q.above()).getCollisionShape(l, q.above()).isEmpty() && !l.getBlockState(q.below()).is(Blocks.CHEST)) return Vec3.atBottomCenterOf(q); }
+			for (int y = 0; y < 14; y++, q.move(0, -1, 0)) if (l.isLoaded(q) && !Ward.safe(l, q) && l.getBlockState(q.below()).isFaceSturdy(l, q.below(), net.minecraft.core.Direction.UP) && l.getBlockState(q).getCollisionShape(l, q).isEmpty() && l.getBlockState(q.above()).getCollisionShape(l, q.above()).isEmpty() && !l.getBlockState(q.below()).is(Blocks.CHEST)) return Vec3.atBottomCenterOf(q); }
 		return null;
 	}
 

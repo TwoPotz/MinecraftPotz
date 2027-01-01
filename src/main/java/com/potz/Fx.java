@@ -72,7 +72,7 @@ public final class Fx {
 	// ---------------------------------------------------------------- objetivos y daño
 	public static boolean hostileTo(LivingEntity owner, Entity e) {
 		if (!(e instanceof LivingEntity t) || t == owner || !t.isAlive() || t.level() != owner.level() || t instanceof ArmorStand || t.isAlliedTo(owner)) return false;
-		if (owner instanceof Player o) return Strike.may(o, t);
+		if (owner instanceof Player o) return Strike.may(o, t); if (Ward.shields(t, owner)) return false;
 		if (t instanceof Townsfolk) return false; if (owner instanceof Companion c) return c.getTarget() == t || t instanceof net.minecraft.world.entity.monster.Enemy && !(t instanceof Companion);
 		if (t instanceof Player p) return !p.isCreative() && !p.isSpectator() && !Revive.down(p);
 		if (t instanceof Companion) return true;

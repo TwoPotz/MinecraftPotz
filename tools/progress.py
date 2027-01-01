@@ -118,6 +118,16 @@ potz.revive.left|Te quedan %s s|%s s left
 potz.revive.raising|Levantando|Raising
 potz.siege.already|Ya hay un asedio cerca|There is already a siege nearby
 potz.siege.no|Aquí nadie vendrá a pelear|Nobody will come to fight here
+potz.siege.ward|Planta el estandarte fuera de la zona segura|Plant the banner outside the safe zone
+potz.ward.corner|Esquina %s de %s|Corner %s of %s
+potz.ward.on|Zona segura|Safe zone
+potz.ward.size|Zona segura de %s × %s bloques|Safe zone of %s × %s blocks
+potz.ward.off|Zona segura abierta: falta el poste de %s, %s|Safe zone open: the post at %s, %s is missing
+potz.ward.flat|Los cuatro postes tienen que encerrar un terreno|The four posts must enclose some land
+potz.ward.no|Aquí no se puede crear una zona segura|You cannot create a safe zone here
+potz.ward.enter|Entras en una zona segura|You enter a safe zone
+potz.ward.leave|Sales de la zona segura|You leave the safe zone
+potz.ward.boss|Un jefe no recibe daño de quien está en una zona segura|A boss takes no damage from someone in a safe zone
 potz.siege.title|El estandarte está plantado|The banner is planted
 potz.siege.soon|El asedio empieza en %s s. Rompe el estandarte para anularlo|The siege begins in %s s. Break the banner to call it off
 potz.siege.breath|Un respiro. La siguiente oleada ya viene|A moment to breathe. The next wave is coming
@@ -194,6 +204,8 @@ item.potz.star_fragment.lore|Cae del cielo en la Lluvia de Estrellas.|It falls f
 item.potz.tower_key.lore|Clic derecho: abre la Torre sin Fin para ti y quien esté a tu lado.|Right click: opens the Endless Tower for you and anyone next to you.
 item.potz.origin_key.lore|Solo pesa cuando se han abierto los setenta cerrojos.|It only has weight once all seventy locks are open.
 item.potz.pet_saddle.lore|Para lobo, raptor, mamut, guiverno y grifo.|For wolf, raptor, mammoth, wyvern and griffin.
+item.potz.ward_post.lore|Pon uno en cada una de las cuatro esquinas de tu terreno.|Place one at each of the four corners of your land.
+item.potz.ward_post.lore2|Dentro nada ataca y solo los jugadores rompen bloques.|Inside, nothing attacks and only players break blocks.
 item.potz.siege_banner.lore|Plántalo en tu base para llamar a un asedio.|Plant it at your base to call a siege.
 item.potz.siege_banner.lore2|Sin estandarte no hay asedio. Tus bloques no sufren daño.|No banner, no siege. Your blocks take no damage.
 ''')
@@ -282,7 +294,7 @@ def tiles():
         s = (a * 3 / 6.283 + q * .28) % 1; return V[4] if q < 1.6 else V[3] if s < .28 else V[1] if s < .6 else D[0]
     def ped(x, y, r): return A[3 if y == 5 else 2] if y in (5, 9) else W[1] if x in (0, 15) else W[max(0, min(4, 3 - y // 7 + r.choice((-1, 0, 0, 0))))]
     def ptop(x, y, r): q = math.hypot(x - 7.5, y - 7.5); return A[3] if 5 < q < 6.2 else D[2] if q <= 5 else W[3 if (x + y) % 5 else 2]
-    return dict(forge_top=tile('ft', ftop), forge_side=tile('fs', fside), forge_bottom=tile('fb', lambda x, y, r: n(r, D, 1)), siege_cloth=tile('sc', cloth), siege_pole=tile('sp', lambda x, y, r: ramp('6a4426')[2 if (x + r.choice((0, 1))) % 3 else 1]), siege_gold=tile('sg', lambda x, y, r: n(r, A, 3)), tower_gate=tile('tg', gate), trophy_side=tile('ts', ped), trophy_top=tile('tt', ptop))
+    return dict(forge_top=tile('ft', ftop), forge_side=tile('fs', fside), forge_bottom=tile('fb', lambda x, y, r: n(r, D, 1)), siege_cloth=tile('sc', cloth), siege_pole=tile('sp', lambda x, y, r: ramp('6a4426')[2 if (x + r.choice((0, 1))) % 3 else 1]), siege_gold=tile('sg', lambda x, y, r: n(r, A, 3)), tower_gate=tile('tg', gate), ward_gem=tile('wg', lambda x, y, r: ramp('40e0d0')[4 if (x + y) % 7 == 0 else 3 if (x + y) % 7 < 4 else 2]), ward_gem_off=tile('wo', lambda x, y, r: ramp('3a5a68')[2 if (x + y) % 7 < 3 else 1]), trophy_side=tile('ts', ped), trophy_top=tile('tt', ptop))
 def box(a, b, t, uv=None, faces='north south east west up down'): return {'from': a, 'to': b, 'faces': {f: {'texture': '#' + (t if isinstance(t, str) else t.get(f, t['*'])), **({'uv': uv} if uv and f in ('north', 'south') else {})} for f in faces.split()}}
 def blocks(J, P, A):
     for k, im in tiles().items(): P(A + f'textures/block/{k}.png', im)
@@ -293,9 +305,13 @@ def blocks(J, P, A):
       'elements': [box([5, 0, 5], [11, 2, 11], 'gold'), box([7, 2, 7], [9, 30, 9], 'pole'), box([6.5, 30, 6.5], [9.5, 32, 9.5], 'gold'), box([0, 27, 7.25], [16, 28.5, 8.75], 'gold'), box([1, 12, 6.7], [15, 27.5, 6.9], 'cloth', [0, 0, 16, 16], 'north south'), box([1, 12, 9.1], [15, 27.5, 9.3], 'cloth', [0, 0, 16, 16], 'north south')],
       'display': {'gui': {'rotation': [20, 200, 0], 'translation': [0, -3.4, 0], 'scale': [.5] * 3}, 'fixed': {'rotation': [0, 0, 0], 'translation': [0, -4, 0], 'scale': [.5] * 3}, 'ground': {'translation': [0, 1, 0], 'scale': [.3] * 3}, 'thirdperson_righthand': {'rotation': [0, 0, 0], 'translation': [0, 2, 1], 'scale': [.5] * 3}, 'firstperson_righthand': {'rotation': [0, 40, 0], 'translation': [0, -1, 0], 'scale': [.45] * 3}}})
     st = {'*': 'side', 'up': 'top', 'down': 'top'}; J(A + 'models/block/trophy.json', {'parent': 'minecraft:block/block', 'textures': {'side': 'potz:block/trophy_side', 'top': 'potz:block/trophy_top', 'particle': 'potz:block/trophy_side'}, 'elements': [box([2, 0, 2], [14, 2, 14], st), box([3.5, 2, 3.5], [12.5, 4, 12.5], st), box([3, 4, 3], [13, 5, 13], st)]})
+    for on in ('', '_on'): J(A + f'models/block/ward_post{on}.json', {'parent': 'minecraft:block/block', 'textures': {'side': 'potz:block/trophy_side', 'top': 'potz:block/trophy_top', 'gem': 'potz:block/ward_gem' + ('' if on else '_off'), 'gold': 'potz:block/siege_gold', 'particle': 'potz:block/trophy_side'},
+      'elements': [box([3, 0, 3], [13, 3, 13], st), box([5, 3, 5], [11, 12, 11], st), box([4, 12, 4], [12, 14, 12], 'gold'), box([6, 15, 6], [10, 23, 10], 'gem'), box([7, 14, 7], [9, 24, 9], 'gem'), *[box([x, 14, z], [x + 1.5, 19, z + 1.5], 'gold') for x in (4, 10.5) for z in (4, 10.5)]],
+      'display': {'gui': {'rotation': [30, 225, 0], 'translation': [0, -2, 0], 'scale': [.52] * 3}, 'fixed': {'translation': [0, -2, 0], 'scale': [.5] * 3}, 'ground': {'translation': [0, 2, 0], 'scale': [.3] * 3}, 'thirdperson_righthand': {'rotation': [75, 45, 0], 'translation': [0, 2.5, 0], 'scale': [.375] * 3}, 'firstperson_righthand': {'rotation': [0, 45, 0], 'scale': [.4] * 3}}})
     for b in S.BLOCKS:
         one(b[0])
-        if b[0] != 'tower_gate': J(A + f'items/{b[0]}.json', {'model': {'type': 'minecraft:model', 'model': 'potz:block/' + b[0]}})
+        if b[0] == 'ward_post': J(A + 'blockstates/ward_post.json', {'variants': {'lit=false': {'model': 'potz:block/ward_post'}, 'lit=true': {'model': 'potz:block/ward_post_on'}}}); J(A + 'items/ward_post.json', {'model': {'type': 'minecraft:model', 'model': 'potz:block/ward_post_on'}})
+        elif b[0] != 'tower_gate': J(A + f'items/{b[0]}.json', {'model': {'type': 'minecraft:model', 'model': 'potz:block/' + b[0]}})
 def items(item, P, A, J, colors, tiers, raw, es, en):
     S.icons(art, item, P, A, J, ramp, art.auto, art.outline, Image); names = colors
     for b, r in S.RELICS.items():
@@ -316,6 +332,7 @@ def recipes(shaped, shapeless, tiers, raw):
         if j[1] == 'belt': key['L'] = 'minecraft:leather'
         shaped(j[0], PAT[j[1]], key)
     shaped('ruin_forge', ['IAI', 'RFR', 'OOO'], {'I': 'minecraft:iron_ingot', 'A': 'minecraft:anvil', 'R': '#potz:raw_materials', 'F': 'minecraft:blast_furnace', 'O': 'minecraft:obsidian'}, cat='building')
+    shaped('ward_post', ['GRG', 'DED', 'OOO'], {'G': 'minecraft:gold_ingot', 'R': '#potz:raw_materials', 'D': 'minecraft:diamond', 'E': 'minecraft:ender_pearl', 'O': 'minecraft:obsidian'}, 4, cat='building')
     shaped('siege_banner', ['WHW', 'RSR', ' S '], {'W': 'minecraft:red_wool', 'H': 'horde_horn', 'R': '#potz:raw_materials', 'S': 'minecraft:stick'}, cat='misc')
     shaped('tower_key', [' C ', 'MEM', ' G '], {'C': 'altar_core', 'M': 'hunter_mark', 'E': 'minecraft:ender_eye', 'G': 'minecraft:gold_ingot'}, cat='misc')
     shaped('ascension_core', ['SMS', 'MDM', 'SMS'], {'S': 'star_fragment', 'M': 'hunter_mark', 'D': 'minecraft:diamond_block'}, cat='misc')
@@ -333,6 +350,6 @@ def world(J, T, DT, MC, pool, E):
     J(DT + 'worldgen/structure_set/camps.json', {'structures': [{'structure': 'potz:camp', 'weight': 1}], 'placement': {'type': 'minecraft:random_spread', 'spacing': 30, 'separation': 14, 'salt': 61208843, 'exclusion_zone': {'other_set': 'potz:ruins_over', 'chunk_count': 6}}})
     J(DT + 'loot_table/chests/camp.json', {'type': 'minecraft:chest', 'pools': [pool((3, 5), E('minecraft:bread', 3, 8, 6), E('minecraft:cooked_beef', 3, 7, 5), E('minecraft:arrow', 8, 24, 5), E('minecraft:iron_ingot', 2, 6, 5), E('minecraft:emerald', 1, 4, 3), E('minecraft:leather', 2, 6, 4)), pool(1, E('hunter_mark', 2, 5)), pool(1, E('vital_elixir', 1, 2, 3), E('cursed_bone', 3, 6, 3), E('siege_banner', 1, None, 1), E('dungeon_compass', 1, None, 2))]})
     J(DT + 'loot_table/entities/origin.json', {'type': 'minecraft:entity', 'pools': [pool(1, E('void_fragment', 24, 40))]})
-    for b in ('ruin_forge', 'siege_banner'): J(DT + f'loot_table/blocks/{b}.json', {'type': 'minecraft:block', 'pools': [pool(1, E(b))]})
+    for b in ('ruin_forge', 'siege_banner', 'ward_post'): J(DT + f'loot_table/blocks/{b}.json', {'type': 'minecraft:block', 'pools': [pool(1, E(b))]})
     J(DT + 'tags/worldgen/structure/camp.json', {'values': ['potz:camp']})
-    T(MC, 'block', 'mineable/pickaxe', ['ruin_forge', 'trophy', 'dungeon_altar']); T(MC, 'block', 'mineable/axe', ['siege_banner'])
+    T(MC, 'block', 'mineable/pickaxe', ['ruin_forge', 'trophy', 'dungeon_altar', 'ward_post']); T(MC, 'block', 'mineable/axe', ['siege_banner'])
