@@ -29,6 +29,8 @@ public final class Guide {
 	public static int page; private double side, scroll; private int span, view;
 
 	private static ItemStack item(String id) { return new ItemStack(BuiltInRegistries.ITEM.getValue(Identifier.parse(id))); }
+	/** Deja la guía abierta por un tema. */
+	public static void show(String id) { for (int i = 0; i < pages().size(); i++) if (pages().get(i).id.equals(id)) page = i; }
 	public static int count() { return pages().size(); }
 	private static List<Page> pages() {
 		if (all != null) return all; List<Page> l = new ArrayList<>();

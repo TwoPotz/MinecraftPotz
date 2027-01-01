@@ -34,6 +34,9 @@ public class QuestScreen extends Screen {
 
 	public QuestScreen() { super(Component.translatable("potz.quest.title")); }
 
+	/** Abierta por un capítulo concreto. */
+	static QuestScreen at(int c) { chapter = c; picked = null; side = Math.max(0, c * RH - 60); return new QuestScreen(); }
+
 	@Override
 	protected void init() {
 		this.pw = Math.min(this.width - 12, 440); this.ph = Math.min(this.height - 12, 250); this.px = (this.width - this.pw) / 2; this.py = (this.height - this.ph) / 2; this.left = this.pw < 380 ? 26 : 118; this.mid = (this.pw - this.left) * 52 / 100;

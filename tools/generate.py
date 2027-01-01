@@ -281,6 +281,7 @@ if __name__ == '__main__':
     shutil.rmtree(R + '/assets/minecraft', ignore_errors=True)
     for d in ('potz/models',): shutil.rmtree(R + '/' + d, ignore_errors=True)
     shutil.rmtree(DT, ignore_errors=True); shutil.rmtree(MC, ignore_errors=True)
+    import lodge_art; lodge_art.build(P, J, A + "textures/lodge/")
     import plaque_art; plaque_art.build(P, A + "textures/gui/sprites/plaque/")
     items(); adornos(); models(); icon(); vfx(); loot(); recipes(); tags(); world(); advancements(); print('misiones', text())
     if '--fast' not in sys.argv:

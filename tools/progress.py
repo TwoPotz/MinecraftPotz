@@ -19,40 +19,67 @@ potz.slot.barding|Barda|Barding
 potz.slot.collar|Collar|Collar
 potz.trinket.worn|Equipado: %s|Equipped: %s
 potz.ui.hub|Refugio del cazador|Hunter's Lodge
-potz.ui.trinkets|Joyas y reliquias|Jewelry and Relics
-potz.ui.trinkets.hint|2 anillos, amuleto, cinturón y 2 reliquias|2 rings, amulet, belt and 2 relics
-potz.ui.trinkets.how|Cómo se usan|How to use them
-potz.ui.trinkets.how1|Pulsa una joya de tu inventario para ponértela|Click a jewel in your inventory to wear it
-potz.ui.trinkets.how2|También vale el clic derecho con ella en la mano|Right click with it in hand works too
+potz.lodge.talents|Talentos|Talents
+potz.lodge.gear|Equipo|Gear
+potz.lodge.path|Tu camino|Your Path
+potz.lodge.jobs|Encargos|Contracts
+potz.lodge.talents.what|Gasta puntos en constelaciones para ser más fuerte para siempre|Spend points on constellations to grow stronger for good
+potz.lodge.gear.what|Ponte anillos, amuleto, cinturón y reliquias, y mira cuánto te dan|Wear rings, an amulet, a belt and relics, and see what they give you
+potz.lodge.path.what|Tu siguiente ruina, la Torre y la forja: qué hacer ahora|Your next ruin, the Tower and the forge: what to do now
+potz.lodge.jobs.what|Tres trabajos nuevos cada día a cambio de marcas y materiales|Three new jobs every day for marks and materials
+potz.lodge.pick|Elige un camino|Choose a path
+potz.lodge.free|Puntos por gastar: %s|Points to spend: %s
+potz.lodge.nofree|Sin puntos por gastar|No points to spend
+potz.lodge.worn|%s de 6 joyas puestas|%s of 6 jewels worn
+potz.lodge.won|%s de %s ruinas vencidas|%s of %s ruins beaten
+potz.lodge.ready|¡Para cobrar: %s!|Ready to claim: %s
+potz.lodge.alldone|Todo cobrado por hoy|All claimed for today
+potz.lodge.left|Quedan %s por hacer|%s left to do
+potz.lodge.keys.home|WASD o clic: elegir · ESC: salir|WASD or click: choose · ESC: leave
+potz.lodge.keys.talents|A y D: otra constelación · ESC: volver|A and D: other constellation · ESC: back
+potz.lodge.keys.back|ESC: volver · K: cerrar|ESC: back · K: close
+potz.lodge.warrior.what|Pega más fuerte, más rápido y más a los jefes|Hit harder, faster and harder on bosses
+potz.lodge.mage.what|Habilidades más fuertes y más seguidas|Stronger and more frequent abilities
+potz.lodge.guardian.what|Aguanta más golpes y refuerza a tu mascota|Take more hits and empower your pet
+potz.lodge.level|Nivel %s de %s|Level %s of %s
+potz.lodge.gives|Te da: %s|Gives you: %s
+potz.lodge.now|Tienes: %s|You have: %s
+potz.lodge.nownext|Ahora: %s   →   Siguiente: %s|Now: %s   →   Next: %s
+potz.lodge.locked|Cerrado: gasta %s puntos más en %s|Locked: spend %s more points in %s
+potz.lodge.learn|Clic para aprender por 1 punto|Click to learn for 1 point
+potz.lodge.point|Señala una estrella para ver qué da|Point at a star to see what it gives
+potz.lodge.forget|Olvidar todo|Forget all
+potz.lodge.sure|¿Seguro? 10 marcas|Sure? 10 marks
+potz.lodge.gear.how|Las joyas funcionan puestas aquí y no se pierden al morir|Jewels work while worn here and are kept on death
+potz.lodge.gear.hint|Señala una joya para ver qué hace|Point at a jewel to see what it does
+potz.lodge.bag|Tu bolsa|Your Bag
+potz.lodge.nobag|No llevas joyas encima. Se fabrican o las sueltan los jefes|You carry no jewels. Craft them or get them from bosses
+potz.lodge.wear|Clic para ponértela|Click to wear it
+potz.lodge.empty|Hueco libre: pulsa una joya de tu bolsa|Free slot: click a jewel in your bag
+potz.lodge.stats|Bonificaciones|Bonuses
+potz.lodge.dawn|Encargos nuevos en %s min|New contracts in %s min
+potz.lodge.pay|%s marcas y materiales|%s marks and materials
+potz.lodge.claim|¡Cobrar!|Claim!
+potz.lodge.next|Tu siguiente ruina|Your next ruin
+potz.lodge.see|Ver misiones|See quests
+potz.lodge.how|Cómo funciona|How it works
+potz.lodge.tower|Pisos sin fin, cada vez más duros. Cada 10 ganas un punto de talento|Endless floors, harder each time. Every 10 grants a talent point
+potz.lodge.forge|Sube de nivel armas, armaduras y joyas en la Forja de las Ruinas. Nunca falla|Level up weapons, armor and jewels at the Ruin Forge. It never fails
 potz.ui.empty|Vacío|Empty
 potz.ui.takeoff|Pulsa para quitar|Click to take off
 potz.ui.back|Volver|Back
-potz.ui.next|Siguiente: %s|Next: %s
 potz.ui.max|Nivel máximo|Max level
-potz.ui.talents|Talentos|Talents
-potz.ui.talents.free|Puntos libres: %s|Points left: %s
-potz.ui.talents.how|1 punto por jefe nuevo, por dificultad y cada 10 pisos de la Torre|1 point per new boss, per difficulty and every 10 Tower floors
-potz.ui.talents.used|Puntos en esta rama: %s|Points in this branch: %s
-potz.ui.talents.gate|Requiere %s puntos en la rama|Requires %s points in the branch
-potz.ui.talents.learn|Pulsa para aprender|Click to learn
 potz.ui.talents.nopoints|Sin puntos: vence a un jefe nuevo|No points: defeat a new boss
-potz.ui.talents.reset|Olvidar los talentos|Forget all talents
 potz.ui.talents.reset.cost|Devuelve todos los puntos por 10 Marcas de Cazador|Refunds every point for 10 Hunter Marks
 potz.ui.contracts|Encargos del día|Daily Contracts
-potz.ui.contracts.ready|Listos para cobrar: %s|Ready to claim: %s
 potz.ui.contracts.hint|Tres trabajos nuevos cada día|Three new jobs every day
-potz.ui.contracts.pay|Paga: %s Marcas de Cazador y materiales|Pays: %s Hunter Marks and materials
 potz.ui.contracts.paid|Cobrado|Paid
-potz.ui.contracts.claim|Pulsa para cobrar|Click to claim
 potz.ui.contracts.going|En curso|In progress
-potz.ui.contracts.reset|Cambian al amanecer|They change at dawn
 potz.ui.contracts.bonus|Los tres en un día: 1 Núcleo de Ascensión extra|All three in a day: 1 extra Ascension Core
 potz.ui.tower|La Torre sin Fin|The Endless Tower
 potz.ui.tower.best|Tu mejor piso: %s|Your best floor: %s
-potz.ui.stats|Tus bonificaciones|Your Bonuses
 potz.ui.stats.none|Aún nada: ponte joyas o aprende talentos|Nothing yet: wear jewels or learn talents
 potz.ui.forge|Forja de las Ruinas|Ruin Forge
-potz.ui.forge.where|Usa el bloque Forja de las Ruinas para subir de nivel|Use the Ruin Forge block to level up gear
 potz.ui.forge.pick|Pulsa para mejorarla|Click to upgrade it
 potz.ui.forge.choose|Elige qué mejorar|Choose what to upgrade
 potz.ui.forge.choose1|Pulsa un arma, armadura, joya o silbato de tu inventario|Click a weapon, armor, jewel or whistle in your inventory

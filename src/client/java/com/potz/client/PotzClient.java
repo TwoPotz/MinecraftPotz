@@ -21,6 +21,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.entity.ThrownItemRenderer;
 
 public class PotzClient implements ClientModInitializer {
+	static KeyMapping hub;
 	@Override
 	public void onInitializeClient() {
 		TrimLook.register(); VfxClient.register(); OmenSky.register(); BossMusic.register(); Tips.register(); Rescue.register();
@@ -31,8 +32,8 @@ public class PotzClient implements ClientModInitializer {
 		Pets.TYPES.forEach((id, t) -> { Spec s = Spec.find("pet_" + id); if (!Spec.ALL.containsKey(id)) ModelLayerRegistry.registerModelLayer(PotzModel.layer(id), () -> PotzModel.load(id)); EntityRendererRegistry.register(t, c -> new PotzRenderer(c, s)); });
 		Townsfolk.TYPES.forEach((id, t) -> { Spec s = Spec.find("town_" + id); ModelLayerRegistry.registerModelLayer(PotzModel.layer(s.id()), () -> PotzModel.load(s.id())); EntityRendererRegistry.register(t, c -> new PotzRenderer(c, s)); });
 		BlockEntityRendererRegistry.register(Trophy.TYPE, TrophyRenderer::new);
-		KeyMapping hub = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.potz.hub", InputConstants.KEY_K, KeyMapping.Category.register(Potz.id("potz"))));
-		ClientTickEvents.END_CLIENT_TICK.register(c -> { while (hub.consumeClick()) if (c.player != null && ClientPlayNetworking.canSend(Hub.Open.TYPE)) ClientPlayNetworking.send(new Hub.Open()); });
+		Lodge.register(); hub = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.potz.hub", InputConstants.KEY_K, KeyMapping.Category.register(Potz.id("potz"))));
+		ClientTickEvents.END_CLIENT_TICK.register(c -> { while (hub.consumeClick()) if (c.player != null && ClientPlayNetworking.canSend(Hub.Act.TYPE)) ClientPlayNetworking.send(new Hub.Act(Hub.OPEN, 0, 0)); });
 		EntityRendererRegistry.register(Content.BOLT, c -> new ThrownItemRenderer<>(c, 1.6f, true));
 		QuestBook.open = () -> Minecraft.getInstance().gui.setScreen(new QuestScreen());
 	}

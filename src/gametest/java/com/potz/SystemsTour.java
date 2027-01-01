@@ -1,6 +1,7 @@
 package com.potz;
 
 import com.potz.client.Guide;
+import com.potz.client.Lodge;
 import com.potz.client.QuestScreen;
 import java.util.ArrayList;
 import java.util.List;
@@ -43,10 +44,19 @@ public class SystemsTour implements FabricClientGameTest {
 	private void menus(ClientGameTestContext c, TestSingleplayerContext w) {
 		spanish(c); w.getServer().runOnServer(s -> { ServerPlayer p = me(s); for (int i = 0; i < 12; i++) Quests.bossKilled(p, Spec.BOSSES.get(i), 60); for (String i : List.of("ring_slayer", "ring_bone", "amulet_ward", "belt_hunter", "relic_crypt_warden", "relic_void_devourer")) { ItemStack x = new ItemStack(Content.item(i)); Gear.set(x, 3 + i.length() % 7); Trinkets.wear(p, x); } for (String i : List.of("hunter_mark", "ascension_core")) p.addItem(new ItemStack(Content.item(i), 40));
 			for (int i = 0; i < 4; i++) Talents.learn(p, Systems.TALENTS.getFirst(), 0); Talents.learn(p, Systems.TALENTS.getFirst(), 1); ItemStack sw = new ItemStack(Content.item("void_blade")); Gear.set(sw, 7); p.getInventory().setItem(0, sw); ItemStack wh = new ItemStack(Content.item("whistle_griffin")); p.getInventory().setItem(1, wh); });
-		c.getInput().pressKey(com.mojang.blaze3d.platform.InputConstants.KEY_K); c.waitTicks(10); c.takeScreenshot("menu_0_hub"); w.getServer().runOnServer(s -> is(me(s).containerMenu instanceof Panel, "la tecla K no abre"));
-		List<java.util.function.Consumer<ServerPlayer>> l = List.of(Menus::trinkets, Menus::talents, Menus::contracts, p -> { Menus.forge(p); ((Panel) p.containerMenu).pick.run(p, 0, p.getInventory().getItem(0)); }, p -> Menus.shop(p, true), p -> Menus.shop(p, false), Menus::scribe, p -> Menus.altar(p, p.level(), p.blockPosition(), 0), p -> Pets.equip(p, p.getInventory().getItem(1)));
+		w.getServer().runOnServer(s -> { ServerPlayer p = me(s); for (String i : List.of("ring_scholar", "amulet_wind", "belt_titan", "ring_slayer")) if (Systems.TRINKETS.containsKey(i)) p.addItem(new ItemStack(Content.item(i))); Quests.bump(p, Contracts.today(p).get(0).key(), 99); }); c.waitTicks(10);
+		c.getInput().pressKey(com.mojang.blaze3d.platform.InputConstants.KEY_K); c.waitTicks(30); c.takeScreenshot("refugio_0"); is(c.computeOnClient(mc -> mc.gui.screen() instanceof Lodge), "la tecla K no abre"); this.point(c, .5, .2); c.waitTicks(12); c.takeScreenshot("refugio_1_arriba"); c.getInput().pressKey(x -> x.keyUp); c.waitTicks(30);
+		this.point(c, .5 - 90 / 427.0, .535); c.waitTicks(10); c.takeScreenshot("refugio_2_talentos"); int had = w.getServer().computeOnServer(s -> Talents.spent(me(s))); this.point(c, .5 - 150 / 427.0, .535); c.waitTicks(3); c.getInput().pressMouse(0); c.waitTicks(6); c.takeScreenshot("refugio_3_aprende"); is(w.getServer().computeOnServer(s -> Talents.spent(me(s))) == had + 1, "el clic no aprende"); this.point(c, .5, .95);
+		c.getInput().pressKey(x -> x.keyRight); c.waitTicks(30); c.takeScreenshot("refugio_4_mago"); c.getInput().pressKey(x -> x.keyRight); c.waitTicks(30); c.takeScreenshot("refugio_5_guardian"); c.getInput().pressKey(com.mojang.blaze3d.platform.InputConstants.KEY_ESCAPE); c.waitTicks(12); c.getInput().pressKey(x -> x.keyRight); c.waitTicks(30); c.takeScreenshot("refugio_6_equipo");
+		this.point(c, 18 / 427.0, 72 / 240.0); c.waitTicks(8); c.takeScreenshot("refugio_7_bolsa"); c.getInput().pressMouse(0); c.waitTicks(8); c.takeScreenshot("refugio_8_puesta"); c.getInput().pressKey(com.mojang.blaze3d.platform.InputConstants.KEY_ESCAPE); c.waitTicks(10); c.getInput().pressKey(x -> x.keyLeft); c.waitTicks(30); c.takeScreenshot("refugio_9_encargos"); this.point(c, .5 - 140 / 427.0, 181 / 240.0); c.waitTicks(3); c.getInput().pressMouse(0); c.waitTicks(8); c.takeScreenshot("refugio_a_cobrado"); is(w.getServer().computeOnServer(s -> Contracts.paid(me(s), 0)), "no cobra");
+		c.getInput().pressKey(com.mojang.blaze3d.platform.InputConstants.KEY_ESCAPE); c.waitTicks(10); c.getInput().pressKey(x -> x.keyDown); c.waitTicks(30); c.takeScreenshot("refugio_b_camino"); c.getInput().pressKey(com.mojang.blaze3d.platform.InputConstants.KEY_K); c.waitTicks(3); is(c.computeOnClient(mc -> mc.gui.screen() == null), "la tecla K no cierra");
+		for (int q : new int[] {1, 3}) { c.runOnClient(mc -> { mc.options.guiScale().set(q); mc.getWindow().setGuiScale(q); }); c.waitTicks(3); this.point(c, .5, .95); c.getInput().pressKey(com.mojang.blaze3d.platform.InputConstants.KEY_K); c.waitTicks(30); c.takeScreenshot("refugio_c_escala" + q); this.point(c, .5 + 150 / 427.0, .42); c.waitTicks(3); c.getInput().pressMouse(0); c.waitTicks(30); c.takeScreenshot("refugio_d_escala" + q); c.getInput().pressKey(com.mojang.blaze3d.platform.InputConstants.KEY_K); c.waitTicks(3); } c.runOnClient(mc -> { mc.options.guiScale().set(2); mc.getWindow().setGuiScale(2); });
+		List<java.util.function.Consumer<ServerPlayer>> l = List.of(p -> { Menus.forge(p); ((Panel) p.containerMenu).pick.run(p, 0, p.getInventory().getItem(0)); }, p -> Menus.shop(p, true), p -> Menus.shop(p, false), Menus::scribe, p -> Menus.altar(p, p.level(), p.blockPosition(), 0), p -> Pets.equip(p, p.getInventory().getItem(1)));
 		for (int i = 0; i < l.size(); i++) { int k = i; w.getServer().runOnServer(s -> l.get(k).accept(me(s))); c.waitTicks(8); c.takeScreenshot("menu_" + (i + 1)); } c.setScreen(() -> null);
 	}
+
+	/** Ratón en fracciones de la ventana. */
+	private void point(ClientGameTestContext c, double x, double y) { int[] n = c.computeOnClient(mc -> new int[] {mc.getWindow().getScreenWidth(), mc.getWindow().getScreenHeight()}); c.getInput().setCursorPos(x * n[0], y * n[1]); }
 
 	private void world(ClientGameTestContext c, TestSingleplayerContext w) {
 		c.runOnClient(mc -> mc.gui.hud.toggle()); w.getServer().runCommand("time set 6000"); BlockPos o = new BlockPos(0, -60, 0);

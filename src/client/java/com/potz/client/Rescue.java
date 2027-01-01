@@ -38,26 +38,26 @@ public final class Rescue {
 	}
 
 	// ---------------------------------------------------------------- piezas
-	private static int a(double alpha, int rgb) { return (int) (Mth.clamp(alpha, 0, 1) * 255) << 24 | rgb; }
-	private static int mix(int a, int b, float t) { int r = 0; for (int i = 0; i < 24; i += 8) r |= (int) Mth.lerp(t, a >> i & 255, b >> i & 255) << i; return r; }
+	static int a(double alpha, int rgb) { return (int) (Mth.clamp(alpha, 0, 1) * 255) << 24 | rgb; }
+	static int mix(int a, int b, float t) { int r = 0; for (int i = 0; i < 24; i += 8) r |= (int) Mth.lerp(t, a >> i & 255, b >> i & 255) << i; return r; }
 	private static String key(Minecraft mc) { return mc.options.keyShift.isDefault() ? "SHIFT" : mc.options.keyShift.getTranslatedKeyMessage().getString().toUpperCase(Locale.ROOT); }
 	private static float left(Revive.State s, float part) { return Math.max(0, s.left() - (s.help() > 0 ? 0 : part)); }
 	/** Late más deprisa cuanto menos queda. */
 	private static float beat(float left, long ms) { double t = ms % (left < 100 ? 450 : left < 200 ? 700 : 1000) / 1000.0; return (float) Math.exp(-t * 6); }
 	/** Texto centrado a cualquier escala; encoge si no cabe. */
-	private static void text(GuiGraphicsExtractor g, Font f, String s, float x, float y, float k, int argb, int max) { if ((argb >>> 24) < 8) return; k = Math.min(k, max / (float) Math.max(1, f.width(s))); g.pose().pushMatrix(); g.pose().translate(x, y); g.pose().scale(k, k); g.text(f, s, -f.width(s) / 2, -4, argb); g.pose().popMatrix(); }
+	static void text(GuiGraphicsExtractor g, Font f, String s, float x, float y, float k, int argb, int max) { if ((argb >>> 24) < 8) return; k = Math.min(k, max / (float) Math.max(1, f.width(s))); g.pose().pushMatrix(); g.pose().translate(x, y); g.pose().scale(k, k); g.text(f, s, -f.width(s) / 2, -4, argb); g.pose().popMatrix(); }
 	/** Aro de muescas: las encendidas son lo que queda. */
 	private static void ring(GuiGraphicsExtractor g, float x, float y, int r, int thick, float full, int rgb, float glow) {
 		int n = r * 3; for (int i = 0; i < n; i++) { boolean on = i < full * n; boolean tip = on && i + 1 >= full * n; g.pose().pushMatrix(); g.pose().translate(x, y); g.pose().rotate((float) (i * Math.PI * 2 / n)); g.fill(-1, -r - 1, 1, -r + thick + 1, 0xA0080508); if (on) { g.fill(-1, -r, 1, -r + thick, a(1, tip ? 0xFFFFFF : mix(rgb, 0xFFFFFF, glow * .5f))); if (glow > .05f) g.fill(-1, -r - 3, 1, -r, a(glow * .5, rgb)); } else g.fill(-1, -r + 1, 1, -r + thick - 1, 0x50FFFFFF); g.pose().popMatrix(); }
 	}
 	private static void disc(GuiGraphicsExtractor g, int x, int y, int r, int argb) { for (int i = -r; i < r; i++) { int q = (int) Math.sqrt(r * r - (i + .5) * (i + .5)); g.fill(x - q, y + i, x + q, y + i + 1, argb); } }
 	/** Franja que se desvanece hacia los lados. */
-	private static void band(GuiGraphicsExtractor g, int x, int y, int half, int h, double alpha, int rgb) { int n = 24; for (int i = 0; i < n; i++) { int q = half * i / n, e = half * (i + 1) / n, c = a(alpha * (1 - Math.pow(i / (double) n, 2)), rgb); g.fill(x + q, y, x + e, y + h, c); g.fill(x - e, y, x - q, y + h, c); } }
+	static void band(GuiGraphicsExtractor g, int x, int y, int half, int h, double alpha, int rgb) { int n = 24; for (int i = 0; i < n; i++) { int q = half * i / n, e = half * (i + 1) / n, c = a(alpha * (1 - Math.pow(i / (double) n, 2)), rgb); g.fill(x + q, y, x + e, y + h, c); g.fill(x - e, y, x - q, y + h, c); } }
 	/** Tecla en relieve; pulsada, se hunde y brilla. Devuelve su ancho. */
-	private static int cap(GuiGraphicsExtractor g, Font f, String s, int x, int y, boolean down, float pulse) {
+	static int cap(GuiGraphicsExtractor g, Font f, String s, int x, int y, boolean down, float pulse) {
 		int w = Math.max(18, f.width(s) + 10), d = down ? 2 : 0; if (!down) g.fill(x, y + 2, x + w, y + 16, 0xFF5A4A30); g.fill(x, y + d, x + w, y + 14 + d, 0xFF17111C); g.fill(x + 1, y + 1 + d, x + w - 1, y + 13 + d, down ? 0xFFFFD868 : a(1, mix(0xE8DCC4, 0xFFFFFF, pulse))); g.fill(x + 1, y + 11 + d, x + w - 1, y + 13 + d, down ? 0xFFC89028 : 0xFFB8A888); g.text(f, s, x + (w - f.width(s)) / 2, y + 3 + d, 0xFF1C1420, false); if (!down) g.outline(x - 2, y - 2, w + 4, 20, a(pulse * .8, GOLD)); return w;
 	}
-	private static void bar(GuiGraphicsExtractor g, int x, int y, int w, int h, float k, int rgb, long ms) { g.fill(x - 1, y - 1, x + w + 1, y + h + 1, 0xE0120C18); int q = Math.round(w * k); if (q <= 0) return; g.fillGradient(x, y, x + q, y + h, a(1, mix(rgb, 0xFFFFFF, .45f)), a(1, rgb)); int s = (int) (ms / 6 % (w + 30)) - 15; for (int i = -7; i <= 7; i++) if (s + i >= 0 && s + i < q) g.fill(x + s + i, y, x + s + i + 1, y + h, a(.55 * (1 - Math.abs(i) / 8.0), 0xFFFFFF)); g.fill(x + q - 1, y - 1, x + q + 1, y + h + 1, 0xFFFFFFFF); }
+	static void bar(GuiGraphicsExtractor g, int x, int y, int w, int h, float k, int rgb, long ms) { g.fill(x - 1, y - 1, x + w + 1, y + h + 1, 0xE0120C18); int q = Math.round(w * k); if (q <= 0) return; g.fillGradient(x, y, x + q, y + h, a(1, mix(rgb, 0xFFFFFF, .45f)), a(1, rgb)); int s = (int) (ms / 6 % (w + 30)) - 15; for (int i = -7; i <= 7; i++) if (s + i >= 0 && s + i < q) g.fill(x + s + i, y, x + s + i + 1, y + h, a(.55 * (1 - Math.abs(i) / 8.0), 0xFFFFFF)); g.fill(x + q - 1, y - 1, x + q + 1, y + h + 1, 0xFFFFFFFF); }
 
 	// ---------------------------------------------------------------- escenas
 	/** Sobre el caído; si no se le ve, pegado al borde de la pantalla en su dirección. */

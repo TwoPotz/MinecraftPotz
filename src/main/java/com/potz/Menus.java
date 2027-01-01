@@ -19,57 +19,10 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 
-/** Todas las ventanas: campamento base (tecla K), equipo, talentos, encargos, forja, altar y tiendas. */
+/** Ventanas de la forja, el altar y la gente del campamento. El Refugio (tecla K) tiene pantalla propia: {@link Hub}. */
 public final class Menus {
 	private Menus() { }
 	static Component name(ItemStack s) { int l = Gear.level(s); return l == 0 ? s.getHoverName() : Component.empty().append(s.getHoverName()).append(" +" + l); }
-
-	public static void hub(ServerPlayer p) {
-		Panel.open(p, t("potz.ui.hub"), 3, m -> {
-			m.set(10, icon(Content.item("ring_slayer"), t("potz.ui.trinkets"), t("potz.ui.trinkets.hint")), (q, r) -> trinkets(q));
-			m.set(12, icon(Items.ENCHANTED_BOOK, t("potz.ui.talents"), t("potz.ui.talents.free", Talents.earned(p) - Talents.spent(p))), (q, r) -> talents(q));
-			int ready = 0; for (int i = 0; i < 3; i++) if (!Contracts.paid(p, i) && Contracts.progress(p, i) >= Contracts.today(p).get(i).n()) ready++;
-			m.set(14, icon(Items.WRITABLE_BOOK, t("potz.ui.contracts"), t("potz.ui.contracts.ready", ready)), (q, r) -> contracts(q));
-			m.set(16, icon(Content.item("tower_key"), t("potz.ui.tower"), t("potz.ui.tower.best", Quests.count(p, "tower:best"))));
-			List<Component> l = new ArrayList<>(); Stats.all(p).entrySet().stream().sorted(java.util.Map.Entry.comparingByKey()).forEach(e -> l.add(Systems.line(e.getKey(), e.getValue()))); if (l.isEmpty()) l.add(t("potz.ui.stats.none")); m.set(4, icon(new ItemStack(Items.NETHER_STAR), t("potz.ui.stats"), l));
-			m.set(22, icon(Content.item("ruin_forge"), t("potz.ui.forge"), t("potz.ui.forge.where")));
-		});
-	}
-
-	// ---------------------------------------------------------------- joyas y reliquias
-	private static final int[] PLACE = {10, 11, 13, 14, 16, 17};
-	public static void trinkets(ServerPlayer p) {
-		Panel.open(p, t("potz.ui.trinkets"), 3, m -> {
-			List<ItemStack> l = Trinkets.worn(p);
-			for (int i = 0; i < l.size(); i++) { int k = i; ItemStack s = l.get(i); String slot = Trinkets.SLOTS.get(i);
-				if (s.isEmpty()) m.set(PLACE[i], icon(Items.STAINED_GLASS_PANE.gray(), t("potz.slot." + slot), t("potz.ui.empty")));
-				else m.set(PLACE[i], icon(s, null, List.of(t("potz.ui.takeoff"))), (q, r) -> { ItemStack was = Trinkets.worn(q).get(k); if (was.isEmpty()) return; Trinkets.put(q, k, ItemStack.EMPTY); Gear.give(q, was.copy()); m.redraw(); }); }
-			m.pick = (q, slot, s) -> { ItemStack old = Trinkets.wear(q, s.copyWithCount(1)); if (old == null) { Panel.deny(q); return; } s.shrink(1); if (!old.isEmpty()) Gear.give(q, old.copy()); m.redraw(); };
-			m.set(22, icon(Items.BOOK, t("potz.ui.trinkets.how"), t("potz.ui.trinkets.how1"), t("potz.ui.trinkets.how2"))); m.set(18, icon(Items.ARROW, t("potz.ui.back")), (q, r) -> hub(q));
-		});
-	}
-
-	// ---------------------------------------------------------------- talentos
-	public static void talents(ServerPlayer p) {
-		Panel.open(p, t("potz.ui.talents"), 5, m -> {
-			int free = Talents.earned(p) - Talents.spent(p); m.set(4, icon(Items.EXPERIENCE_BOTTLE, t("potz.ui.talents.free", free), t("potz.ui.talents.how")));
-			for (int b = 0; b < Systems.TALENTS.size(); b++) { Systems.Branch br = Systems.TALENTS.get(b); int row = 9 * (b + 1), used = Talents.spent(p, br); m.set(row, icon(BuiltInRegistries.ITEM.getValue(Identifier.parse(br.icon())), t("talent.potz." + br.id()), t("potz.ui.talents.used", used)));
-				for (int i = 0; i < br.nodes().size(); i++) { Systems.Node n = br.nodes().get(i); int k = i, v = Talents.level(p, n), gate = Talents.gate(i); boolean open = used >= gate; List<Component> l = new ArrayList<>(); l.add(Systems.line(n.stat(), n.per() * Math.max(1, v)));
-					if (v > 0 && v < Talents.LEVELS) l.add(t("potz.ui.next", Systems.line(n.stat(), n.per() * (v + 1)))); l.add(v >= Talents.LEVELS ? gold(t("potz.ui.max")) : !open ? red(t("potz.ui.talents.gate", gate)) : free > 0 ? green(t("potz.ui.talents.learn")) : red(t("potz.ui.talents.nopoints")));
-					ItemStack s = icon(new ItemStack(!open ? Items.IRON_BARS : v >= Talents.LEVELS ? Items.GOLD_BLOCK : v > 0 ? Items.EMERALD_BLOCK : Items.COAL_BLOCK), Component.empty().append(t("talent.potz." + br.id() + "." + n.id())).append(" " + v + "/" + Talents.LEVELS), l); if (v > 1) s.setCount(v);
-					m.set(row + 2 + i, s, (q, r) -> { if (Talents.learn(q, br, k)) m.redraw(); else Panel.deny(q); }); } }
-			m.set(40, icon(Items.WATER_BUCKET, t("potz.ui.talents.reset"), t("potz.ui.talents.reset.cost")), (q, r) -> { if (Talents.spent(q) == 0 || !Gear.pay(q, java.util.Map.of(Content.item("hunter_mark"), 10))) { Panel.deny(q); return; } Talents.forget(q); m.redraw(); }); m.set(36, icon(Items.ARROW, t("potz.ui.back")), (q, r) -> hub(q));
-		});
-	}
-
-	// ---------------------------------------------------------------- encargos
-	public static void contracts(ServerPlayer p) {
-		Panel.open(p, t("potz.ui.contracts"), 3, m -> {
-			List<Contracts.Task> l = Contracts.today(p); for (int i = 0; i < 3; i++) { int k = i, n = Contracts.progress(p, i); Contracts.Task c = l.get(i); boolean paid = Contracts.paid(p, i), done = n >= c.n(); Item it = switch (c.kind()) { case "hunt" -> Content.item(c.key().substring(5) + "_spawn_egg"); case "boss" -> Content.item("altar_core"); case "horde" -> Content.item("horde_horn"); case "spawner" -> Items.SPAWNER; case "forge" -> Content.item("ruin_forge"); case "tower" -> Content.item("tower_key"); default -> Items.IRON_SWORD; };
-				m.set(11 + 2 * i, icon(it, c.text(), Component.literal(n + " / " + c.n()), t("potz.ui.contracts.pay", c.marks()), paid ? gold(t("potz.ui.contracts.paid")) : done ? green(t("potz.ui.contracts.claim")) : t("potz.ui.contracts.going")), (q, r) -> { if (Contracts.claim(q, k)) m.redraw(); else Panel.deny(q); }); }
-			m.set(22, icon(Items.CLOCK, t("potz.ui.contracts.reset"), t("potz.ui.contracts.bonus"))); m.set(18, icon(Items.ARROW, t("potz.ui.back")), (q, r) -> hub(q));
-		});
-	}
 
 	// ---------------------------------------------------------------- forja
 	/** Un objeto elegido: de dónde sale ahora mismo y cómo se devuelve tras mejorarlo. */
@@ -118,7 +71,7 @@ public final class Menus {
 	static void scribe(ServerPlayer p) {
 		int won = 0; for (Ruins.Site s : Ruins.ALL) if (Quests.count(p, "kill:" + s.boss()) > 0) won++; int part = Math.min(7, won / 10), n = won;
 		Panel.open(p, t("potz.ui.scribe"), 3, m -> {
-			m.set(11, icon(Items.WRITABLE_BOOK, t("potz.ui.contracts"), t("potz.ui.contracts.hint")), (q, r) -> contracts(q));
+			m.set(11, icon(Items.WRITABLE_BOOK, t("potz.ui.contracts"), t("potz.ui.contracts.hint")), (q, r) -> { q.closeContainer(); Hub.show(q, Hub.CONTRACTS); });
 			m.set(13, icon(Items.WRITTEN_BOOK, t("potz.ui.scribe.tale", part + 1), t("potz.ui.scribe.tale.hint", n)), (q, r) -> { q.closeContainer(); q.sendSystemMessage(Component.translatable("potz.tale." + part).withStyle(net.minecraft.ChatFormatting.ITALIC, net.minecraft.ChatFormatting.LIGHT_PURPLE)); Quests.atLeast(q, "tale:*", part + 1); });
 			Ruins.Site next = Ruins.ruins().stream().filter(s -> Quests.count(p, "kill:" + s.boss()) == 0).min(java.util.Comparator.comparingInt(Ruins.Site::rank)).orElse(null);
 			if (next != null) m.set(15, icon(Content.item("dungeon_compass"), t("potz.ui.scribe.next", t("dungeon.potz." + next.index())), t("entity.potz." + next.boss()), t("boss.potz." + next.boss() + ".tip"))); else m.set(15, icon(Content.item("origin_key"), t("potz.ui.scribe.end"), t("potz.ui.scribe.end.hint")));
