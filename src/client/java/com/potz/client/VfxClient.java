@@ -125,7 +125,9 @@ public final class VfxClient {
 		void put(double x, double y, double z, float u, float w, int argb) { if (dim < 1) argb = (int) ((argb >>> 24) * dim) << 24 | argb & 0xffffff; if (this.n == this.c.length) { this.v = java.util.Arrays.copyOf(this.v, this.v.length * 2); this.c = java.util.Arrays.copyOf(this.c, this.c.length * 2); } int i = this.n * 5; this.v[i] = (float) x; this.v[i + 1] = (float) y; this.v[i + 2] = (float) z; this.v[i + 3] = u; this.v[i + 4] = w; this.c[this.n++] = argb; }
 		void flush(PoseStack ps, OrderedSubmitNodeCollector out, RenderType t) {
 			if (this.n == 0) return; int n = this.n; float[] v = java.util.Arrays.copyOf(this.v, n * 5); int[] c = java.util.Arrays.copyOf(this.c, n); this.n = 0;
-			out.submitCustomGeometry(ps, t, (pose, b) -> { for (int i = 0; i < n; i++) b.addVertex(pose, v[i * 5], v[i * 5 + 1], v[i * 5 + 2]).setColor(c[i]).setUv(v[i * 5 + 3], v[i * 5 + 4]).setOverlay(OverlayTexture.NO_OVERLAY).setLight(FULL).setNormal(pose, 0, 1, 0); });
+			// el vértice entero de una vez y la normal calculada una sola vez: mismo resultado, la mitad de trabajo por vértice
+			out.submitCustomGeometry(ps, t, (pose, b) -> { Vector3f at = new Vector3f(), up = pose.transformNormal(0, 1, 0, new Vector3f()); var m = pose.pose();
+				for (int i = 0; i < n; i++) { m.transformPosition(v[i * 5], v[i * 5 + 1], v[i * 5 + 2], at); b.addVertex(at.x, at.y, at.z, c[i], v[i * 5 + 3], v[i * 5 + 4], OverlayTexture.NO_OVERLAY, FULL, up.x, up.y, up.z); } });
 		}
 	}
 	/** Cuánta base opaca lleva debajo lo aditivo: sin ella, a pleno día la luz no se ve. */
@@ -181,18 +183,22 @@ public final class VfxClient {
 	private static void annulus(double x, double y, double z, Vec3 e1, Vec3 e2, float r0, float r1, int cell, float reps, float rot, int rgb, float a) {
 		if (a <= .004f || r1 <= 0) return; r0 = Math.max(0, r0); int n = Mth.clamp((int) (r1 * 9), 28, 72);
 		for (int i = 0; i < n; i++) { float a0 = rot + arc0 + arc * i / n, a1 = rot + arc0 + arc * (i + 1) / n, u0 = reps * i / n, u1 = reps * (i + 1) / n; float s0 = saw(u0), s1 = saw(u1);
-			spoke(x, y, z, e1, e2, a0, r0, cell, s0, 1, rgb, a); spoke(x, y, z, e1, e2, a0, r1, cell, s0, 0, rgb, a); spoke(x, y, z, e1, e2, a1, r1, cell, s1, 0, rgb, a); spoke(x, y, z, e1, e2, a1, r0, cell, s1, 1, rgb, a); }
+			float c0 = Mth.cos(a0), z0 = Mth.sin(a0), c1 = Mth.cos(a1), z1 = Mth.sin(a1);
+			point(x, y, z, e1, e2, c0 * r0, z0 * r0, cell, s0, 1, rgb, a); point(x, y, z, e1, e2, c0 * r1, z0 * r1, cell, s0, 0, rgb, a); point(x, y, z, e1, e2, c1 * r1, z1 * r1, cell, s1, 0, rgb, a); point(x, y, z, e1, e2, c1 * r0, z1 * r0, cell, s1, 1, rgb, a); }
 	}
-	private static void spoke(double x, double y, double z, Vec3 e1, Vec3 e2, float ang, float r, int cell, float u, float v, int rgb, float a) { double c = Mth.cos(ang) * r, s = Mth.sin(ang) * r; vert(x + e1.x * c + e2.x * s, y + e1.y * c + e2.y * s, z + e1.z * c + e2.z * s, cell, u, v, rgb, a); }
+	private static void spoke(double x, double y, double z, Vec3 e1, Vec3 e2, float ang, float r, int cell, float u, float v, int rgb, float a) { point(x, y, z, e1, e2, Mth.cos(ang) * r, Mth.sin(ang) * r, cell, u, v, rgb, a); }
+	private static void point(double x, double y, double z, Vec3 e1, Vec3 e2, double c, double s, int cell, float u, float v, int rgb, float a) { vert(x + e1.x * c + e2.x * s, y + e1.y * c + e2.y * s, z + e1.z * c + e2.z * s, cell, u, v, rgb, a); }
 	/** Pared circular (cilindro o cono). */
 	private static void tube(double x, double y, double z, float r0, float r1, float h, int cell, float reps, float rot, int rgb, float a) {
 		if (a <= .004f || h == 0) return; int n = Mth.clamp((int) (Math.max(r0, r1) * 9), 24, 72);
 		for (int i = 0; i < n; i++) { float a0 = rot + arc0 + arc * i / n, a1 = rot + arc0 + arc * (i + 1) / n, s0 = saw(reps * i / n), s1 = saw(reps * (i + 1) / n), c0 = Mth.cos(a0), z0 = Mth.sin(a0), c1 = Mth.cos(a1), z1 = Mth.sin(a1);
 			vert(x + c0 * r0, y, z + z0 * r0, cell, s0, 1, rgb, a); vert(x + c1 * r0, y, z + z1 * r0, cell, s1, 1, rgb, a); vert(x + c1 * r1, y + h, z + z1 * r1, cell, s1, 0, rgb, a); vert(x + c0 * r1, y + h, z + z0 * r1, cell, s0, 0, rgb, a); }
 	}
+	/** Memoria de trabajo de las cintas: se reutiliza en lugar de pedirla en cada una. */
+	private static double[] ribbonSide = new double[768]; private static float[] ribbonU = new float[128];
 	/** Cinta que mira a la cámara, a lo largo de unos puntos (relativos a la cámara). */
 	private static void ribbon(double[] p, int n, float w0, float w1, int cell, float perBlock, float scroll, int c0, int c1, float a0, float a1) {
-		if (n < 2) return; double[] sx = new double[n * 3]; float run = scroll; float[] us = new float[n];
+		if (n < 2) return; if (n > ribbonU.length) { ribbonU = new float[n * 2]; ribbonSide = new double[n * 6]; } double[] sx = ribbonSide; float run = scroll; float[] us = ribbonU;
 		for (int i = 0; i < n; i++) {
 			int j = Math.max(0, i - 1) * 3, k = Math.min(n - 1, i + 1) * 3; double tx = p[k] - p[j], ty = p[k + 1] - p[j + 1], tz = p[k + 2] - p[j + 2], x = p[i * 3], y = p[i * 3 + 1], z = p[i * 3 + 2], ax = ty * z - tz * y, ay = tz * x - tx * z, az = tx * y - ty * x, q = Math.sqrt(ax * ax + ay * ay + az * az); if (q < 1e-6) q = 1; double m = Mth.lerp((float) i / (n - 1), w0, w1) / q;
 			sx[i * 3] = ax * m; sx[i * 3 + 1] = ay * m; sx[i * 3 + 2] = az * m; if (i > 0) { double dx = x - p[i * 3 - 3], dy = y - p[i * 3 - 2], dz = z - p[i * 3 - 1]; run += (float) Math.sqrt(dx * dx + dy * dy + dz * dz) * perBlock; } us[i] = perBlock == 0 ? .5f : run;

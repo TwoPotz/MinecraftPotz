@@ -15,6 +15,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.HorizontalDirectionalBlock;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 
 /** Construcción voxel generada por tools/generate.py. Celda 0 = conservar terreno. */
 public final class Build {
@@ -57,7 +58,9 @@ public final class Build {
 				default -> throw new IllegalArgumentException(s);
 			};
 		}
-		return new Cell('b', BlockStateParser.parseForBlock(BuiltInRegistries.BLOCK, s, false).blockState(), null);
+		BlockState b = BlockStateParser.parseForBlock(BuiltInRegistries.BLOCK, s, false).blockState();
+		if (b.hasProperty(BlockStateProperties.PERSISTENT)) b = b.setValue(BlockStateProperties.PERSISTENT, true); // hojas de decorado: no se pudren
+		return new Cell('b', b, null);
 	}
 
 	Cell at(int x, int y, int z) { return this.palette[this.cells[(x * this.d + z) * this.h + y]]; }
