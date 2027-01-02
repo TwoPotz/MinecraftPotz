@@ -153,7 +153,7 @@ public class PotzBoss extends PotzMob {
 		Fx.sound(level, this.position(), SoundEvents.ENDER_DRAGON_GROWL, 3, .6f); int c = Ruins.get(this.spec.index()).color(), b = Fx.light(c); Vec3 o = this.floor(); double w = this.getBbWidth();
 		Vfx.dome(level, this.position(), Math.max(w, this.getBbHeight()) + .8, c, 0xffffff, 50, this); Vfx.sigil(level, o, new Vec3(0, 1, 0), 6 + w, this.crest(), c, b, 54, this); Vfx.pillar(level, o, 1.4 + w * .7, 30, c, b, 40); Vfx.crack(level, o, 7, c, b, 90); Crater.rubble(level, o, 5); Vfx.shake(level, o, 3.4, 40);
 		Fx.repeat(level, this, 3, 9, i -> Vfx.shock(level, o, 10 + i * 5, 2.4 + i, c, b, 20)); for (int i = 0; i < 6; i++) { double a = i * 1.0472; Vfx.bolt(level, o.add(Math.cos(a) * 9, 12, Math.sin(a) * 9), o.add(Math.cos(a) * 5, 0, Math.sin(a) * 5), .3, c, 16); }
-		for (ServerPlayer p : this.fighters(level)) { p.sendOverlayMessage(Component.translatable("potz.boss.phase", this.getDisplayName(), this.phase + 1)); Fx.shove(p, this.position(), 1.4, .5); }
+		for (ServerPlayer p : this.fighters(level)) { p.sendOverlayMessage(Component.translatable("potz.boss.phase", this.getDisplayName(), this.phase + 1)); { ServerPlayer q = p; Footing.as(this, () -> Fx.shove(q, this.position(), 1.4, .5)); } }
 		Fx.effect(this, MobEffects.SPEED, 99999, 0);
 	}
 

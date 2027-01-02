@@ -88,7 +88,8 @@ public class PotzMob extends Monster {
 	}
 
 	public static boolean canSpawn(EntityType<? extends PotzMob> type, ServerLevelAccessor level, EntitySpawnReason why, BlockPos pos, RandomSource random) {
-		if (Config.get().creature_frequency < 1 && !EntitySpawnReason.isSpawner(why) && random.nextDouble() > Config.get().creature_frequency) return false;
+		double rate = Config.get().creature_frequency * Config.crowding(level.getDifficulty()); if (rate < 1 && !EntitySpawnReason.isSpawner(why) && random.nextDouble() > rate) return false;
+		if (why == EntitySpawnReason.NATURAL && full(level.getLevel(), pos)) return false;
 		if (EntitySpawnReason.isSpawner(why)) return level.getBlockState(pos).getCollisionShape(level, pos).isEmpty();
 		Spec s = Spec.find(BuiltInRegistries.ENTITY_TYPE.getKey(type).getPath());
 		if (level.getLevel().dimension() != Level.OVERWORLD) return checkAnyLightMonsterSpawnRules(type, level, why, pos, random);
@@ -97,6 +98,10 @@ public class PotzMob extends Monster {
 		if (s.tier() >= 3 && (!level.getLevel().isDarkOutside() || random.nextBoolean())) return false; // las peores solo salen de noche
 		return checkMonsterSpawnRules(type, level, why, pos, random);
 	}
+
+	/** ¿Hay ya bastantes criaturas alrededor del jugador más cercano? Así no se juntan diez mientras explora. */
+	static boolean full(ServerLevel l, BlockPos pos) { Player p = l.getNearestPlayer(pos.getX(), pos.getY(), pos.getZ(), 128, false); return p != null && around(l, p) >= Config.cap(l.getDifficulty()); }
+	static int around(ServerLevel l, Player p) { return l.getEntitiesOfClass(PotzMob.class, p.getBoundingBox().inflate(48), m -> !m.spec.boss() && !(m instanceof Companion) && !(m instanceof Townsfolk)).size(); }
 
 	@Override protected void defineSynchedData(SynchedEntityData.Builder b) { super.defineSynchedData(b); b.define(CAST, (byte) 0); b.define(MOOD, (byte) 0); }
 
@@ -214,13 +219,13 @@ public class PotzMob extends Monster {
 			int i = (start + k) % n; Powers.Power p = this.spec.powers().get(i);
 			if (this.cooldowns[i] > 0 || p.phase() > this.phase() || d < p.min() || d > p.max() || !this.spec.boss() && !this.hasLineOfSight(target)) continue;
 			if (this.stale(p)) { spare = i; continue; } // la que acaba de usar, solo si no hay otra
-			this.launch(level, i, target); return;
+			if (!Footing.turn(target, this, this.windup(p) + 30)) { this.rest = 10; return; } this.launch(level, i, target); return;
 		}
-		if (spare >= 0) this.launch(level, spare, target);
+		if (spare >= 0 && Footing.turn(target, this, this.windup(this.spec.powers().get(spare)) + 30)) this.launch(level, spare, target);
 	}
 	private void launch(ServerLevel level, int i, LivingEntity target) { Powers.Power p = this.spec.powers().get(i); this.use(level, p, target); this.cooldowns[i] = (int) (p.cooldown() * (this.spec.boss() ? 1 - .15 * this.phase() : 1)); this.rest = this.breather(p); }
 	/** Respiro mínimo tras una habilidad, y si conviene no repetirla. Los jefes lo afinan. */
-	int breather(Powers.Power p) { return 25; }
+	int breather(Powers.Power p) { return (int) (25 * Footing.breath(this.level())); }
 	boolean stale(Powers.Power p) { return false; }
 	void pause(int ticks) { this.rest = Math.max(this.rest, ticks); }
 	/** Postura rota: corta lo que estuviera haciendo y lo deja vendido sin el tope de las paradas normales. */
@@ -234,7 +239,7 @@ public class PotzMob extends Monster {
 		this.gesture = Math.max(0, this.spec.powers().indexOf(p)); this.setCast(p.style() | this.gesture << 4); this.castTicks = 0; this.blow = 0; this.castLeft = this.windup(p) + 9 + (int) (6 * this.spec.heft()); if (p.style() == Powers.BURIED) this.setInvisible(true);
 		if (p.style() == Powers.CAST) this.playSound(SoundEvents.EVOKER_CAST_SPELL, .8f, .7f + this.spec.tier() * .1f); else if (p.style() == Powers.ROAR) this.playSound(this.voice("ambient"), 2, .6f);
 		if (p.windup() >= 8 && (p.style() == Powers.CAST || p.style() == Powers.ROAR)) { int c = this.tint(), b = Fx.light(c); Vfx.sigil(level, this.floor(), new Vec3(0, 1, 0), (this.spec.boss() ? 1.8 : 1) + this.getBbWidth() * .7, this.crest(), c, b, this.windup(p) + 8, this); if (p.style() == Powers.ROAR) Vfx.shock(level, this.floor(), 2.5 + this.getBbWidth(), 1, c, b, 14); }
-		double was = Fx.tempo; Fx.latest = 0; Fx.tempo = this.spec.tempo(p); try { p.act().run(this, level, target); } finally { Fx.tempo = was; } if (p.style() == Powers.DASH) this.castLeft = Math.clamp(Fx.latest + 10, this.castLeft, 140); // varias embestidas seguidas son un solo gesto
+		double was = Fx.tempo; Fx.latest = 0; Fx.tempo = this.spec.tempo(p); try { Footing.as(this, () -> p.act().run(this, level, target)); } finally { Fx.tempo = was; } if (p.style() == Powers.DASH) this.castLeft = Math.clamp(Fx.latest + 10, this.castLeft, 140); // varias embestidas seguidas son un solo gesto
 	}
 	/** Espera real de una habilidad en este cuerpo. */
 	public int windup(Powers.Power p) { return (int) Math.round(p.windup() * this.spec.tempo(p)); }
@@ -243,7 +248,7 @@ public class PotzMob extends Monster {
 	private int blow, ready; private LivingEntity aim;
 	/** Empieza un golpe si no hay otro gesto en marcha. El daño llega a los {@link Spec#beat} ticks y solo si la presa sigue a mano. */
 	boolean strike(LivingEntity t) {
-		if (this.blow > 0 || this.castLeft > 0 || this.stunned > 0 || this.tickCount < this.ready) return false; this.aim = t; this.blow = this.spec.beat(); this.ready = this.tickCount + Math.max(20, Math.round(this.blow * 2.6f));
+		if (this.blow > 0 || this.castLeft > 0 || this.stunned > 0 || this.tickCount < this.ready || !Footing.turn(t, this, this.spec.beat() * 2 + 16)) return false; this.aim = t; this.blow = this.spec.beat(); this.ready = this.tickCount + (int) (Math.max(20, Math.round(this.blow * 2.6f)) * (this.spec.boss() ? 1 : Footing.breath(this.level())));
 		this.swing(net.minecraft.world.InteractionHand.MAIN_HAND, net.minecraft.world.item.component.SwingAnimation.DEFAULT); return true;
 	}
 	private void land(ServerLevel level) {
@@ -262,7 +267,7 @@ public class PotzMob extends Monster {
 	public boolean doHurtTarget(ServerLevel level, Entity target) {
 		if (this.stunned > 0 || this.cast() == Powers.BURIED || this.spec.is("statue") && this.watched(level) || this.spec.is("mimic") && !this.awake) return false;
 		boolean hit = super.doHurtTarget(level, target);
-		if (hit && target instanceof LivingEntity t) { int c = this.tint(); Vfx.slash(level, t.getBoundingBox().getCenter().add(Fx.flat(this.position().subtract(t.position())).scale(1)), Fx.flat(t.position().subtract(this.position())), 1.2 + this.getBbWidth() * .6, (this.random.nextFloat() - .5) * 1.6, 2.2, c, Fx.light(c), 8); Fx.hurt(this, t, 0, this.spec.ruin() * this.packed()); if (this.spec.hit() != null && t.isAlive()) this.spec.hit().run(this, level, t); }
+		if (hit && target instanceof LivingEntity t) { int c = this.tint(); Vfx.slash(level, t.getBoundingBox().getCenter().add(Fx.flat(this.position().subtract(t.position())).scale(1)), Fx.flat(t.position().subtract(this.position())), 1.2 + this.getBbWidth() * .6, (this.random.nextFloat() - .5) * 1.6, 2.2, c, Fx.light(c), 8); Fx.hurt(this, t, 0, this.spec.ruin() * this.packed()); if (this.spec.hit() != null && t.isAlive()) Footing.as(this, () -> this.spec.hit().run(this, level, t)); }
 		return hit;
 	}
 
@@ -293,7 +298,7 @@ public class PotzMob extends Monster {
 				this.risen = true; this.setHealth(this.getMaxHealth() * .5f); Fx.effect(this, net.minecraft.world.effect.MobEffects.SPEED, 9999, 0); Fx.burst(l, ParticleTypes.SOUL, this.getBoundingBox().getCenter(), 40, .5, .08); Vfx.pillar(l, this.position(), .8, 7, 0x40e0e0, 0xe0ffff, 24); Vfx.sigil(l, this.position(), 2, Vfx.BONE, 0x40e0e0, 0xe0ffff, 30); Fx.sound(l, this.position(), SoundEvents.TOTEM_USE, .8f, .6f); return;
 			}
 			if (this.spec.is("burst")) { Vec3 c = this.position(); Spec s = this.spec; Fx.sound(l, c, SoundEvents.CREEPER_PRIMED, 1.2f, 1.2f); Vfx.zone(l, c, 3.6, 0xff4020, 15, null); Vfx.charge(l, c.add(0, .8, 0), 1, 0xff4020, 0xffd080, 15, null); for (int i = 0; i < 15; i += 3) { double r = 3.6 * i / 15 + .4; Fx.later(l, i, () -> { Fx.ring(l, Fx.dust(0xff4020, 1.4f), c, 3.6, r); Fx.ring(l, Fx.dust(0xffc040, 1.4f), c, r, r); }); }
-				Fx.later(l, 15, () -> { Fx.burst(l, ParticleTypes.EXPLOSION, c.add(0, .6, 0), 4, 1, 0); Fx.sound(l, c, SoundEvents.GENERIC_EXPLODE.value(), 1.2f, 1.1f); for (LivingEntity e : Fx.foes(l, this, c, 3.6)) { Fx.hurt(this, e, this.dmg(1.1), this.ruin(1.3)); Fx.shove(e, c, 1, .4); if (s.hit() != null && e.isAlive()) s.hit().run(this, l, e); } }); } // la mecha da tres cuartos de segundo para apartarse
+				Fx.later(l, 15, () -> Footing.as(this, () -> { Fx.burst(l, ParticleTypes.EXPLOSION, c.add(0, .6, 0), 4, 1, 0); Fx.sound(l, c, SoundEvents.GENERIC_EXPLODE.value(), 1.2f, 1.1f); for (LivingEntity e : Fx.foes(l, this, c, 3.6)) { Fx.hurt(this, e, this.dmg(1.1), this.ruin(1.3)); Fx.shove(e, c, 1, .4); if (s.hit() != null && e.isAlive()) s.hit().run(this, l, e); } })); } // la mecha da tres cuartos de segundo para apartarse
 		}
 		super.die(source);
 	}
@@ -320,7 +325,7 @@ public class PotzMob extends Monster {
 		if (target != null) {
 			this.getLookControl().setLookAt(target, 12, 12); this.face(this.yHeadRot, 9); int beat = (this.tickCount + this.getId() * 13) % 100; // cada cual a su compás
 			if (this.horizontalCollision && this.random.nextInt(10) == 0) this.strafe = -this.strafe; double a = Math.atan2(this.getZ() - target.getZ(), this.getX() - target.getX()) + .45 * this.strafe;
-			boolean kite = this.spec.is("kite"); double r = kite ? 7 + this.getBbWidth() : 0, h = kite ? 3.5 : .3;
+			boolean kite = this.spec.is("kite"); boolean low = kite && !this.spec.boss() && beat < 40; double r = low ? 2.6 + this.getBbWidth() : kite ? 7 + this.getBbWidth() : 0, h = low ? .4 : kite ? 2.6 : .3; // de vez en cuando baja a donde llega la espada
 			if (!kite) { if (beat < 45 && !this.spec.look().equals("soul_reaper")) { r = 4 + this.getBbWidth(); h = 3 + this.getBbHeight() * .4; } else speed *= 1.25; // ronda en círculo y luego se lanza en picado
 				 if (this.isWithinMeleeAttackRange(target) && this.tickCount % 18 == 0 && this.castLeft == 0) { this.strike(target); } }
 			if (this.tickCount % 10 == 0) this.blind = !this.hasLineOfSight(target); if (this.horizontalCollision || this.blind) h += 3;
@@ -333,6 +338,9 @@ public class PotzMob extends Monster {
 		Vec3 want = len < .4 ? Vec3.ZERO : d.scale(Math.min(speed * .8, len * .15) / len);
 		this.setDeltaMovement(this.getDeltaMovement().scale(.88).add(want.scale(.17))); this.needsSync = true;
 	}
+
+	/** Rozarse con una criatura corriente apenas mueve al jugador: diez apretándolo lo llevaban en volandas. */
+	@Override public void push(Entity e) { if (!(e instanceof Player p) || this.spec.boss()) { super.push(e); return; } Vec3 was = p.getDeltaMovement(); super.push(e); p.setDeltaMovement(was.lerp(p.getDeltaMovement(), .25)); }
 
 	@Override public boolean causeFallDamage(double distance, float modifier, DamageSource source) { return false; }
 	@Override public boolean canFreeze() { return !this.spec.is("frost") && super.canFreeze(); }

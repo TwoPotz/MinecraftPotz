@@ -46,7 +46,7 @@ public final class Omen {
 	}
 	/** Un grupo pequeño cerca del jugador, con tope para no amontonarlos. */
 	static void surge(ServerLevel l, ServerPlayer p, int up, int n) {
-		if (l.getDifficulty() == Difficulty.PEACEFUL || l.getEntitiesOfClass(PotzMob.class, p.getBoundingBox().inflate(40), m -> !(m instanceof Companion)).size() > 14) return; int t = Math.min(4, Horde.reach(p) + up); List<Horde.Band> ok = Horde.BANDS.stream().filter(b -> b.tier() <= t && b.tier() >= t - 1).toList(); Horde.Band b = ok.get(l.getRandom().nextInt(ok.size()));
+		if (l.getDifficulty() == Difficulty.PEACEFUL || PotzMob.around(l, p) >= Config.cap(l.getDifficulty())) return; int t = Math.min(4, Horde.reach(p) + up); List<Horde.Band> ok = Horde.BANDS.stream().filter(b -> b.tier() <= t && b.tier() >= t - 1).toList(); Horde.Band b = ok.get(l.getRandom().nextInt(ok.size()));
 		for (int i = 0; i < n; i++) { Vec3 q = Horde.spot(l, p.position(), 18, 30); if (q == null) continue; PotzMob m = Horde.make(l, b.mobs().get(l.getRandom().nextInt(b.mobs().size())), q, false); if (m != null) m.horde = false; }
 	}
 	private static void star(ServerLevel l, ServerPlayer p) {

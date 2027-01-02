@@ -30,12 +30,12 @@ public final class PoseCheck {
 	private static void tirones(net.minecraft.world.level.Level l) {
 		TreeMap<String, String> bad = new TreeMap<>(); for (Spec s : Spec.ALL.values()) {
 			var e = (com.potz.PotzMob) com.potz.Content.MOBS.get(s.id()).create(l, net.minecraft.world.entity.EntitySpawnReason.COMMAND); e.setId(900000 + bad.size()); PotzModel m = new PotzModel(PotzModel.load(s.id()).bakeRoot(), s); Rig g = new Rig(m.traits); PotzState st = new PotzState(); st.rig = g; float[] last = null; float worst = 0; int at = 0; String piece = "";
-			for (int i = 0; i < 3000; i++) { e.tickCount = i / 2; e.setAggressive(i > 2400 && i < 2500); g.update(e, i % 2 / 2f, 0, 0, 0, 0, 0); if (i < 2380) continue; m.setupAnim(st); var parts = m.root().getAllParts(); float[] now = new float[parts.size() * 3]; for (int k = 0; k < parts.size(); k++) { var q = parts.get(k); now[k * 3] = q.xRot; now[k * 3 + 1] = q.yRot; now[k * 3 + 2] = q.zRot; }
+			for (int i = 0; i < 3000; i++) { e.tickCount = i / 2; e.setAggressive(i > 2400 && i < 2500); g.update(e, i / 2f, i % 2 / 2f, 0, 0, 0, 0, 0); if (i < 2380) continue; m.setupAnim(st); var parts = m.root().getAllParts(); float[] now = new float[parts.size() * 3]; for (int k = 0; k < parts.size(); k++) { var q = parts.get(k); now[k * 3] = q.xRot; now[k * 3 + 1] = q.yRot; now[k * 3 + 2] = q.zRot; }
 				if (last != null) for (int k = 0; k < now.length; k++) { float d = Math.abs(net.minecraft.util.Mth.wrapDegrees((now[k] - last[k]) * 57.2958f)); if (d > worst) { worst = d; at = i; piece = name(m, k / 3) + "." + "xyz".charAt(k % 3) + String.format(Locale.ROOT, " %.0f>%.0f", last[k] * 57.3f, now[k] * 57.3f); } } last = now; }
 			if (worst > 12) bad.put(s.id(), String.format(Locale.ROOT, "%.0f°@%d %s", worst, at, piece)); }
 		Potz.LOG.info("TIRONES {} de {}: {}", bad.size(), Spec.ALL.size(), bad);
 	}
-	private static String name(PotzModel m, int n) { var want = m.root().getAllParts().get(n); String[] r = {"?"}; walk(m.root(), "raíz", want, r); return r[0]; }
+	static String name(PotzModel m, int n) { var want = m.root().getAllParts().get(n); String[] r = {"?"}; walk(m.root(), "raíz", want, r); return r[0]; }
 	private static void walk(net.minecraft.client.model.geom.ModelPart p, String at, net.minecraft.client.model.geom.ModelPart want, String[] r) { if (p == want) { r[0] = at; return; } for (var c : children(p).entrySet()) walk(c.getValue(), c.getKey(), want, r); }
 	@SuppressWarnings("unchecked") private static Map<String, net.minecraft.client.model.geom.ModelPart> children(net.minecraft.client.model.geom.ModelPart p) { try { for (var f : p.getClass().getDeclaredFields()) if (Map.class.isAssignableFrom(f.getType())) { f.setAccessible(true); return (Map<String, net.minecraft.client.model.geom.ModelPart>) f.get(p); } } catch (ReflectiveOperationException e) { throw new RuntimeException(e); } return Map.of(); }
 	private static String who = "";

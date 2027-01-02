@@ -74,8 +74,8 @@ public class Bolt extends ThrowableItemProjectile {
 		}
 	}
 
-	@Override
-	protected void onHitEntity(EntityHitResult hit) {
+	@Override protected void onHitEntity(EntityHitResult hit) { Footing.as(this.getOwner() instanceof PotzMob m ? m : null, () -> this.strike(hit)); }
+	private void strike(EntityHitResult hit) {
 		super.onHitEntity(hit); 
 		if (!(this.level() instanceof ServerLevel l) || !(hit.getEntity() instanceof LivingEntity t) || !(this.getOwner() instanceof LivingEntity o) || !Fx.hurt(o, t, this.dmg, this.ruin)) return;
 		switch (this.kind) {

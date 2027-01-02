@@ -46,7 +46,7 @@ Entras al mundo con la **Crónica de las Ruinas** (libro de misiones, 53 capítu
 - **Jugar con amigos**: un compañero puede levantarte antes de que mueras: a tu lado, manteniendo agacharse (Shift) tres segundos.
 - **Un jefe secreto** para quien venza a los otros setenta.
 
-Se ajusta en `config/potz.json` y se aplica con `/potz reload`.
+Se ajusta dentro del juego: tecla K, **Ajustes** (o `/potz settings`). Se guarda en `config/potz.json`; si lo editas a mano, aplica con `/potz reload`.
 
 ## Hordas
 

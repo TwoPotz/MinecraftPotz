@@ -78,11 +78,12 @@ public final class Hub {
 	}
 
 	static void register() {
-		PayloadTypeRegistry.clientboundPlay().register(View.TYPE, View.CODEC); PayloadTypeRegistry.serverboundPlay().register(Act.TYPE, Act.CODEC);
+		Tune.register(); PayloadTypeRegistry.clientboundPlay().register(View.TYPE, View.CODEC); PayloadTypeRegistry.serverboundPlay().register(Act.TYPE, Act.CODEC);
 		ServerPlayNetworking.registerGlobalReceiver(Act.TYPE, (o, c) -> { boolean ok = act(c.player(), o.what, o.a, o.b); if (!ok && o.what > REFRESH) Desk.deny(c.player()); if (ok || o.what > REFRESH) show(c.player(), o.what == OPEN ? HOME : -1); });
 		CommandRegistrationCallback.EVENT.register((d, ctx, env) -> d.register(Commands.literal("potz")
 			.then(Commands.literal("menu").executes(c -> { show(c.getSource().getPlayerOrException(), HOME); return 1; }))
-			.then(Commands.literal("reload").requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS)).executes(c -> { String e = Config.load(); if (e != null) { c.getSource().sendFailure(Component.translatable("potz.reload.bad", e)); return 0; } c.getSource().sendSuccess(() -> Component.translatable("potz.reload.ok"), true); return 1; }))
+			.then(Commands.literal("settings").executes(c -> { Tune.show(c.getSource().getPlayerOrException(), true); return 1; }))
+			.then(Commands.literal("reload").requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS)).executes(c -> { String e = Config.load(); if (e != null) { c.getSource().sendFailure(Component.translatable("potz.reload.bad", e)); return 0; } c.getSource().sendSuccess(() -> Component.translatable("potz.reload.ok"), true); for (ServerPlayer p : c.getSource().getServer().getPlayerList().getPlayers()) Tune.show(p, false); return 1; }))
 			.then(Commands.literal("event").requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS)).then(Commands.argument("kind", StringArgumentType.word()).suggests((c, b) -> SharedSuggestionProvider.suggest(java.util.List.of("none", "blood", "eclipse", "stars"), b)).executes(c -> {
 				String k = StringArgumentType.getString(c, "kind"); for (Omen.Kind o : Omen.Kind.values()) if (o.name().equalsIgnoreCase(k)) { Omen.begin(c.getSource().getServer(), o); return 1; } c.getSource().sendFailure(Component.literal(k + "?")); return 0; })))));
 	}

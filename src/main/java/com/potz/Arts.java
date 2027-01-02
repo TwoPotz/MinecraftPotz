@@ -53,7 +53,7 @@ final class Arts {
 	static Act grab(int hold, double power, double k) {
 		return (m, l, t) -> { double reach = 3.2 + m.getBbWidth(); boolean[] held = {false}; Fx.sound(l, m.position(), SoundEvents.RAVAGER_ROAR, 1, 1.4f); Fx.repeat(l, m, 4, 3, i -> Fx.ring(l, Fx.dust(0xff4040, 1.4f), m.floor(), reach, i));
 			Fx.later(l, 5, () -> { if (Fx.here(l, m) && Fx.here(l, t) && m.distanceTo(t) > reach - .5) { Vec3 f = Fx.flat(t.position().subtract(m.position())); m.setDeltaMovement(f.x * .9, .1, f.z * .9); m.needsSync = true; } });
-			Fx.later(l, 12, () -> held[0] = Fx.here(l, m) && Fx.here(l, t) && t.distanceTo(m) < reach + .5);
+			Fx.later(l, 12, () -> held[0] = Fx.here(l, m) && Fx.here(l, t) && t.distanceTo(m) < reach + .5 && Footing.seize(t, m));
 			Fx.repeat(l, m, hold / 2, 2, i -> { if (i < 7 || !held[0] || !Fx.here(l, t) || t.distanceTo(m) > 9) return; Vec3 f = Fx.flat(Vec3.directionFromRotation(0, m.yBodyRot)), q = m.position().add(f.scale(1 + m.getBbWidth() / 2)).add(0, m.getBbHeight() * .55, 0); if (l.noCollision(t, t.getBoundingBox().move(q.subtract(t.position())))) t.teleportTo(q.x, q.y, q.z); t.setDeltaMovement(Vec3.ZERO); if (i % 5 == 4) Fx.hurt(m, t, 0, m.ruin(k * .4)); });
 			Fx.later(l, hold, () -> { if (held[0] && Fx.here(l, m) && Fx.here(l, t) && t.distanceTo(m) < 9) { Vec3 f = Fx.flat(Vec3.directionFromRotation(0, m.yBodyRot)); Fx.launch(t, f.x * power, .75, f.z * power); Fx.hurt(m, t, m.dmg(k), m.ruin(k)); } }); };
 	}

@@ -48,7 +48,7 @@ public final class Horde {
 	/** De noche, cada jugador expuesto corre un 2% de riesgo cada 10 s: más o menos una horda cada noche y media. Las tres primeras noches son tranquilas. */
 	private static void roll(ServerPlayer p) {
 		ServerLevel l = p.level(); if (l.dimension() != Level.OVERWORLD || !l.isDarkOutside() || l.getOverworldClockTime() < 60000 || p.isCreative() || p.isSpectator() || !l.canSeeSky(p.blockPosition()) || l.getRandom().nextInt(50) != 0 || Ward.safe(p)) return;
-		if (l.getRandom().nextDouble() < Config.get().horde_frequency) start(p, -1);
+		if (l.getRandom().nextDouble() < Config.get().horde_frequency * Config.crowding(l.getDifficulty())) start(p, -1);
 	}
 
 	/** Dificultad alcanzada por el jugador: crece con los jefes vencidos. */
@@ -78,7 +78,7 @@ public final class Horde {
 		if (this.alive.size() > this.total / 5 || this.pause-- > 0) return false;
 		if (this.wave >= this.waves) return this.alive.isEmpty() && this.end(true);
 		this.wave++; this.pause = 80; this.bar.setName(Component.translatable("potz.horde.bar", Component.translatable("horde.potz." + this.band.id), this.wave, this.waves, Herald.tier(this.tier)));
-		int party = Math.max(1, this.level.getPlayers(p -> p.distanceTo(this.prey) < 64).size()), n = 4 + this.wave * 2 + this.tier + (party - 1) * 3;
+		int party = Math.max(1, this.level.getPlayers(p -> p.distanceTo(this.prey) < 64).size()), n = Config.pack(this.level.getDifficulty(), 4 + this.wave * 2 + this.tier + (party - 1) * 3);
 		for (int i = 0; i < n; i++) this.spawn(this.band.mobs.get(this.level.getRandom().nextInt(this.band.mobs.size())), false); if (this.wave == this.waves) this.spawn(this.band.captain, true);
 		this.total = this.alive.size(); if (this.total == 0) { this.wave--; this.pause = 100; return false; } // sin sitio donde salir la oleada no cuenta: nada de ganar gratis en alta mar
 		this.idle = 0; Fx.sound(this.level, this.prey.position(), SoundEvents.RAID_HORN.value(), 5, .9f); return false;

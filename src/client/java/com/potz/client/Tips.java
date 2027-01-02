@@ -17,7 +17,7 @@ final class Tips {
 		ItemTooltipCallback.EVENT.register((s, c, f, l) -> {
 			if (l.isEmpty()) return; int n = Gear.level(s); List<Component> add = new ArrayList<>();
 			if (s.getItem() instanceof Trinkets.Jewel j) j.data.stats().entrySet().stream().sorted(java.util.Map.Entry.comparingByKey()).forEach(e -> add.add(Component.empty().append(Systems.line(e.getKey(), e.getValue() * (1 + .12 * n))).withStyle(ChatFormatting.GREEN)));
-			if (n > 0) { l.set(0, Component.empty().append(l.getFirst()).append(Component.literal(" +" + n).withColor(TINT[n]))); add.addFirst(Component.translatable("potz.level.tip", n).withColor(TINT[n])); } l.addAll(1, add);
+			if (n > 0) { l.set(0, Component.empty().append(l.getFirst()).append(Component.literal(" +" + n).withColor(TINT[n]))); add.addFirst(Component.translatable("potz.level.tip", n).withColor(TINT[n])); } l.addAll(1, add); Codex.fit(s, l); Codex.add(s, l);
 		});
 	}
 }

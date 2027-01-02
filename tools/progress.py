@@ -153,6 +153,56 @@ potz.bar.style.4|¡Embestida! Hazte a un lado|Charge! Sidestep
 potz.bar.style.5|¡Rugido! Prepárate|Roar! Brace yourself
 potz.bar.style.6|En guardia: pégale por la espalda|On guard: hit its back
 potz.bar.style.7|Bajo tierra: no te pares|Underground: keep moving
+potz.tune.title|Ajustes|Settings
+potz.tune.sub|Se guardan al momento y valen para todo el mundo|Saved at once, for the whole world
+potz.tune.locked|Solo el dueño del mundo o un operador puede cambiarlos|Only the world owner or an operator can change these
+potz.tune.keys|Arrastra, usa la rueda o las flechas · Clic derecho: valor recomendado|Drag, use the wheel or the arrows · Right click: recommended value
+potz.tune.page.0|Criaturas|Creatures
+potz.tune.page.1|Jefes|Bosses
+potz.tune.page.2|Mundo|World
+potz.tune.page.3|Partida|Game
+potz.tune.preset|Empezar desde:|Start from:
+potz.tune.preset.0|Tranquilo|Relaxed
+potz.tune.preset.1|Recomendado|Recommended
+potz.tune.preset.2|Brutal|Brutal
+potz.tune.on|Sí|On
+potz.tune.off|No|Off
+potz.tune.auto|Auto|Auto
+potz.tune.mine|solo para ti|only for you
+potz.tune.difficulty_scaling|Seguir la dificultad del mundo|Follow world difficulty
+potz.tune.difficulty_scaling.d|En Fácil salen menos de la mitad de criaturas; en Normal, tres de cada cuatro.|On Easy less than half the creatures appear; on Normal, three out of four.
+potz.tune.creature_frequency|Cuántas criaturas salen|How many creatures appear
+potz.tune.creature_frequency.d|Las del mundo normal. A cero no sale ninguna; las de las ruinas siguen.|Those of the normal world. At zero none appear; ruins keep theirs.
+potz.tune.creature_damage|Daño de las criaturas|Creature damage
+potz.tune.creature_damage.d|No cuenta a los jefes.|Bosses are not included.
+potz.tune.attackers|Cuántas te atacan a la vez|How many attack you at once
+potz.tune.attackers.d|Las demás esperan su turno. En Auto son 2 en Fácil, 3 en Normal y 4 en Difícil.|The rest wait for their turn. On Auto: 2 on Easy, 3 on Normal and 4 on Hard.
+potz.tune.creature_push|Empujones de las criaturas|Creature knockback
+potz.tune.creature_push.d|Entre todas tienen un tope: nunca te lanzan por los aires. A cero no te mueven.|They share one limit, so they never launch you into the air. At zero they do not move you.
+potz.tune.boss_health|Vida de los jefes|Boss health
+potz.tune.boss_health.d|Cuenta para los jefes que aparezcan a partir de ahora.|Applies to bosses that appear from now on.
+potz.tune.boss_damage|Daño de los jefes|Boss damage
+potz.tune.boss_damage.d|Golpes y habilidades.|Hits and abilities.
+potz.tune.boss_push|Empujones de los jefes|Boss knockback
+potz.tune.boss_push.d|Forman parte de sus ataques. Bájalos si te sacan de la arena.|They are part of their attacks. Lower them if they throw you out of the arena.
+potz.tune.team_penalty|Aguante por cada compañero|Endurance per teammate
+potz.tune.team_penalty.d|Cuánto menos daño hace cada uno al jugar juntos. A cero, pelear en grupo es mucho más fácil.|How much less damage each player deals when playing together. At zero, group fights are much easier.
+potz.tune.horde_frequency|Hordas nocturnas|Night hordes
+potz.tune.horde_frequency.d|A cero solo vienen si tocas el Cuerno de Horda.|At zero they only come if you blow the Horde Horn.
+potz.tune.event_frequency|Eventos del cielo|Sky events
+potz.tune.event_frequency.d|Luna de Sangre, Eclipse y Lluvia de Estrellas.|Blood Moon, Eclipse and Star Shower.
+potz.tune.experience|Experiencia|Experience
+potz.tune.experience.d|La que dan las criaturas y los jefes del mod.|What the mod's creatures and bosses give.
+potz.tune.ruin_density|Cantidad de ruinas|Amount of ruins
+potz.tune.ruin_density.d|Solo cambia el terreno que aún no hayas explorado.|Only changes terrain you have not explored yet.
+potz.tune.revive|Caer en vez de morir|Go down instead of dying
+potz.tune.revive.d|Con un compañero cerca, un golpe mortal te deja en el suelo y puede levantarte.|With a teammate nearby, a fatal blow leaves you on the ground and they can revive you.
+potz.tune.revive_seconds|Segundos para levantarte|Seconds to be revived
+potz.tune.revive_seconds.d|Lo que aguantas en el suelo antes de morir.|How long you last on the ground before dying.
+potz.tune.animation_speed|Ritmo de las animaciones|Animation pace
+potz.tune.animation_speed.d|Patas, alas y respiración de las criaturas. No cambia su velocidad real.|Legs, wings and breathing of creatures. It does not change their real speed.
+potz.tune.boss_music|Música de los jefes|Boss music
+potz.tune.boss_music.d|Cada jefe tiene su tema.|Every boss has its own theme.
 potz.hud.title|Interfaz|Interface
 potz.hud.boss|Barra de jefe y horda|Boss and horde bar
 potz.hud.sign|Rótulos de ruina y horda|Ruin and horde titles
@@ -299,7 +349,7 @@ potz.rank.enter|Pulsa para cruzar el velo|Click to cross the veil
 potz.rank.locked.1|Vence antes al jefe en Normal|Defeat the boss on Normal first
 potz.rank.locked.2|Vence antes al jefe en Heroico|Defeat the boss on Heroic first
 potz.rank.hot|El altar está cargado|The altar is charged
-potz.rank.cold|Altar frío: necesita un Núcleo de Altar|Cold altar: it needs an Altar Core
+potz.rank.cold|Altar frío: usa un Núcleo de Altar o su sigilo|Cold altar: use an Altar Core or its sigil
 potz.rank.party|Cruza todo el que esté a tu lado|Everyone next to you crosses too
 potz.trait.storm|Tormenta|Storm
 potz.trait.frost|Escarcha|Frost

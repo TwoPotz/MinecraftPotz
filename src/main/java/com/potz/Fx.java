@@ -36,7 +36,7 @@ public final class Fx {
 	private static final List<Task> ADDED = new ArrayList<>();
 
 	private static final class Task {
-		final ServerLevel level; final Runnable run; final Strike by = Strike.now; int left;
+		final ServerLevel level; final Runnable run; final Strike by = Strike.now; final PotzMob who = Footing.who; int left;
 		Task(ServerLevel level, int left, Runnable run) { this.level = level; this.left = left; this.run = run; }
 	}
 
@@ -60,7 +60,7 @@ public final class Fx {
 
 	static void tick() {
 		TASKS.addAll(ADDED); ADDED.clear();
-		TASKS.removeIf(t -> { if (--t.left > 0) return false; Strike.with(t.by, t.run); return true; });
+		TASKS.removeIf(t -> { if (--t.left > 0) return false; Footing.as(t.who, () -> Strike.with(t.by, t.run)); return true; });
 	}
 
 	static void clear() { TASKS.clear(); ADDED.clear(); }
@@ -94,12 +94,15 @@ public final class Fx {
 
 	public static DamageSource ruin(ServerLevel l, Entity owner) { return new DamageSource(l.registryAccess().lookupOrThrow(Registries.DAMAGE_TYPE).getOrThrow(RUIN), owner); }
 
-	public static void effect(LivingEntity t, Holder<MobEffect> e, int ticks, int amp) { t.addEffect(new MobEffectInstance(e, ticks, amp)); }
+	public static void effect(LivingEntity t, Holder<MobEffect> e, int ticks, int amp) {
+		if (Footing.gentle(t)) { if (e == net.minecraft.world.effect.MobEffects.LEVITATION) { if (!Footing.lift(t)) return; ticks = Math.min(ticks, 15); amp = Math.min(amp, 1); } else if (e == net.minecraft.world.effect.MobEffects.SLOWNESS) amp = Math.min(amp, 2); } // una criatura corriente estorba, pero no clava en el sitio ni manda a las nubes
+		t.addEffect(new MobEffectInstance(e, ticks, amp));
+	}
 
 	public static void launch(LivingEntity t, double x, double y, double z) {
 		double k = 1 - Math.min(1, t.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.KNOCKBACK_RESISTANCE)) * .7;
 		if (t instanceof PotzMob m && m.spec.boss()) return;
-		t.push(x * k, y * k, z * k); t.syncVelocity = true;
+		Vec3 v = Footing.soften(t, new Vec3(x * k, y * k, z * k)); if (v.lengthSqr() < 1e-8) return; t.push(v.x, v.y, v.z); t.syncVelocity = true;
 	}
 
 	/** Empuja {@code t} alejándolo de {@code c} (o acercándolo, con fuerza negativa). */

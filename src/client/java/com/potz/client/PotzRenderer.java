@@ -49,8 +49,10 @@ public class PotzRenderer extends MobRenderer<PotzMob, PotzState, PotzModel> {
 
 	@Override
 	public void extractRenderState(PotzMob e, PotzState s, float partial) {
+		// las del mundo usan siempre la hora del fotograma, la pida quien la pida; las de las ventanas y los trofeos, la suya
+		boolean world = e.level() != null && e.level().getEntity(e.getId()) == e; if (world) partial = net.minecraft.client.Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(!e.level().tickRateManager().isEntityFrozen(e));
 		Rig g = e.rig instanceof Rig r ? r : new Rig(this.model.traits); e.rig = s.rig = g; super.extractRenderState(e, s, partial);
-		g.update(e, partial, s.bodyRot, s.yRot, s.xRot, e.getSwingAnimation(partial), s.deathTime); s.yRot = Mth.wrapDegrees(s.yRot + s.bodyRot - g.bodyYaw); s.bodyRot = g.bodyYaw;
+		g.update(e, world ? Rig.clock(partial) : e.tickCount + partial, partial, s.bodyRot, s.yRot, s.xRot, e.getSwingAnimation(partial), s.deathTime); s.yRot = Mth.wrapDegrees(s.yRot + s.bodyRot - g.bodyYaw); s.bodyRot = g.bodyYaw;
 		// la caída lateral de siempre no: cada cuerpo muere a su manera (PotzModel)
 		if (s.deathTime > 0) { s.deathTime = 0; s.hasRedOverlay = e.hurtTime > 0 && g.dying < .3f; }
 		s.birth = this.model.traits.boss && !e.isNoAi() ? 1 - Mth.clamp((e.tickCount + partial) / 34, 0, 1) : 0;

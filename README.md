@@ -1,6 +1,5 @@
 # Cincuenta Ruinas
 
-
 Mod de Fabric para **Minecraft 26.3**: 150 criaturas (70 jefes, más uno secreto), 50 ruinas con 50 reinos, 20 santuarios griegos, 99 armas y varitas, 23 armaduras, 18 adornos y 693 misiones. Está pensado para que el netherite completo no baste.
 
 ## Instalación
@@ -35,7 +34,7 @@ Entras al mundo con la **Crónica de las Ruinas** (libro de misiones, 53 capítu
 - **Jugar con amigos**: un compañero puede levantarte antes de que mueras: a tu lado, manteniendo agacharse (Shift) tres segundos.
 - **Un jefe secreto** para quien venza a los otros setenta.
 
-Se ajusta en `config/potz.json` y se aplica con `/potz reload`.
+Se ajusta dentro del juego: tecla K, **Ajustes** (o `/potz settings`). Se guarda en `config/potz.json`; si lo editas a mano, aplica con `/potz reload`.
 
 ## Hordas
 

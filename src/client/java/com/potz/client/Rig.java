@@ -10,7 +10,7 @@ final class Rig {
 	static final int THROW = 0, SKY = 1, SWEEP = 2, GROUND = 3, CALL = 4, CHANNEL = 5, BEAM = 6;
 
 	private final Traits k;
-	private float last = -1, clock, body, target, serverPhase = -1, wingClock;
+	private double last = Double.NEGATIVE_INFINITY; private float clock, body, target, serverPhase = -1, wingClock;
 	private boolean swung;
 	float t, step, walk, fwd, side, vert, turn, look, nod, combat, asleep, stun, guard, rage, shift, hurt, spin, wing, glide, wake, dart, gallop;
 	int cast, gesture, strikes; float castT, castW, wind = 14, strike = 1, hurtSide;
@@ -32,13 +32,22 @@ final class Rig {
 
 	private static float near(float a, float b, float k) { return a + (b - a) * k; }
 
-	void update(PotzMob e, float partial, float bodyRot, float yaw, float pitch, float swing, float deathTime) {
-		float now = e.tickCount + partial, real, dt = this.last < 0 || now < this.last ? 0 : Math.min(now - this.last, 6); boolean fresh = this.last < 0 || now < this.last; this.last = now; real = dt; this.ease = fresh ? 1 : 1 - (float) Math.exp(-dt * .3f);
+	/** Ticks del mundo desde que se abrió; con la fracción del fotograma da una hora que nunca retrocede. */
+	private static long ticks;
+	static void register() { net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents.END_LEVEL_TICK.register(l -> { if (l.tickRateManager().runsNormally()) ticks++; }); }
+	static double clock(float partial) { return ticks + (double) partial; }
+
+	/**
+	 * @param time hora de este fotograma. Un minimapa, las sombras u otro mod pueden pedir la misma criatura varias veces por fotograma y con otra fracción de tick: antes cada petición hacía avanzar las patas
+	 * (iban al doble y temblando). Ahora solo cuenta la primera; si la hora no avanza, la postura tampoco.
+	 */
+	void update(PotzMob e, double time, float partial, float bodyRot, float yaw, float pitch, float swing, float deathTime) {
+		boolean fresh = this.last < time - 200 || this.last > time + 40; float now = e.tickCount + partial, real, dt = fresh ? 0 : (float) Math.clamp(time - this.last, 0, 6); if (dt <= 0 && !fresh) return; this.last = time; real = dt; this.ease = fresh ? 1 : 1 - (float) Math.exp(-dt * .3f);
 		int mood = e.mood(), phase = mood & 3; boolean still = (mood & 4) != 0, mimic = this.k.plan == Traits.Plan.MIMIC, statue = still && e.spec.is("statue"); int c = e.cast();
 		if (statue) dt = 0; // piedra: ni respira
 		float k3 = 1 - (float) Math.exp(-dt * .3f), k1 = 1 - (float) Math.exp(-dt * .12f), kw = 1 - (float) Math.exp(-dt * Mth.lerp(this.k.weight, .14f, .07f)), kv = 1 - (float) Math.exp(-dt * .18f);
 		// ---- el cuerpo gira con inercia y la cabeza conserva su rumbo; los escalones se suben sin saltos
-		if (fresh || Math.abs(Mth.wrapDegrees(bodyRot - this.bodyYaw)) > 150) this.bodyYaw = bodyRot; else this.bodyYaw += Mth.wrapDegrees(bodyRot - this.bodyYaw) * (1 - (float) Math.exp(-dt * Mth.lerp(this.k.weight, .28f, .15f)));
+		if (fresh) this.bodyYaw = bodyRot; else { float most = dt * Mth.lerp(this.k.weight, 20, 11); this.bodyYaw += Mth.clamp(Mth.wrapDegrees(bodyRot - this.bodyYaw) * (1 - (float) Math.exp(-dt * Mth.lerp(this.k.weight, .28f, .15f))), -most, most); } // media vuelta también se da, no se salta
 		yaw = Mth.wrapDegrees(yaw + bodyRot - this.bodyYaw); bodyRot = this.bodyYaw;
 		double y = Mth.lerp(partial, e.yo, e.getY()); if (fresh || deathTime > 0 || !e.onGround() || Math.abs(y - this.drawn) > 1.6) this.drawn += (y - this.drawn) * (fresh || Math.abs(y - this.drawn) > 1.6 ? 1 : 1 - Math.exp(-real * .9)); else this.drawn += (y - this.drawn) * (1 - Math.exp(-real * .38)); this.rise = (float) (this.drawn - y);
 		// ---- fase del jefe: más rabia y más prisa; al cambiar, se transforma
@@ -46,14 +55,14 @@ final class Rig {
 		// ---- velocidad propia, en bloques por tick y respecto a la mirada del cuerpo
 		double dx = e.getX() - e.xo, dy = e.getY() - e.yo, dz = e.getZ() - e.zo; if (dx * dx + dz * dz > 9) dx = dz = dy = 0; float r = bodyRot * Mth.DEG_TO_RAD, sin = Mth.sin(r), cos = Mth.cos(r); if (deathTime > 0) dx = dy = dz = 0;
 		this.fwd = near(this.fwd, (float) (-dx * sin + dz * cos), kv); this.side = near(this.side, (float) (-dx * cos - dz * sin), kv); this.vert = near(this.vert, (float) dy, kv);
-		float spin = fresh || dt <= 0 ? 0 : Mth.wrapDegrees(bodyRot - this.body) / dt; this.body = bodyRot; this.turn = near(this.turn, Mth.clamp(spin / 14, -1, 1), k1 * 1.4f);
+		float spin = fresh || dt <= 0 ? 0 : Mth.wrapDegrees(bodyRot - this.body) / dt; if (fresh || dt > 0) this.body = bodyRot; this.turn = near(this.turn, Mth.clamp(spin / 14, -1, 1), k1 * 1.4f);
 		float v = Mth.sqrt(this.fwd * this.fwd + this.side * this.side), pace = Math.max(Math.min(1, v * Mth.lerp(this.k.weight, 9, 13)), Math.min(.35f, Math.max(0, Math.abs(this.turn) - .12f) * .6f)); if (this.k.rooted) pace = 0; this.walk = near(this.walk, pace, kv);
 		// el pie sigue al cuerpo hasta donde da su pierna; a partir de ahí alarga el paso en vez de correr más, y el ritmo cambia poco a poco
-		float run = 6.283f * Math.max(v, Math.max(0, Math.abs(this.turn) - .12f) * .05f) / (this.k.stride * Math.max(this.walk, .35f)); this.gallop = near(this.gallop, Mth.clamp((v - .24f) / .12f, 0, 1), k1); this.span = near(this.span, Mth.clamp(run / this.k.cadence, 1, 1.3f), k1); this.beat = near(this.beat, Math.min(run, this.k.cadence) * (this.fwd < -.02f ? -1 : 1), k1 * 1.5f); this.clock += dt * this.beat; this.step = this.clock; this.tread(e);
-		this.target += dt * (.64f + .14f * this.rage) * (mimic && still ? .3f : 1); this.t = this.target;
+		float run = 6.283f * Math.max(v, Math.max(0, Math.abs(this.turn) - .12f) * .05f) / (this.k.stride * Math.max(this.walk, .35f)); this.gallop = near(this.gallop, Mth.clamp((v - .24f) / .12f, 0, 1), k1); this.span = near(this.span, Mth.clamp(run / this.k.cadence, 1, 1.3f), k1); this.beat = near(this.beat, Math.min(run, this.k.cadence) * (this.fwd < -.02f ? -1 : 1), k1 * 1.5f); float sp = (float) com.potz.Config.get().animation_speed; this.clock += dt * sp * this.beat; this.step = this.clock; this.tread(e);
+		this.target += dt * sp * (.64f + .14f * this.rage) * (mimic && still ? .3f : 1); this.t = this.target;
 		this.follow(e, now, dt, k1, fresh);
 		// ---- alas: planea si va deprisa sin subir
-		float gliding = this.k.air && !this.k.insect && v > .16f && this.vert < .06f ? .5f + .5f * Mth.sin(this.target * .045f) : 0; this.glide = near(this.glide, gliding, k1); this.wingClock += dt * this.k.flap * (.72f + .18f * this.rage + Math.min(.4f, Math.max(0, this.vert) * 1.2f) + (c == Powers.DASH ? .2f : 0)); this.wing = this.wingClock;
+		float gliding = this.k.air && !this.k.insect && v > .16f && this.vert < .06f ? .5f + .5f * Mth.sin(this.target * .045f) : 0; this.glide = near(this.glide, gliding, k1); this.wingClock += dt * sp * this.k.flap * (.72f + .18f * this.rage + Math.min(.4f, Math.max(0, this.vert) * 1.2f) + (c == Powers.DASH ? .2f : 0)); this.wing = this.wingClock;
 		// ---- mirada con inercia: los nerviosos dan respingos
 		if (fresh) { this.look = yaw; this.nod = pitch; } this.look = near(this.look, yaw, kw); this.nod = near(this.nod, pitch, kw); int beat = Mth.floor(this.target / 34); this.dart = near(this.dart, this.k.skittish && (beat * 7919 + e.getId() * 31 & 3) == 0 ? ((beat * 104729 & 1) == 0 ? .24f : -.24f) : 0, 1 - (float) Math.exp(-dt * .09f));
 		// ---- habilidad: al acabar se sigue la inercia mientras se desvanece

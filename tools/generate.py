@@ -263,13 +263,19 @@ def retos():
     adv('horde_kill', 'horde_horn', 'minecraft:iron_sword', 'Uno menos, quedan muchos', 'One Down, Many to Go', 'Derrota a una criatura de una horda', 'Defeat a creature from a horde', mod('horde'))
     adv('horde_captain', 'horde_kill', 'minecraft:goat_horn', '¡Oh, capitán! ¡Mi capitán!', 'O Captain! My Captain!', 'Derrota al capitán de una horda', 'Defeat the captain of a horde', mod('captain'), 'goal', 80)
     c = mod('captain'); c['done']['conditions']['player'] = who(equipment={s: none for s, _ in SL}); adv('horde_bare', 'horde_captain', 'minecraft:golden_chestplate', 'Motín en ropa interior', 'Mutiny in Underwear', 'Derrota al capitán de una horda sin armadura', 'Defeat a horde captain while wearing no armor', c, 'challenge', 200)
+def codex_():
+    import codex; root = os.path.dirname(os.path.abspath(__file__)); global FICHAS; FICHAS = lambda: J(R + '/potz/codex.json', codex.build(DT, es, en, codex.offers(root + '/../src/main/java/com/potz/Menus.java')))
+    # letra de los títulos: Cinzel (licencia OFL, va dentro del jar)
+    os.makedirs(A + 'font', exist_ok=True); [shutil.copy(f'{root}/font/{f}', A + 'font/' + f) for f in ('cinzel.ttf', 'cinzel_ofl.txt')]
+    J(A + 'font/rune.json', {'providers': [{'type': 'ttf', 'file': 'potz:cinzel.ttf', 'size': 10.0, 'oversample': 8.0, 'shift': [0.0, 0.5]}, {'type': 'reference', 'id': 'minecraft:default'}]})
 def text():
-    Q, a, b = quests.build(REALM[:10]); es.update(a); en.update(b); J(R + '/potz/quests.json', Q); J(R + '/potz/ruins.json', ruins.table()); J(R + '/potz/arsenal.json', arsenal.table()); J(R + '/potz/systems.json', systems.table()); J(R + '/potz/guide.json', guide.build(DT, es, en))
+    Q, a, b = quests.build(REALM[:10]); es.update(a); en.update(b); J(R + '/potz/quests.json', Q); J(R + '/potz/ruins.json', ruins.table()); J(R + '/potz/arsenal.json', arsenal.table()); J(R + '/potz/systems.json', systems.table()); J(R + '/potz/guide.json', guide.build(DT, es, en)); codex_()
     for k, e, n in TEXT: es[k] = e; en[k] = n
     import lore; lore.check(); [d.update({k: v[j] for k, *v in lore.TEXT}) for j, d in enumerate((es, en))]  # epítetos y consejos de jefes
     for w, e, n in ABIL: es[f'item.potz.{w}.ability'] = e; en[f'item.potz.{w}.ability'] = n
     for t, e, n in SETB: es[f'set.potz.{t}'] = e; en[f'set.potz.{t}'] = n
     for d in (es, en): d.update({'beast.potz.' + k[16:-5]: re.sub(r'^\D+\d+\. ', '', v) for k, v in list(d.items()) if k.startswith('quest.potz.hunt_') and k.endswith('.desc')})  # el bestiario usa el mismo consejo que la misión de caza
+    FICHAS()  # al final: usa todos los nombres
     for l in ('es_es', 'es_mx', 'es_ar', 'es_cl', 'es_uy', 'es_ve', 'es_ec'): J(A + f'lang/{l}.json', es)
     J(A + 'lang/en_us.json', en); return len(Q)
 PLACES = dungeons.ALL + dungeons2.FIRST + dungeons3.SECOND + myths.SHRINES; WORLDS = realms.REALMS + realms2.NEW
