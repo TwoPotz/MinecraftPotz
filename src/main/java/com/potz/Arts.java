@@ -51,11 +51,11 @@ final class Arts {
 	}
 	/** Agarra a quien tenga al lado y lo lanza. */
 	static Act grab(int hold, double power, double k) {
-		return (m, l, t) -> { double reach = 3.2 + m.getBbWidth(); boolean[] held = {false}; Fx.sound(l, m.position(), SoundEvents.RAVAGER_ROAR, 1, 1.4f); Fx.repeat(l, m, 4, 3, i -> Fx.ring(l, Fx.dust(0xff4040, 1.4f), m.floor(), reach, i));
+		return Powers.solo((m, l, t) -> { double reach = 3.2 + m.getBbWidth(); boolean[] held = {false}; Fx.sound(l, m.position(), SoundEvents.RAVAGER_ROAR, 1, 1.4f); Fx.repeat(l, m, 4, 3, i -> Fx.ring(l, Fx.dust(0xff4040, 1.4f), m.floor(), reach, i));
 			Fx.later(l, 5, () -> { if (Fx.here(l, m) && Fx.here(l, t) && m.distanceTo(t) > reach - .5) { Vec3 f = Fx.flat(t.position().subtract(m.position())); m.setDeltaMovement(f.x * .9, .1, f.z * .9); m.needsSync = true; } });
 			Fx.later(l, 12, () -> held[0] = Fx.here(l, m) && Fx.here(l, t) && t.distanceTo(m) < reach + .5 && Footing.seize(t, m));
 			Fx.repeat(l, m, hold / 2, 2, i -> { if (i < 7 || !held[0] || !Fx.here(l, t) || t.distanceTo(m) > 9) return; Vec3 f = Fx.flat(Vec3.directionFromRotation(0, m.yBodyRot)), q = m.position().add(f.scale(1 + m.getBbWidth() / 2)).add(0, m.getBbHeight() * .55, 0); if (l.noCollision(t, t.getBoundingBox().move(q.subtract(t.position())))) t.teleportTo(q.x, q.y, q.z); t.setDeltaMovement(Vec3.ZERO); if (i % 5 == 4) Fx.hurt(m, t, 0, m.ruin(k * .4)); });
-			Fx.later(l, hold, () -> { if (held[0] && Fx.here(l, m) && Fx.here(l, t) && t.distanceTo(m) < 9) { Vec3 f = Fx.flat(Vec3.directionFromRotation(0, m.yBodyRot)); Fx.launch(t, f.x * power, .75, f.z * power); Fx.hurt(m, t, m.dmg(k), m.ruin(k)); } }); };
+			Fx.later(l, hold, () -> { if (held[0] && Fx.here(l, m) && Fx.here(l, t) && t.distanceTo(m) < 9) { Vec3 f = Fx.flat(Vec3.directionFromRotation(0, m.yBodyRot)); Fx.launch(t, f.x * power, .75, f.z * power); Fx.hurt(m, t, m.dmg(k), m.ruin(k)); } }); });
 	}
 	/** Hilo atado a un nudo: alejarse de él hace daño y tira de vuelta. */
 	static Act tether(double r, int ticks, int color, double k) {
@@ -63,9 +63,9 @@ final class Arts {
 	}
 	/** Copias de un golpe que se desvanecen; el original cambia de sitio con una. Las copias no se copian. */
 	static Act clones(String id, int n, int ticks) {
-		return (m, l, t) -> { if (m.minion) return; List<PotzMob> cs = new ArrayList<>(); Fx.sound(l, m.position(), SoundEvents.ILLUSIONER_PREPARE_MIRROR, 1.4f, 1); for (int i = 0; i < n; i++) { double a = 6.283 * i / n + m.getRandom().nextDouble(); Vec3 q = Fx.ground(l, t.position().add(Math.cos(a) * 4, 1, Math.sin(a) * 4)); PotzMob s = Powers.spawn(l, m, id, q, t); if (s != null) { s.setHealth(1); cs.add(s); Vfx.hole(l, q.add(0, 1, 0), 1.1, 0xb070ff, 0xf0e0ff, 14); } }
+		return Powers.solo((m, l, t) -> { if (m.minion) return; List<PotzMob> cs = new ArrayList<>(); Fx.sound(l, m.position(), SoundEvents.ILLUSIONER_PREPARE_MIRROR, 1.4f, 1); for (int i = 0; i < n; i++) { double a = 6.283 * i / n + m.getRandom().nextDouble(); Vec3 q = Fx.ground(l, t.position().add(Math.cos(a) * 4, 1, Math.sin(a) * 4)); PotzMob s = Powers.spawn(l, m, id, q, t); if (s != null) { s.setHealth(1); cs.add(s); Vfx.hole(l, q.add(0, 1, 0), 1.1, 0xb070ff, 0xf0e0ff, 14); } }
 			if (!cs.isEmpty()) { PotzMob s = cs.get(m.getRandom().nextInt(cs.size())); Vec3 a = m.position(), b = s.position(); if (l.noCollision(m, m.getBoundingBox().move(b.subtract(a)))) { m.teleportTo(b.x, b.y, b.z); s.teleportTo(a.x, a.y, a.z); } }
-			Fx.later(l, ticks, () -> { for (PotzMob s : cs) if (s.isAlive()) { Fx.burst(l, ParticleTypes.POOF, s.getBoundingBox().getCenter(), 12, .4, .02); s.discard(); } }); };
+			Fx.later(l, ticks, () -> { for (PotzMob s : cs) if (s.isAlive()) { Fx.burst(l, ParticleTypes.POOF, s.getBoundingBox().getCenter(), 12, .4, .02); s.discard(); } }); });
 	}
 	/** Mirarlo a los ojos petrifica. Se evita apartando la vista. */
 	static Act gaze(double r, int ticks, int color, double k) {
@@ -75,7 +75,7 @@ final class Arts {
 	}
 	/** Cambia su sitio con el del objetivo; los dos lugares estallan. */
 	static Act swap(double r, int color, double k) {
-		return (m, l, t) -> { Vfx.sigil(l, m.floor(), new Vec3(0, 1, 0), 2, Vfx.ARCANE, color, Fx.light(color), 12, m); Vfx.sigil(l, t.position(), new Vec3(0, 1, 0), 2, Vfx.ARCANE, color, Fx.light(color), 12, t); Fx.repeat(l, m, 3, 3, i -> { if (Fx.here(l, t)) { Fx.ring(l, Fx.dust(color, 1.4f), m.floor(), 1.4 - i * .3, i); Fx.ring(l, Fx.dust(color, 1.4f), t.position(), 1.4 - i * .3, i); } }); Fx.later(l, 10, () -> { if (!Fx.here(l, m) || !Fx.here(l, t)) return; Vec3 a = m.floor(), b = t.position(); t.teleportTo(a.x, a.y, a.z); m.teleportTo(b.x, b.y, b.z); Fx.sound(l, a, SoundEvents.CHORUS_FRUIT_TELEPORT, 1.5f, .7f); Vfx.beam(l, a.add(0, 1, 0), b.add(0, 1, 0), .3, color, Fx.light(color), 11); Vfx.hole(l, b.add(0, 1, 0), 1.3, color, Fx.light(color), 12); Fx.zone(l, m, a, r, 16, color, m.dmg(k), m.ruin(k), null); }); };
+		return Powers.solo((m, l, t) -> { Vfx.sigil(l, m.floor(), new Vec3(0, 1, 0), 2, Vfx.ARCANE, color, Fx.light(color), 12, m); Vfx.sigil(l, t.position(), new Vec3(0, 1, 0), 2, Vfx.ARCANE, color, Fx.light(color), 12, t); Fx.repeat(l, m, 3, 3, i -> { if (Fx.here(l, t)) { Fx.ring(l, Fx.dust(color, 1.4f), m.floor(), 1.4 - i * .3, i); Fx.ring(l, Fx.dust(color, 1.4f), t.position(), 1.4 - i * .3, i); } }); Fx.later(l, 10, () -> { if (!Fx.here(l, m) || !Fx.here(l, t)) return; Vec3 a = m.floor(), b = t.position(); t.teleportTo(a.x, a.y, a.z); m.teleportTo(b.x, b.y, b.z); Fx.sound(l, a, SoundEvents.CHORUS_FRUIT_TELEPORT, 1.5f, .7f); Vfx.beam(l, a.add(0, 1, 0), b.add(0, 1, 0), .3, color, Fx.light(color), 11); Vfx.hole(l, b.add(0, 1, 0), 1.3, color, Fx.light(color), 12); Fx.zone(l, m, a, r, 16, color, m.dmg(k), m.ruin(k), null); }); });
 	}
 	/** Minas que esperan quietas hasta que alguien las pisa. */
 	static Act mines(int n, double area, int color, double k, Act hit) {
@@ -155,10 +155,10 @@ final class Arts {
 	static Act colossus(double r, int delay, int color, double k, Act hit) { return (m, l, t) -> { Vec3 c = Fx.ground(l, t.position().add(0, 1, 0)); Fx.zone(l, m, c, r, delay, color, m.dmg(k), m.ruin(k), on(m, l, hit)); Vfx.meteor(l, c.add(6, 30, 6), c.add(0, r * .3, 0), r * .42, color, Fx.light(color), delay, 2); Fx.later(l, delay, () -> { if (Fx.here(l, m)) { Vfx.blast(l, c.add(0, 1, 0), r * .75, color, Fx.light(color)); Vfx.pillar(l, c, r * .35, 24, color, 0xffffff, 24); Vfx.shake(l, c, 3.6, r + 22); Fx.sound(l, c, SoundEvents.GENERIC_EXPLODE.value(), 3, .5f); } }); }; }
 	/** Pregunta con tres respuestas de color. Solo la correcta salva. */
 	static Act riddle(double k) {
-		return (m, l, t) -> { Vec3 c = m.arena(); int q = m.getRandom().nextInt(8), ok = m.getRandom().nextInt(3); int[] col = {0xff4040, 0x40ff60, 0x4080ff}; double a0 = m.getRandom().nextDouble() * 6.283; Vec3[] s = new Vec3[3]; for (int i = 0; i < 3; i++) s[i] = Fx.ground(l, c.add(Math.cos(a0 + i * 2.094) * 8, 1, Math.sin(a0 + i * 2.094) * 8)); Fx.sound(l, c, SoundEvents.BELL_BLOCK, 3, .5f); for (int i = 0; i < 3; i++) { Vfx.dome(l, s[i], 2.8, col[i], 0xffffff, 200, null); Vfx.pillar(l, s[i], .3, 12, col[i], 0xffffff, 200); }
+		return Powers.solo((m, l, t) -> { Vec3 c = m.arena(); int q = m.getRandom().nextInt(8), ok = m.getRandom().nextInt(3); int[] col = {0xff4040, 0x40ff60, 0x4080ff}; double a0 = m.getRandom().nextDouble() * 6.283; Vec3[] s = new Vec3[3]; for (int i = 0; i < 3; i++) s[i] = Fx.ground(l, c.add(Math.cos(a0 + i * 2.094) * 8, 1, Math.sin(a0 + i * 2.094) * 8)); Fx.sound(l, c, SoundEvents.BELL_BLOCK, 3, .5f); for (int i = 0; i < 3; i++) { Vfx.dome(l, s[i], 2.8, col[i], 0xffffff, 200, null); Vfx.pillar(l, s[i], .3, 12, col[i], 0xffffff, 200); }
 			for (ServerPlayer p : l.getPlayers(p -> p.position().distanceTo(c) < 50)) { p.sendSystemMessage(Component.translatable("potz.riddle." + q).withStyle(net.minecraft.ChatFormatting.GOLD)); for (int i = 0; i < 3; i++) { int n = (i - ok + 3) % 3, v = col[i]; p.sendSystemMessage(Component.literal("  ⬤ ").append(Component.translatable("potz.riddle." + q + "." + n)).withStyle(z -> z.withColor(v))); } Realms.title(p, Component.translatable("potz.riddle.title"), Component.translatable("potz.riddle." + q), 5, 90, 10); }
 			for (int i = 0; i < 180; i += 6) { int n = i; Fx.later(l, i, () -> { if (Fx.here(l, m)) for (int j = 0; j < 3; j++) { Fx.ring(l, Fx.dust(col[j], 2), s[j], 2.8, n * .02); Fx.burst(l, Fx.dust(col[j], 3), s[j].add(0, 3, 0), 4, .4, 0); } }); }
-			Fx.later(l, 180, () -> { if (!Fx.here(l, m)) return; Fx.sound(l, c, SoundEvents.GENERIC_EXPLODE.value(), 3, .6f); for (LivingEntity e : Fx.foes(l, m, c, 34)) if (Math.hypot(e.getX() - s[ok].x, e.getZ() - s[ok].z) > 3.2) Fx.hurt(m, e, m.dmg(k), m.ruin(k)); else { Fx.burst(l, ParticleTypes.HAPPY_VILLAGER, e.position().add(0, 1, 0), 20, .5, 0); e.heal(6); m.hurtServer(l, Fx.ruin(l, e), 30); } }); };
+			Fx.later(l, 180, () -> { if (!Fx.here(l, m)) return; Fx.sound(l, c, SoundEvents.GENERIC_EXPLODE.value(), 3, .6f); for (LivingEntity e : Fx.foes(l, m, c, 34)) if (Math.hypot(e.getX() - s[ok].x, e.getZ() - s[ok].z) > 3.2) Fx.hurt(m, e, m.dmg(k), m.ruin(k)); else { Fx.burst(l, ParticleTypes.HAPPY_VILLAGER, e.position().add(0, 1, 0), 20, .5, 0); e.heal(6); m.hurtServer(l, Fx.ruin(l, e), 30); } }); });
 	}
 	/** Rebobina: vuelve a donde estaba hace tres segundos con la vida de entonces. */
 	static final Act REWIND = (m, l, t) -> { Vec3 a = m.position(); float hp = m.getHealth(); Vfx.sigil(l, a, 2.4 + m.getBbWidth() * .4, Vfx.CLOCK, 0xffe090, 0xffffff, 66); Fx.later(l, 60, () -> { if (!Fx.here(l, m)) return; Vfx.beam(l, m.getBoundingBox().getCenter(), a.add(0, 1, 0), .3, 0xffe090, 0xffffff, 12); Vfx.shock(l, a, 4, 1.6, 0xffe090, 0xffffff, 14); m.teleportTo(a.x, a.y, a.z); if (m.getHealth() < hp) m.heal(Math.min(m.getMaxHealth() * .04f, hp - m.getHealth())); Fx.sound(l, a, SoundEvents.RESPAWN_ANCHOR_DEPLETE.value(), 1.5f, 1.5f); }); };
@@ -172,9 +172,9 @@ final class Arts {
 	}
 	/** Se rehace: si en ese tiempo no pierde {@code need} de su vida, sana {@code gain}; si la pierde, queda aturdido. */
 	static Act bloom(int ticks, double need, double gain, int color) {
-		return (m, l, t) -> { float hp = m.getHealth(), max = m.getMaxHealth(); boolean[] broken = {false}; Fx.sound(l, m.position(), SoundEvents.BEACON_ACTIVATE, 2, .7f); Vfx.sigil(l, m.floor(), new Vec3(0, 1, 0), 3 + m.getBbWidth(), Vfx.BLOOM, color, Fx.light(color), ticks, m);
+		return Powers.solo((m, l, t) -> { float hp = m.getHealth(), max = m.getMaxHealth(); boolean[] broken = {false}; Fx.sound(l, m.position(), SoundEvents.BEACON_ACTIVATE, 2, .7f); Vfx.sigil(l, m.floor(), new Vec3(0, 1, 0), 3 + m.getBbWidth(), Vfx.BLOOM, color, Fx.light(color), ticks, m);
 			Fx.repeat(l, m, ticks / 4 + 1, 4, i -> { if (broken[0]) return; if (hp - m.getHealth() >= max * need) { broken[0] = true; m.stun(24); Fx.sound(l, m.position(), SoundEvents.GLASS_BREAK, 2, .6f); Fx.burst(l, ParticleTypes.CRIT, m.getBoundingBox().getCenter(), 50, 1, .3); return; }
-				double f = i * 4.0 / ticks; Fx.ring(l, Fx.dust(color, 1.8f), m.floor().add(0, f * m.getBbHeight(), 0), 1.2 + m.getBbWidth(), i * .2); Fx.ring(l, ParticleTypes.HAPPY_VILLAGER, m.floor(), 4 * (1 - f) + 1, i); if (i == ticks / 4) { m.heal((float) (max * gain)); Fx.burst(l, ParticleTypes.HEART, m.getBoundingBox().getCenter(), 14, 1, 0); Fx.sound(l, m.position(), SoundEvents.BEACON_POWER_SELECT, 2, .8f); } }); };
+				double f = i * 4.0 / ticks; Fx.ring(l, Fx.dust(color, 1.8f), m.floor().add(0, f * m.getBbHeight(), 0), 1.2 + m.getBbWidth(), i * .2); Fx.ring(l, ParticleTypes.HAPPY_VILLAGER, m.floor(), 4 * (1 - f) + 1, i); if (i == ticks / 4) { m.heal((float) (max * gain)); Fx.burst(l, ParticleTypes.HEART, m.getBoundingBox().getCenter(), 14, 1, 0); Fx.sound(l, m.position(), SoundEvents.BEACON_POWER_SELECT, 2, .8f); } }); });
 	}
 	/** Salta a la espalda y chupa hasta que se le golpee. */
 	static Act latch(int ticks, int color, double k) {
@@ -199,9 +199,10 @@ final class Arts {
 	/** Agotado tras un esfuerzo: el momento de castigarlo. */
 	static final Act SPENT = (m, l, t) -> { m.stun(24); Fx.sound(l, m.position(), SoundEvents.RAVAGER_STUNNED, 2, .7f); };
 	/** Una habilidad al azar de la lista. */
-	static Act any(Act... a) { return (m, l, t) -> a[m.getRandom().nextInt(a.length)].run(m, l, t); }
+	private static boolean solo(Act... a) { for (Act x : a) if (x.solo()) return true; return false; }
+	static Act any(Act... a) { return Powers.solo(solo(a), (m, l, t) -> a[m.getRandom().nextInt(a.length)].run(m, l, t)); }
 	/** Encadena habilidades con pausa entre ellas. */
-	static Act combo(int gap, Act... a) { return (m, l, t) -> { for (int i = 0; i < a.length; i++) { Act x = a[i]; Fx.later(l, i * gap, () -> { if (Fx.here(l, m) && Fx.here(l, t)) x.run(m, l, t); }); } }; }
+	static Act combo(int gap, Act... a) { return Powers.solo(solo(a), (m, l, t) -> { for (int i = 0; i < a.length; i++) { Act x = a[i]; Fx.later(l, i * gap, () -> { if (Fx.here(l, m) && Fx.here(l, t)) x.run(m, l, t); }); } }); }
 	/** Cambia de sitio a un punto al azar de la arena. */
 	static Act hopTo(int color) { return (m, l, t) -> { Vec3 q = Fx.ground(l, around(m, m.arena(), 15).add(0, 2, 0)); if (!l.noCollision(m, m.getBoundingBox().move(q.subtract(m.position())))) return; Vfx.hole(l, m.getBoundingBox().getCenter(), 1.4, color, Fx.light(color), 13); m.teleportTo(q.x, q.y, q.z); Vfx.hole(l, m.getBoundingBox().getCenter(), 1.4, color, Fx.light(color), 13); Fx.sound(l, q, SoundEvents.ENDERMAN_TELEPORT, 1.5f, .6f); }; }
 }

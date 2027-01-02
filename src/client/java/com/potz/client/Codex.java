@@ -44,12 +44,12 @@ public final class Codex {
 	private static void head(List<Component> l, String key, int rgb) {
 		MutableComponent t = Component.literal(I18n.get(key)).withStyle(s -> s.withColor(rgb).withFont(RUNE)); l.add(Component.empty()); l.add(Component.empty().append(Component.literal("ae ").withStyle(s -> s.withColor(VIOLET).withFont(OLD))).append(t).append(Component.literal(" ea").withStyle(s -> s.withColor(VIOLET).withFont(OLD))));
 	}
-	private static String line(JsonArray a) { Object[] v = new Object[a.size() - 1]; for (int i = 1; i < a.size(); i++) v[i - 1] = word(a.get(i)); return I18n.get(a.get(0).getAsString(), v); }
+	private static String line(JsonArray a) { Object[] v = new Object[a.size() - 1]; for (int i = 1; i < a.size(); i++) v[i - 1] = word(a.get(i)); return Veil.tr(a.get(0).getAsString(), v); }
 	/** "i:" objeto, "e:" criatura, "k:" clave; ["n", 3, x] es «x ×3»; {l, more} es una lista. */
 	private static String word(JsonElement e) {
 		if (e.isJsonArray()) { JsonArray a = e.getAsJsonArray(); int n = a.get(1).getAsInt(); return word(a.get(2)) + (n > 1 ? " ×" + n : ""); }
 		if (e.isJsonObject()) { List<String> w = new ArrayList<>(); for (JsonElement x : e.getAsJsonObject().getAsJsonArray("l")) w.add(word(x)); int more = e.getAsJsonObject().get("more").getAsInt(); String t = String.join(", ", w); return more > 0 ? I18n.get("potz.codex.more", t, more) : t; }
-		String s = e.getAsString(); if (s.startsWith("i:")) return new ItemStack(BuiltInRegistries.ITEM.getValue(Identifier.parse(s.substring(2)))).getHoverName().getString(); return s.startsWith("e:") ? I18n.get("entity.potz." + s.substring(2)) : s.startsWith("k:") ? I18n.get(s.substring(2)) : s;
+		String s = e.getAsString(); if (s.startsWith("i:")) return new ItemStack(BuiltInRegistries.ITEM.getValue(Identifier.parse(s.substring(2)))).getHoverName().getString(); return s.startsWith("e:") ? I18n.get("entity.potz." + s.substring(2)) : s.startsWith("k:") ? Veil.tr(s.substring(2)) : s;
 	}
 	/** Los avisos de objeto no parten las líneas: se parten aquí. Lo que va antes de los dos puntos, en otro tono. */
 	private static void wrap(Font f, List<Component> l, String s, String dot, int rgb) {

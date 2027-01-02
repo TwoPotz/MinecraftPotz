@@ -227,6 +227,8 @@ public class PotzMob extends Monster {
 	/** Respiro mínimo tras una habilidad, y si conviene no repetirla. Los jefes lo afinan. */
 	int breather(Powers.Power p) { return (int) (25 * Footing.breath(this.level())); }
 	boolean stale(Powers.Power p) { return false; }
+	/** Entra en combate con todo listo. */
+	void eager() { java.util.Arrays.fill(this.cooldowns, 0); this.rest = 12; }
 	void pause(int ticks) { this.rest = Math.max(this.rest, ticks); }
 	/** Postura rota: corta lo que estuviera haciendo y lo deja vendido sin el tope de las paradas normales. */
 	private int gesture;

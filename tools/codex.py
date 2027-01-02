@@ -24,8 +24,10 @@ potz.codex.any_raw|material crudo del mod|raw material of the mod
 potz.codex.u.raw|Material base de su nivel: se convierte en lingotes y mejora equipo en la Forja de las Ruinas.|Base material of its tier: turns into ingots and upgrades gear at the Ruin Forge.
 potz.codex.u.ingot|Para armas y armaduras de su nivel, para repararlas y para subirlas en la Forja.|For weapons and armor of its tier, for repairing them and for leveling them at the Forge.
 potz.codex.u.essence|Para la armadura y las armas de este conjunto. También las repara.|For this set's armor and weapons. It also repairs them.
-potz.codex.u.sigil.1|Prueba de que venciste a %s. En su altar vale como Núcleo: lo enciende otra vez para la revancha.|Proof that you beat %s. At its altar it works as a Core: it lights it again for a rematch.
-potz.codex.u.sigil.2|Solo sirve en el altar de ese jefe. Guarda uno de recuerdo: no entra en ninguna receta.|It only works at that boss's altar. Keep one as a memento: no recipe uses it.
+potz.codex.u.sigil.1|Con un enemigo cerca, clic derecho llama al eco de este jefe (%s): pelea 20 segundos con sus habilidades y se despide con un estallido. Descanso de 3 minutos, compartido por todos los sigilos.|With an enemy near, right click calls the echo of this boss (%s): it fights for 20 seconds with its abilities and leaves with a blast. 3 minute rest, shared by all sigils.
+potz.codex.u.sigil.2|Júntalos: cada sigilo igual en el montón le da +15 %% de daño, hasta 5. Con 3 usa también su golpe de última fase.|Stack them: each equal sigil in the pile gives it +15%% damage, up to 5. With 3 it also uses its last phase attack.
+potz.codex.u.sigil.4|Contra un jefe ayuda, pero no le quita más del 15 %% de su vida en cada llamada.|Against a boss it helps, but it takes no more than 15%% of its health per call.
+potz.codex.u.sigil.3|Clic derecho en el altar frío de ese jefe: lo enciende otra vez. Ahí sí se gasta uno.|Right click the cold altar of that boss: it lights again. That does spend one.
 potz.codex.u.weapon.1|Clic derecho lanza su habilidad, que hace el daño de un golpe del arma.|Right click casts its ability, which deals the damage of one hit.
 potz.codex.u.weapon.2|Sube de +1 a +10 en la Forja y admite adornos de arma.|Goes from +1 to +10 at the Forge and accepts weapon trims.
 potz.codex.u.armor.1|Las cuatro piezas puestas a la vez activan el efecto del conjunto.|Wearing all four pieces at once turns on the set effect.
@@ -112,7 +114,7 @@ def build(DT, es, en, offers):
         if id in RW: add(u, 'u.raw')
         elif id.endswith('_ingot'): add(u, 'u.ingot'); add(g, 'g.ingot_hero')
         elif id.endswith('_essence'): add(u, 'u.essence')
-        elif id.startswith('sigil_'): add(u, 'u.sigil.1', 'e:' + id[6:]); add(u, 'u.sigil.2')
+        elif id.startswith('sigil_'): add(u, 'u.sigil.1', 'e:' + id[6:]); add(u, 'u.sigil.2'); add(u, 'u.sigil.4'); add(u, 'u.sigil.3')
         elif id.startswith('relic_'): add(u, 'u.relic'); add(g, 'g.relic', 'e:' + id[6:]); id != 'relic_origin' and add(g, 'g.again')
         elif id.startswith('whistle_'): add(u, 'u.whistle'); add(g, 'g.relic', 'e:' + pets[id[8:]]); add(g, 'g.again')
         elif re.match(r'(ring|amulet|belt)_', id): add(u, 'u.jewel')

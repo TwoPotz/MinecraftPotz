@@ -29,6 +29,7 @@ public class PotzClient implements ClientModInitializer {
 			ModelLayerRegistry.registerModelLayer(PotzModel.layer(s.id()), () -> PotzModel.load(s.id()));
 			EntityRendererRegistry.register(Content.MOBS.get(s.id()), c -> new PotzRenderer(c, s));
 		}
+		com.potz.Echo.TYPES.forEach((id, t) -> { Spec s = Spec.find("eco_" + id); EntityRendererRegistry.register(t, c -> new PotzRenderer(c, s)); });
 		Pets.TYPES.forEach((id, t) -> { Spec s = Spec.find("pet_" + id); if (!Spec.ALL.containsKey(id)) ModelLayerRegistry.registerModelLayer(PotzModel.layer(id), () -> PotzModel.load(id)); EntityRendererRegistry.register(t, c -> new PotzRenderer(c, s)); });
 		Townsfolk.TYPES.forEach((id, t) -> { Spec s = Spec.find("town_" + id); ModelLayerRegistry.registerModelLayer(PotzModel.layer(s.id()), () -> PotzModel.load(s.id())); EntityRendererRegistry.register(t, c -> new PotzRenderer(c, s)); });
 		BlockEntityRendererRegistry.register(Trophy.TYPE, TrophyRenderer::new);

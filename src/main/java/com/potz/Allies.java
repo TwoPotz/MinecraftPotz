@@ -15,6 +15,6 @@ final class Allies {
 	static void register() {
 		ally("dire_wolf", 120, 9, .5, 1.15); ally("ember_hound", 130, 11, .45, 1); ally("plumed_raptor", 110, 10, .55, 1.15); ally("ice_mammoth", 320, 14, .4, 1.2); ally("bone_wyvern", 190, 13, .42, 1.2); ally("lantern_moth", 70, 6, .4, 1); ally("geode_beetle", 240, 10, .4, 1);
 		Spec.EXTRA.put("pet_griffin", new Spec("pet_griffin", 3, 220, 14, 2, .45, 6, 1.5f, 1.9f, 1.15f, "parrot", "fly", BLEED, List.of(p(DASH, 12, 6, 4, 20, dash(2, 10, 1.3, BACK)), p(ROAR, 12, 10, 0, 10, scream(9, .8)))));
-		for (String j : Townsfolk.JOBS) town(j);
+		for (String j : Townsfolk.JOBS) town(j); Echo.specs();
 	}
 }

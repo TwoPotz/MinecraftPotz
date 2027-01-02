@@ -138,7 +138,7 @@ public final class Quests {
 		PayloadTypeRegistry.serverboundPlay().register(Pin.TYPE, Pin.CODEC); ServerPlayNetworking.registerGlobalReceiver(Pin.TYPE, (c, ctx) -> { if (!pin(ctx.player(), c.id())) Desk.deny(ctx.player()); }); PayloadTypeRegistry.serverboundPlay().register(Claim.TYPE, Claim.CODEC); ServerPlayNetworking.registerGlobalReceiver(Claim.TYPE, (c, ctx) -> claim(ctx.player(), c.id()));
 		ServerPlayerEvents.JOIN.register(p -> { if (count(p, "joined") == 0) { set(p, "joined", 1); p.addItem(new ItemStack(Content.item("quest_book"))); } });
 		ServerLivingEntityEvents.AFTER_DEATH.register((e, src) -> {
-			if (!(e instanceof PotzMob m) || e instanceof PotzBoss || e instanceof Companion || e instanceof Townsfolk) return; ServerPlayer p = src.getEntity() instanceof ServerPlayer q ? q : src.getEntity() instanceof Companion c ? c.owner() : null; if (p == null) return; if (p != src.getEntity()) bump(p, "pet_kill:*", 1);
+			if (!(e instanceof PotzMob m) || e instanceof PotzBoss || e instanceof Companion || e instanceof Townsfolk) return; ServerPlayer p = src.getEntity() instanceof ServerPlayer q ? q : src.getEntity() instanceof Companion c ? c.owner() : null; if (p == null) return; if (p != src.getEntity() && !(src.getEntity() instanceof Echo)) bump(p, "pet_kill:*", 1);
 		
 			bump(p, "kill:" + m.spec.id(), 1); bump(p, "kill:*", 1); if (p != src.getEntity()) return; var w = BuiltInRegistries.ITEM.getKey(p.getMainHandItem().getItem()); if (w.getNamespace().equals(Potz.ID)) bump(p, "kill_with:" + w, 1);
 		});

@@ -7,4 +7,6 @@ public class PotzState extends LivingEntityRenderState {
 	Rig rig;
 	float birth;
 	boolean hidden;
+	/** Color de un eco; 0 en todos los demás. */
+	int ghost;
 }

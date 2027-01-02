@@ -23,7 +23,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 
 /** Mascota o montura: pelea con las habilidades de su especie, sigue a su dueño y se deja montar si lleva silla. No se guarda en el mundo. */
-public final class Companion extends PotzMob {
+public class Companion extends PotzMob {
 	private UUID owner; String whistle = ""; private boolean saddled; private double heal;
 	public Companion(EntityType<? extends PotzMob> type, Level level) { super(type, level); this.xpReward = 0; this.setPersistenceRequired(); }
 
@@ -67,7 +67,7 @@ public final class Companion extends PotzMob {
 		super.customServerAiStep(level); if (!this.isVehicle() && this.distanceTo(p) > 24 && p.onGround()) { Vec3 q = p.position().add(Fx.flat(p.getLookAngle()).scale(-2)); this.teleportTo(q.x, p.getY(), q.z); this.setTarget(null); }
 	}
 	/** Lo que ataca a su dueño, lo que su dueño ataca y las criaturas que lo persiguen. */
-	private void aim(ServerLevel l, ServerPlayer p) {
+	void aim(ServerLevel l, ServerPlayer p) {
 		LivingEntity t = this.getTarget(); if (t != null && (!t.isAlive() || t.level() != l || t.distanceTo(p) > 28)) { this.setTarget(null); t = null; } if (t != null) return;
 		for (LivingEntity c : new LivingEntity[] {p.tickCount - p.getLastHurtByMobTimestamp() < 100 ? p.getLastHurtByMob() : null, p.tickCount - p.getLastHurtMobTimestamp() < 100 ? p.getLastHurtMob() : null}) if (c != null && ok(c, p)) { this.setTarget(c); return; }
 		for (PotzMob m : l.getEntitiesOfClass(PotzMob.class, p.getBoundingBox().inflate(14), m -> m.getTarget() == p && ok(m, p))) { this.setTarget(m); return; }

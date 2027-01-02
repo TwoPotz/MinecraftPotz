@@ -12,7 +12,7 @@ public record Spec(String id, int tier, double hp, double dmg, double ruin, doub
 	public static final Map<String, Spec> EXTRA = new LinkedHashMap<>();
 	public static Spec find(String id) { Spec s = ALL.get(id); return s != null ? s : EXTRA.get(id); }
 	/** Nombre del modelo y la textura: una mascota comparte los de su especie. */
-	public String look() { return this.id.startsWith("pet_") ? this.id.substring(4) : this.id; }
+	public String look() { return this.id.startsWith("pet_") ? this.id.substring(4) : this.id.startsWith("eco_") ? this.id.substring(4) : this.id; }
 
 	/** Lo que pesa al moverse: 0 un diablillo, 1 un coloso. */
 	public float heft() { return Math.clamp((this.h * this.scale - 1.2f) / 6 + (this.w / this.h - .4f) * .4f, 0, 1); }

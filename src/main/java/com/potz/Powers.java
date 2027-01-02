@@ -21,17 +21,23 @@ public final class Powers {
 
 	public interface Act {
 		void run(PotzMob m, ServerLevel l, LivingEntity t);
-		default Act and(Act o) { return (m, l, t) -> { run(m, l, t); o.run(m, l, t); }; }
+		default Act and(Act o) { return Powers.solo(this.solo() || o.solo(), (m, l, t) -> { run(m, l, t); o.run(m, l, t); }); }
+		/** Solo tiene sentido en manos de un enemigo: llama esbirros, arrastra a su presa, habla a los jugadores… Los ecos no la usan. */
+		default boolean solo() { return false; }
 	}
 
 	public record Power(int style, int windup, int cooldown, double min, double max, int phase, Act act) {
 		Power from(int p) { return new Power(style, windup, cooldown, min, max, p, act); }
 	}
 
+	private record Solo(Act act) implements Act { @Override public void run(PotzMob m, ServerLevel l, LivingEntity t) { this.act.run(m, l, t); } @Override public boolean solo() { return true; } }
+	static Act solo(boolean yes, Act a) { return yes && !a.solo() ? new Solo(a) : a; }
+	static Act solo(Act a) { return solo(true, a); }
+
 	private Powers() { }
 
 	static Power p(int style, int windup, int cooldownSeconds, double min, double max, Act act) { return new Power(style, windup, cooldownSeconds * 20, min, max, 0, act); }
-	static Act after(int ticks, Act a) { return (m, l, t) -> Fx.later(l, ticks, () -> { if (Fx.here(l, m) && Fx.here(l, t)) a.run(m, l, t); }); }
+	static Act after(int ticks, Act a) { return solo(a.solo(), (m, l, t) -> Fx.later(l, ticks, () -> { if (Fx.here(l, m) && Fx.here(l, t)) a.run(m, l, t); })); }
 	static Act fx(Holder<MobEffect> e, int seconds, int amp) { return (m, l, t) -> Fx.effect(t, e, seconds * 20, amp); }
 	private static java.util.function.Consumer<LivingEntity> on(PotzMob m, ServerLevel l, Act a) { return a == null ? null : t -> a.run(m, l, t); }
 	static final Act UP = (m, l, t) -> Fx.launch(t, 0, .95, 0), BURN = (m, l, t) -> t.igniteForSeconds(6), FREEZE = (m, l, t) -> { t.setTicksFrozen(Math.min(t.getTicksFrozen() + 160, 400)); Fx.effect(t, MobEffects.SLOWNESS, 60, 2); },
@@ -96,17 +102,17 @@ public final class Powers {
 		return (m, l, t) -> { Vfx.hole(l, m.position().add(0, m.getBbHeight() + 1.6, 0), 1.6 + r * .04, color, Fx.light(color), ticks); Vfx.sigil(l, m.floor(), new Vec3(0, 1, 0), Math.min(7, r * .35), Vfx.VOID, color, Fx.light(color), ticks, m); Fx.repeat(l, m, ticks / 2, 2, i -> { if (i % 3 == 0) Fx.ring(l, Fx.dust(color, 1.4f), m.position().add(0, .3, 0), r * (1 - (i % 15) / 15.0), i * .2); for (LivingEntity e : Fx.foes(l, m, m.position(), r)) if (e.distanceTo(m) > 2) Fx.shove(e, m.position(), -power, .02); }); };
 	}
 	static Act summon(String id, int n, int max) {
-		return (m, l, t) -> { if (l.getEntitiesOfClass(PotzMob.class, m.getBoundingBox().inflate(40), e -> e.spec.id().equals(id) && e != m).size() >= max) return; Fx.sound(l, m.position(), SoundEvents.EVOKER_PREPARE_SUMMON, 1.5f, .8f);
-			for (int i = 0; i < n; i++) { double a = m.getRandom().nextDouble() * 6.283, q = 3 + m.getRandom().nextDouble() * 4; Vec3 c = Fx.ground(l, m.position().add(Math.cos(a) * q, 2, Math.sin(a) * q)); Fx.later(l, 15, () -> { if (Fx.here(l, m)) if (spawn(l, m, id, c, t) != null) Vfx.pillar(l, c, .8, 5, 0xa050e0, 0xe8c8ff, 16); }); Vfx.sigil(l, c, 1.4, Vfx.ARCANE, 0xa050e0, 0xe8c8ff, 22); } };
+		return solo((m, l, t) -> { if (l.getEntitiesOfClass(PotzMob.class, m.getBoundingBox().inflate(40), e -> e.spec.id().equals(id) && e != m).size() >= max) return; Fx.sound(l, m.position(), SoundEvents.EVOKER_PREPARE_SUMMON, 1.5f, .8f);
+			for (int i = 0; i < n; i++) { double a = m.getRandom().nextDouble() * 6.283, q = 3 + m.getRandom().nextDouble() * 4; Vec3 c = Fx.ground(l, m.position().add(Math.cos(a) * q, 2, Math.sin(a) * q)); Fx.later(l, 15, () -> { if (Fx.here(l, m)) if (spawn(l, m, id, c, t) != null) Vfx.pillar(l, c, .8, 5, 0xa050e0, 0xe8c8ff, 16); }); Vfx.sigil(l, c, 1.4, Vfx.ARCANE, 0xa050e0, 0xe8c8ff, 22); } });
 	}
 	/** Coloca un esbirro del lanzador, o null si no cabe. */
 	static PotzMob spawn(ServerLevel l, PotzMob m, String id, Vec3 c, LivingEntity t) {
 		PotzMob s = (PotzMob) Content.MOBS.get(id).create(l, EntitySpawnReason.MOB_SUMMONED); if (s == null) return null; s.snapTo(c.x, c.y, c.z, m.getRandom().nextFloat() * 360, 0); if (!l.noCollision(s)) return null;
 		s.minion = true; l.addFreshEntity(s); s.setTarget(t); Fx.burst(l, ParticleTypes.POOF, c.add(0, 1, 0), 14, .4, .05); return s;
 	}
-	static Act heal(double r, double amount) { return (m, l, t) -> { for (PotzMob a : allies(m, r)) { a.heal((float) amount); Fx.burst(l, ParticleTypes.HAPPY_VILLAGER, a.getBoundingBox().getCenter(), 8, .5, 0); Vfx.aura(l, a, a.getBbWidth() * .7 + .2, a.getBbHeight(), 0x50ff80, 0xe0ffe8, 24); } }; }
-	static Act rally(double r) { return (m, l, t) -> { Fx.sound(l, m.position(), SoundEvents.RAVAGER_ROAR, 1.5f, 1.1f); Vfx.shock(l, m.floor(), Math.min(12, r), 1.6, 0xff4030, 0xffd0a0, 18); for (PotzMob a : allies(m, r)) { Fx.effect(a, MobEffects.STRENGTH, 160, 0); a.setTarget(t); Vfx.aura(l, a, a.getBbWidth() * .7 + .2, a.getBbHeight(), 0xff4030, 0xffd0a0, 40); } }; }
-	static List<PotzMob> allies(PotzMob m, double r) { return m.level().getEntitiesOfClass(PotzMob.class, m.getBoundingBox().inflate(r), a -> a.isAlive() && !(a.spec.boss() && a != m)); }
+	static Act heal(double r, double amount) { return solo((m, l, t) -> { for (PotzMob a : allies(m, r)) { a.heal((float) amount); Fx.burst(l, ParticleTypes.HAPPY_VILLAGER, a.getBoundingBox().getCenter(), 8, .5, 0); Vfx.aura(l, a, a.getBbWidth() * .7 + .2, a.getBbHeight(), 0x50ff80, 0xe0ffe8, 24); } }); }
+	static Act rally(double r) { return solo((m, l, t) -> { Fx.sound(l, m.position(), SoundEvents.RAVAGER_ROAR, 1.5f, 1.1f); Vfx.shock(l, m.floor(), Math.min(12, r), 1.6, 0xff4030, 0xffd0a0, 18); for (PotzMob a : allies(m, r)) { Fx.effect(a, MobEffects.STRENGTH, 160, 0); a.setTarget(t); Vfx.aura(l, a, a.getBbWidth() * .7 + .2, a.getBbHeight(), 0xff4030, 0xffd0a0, 40); } }); }
+	static List<PotzMob> allies(PotzMob m, double r) { return m.level().getEntitiesOfClass(PotzMob.class, m.getBoundingBox().inflate(r), a -> a.isAlive() && a instanceof Companion == m instanceof Companion && !(a.spec.boss() && a != m)); }
 	static Act drain(double r, int pulses, int color, double k) {
 		return (m, l, t) -> Fx.repeat(l, m, pulses, 8, i -> { for (LivingEntity e : Fx.foes(l, m, m.position(), r)) if (m.hasLineOfSight(e)) { if (i > 1) Vfx.beam(l, e.getBoundingBox().getCenter(), m.getBoundingBox().getCenter(), .16, color, Fx.light(color), 10); else Vfx.warn(l, e.getBoundingBox().getCenter(), m.getBoundingBox().getCenter(), .12, color, 8, m); if (i > 1 && Fx.hurt(m, e, 0, m.ruin(k))) m.heal((float) m.ruin(k) * 1.5f); } });
 	}

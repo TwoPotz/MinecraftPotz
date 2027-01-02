@@ -89,6 +89,41 @@ public class SystemsTests {
 			List<PotzMob> ms = new ArrayList<>(); for (int k = 0; k < 9; k++) ms.add(spawn(l, "crypt_stalker", c.add(k - 4, 0, 1.5))); h.runAfterDelay(1, () -> { int n = 0; for (PotzMob m : ms) if (m.strike(p)) n++; is(h, n == Footing.crowd(l), "atacan a la vez " + n + " de " + Footing.crowd(l)); for (PotzMob m : ms) m.discard(); bye(p); h.succeed(); }); });
 	}
 
+	/** Los 50 ecos: acuden, pegan, no tocan a los jugadores ni llaman enemigos, y se van solos. */
+	private void echoes(GameTestHelper h, int part) {
+		ServerLevel l = h.getLevel(); Vec3 c = floor(h, 60, 26); ServerPlayer p = PotzTests.fake(l, c), q = PotzTests.fake(l, c.add(2, 0, -2)); List<String> ids = Spec.BOSSES.subList(part * 10, part * 10 + 10), log = new ArrayList<>(); int each = 150;
+		for (int i = 0; i < ids.size(); i++) { String id = ids.get(i); h.runAfterDelay(5 + (long) i * each, () -> {
+			for (LivingEntity e : l.getEntitiesOfClass(LivingEntity.class, AABB.ofSize(c, 90, 60, 90), e -> !(e instanceof ServerPlayer))) e.discard(); Echo.clear(); p.setHealth(20); q.setHealth(20); p.teleportTo(c.x, c.y, c.z); q.teleportTo(c.x + 2, c.y, c.z - 2);
+			ItemStack s = new ItemStack(Content.item("sigil_" + id), 3); p.setItemInHand(InteractionHand.MAIN_HAND, s); is(h, !Echo.call(p, s) && Echo.left(p) == 0, "sin enemigos no acude " + id);
+			PotzMob foe = spawn(l, "grave_brute", c.add(7, 0, 0)); foe.setNoAi(true); foe.getAttribute(Attributes.MAX_HEALTH).setBaseValue(1024); foe.setHealth(1024); is(h, Echo.call(p, s) && s.getCount() == 3, "acude sin gastarse " + id); Echo e = Echo.out(p); is(h, e != null && e.getTarget() == foe && e.phase() == 2 && !e.spec.powers().isEmpty() && e.spec.powers().size() <= 15, "eco " + id); is(h, !Echo.call(p, s), "descansa " + id);
+			for (Powers.Power w : e.spec.powers()) e.use(l, w, foe);
+			h.runAfterDelay(each - 5, () -> { int sides = l.getEntitiesOfClass(PotzMob.class, AABB.ofSize(c, 90, 60, 90), m -> m != foe && !(m instanceof Echo)).size(); log.add(id + "=" + Math.round(1024 - foe.getHealth()) + "/" + e.spec.powers().size()); is(h, foe.getHealth() < 1020, "no pega " + id + " " + foe.getHealth()); is(h, p.getHealth() == 20 && q.getHealth() == 20, "hiere a un jugador " + id + " " + p.getHealth() + " " + q.getHealth()); is(h, sides == 0, "llama enemigos " + id); is(h, e.isAlive(), "sigue " + id); });
+		}); } h.runAfterDelay(5 + (long) ids.size() * each, () -> { Potz.LOG.info("ECOS {} {}", part, log); bye(p); bye(q); h.succeed(); });
+	}
+	@GameTest(maxTicks = 1700, padding = 60) public void ecos_0(GameTestHelper h) { this.echoes(h, 0); }
+	@GameTest(maxTicks = 1700, padding = 60) public void ecos_1(GameTestHelper h) { this.echoes(h, 1); }
+	@GameTest(maxTicks = 1700, padding = 60) public void ecos_2(GameTestHelper h) { this.echoes(h, 2); }
+	@GameTest(maxTicks = 1700, padding = 60) public void ecos_3(GameTestHelper h) { this.echoes(h, 3); }
+	@GameTest(maxTicks = 1700, padding = 60) public void ecos_4(GameTestHelper h) { this.echoes(h, 4); }
+	/** Contra un jefe, ni el eco más bruto pasa de su parte. */
+	@GameTest(maxTicks = 500, padding = 60) public void eco_jefe(GameTestHelper h) {
+		ServerLevel l = h.getLevel(); Vec3 c = floor(h, 60, 26); ServerPlayer p = PotzTests.fake(l, c); PotzMob b = spawn(l, "crypt_warden", c.add(7, 0, 0)); b.setNoAi(true); ((PotzBoss) b).setHome(c); ItemStack s = new ItemStack(Content.item("sigil_storm_lord"), 5); h.runAfterDelay(5, () -> is(h, Echo.call(p, s), "acude"));
+		h.runAfterDelay(430, () -> { float f = 1 - b.getHealth() / b.getMaxHealth(); Potz.LOG.info("ECO JEFE {}", f); is(h, f > .05 && f < .3, "le quita " + f); is(h, Echo.out(p) == null, "se fue"); b.discard(); bye(p); h.succeed(); });
+	}
+	/** Los 50 ecos enteros, cada uno en su pista y sin ayuda: cuánto pegan en sus veinte segundos con uno y con cinco sigilos, y que después se van. */
+	private void lives(GameTestHelper h, int part) {
+		ServerLevel l = h.getLevel(); List<String> ids = new ArrayList<>(Spec.BOSSES.subList(part * 10, part * 10 + 10)); int n = ids.size() * 2; ServerPlayer[] p = new ServerPlayer[n]; PotzMob[] foe = new PotzMob[n]; Echo[] e = new Echo[n]; double[] sum = new double[n]; int[] age = new int[n];
+		for (int i = 0; i < n; i++) { Vec3 c = h.absoluteVec(new Vec3(4 + 38 * (i % 5), 60, 4 + 38 * (i / 5))); for (int x = -1; x <= 1; x++) for (int z = -1; z <= 1; z++) l.setChunkForced(((int) c.x >> 4) + x, ((int) c.z >> 4) + z, true); for (int x = -19; x <= 19; x++) for (int z = -19; z <= 19; z++) l.setBlock(BlockPos.containing(c).offset(x, -1, z), Blocks.STONE.defaultBlockState(), 2); p[i] = PotzTests.fake(l, c); }
+		h.runAfterDelay(60, () -> { for (int i = 0; i < n; i++) { Vec3 c = p[i].position(); foe[i] = spawn(l, "grave_brute", c.add(6, 0, 0)); foe[i].setNoAi(true); foe[i].getAttribute(Attributes.MAX_HEALTH).setBaseValue(1024); foe[i].setHealth(1024); ItemStack s = new ItemStack(Content.item("sigil_" + ids.get(i / 2)), i % 2 == 0 ? 1 : 5); p[i].setItemInHand(InteractionHand.MAIN_HAND, s); is(h, Echo.call(p[i], s), "acude " + ids.get(i / 2) + " " + i + " listo " + l.isPositionEntityTicking(foe[i].blockPosition()) + " caído " + (p[i].getY() - h.absoluteVec(new Vec3(0, 60, 0)).y) + " ven " + l.getEntitiesOfClass(PotzMob.class, p[i].getBoundingBox().inflate(28)).size()); e[i] = Echo.out(p[i]); } });
+		h.onEachTick(() -> { if (foe[n - 1] == null || e[n - 1] == null) return; for (int i = 0; i < n; i++) { sum[i] += 1024 - foe[i].getHealth(); foe[i].setHealth(1024); p[i].setHealth(20); if (!e[i].isRemoved()) age[i]++; } });
+		h.runAfterDelay(490, () -> { List<String> log = new ArrayList<>(), bad = new ArrayList<>(); for (int i = 0; i < n; i++) { String id = ids.get(i / 2) + " x" + (i % 2 == 0 ? 1 : 5); log.add(id + "=" + Math.round(sum[i])); if (sum[i] < 90 || age[i] < 380 || !e[i].isRemoved() || Echo.left(p[i]) <= 0) bad.add(id + " daño " + Math.round(sum[i]) + " edad " + age[i]); foe[i].discard(); bye(p[i]); } Potz.LOG.info("ECO VIDA {} {}", part, log); is(h, bad.isEmpty(), bad.toString()); h.succeed(); });
+	}
+	@GameTest(maxTicks = 600, padding = 60) public void eco_vida_0(GameTestHelper h) { this.lives(h, 0); }
+	@GameTest(maxTicks = 600, padding = 60) public void eco_vida_1(GameTestHelper h) { this.lives(h, 1); }
+	@GameTest(maxTicks = 600, padding = 60) public void eco_vida_2(GameTestHelper h) { this.lives(h, 2); }
+	@GameTest(maxTicks = 600, padding = 60) public void eco_vida_3(GameTestHelper h) { this.lives(h, 3); }
+	@GameTest(maxTicks = 600, padding = 60) public void eco_vida_4(GameTestHelper h) { this.lives(h, 4); }
+
 	@GameTest(maxTicks = 700, padding = 40) public void mascotas(GameTestHelper h) {
 		ServerLevel l = h.getLevel(); Vec3 c = floor(h, 60, 24); ServerPlayer p = PotzTests.fake(l, c); int[] i = {0}; List<String> ids = new ArrayList<>(Pets.TYPES.keySet()); is(h, ids.size() == 8, "especies");
 		for (String id : ids) h.runAfterDelay(5 + 60L * i[0]++, () -> {

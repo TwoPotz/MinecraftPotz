@@ -349,6 +349,13 @@ potz.rank.enter|Pulsa para cruzar el velo|Click to cross the veil
 potz.rank.locked.1|Vence antes al jefe en Normal|Defeat the boss on Normal first
 potz.rank.locked.2|Vence antes al jefe en Heroico|Defeat the boss on Heroic first
 potz.rank.hot|El altar está cargado|The altar is charged
+potz.echo.use|Clic derecho: su eco pelea a tu lado 20 s. No se gasta.|Right click: its echo fights beside you for 20 s. Not spent.
+potz.echo.name|Eco: %s · %s s|Echo: %s · %s s
+potz.echo.come|%s responde a tu llamada|%s answers your call
+potz.echo.ready|Los ecos vuelven a escucharte|The echoes can hear you again
+potz.echo.resting|Los ecos callan: %s s|The echoes are silent: %s s
+potz.echo.nobody|El eco solo acude si hay un enemigo cerca|The echo only comes if an enemy is near
+potz.echo.tight|Aquí no cabe ningún eco|There is no room for an echo here
 potz.rank.cold|Altar frío: usa un Núcleo de Altar o su sigilo|Cold altar: use an Altar Core or its sigil
 potz.rank.party|Cruza todo el que esté a tu lado|Everyone next to you crosses too
 potz.trait.storm|Tormenta|Storm

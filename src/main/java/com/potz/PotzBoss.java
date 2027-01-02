@@ -166,7 +166,7 @@ public class PotzBoss extends PotzMob {
 	public List<ServerPlayer> fighters(ServerLevel level) { Vec3 c = this.arena(); return level.getPlayers(p -> p.isAlive() && !p.isSpectator() && !p.isCreative() && p.position().distanceTo(c) < 64); }
 
 	@Override
-	public boolean hurtServer(ServerLevel level, DamageSource source, float damage) {
+	public boolean hurtServer(ServerLevel level, DamageSource source, float damage) { if (source.getEntity() instanceof Echo e && e.spent(this)) return false;
 		if (source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) return super.hurtServer(level, source, damage);
 		if (this.shield > 0 || source.getEntity() == null || source.getEntity().distanceTo(this) > 40) return false;
 		if (Ward.safe(source.getEntity())) { if (source.getEntity() instanceof ServerPlayer p) p.sendOverlayMessage(Component.translatable("potz.ward.boss")); return false; } // nada de matarlo desde donde no puede responder
@@ -174,6 +174,7 @@ public class PotzBoss extends PotzMob {
 		float was = this.getHealth(); boolean full = !(source.getEntity() instanceof ServerPlayer p) || p.getAttackStrengthScale(.5f) > .9f;
 		if (!super.hurtServer(level, source, (float) (Math.min(damage, HIT_CAP) * k * (this.staggered > 0 ? FRAIL : 1)))) return false;
 		// cada golpe pesa por lo que duele: los cargados y las habilidades rompen bastante más que el picoteo o las ráfagas
+		if (source.getEntity() instanceof Echo e) e.dealt(was - this.getHealth());
 		if (source.getEntity() instanceof ServerPlayer || source.getEntity() instanceof Companion) this.poise(level, ((this.calm < 5 ? .4 : full ? 3 : 1) / team + Math.max(0, was - this.getHealth()) / this.getMaxHealth() * 450) * (full ? 1.25 : 1)); return true;
 	}
 

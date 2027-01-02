@@ -35,7 +35,7 @@ def items():
     for n, c, k in arsenal.NEWBOLTS: item('bolt_' + n, art2.bolt(n, c, k), 'Proyectil', 'Bolt')
     item('horde_horn', art2.horn(), 'Cuerno de Horda', 'Horde Horn')
     for n, c, k in BOLTS: item('bolt_' + n, art.bolt(n, c, k), 'Proyectil', 'Bolt')
-    for i, b in enumerate(BOSSES + LORD[:40]): item('sigil_' + b[0], art.sigil(b[0], b[4], i), 'Sigilo: ' + b[1], 'Sigil: ' + b[2])
+    for i, b in enumerate(BOSSES + LORD[:40]): item('sigil_' + b[0], art.sigil(b[0], b[4], i), 'Sigilo: ' + b[1], 'Sigil: ' + b[2]); es['entity.potz.eco_' + b[0]] = 'Eco: ' + b[1]; en['entity.potz.eco_' + b[0]] = 'Echo: ' + b[2]
     for m in MOBS + BOSSES + NEW + LORD: item(m[0] + '_spawn_egg', art.egg(m[0], m[3], m[4]), 'Generar ' + m[1], m[2] + ' Spawn Egg'); es['entity.potz.' + m[0]] = m[1]; en['entity.potz.' + m[0]] = m[2]
     item('quest_book', art.book(), 'Crónica de las Ruinas', 'Chronicle of the Ruins'); item('dungeon_compass', art.compass(), 'Brújula de Ruinas', 'Ruin Compass'); item('vital_elixir', art.flask(), 'Elixir Vital', 'Vital Elixir'); item('altar_core', art.core(), 'Núcleo de Altar', 'Altar Core')
     for act in (True, False):

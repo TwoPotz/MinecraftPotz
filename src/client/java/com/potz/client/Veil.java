@@ -60,7 +60,8 @@ abstract class Veil extends Screen {
 	void rim(GuiGraphicsExtractor g) { }
 
 	static Identifier tex(String n) { return Potz.id("textures/lodge/" + n + ".png"); }
-	static String tr(String key, Object... a) { return I18n.get(key, a); }
+	/** Sin huecos que rellenar, el texto va tal cual: un «15 %» suelto hacía decir «Format error» al juego. */
+	static String tr(String key, Object... a) { return a.length == 0 ? net.minecraft.locale.Language.getInstance().getOrDefault(key).replace("%%", "%") : I18n.get(key, a); }
 	void sound(SoundEvent s, float vol, float pitch) { this.minecraft_().getSoundManager().play(SimpleSoundInstance.forUI(s, pitch, vol)); }
 	net.minecraft.client.Minecraft minecraft_() { return net.minecraft.client.Minecraft.getInstance(); }
 
